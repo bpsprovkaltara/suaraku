@@ -1,0 +1,264 @@
+// Suaraku — Aplikasi Pelaporan & Masukan Pegawai BPS Kaltara
+// PostgreSQL + Prisma (adapter-pg). Generated client → src/generated/prisma.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum Role {
+  PEGAWAI
+  ADMIN
+  SUPERADMIN
+  PIMPINAN
+}
+
+enum TicketStatus {
+  BARU
+  DIPROSES
+  TERTUNDA
+  SELESAI
+  DITUTUP
+}
+
+enum Priority {
+  RENDAH
+  SEDANG
+  TINGGI
+  KRITIS
+}
+
+enum TicketEventType {
+  BUAT
+  STATUS
+  KOMENTAR
+  TUTUP
+}
+
+enum NotifEvent {
+  TIKET_BARU
+  PERUBAHAN_STATUS
+  TIKET_SELESAI
+  SLA_TERLAMPAUI
+  ANON_MASUK
+}
+
+// ─── Core domain ─────────────────────────────────────────────────────────────
+
+model Bidang {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  label       String
+  namaLengkap String
+  color       String // HSL string, e.g. "214 89% 45%"
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  kategori    Kategori[]
+  admins      User[]
+}
+
+model Kategori {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  label     String
+  deskripsi String?
+  icon      String? // lucide icon name
+  aktif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bidangId  String
+  bidang    Bidang   @relation(fields: [bidangId], references: [id])
+
+  tickets    Ticket[]
+  kbArticles KbArticle[]
+
+  @@index([bidangId])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  nama         String
+  nip          String?
+  username     String   @unique
+  passwordHash String
+  role         Role     @default(PEGAWAI)
+  inisial      String?
+  unitKerja    String? // free text for pegawai
+  aktif        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Admins are scoped to a bidang.
+  bidangId String?
+  bidang   Bidang? @relation(fields: [bidangId], references: [id])
+
+  ticketsReported  Ticket[]       @relation("TicketPelapor")
+  ticketsAssigned  Ticket[]       @relation("TicketAssignee")
+  ticketEvents     TicketEvent[]
+  notifications    Notification[]
+  forumComments    ForumComment[]
+  forumVotes       ForumVote[]
+
+  @@index([bidangId])
+}
+
+model Ticket {
+  id         String       @id @default(cuid())
+  kode       String       @unique // TKT-YYYY-NNNN
+  judul      String
+  deskripsi  String
+  prioritas  Priority     @default(SEDANG)
+  status     TicketStatus @default(BARU)
+  lokasi     String?
+  rating     Int? // 1..5
+  ulasan     String?
+  views      Int          @default(0) // forum view counter
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  kategoriId String
+  kategori   Kategori @relation(fields: [kategoriId], references: [id])
+
+  pelaporId String
+  pelapor   User   @relation("TicketPelapor", fields: [pelaporId], references: [id])
+
+  assigneeId String?
+  assignee   User?   @relation("TicketAssignee", fields: [assigneeId], references: [id])
+
+  events        TicketEvent[]
+  attachments   Attachment[]
+  notifications Notification[]
+  forumComments ForumComment[]
+  forumVotes    ForumVote[]
+
+  @@index([kategoriId])
+  @@index([pelaporId])
+  @@index([assigneeId])
+  @@index([status])
+}
+
+model TicketEvent {
+  id        String          @id @default(cuid())
+  tipe      TicketEventType
+  teks      String
+  createdAt DateTime        @default(now())
+
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  @@index([ticketId])
+  @@index([userId])
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  namaFile  String
+  path      String
+  mime      String
+  size      Int
+  createdAt DateTime @default(now())
+
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
+model KbArticle {
+  id         String   @id @default(cuid())
+  pertanyaan String
+  jawaban    String
+  tag        String?
+  populer    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  kategoriId String
+  kategori   Kategori @relation(fields: [kategoriId], references: [id])
+
+  @@index([kategoriId])
+}
+
+// Zero-knowledge: NO userId / IP / user-agent / device. createdAt rounded to date.
+model AnonFeedback {
+  id            String   @id @default(cuid())
+  isi           String
+  kategoriBebas String?
+  createdAt     DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  judul     String
+  teks      String
+  dibaca    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  ticketId String?
+  ticket   Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([ticketId])
+}
+
+model Webhook {
+  id        String       @id @default(cuid())
+  nama      String
+  url       String
+  events    NotifEvent[]
+  aktif     Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model ForumComment {
+  id        String   @id @default(cuid())
+  teks      String
+  solusi    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  votes ForumVote[]
+
+  @@index([ticketId])
+  @@index([userId])
+}
+
+// A vote targets either a ticket (thread) XOR a comment.
+model ForumVote {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  ticketId String?
+  ticket   Ticket? @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  commentId String?
+  comment   ForumComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, ticketId])
+  @@unique([userId, commentId])
+  @@index([ticketId])
+  @@index([commentId])
+}
