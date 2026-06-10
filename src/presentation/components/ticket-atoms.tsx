@@ -1,5 +1,8 @@
 import type { Priority, TicketStatus } from "@/generated/prisma/client";
 import { PRIORITY_CONFIG, STATUS_CONFIG } from "@/application/tickets/status";
+import { Icon, type IconName } from "@/presentation/components/icon";
+
+const DEFAULT_AVATAR_COLOR = "214 52% 30%";
 
 /** Status pill (.t-status) — colour driven by ticket lifecycle config. */
 export function TStatus({
@@ -33,6 +36,86 @@ export function TPriority({ level }: { level: Priority }) {
     <span className="t-prio" style={{ color: `hsl(${p.hsl})` }}>
       <span className="t-prio__bar" style={{ background: `hsl(${p.hsl})` }} />
       {p.label}
+    </span>
+  );
+}
+
+/** Category chip (.t-cat) — icon tinted by the handling bidang's colour. */
+export function TCat({
+  label,
+  icon,
+  bidangColor,
+  withIcon = true,
+}: {
+  label: string;
+  icon?: IconName | null;
+  bidangColor?: string;
+  withIcon?: boolean;
+}) {
+  return (
+    <span className="t-cat">
+      {withIcon && icon && (
+        <span style={{ color: `hsl(${bidangColor ?? DEFAULT_AVATAR_COLOR})`, display: "flex" }}>
+          <Icon name={icon} size={13} />
+        </span>
+      )}
+      {label}
+    </span>
+  );
+}
+
+/** Initials avatar (.t-assignee). Renders an empty dashed slot when no user. */
+export function Avatar({
+  inisial,
+  nama,
+  color,
+  size = 26,
+}: {
+  inisial?: string | null;
+  nama?: string | null;
+  color?: string | null;
+  size?: number;
+}) {
+  if (!inisial) {
+    return (
+      <span
+        className="t-assignee t-assignee--empty"
+        style={{ width: size, height: size }}
+        title="Belum ditugaskan"
+      >
+        <Icon name="user" size={13} />
+      </span>
+    );
+  }
+  return (
+    <span
+      className="t-assignee"
+      style={{
+        width: size,
+        height: size,
+        background: `hsl(${color ?? DEFAULT_AVATAR_COLOR})`,
+        fontSize: size * 0.38,
+      }}
+      title={nama ?? undefined}
+    >
+      {inisial}
+    </span>
+  );
+}
+
+/** Read-only star rating display (.t-stars). */
+export function Stars({ value, size = 18 }: { value: number; size?: number }) {
+  return (
+    <span className="t-stars">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} className={`t-star${value >= n ? " is-on" : ""}`}>
+          <Icon
+            name="star"
+            size={size}
+            style={{ fill: value >= n ? "currentColor" : "none" }}
+          />
+        </span>
+      ))}
     </span>
   );
 }
