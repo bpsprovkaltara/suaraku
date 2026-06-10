@@ -1,0 +1,158 @@
+<!-- @dsCard group="Ticketing Hub" viewport="1280x820" name="Ticketing & Feedback Hub" subtitle="RBAC ticketing app — hub, wizard, admin inbox, KB, anonim. Ganti persona di kanan atas." -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ticketing & Feedback Hub — BPS Kaltara</title>
+<link rel="icon" href="../../assets/ds_logo.svg">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="ticketing.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="shell.jsx"></script>
+<script type="text/babel" src="screens_public.jsx"></script>
+<script type="text/babel" src="screens_anon.jsx"></script>
+<script type="text/babel" src="screens_wizard.jsx"></script>
+<script type="text/babel" src="screens_tickets.jsx"></script>
+<script type="text/babel" src="screens_admin.jsx"></script>
+<script type="text/babel" src="screens_kb.jsx"></script>
+<script type="text/babel" src="screens_superadmin.jsx"></script>
+<script type="text/babel" src="screens_analytics.jsx"></script>
+<script type="text/babel" src="screens_notif.jsx"></script>
+<script type="text/babel">
+const DS = window.BPSKaltaraDesignSystem_4c3941;
+const { useState, useEffect } = React;
+
+const DEFAULT_SCREEN = {
+  publik: 'login', pegawai: 'tiket-saya', admin_ipds: 'inbox', admin_umum: 'inbox', superadmin: 'inbox', pimpinan: 'analitik',
+};
+
+function App() {
+  const [persona, setPersona] = useState(() => localStorage.getItem('thub-persona') || 'publik');
+  const [screen, setScreen] = useState(() => {
+    const s = localStorage.getItem('thub-screen') || 'login';
+    // a detail view can't be restored without its ticketId — fall back to the persona's default list
+    if (s === 'detail') { const p = localStorage.getItem('thub-persona') || 'publik'; return DEFAULT_SCREEN[p] || 'login'; }
+    return s;
+  });
+  const [ticketId, setTicketId] = useState(null);
+  const { toasts, push } = window.useToasts();
+
+  useEffect(() => { localStorage.setItem('thub-persona', persona); }, [persona]);
+  useEffect(() => { localStorage.setItem('thub-screen', screen); }, [screen]);
+
+  const switchPersona = (p) => {
+    setPersona(p);
+    setScreen(DEFAULT_SCREEN[p]);
+    setTicketId(null);
+    push(`Beralih ke sudut pandang: ${window.PERSONAS[p].nama}`);
+  };
+  const go = (s) => { setTicketId(null); setScreen(s); };
+  const openTicket = (id) => { setTicketId(id); setScreen('detail'); };
+
+  /* ---------------- PUBLIC (no login) ---------------- */
+  if (persona === 'publik') {
+    if (screen === 'anon') {
+      return (
+        <>
+          <div className="t-pub">
+            <header className="t-pub__top">
+              <img src="../../assets/bps-logo.png" alt="BPS" />
+              <div className="t-pub__brand"><div className="nm">Ticketing &amp; Feedback Hub</div><div className="sb">BPS Provinsi Kalimantan Utara</div></div>
+            </header>
+            <window.AnonScreen onBack={() => go('login')} onSubmit={() => {}} />
+          </div>
+          <window.ToastHost toasts={toasts} />
+        </>
+      );
+    }
+    return (
+      <>
+        <window.LoginScreen persona={persona} onPersona={switchPersona}
+          onLogin={() => { setPersona('pegawai'); setScreen('tiket-saya'); setTicketId(null); push('Berhasil masuk sebagai Ahmad Suhardi'); }}
+          onAnon={() => go('anon')} />
+        <window.ToastHost toasts={toasts} />
+      </>
+    );
+  }
+
+  /* ---------------- AUTHENTICATED shells ---------------- */
+  const p = window.PERSONAS[persona];
+  const myActive = window.TICKETS.filter(t => t.pelapor === p.userId && t.status !== 'ditutup').length;
+  const bidang = p.bidang || null;
+  const inboxOpen = window.TICKETS.filter(t => (!bidang || window.catById(t.kategori).bidang === bidang) && t.status !== 'ditutup').length;
+
+  const NAVS = {
+    pegawai: [
+      { section: 'Layanan' },
+      { id: 'tiket-saya', label: 'Tiket Saya', icon: 'ticket', count: myActive },
+      { section: 'Bantuan' },
+      { id: 'kb', label: 'Knowledge Base', icon: 'book' },
+      { id: 'anon', label: 'Kritik & Saran', icon: 'shield' },
+    ],
+    admin_ipds: [
+      { section: 'Bidang IPDS' },
+      { id: 'inbox', label: 'Kotak Masuk', icon: 'inbox', count: inboxOpen },
+      { id: 'kb', label: 'Knowledge Base', icon: 'book' },
+    ],
+    admin_umum: [
+      { section: 'Subbagian Umum' },
+      { id: 'inbox', label: 'Kotak Masuk', icon: 'inbox', count: inboxOpen },
+      { id: 'kb', label: 'Knowledge Base', icon: 'book' },
+    ],
+    superadmin: [
+      { section: 'Operasional' },
+      { id: 'inbox', label: 'Kotak Masuk', icon: 'inbox', count: inboxOpen },
+      { id: 'analitik', label: 'Analitik', icon: 'chart' },
+      { section: 'Administrasi' },
+      { id: 'users', label: 'Manajemen Pengguna', icon: 'users' },
+      { id: 'cats', label: 'Manajemen Kategori', icon: 'tag' },
+      { id: 'notif', label: 'Notifikasi & Webhook', icon: 'bell' },
+      { id: 'kb', label: 'Knowledge Base', icon: 'book' },
+    ],
+    pimpinan: [
+      { section: 'Pimpinan' },
+      { id: 'analitik', label: 'Analitik', icon: 'chart' },
+      { id: 'inbox', label: 'Kotak Masuk', icon: 'inbox', count: inboxOpen },
+      { id: 'kb', label: 'Knowledge Base', icon: 'book' },
+    ],
+  };
+  const nav = NAVS[persona];
+
+  const TITLES = { 'tiket-saya': 'Tiket Saya', buat: 'Buat Tiket', kb: 'Knowledge Base', anon: 'Kritik & Saran', inbox: 'Kotak Masuk Tiket', users: 'Manajemen Pengguna', cats: 'Manajemen Kategori', analitik: 'Analitik Layanan', notif: 'Notifikasi & Webhook', detail: ticketId || 'Detail Tiket' };
+  const activeNav = screen === 'detail' ? (persona === 'pegawai' ? 'tiket-saya' : 'inbox') : screen;
+
+  let body;
+  if (screen === 'detail') body = <window.TicketDetail ticketId={ticketId} persona={persona} onBack={() => go(persona === 'pegawai' ? 'tiket-saya' : 'inbox')} onToast={push} />;
+  else if (screen === 'buat') body = <window.WizardScreen onCancel={() => go('tiket-saya')} onDone={(id, mine) => { go('tiket-saya'); }} />;
+  else if (screen === 'tiket-saya') body = <window.MyTicketsScreen userId={p.userId} onOpen={openTicket} onCreate={() => go('buat')} />;
+  else if (screen === 'kb') body = <window.KBScreen embedded />;
+  else if (screen === 'anon') body = <window.AnonScreen onBack={() => go('tiket-saya')} onSubmit={() => {}} />;
+  else if (screen === 'inbox') body = <window.AdminInboxScreen bidang={bidang} onOpen={openTicket} onToast={push} />;
+  else if (screen === 'analitik') body = <window.AnalyticsScreen />;
+  else if (screen === 'notif') body = <window.NotifScreen onToast={push} />;
+  else if (screen === 'users') body = <window.ManageUsersScreen onToast={push} />;
+  else if (screen === 'cats') body = <window.ManageCatsScreen onToast={push} />;
+  else body = <div className="t-empty">Halaman tidak ditemukan.</div>;
+
+  return (
+    <>
+      <window.AppShell persona={persona} onPersona={switchPersona} nav={nav} active={activeNav} onNav={go} title={TITLES[screen] || ''}>
+        {body}
+      </window.AppShell>
+      <window.ToastHost toasts={toasts} />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

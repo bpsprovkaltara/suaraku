@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "@bpsprovkaltara/design-system/tokens.css";
+
+/*
+ * tokens.css ships the @theme (semantic --color-* mappings), design tokens, and
+ * the DS @utility definitions — but NOT the compiled component classes. @source
+ * lets this app's Tailwind scan the prebuilt DS bundle and generate the utility
+ * classes the components use. (tokens.css has no preflight, so no double reset.)
+ */
+@source "../../node_modules/@bpsprovkaltara/design-system/dist";
+
+/* ───────────────────────── Suaraku token bindings ─────────────────────────
+   Bind the self-hosted Geist families (loaded via next/font in layout.tsx) to
+   the DS font tokens. Declared AFTER the DS import so they win via cascade. */
+:root {
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+}
+
+/* Pointer cursor for interactive controls (parity with menara/DS chrome). */
+button,
+select,
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+[role="button"]:disabled {
+  cursor: not-allowed;
+}
