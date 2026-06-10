@@ -126,6 +126,38 @@ export async function listKategoriOptions(bidangId: string | null) {
   });
 }
 
+export type KategoriOption = {
+  slug: string;
+  label: string;
+  deskripsi: string | null;
+  icon: IconName | null;
+  bidangLabel: string;
+  bidangColor: string;
+};
+
+/** Active categories with handling-bidang info for the create wizard. */
+export async function listAllKategori(): Promise<KategoriOption[]> {
+  const rows = await prisma.kategori.findMany({
+    where: { aktif: true },
+    orderBy: { label: "asc" },
+    select: {
+      slug: true,
+      label: true,
+      deskripsi: true,
+      icon: true,
+      bidang: { select: { label: true, color: true } },
+    },
+  });
+  return rows.map((k) => ({
+    slug: k.slug,
+    label: k.label,
+    deskripsi: k.deskripsi,
+    icon: (k.icon as IconName | null) ?? null,
+    bidangLabel: k.bidang.label,
+    bidangColor: k.bidang.color,
+  }));
+}
+
 export async function getTicketByKode(kode: string): Promise<TicketDetailDTO | null> {
   const t = await prisma.ticket.findUnique({
     where: { kode },

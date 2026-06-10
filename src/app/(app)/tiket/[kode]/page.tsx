@@ -14,6 +14,12 @@ import {
   TPriority,
   TStatus,
 } from "@/presentation/components/ticket-atoms";
+import {
+  AssignButton,
+  RatingClose,
+  ReplyBox,
+  StatusControls,
+} from "./ticket-actions";
 
 const tlIcon = (tipe: TicketEventType): IconName =>
   tipe === "BUAT" ? "plus" : tipe === "TUTUP" ? "check" : tipe === "STATUS" ? "clock" : "message";
@@ -34,6 +40,23 @@ export default async function TicketDetailPage({
     user.role === "PIMPINAN" ||
     (user.role === "ADMIN" && ticket.bidangId === user.bidangId);
   if (!isOwner && !isHandler) notFound();
+
+  // PIMPINAN is read-only (oversight); only ADMIN-in-scope / SUPERADMIN mutate.
+  const canHandle =
+    user.role === "SUPERADMIN" ||
+    (user.role === "ADMIN" && ticket.bidangId === user.bidangId);
+  const canReply = (canHandle || isOwner) && ticket.status !== "DITUTUP";
+  const canClose = isOwner && ticket.status === "SELESAI";
+  const canAssign =
+    canHandle &&
+    !ticket.assignee &&
+    ticket.status !== "DITUTUP" &&
+    ticket.status !== "SELESAI";
+  const showStatusControls =
+    canHandle &&
+    (ticket.status === "BARU" ||
+      ticket.status === "DIPROSES" ||
+      ticket.status === "TERTUNDA");
 
   const backHref = user.role === "PEGAWAI" ? "/tiket-saya" : "/kotak-masuk";
 
@@ -169,6 +192,12 @@ export default async function TicketDetailPage({
             ))}
           </div>
 
+          {/* owner: rate & close when admin marked resolved */}
+          {canClose && <RatingClose kode={ticket.kode} />}
+
+          {/* admin/owner: reply while open */}
+          {canReply && <ReplyBox kode={ticket.kode} isAdmin={canHandle} />}
+
           {/* closed: rating */}
           {ticket.status === "DITUTUP" && ticket.rating != null && (
             <div
@@ -242,6 +271,7 @@ export default async function TicketDetailPage({
                 {ticket.assignee ? ticket.assignee.nama : "Belum ditugaskan"}
               </span>
             </div>
+            {canAssign && <AssignButton kode={ticket.kode} />}
           </div>
           <div className="t-meta-row">
             <div className="t-meta-row__k">Kategori</div>
@@ -254,6 +284,20 @@ export default async function TicketDetailPage({
               Ditangani {ticket.bidangLabel}
             </div>
           </div>
+          {showStatusControls && (
+            <div className="t-meta-row">
+              <div className="t-meta-row__k">Tindakan admin</div>
+              <StatusControls kode={ticket.kode} status={ticket.status} />
+            </div>
+          )}
+          {canHandle && ticket.status === "SELESAI" && (
+            <div className="t-meta-row">
+              <div className="t-meta-row__k">Tindakan admin</div>
+              <div style={{ fontSize: 12, color: "hsl(var(--content-secondary))" }}>
+                Menunggu konfirmasi &amp; penilaian dari pelapor.
+              </div>
+            </div>
+          )}
           {ticket.lokasi && (
             <div className="t-meta-row">
               <div className="t-meta-row__k">Lokasi</div>

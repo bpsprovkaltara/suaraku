@@ -1,12 +1,9 @@
 import { requireUser } from "@/application/auth/session";
-import { ComingSoon } from "@/presentation/components/coming-soon";
+import { listAllKategori } from "@/application/tickets/queries";
+import { Wizard } from "./wizard";
 
 export default async function BuatPage() {
   await requireUser();
-  return (
-    <ComingSoon
-      title="Buat Tiket"
-      desc="Wizard pelaporan tiga langkah (kategori → detail → tinjau) — segera hadir."
-    />
-  );
+  const kategori = await listAllKategori();
+  return <Wizard kategori={kategori} />;
 }
