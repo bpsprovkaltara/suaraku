@@ -290,6 +290,19 @@ const DISCUSSIONS: Record<string, DiscSeed[]> = {
 };
 
 async function main() {
+  // Guard: this seeder is destructive (wipes every table) and installs a shared
+  // demo password on all accounts — including SUPERADMIN/PIMPINAN. Intentional
+  // for local role-demo, but must NEVER touch a real/remote DB. Refuse unless
+  // running non-prod against a localhost DATABASE_URL.
+  const dbUrl = process.env.DATABASE_URL ?? "";
+  const isLocalDb = /@(localhost|127\.0\.0\.1)(:\d+)?\//.test(dbUrl);
+  if (process.env.NODE_ENV === "production" || !isLocalDb) {
+    throw new Error(
+      "Refusing to seed: destructive demo seeder only runs in non-production " +
+        "against a localhost/127.0.0.1 DATABASE_URL. Aborting before any writes.",
+    );
+  }
+
   console.log("→ Reset existing data");
   await prisma.forumVote.deleteMany();
   await prisma.forumComment.deleteMany();
@@ -326,7 +339,7 @@ async function main() {
     kategoriBySlug.set(k.slug, row.id);
   }
 
-  console.log("→ Users (password = '" + DEFAULT_PASSWORD + "')");
+  console.log("→ Users (shared demo password — see DEFAULT_PASSWORD in seed.ts)");
   const passwordHash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
   const userByKey = new Map<string, string>();
   for (const u of USERS) {
