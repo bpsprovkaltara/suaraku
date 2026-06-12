@@ -36,6 +36,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { section: "Administrasi" },
     { id: "pengguna", label: "Manajemen Pengguna", icon: "users", href: "/pengguna" },
     { id: "kategori", label: "Manajemen Kategori", icon: "tag", href: "/kategori" },
+    { id: "kritik-saran", label: "Kritik & Saran", icon: "shield", href: "/kritik-saran" },
     { id: "notifikasi", label: "Notifikasi & Webhook", icon: "bell", href: "/notifikasi" },
     { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
   ],

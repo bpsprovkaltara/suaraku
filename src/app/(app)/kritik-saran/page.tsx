@@ -1,12 +1,9 @@
 import { requireUser } from "@/application/auth/session";
-import { ComingSoon } from "@/presentation/components/coming-soon";
+import { FeedbackForm } from "./feedback-form";
+import { FeedbackReview } from "./feedback-review";
 
 export default async function KritikSaranPage() {
-  await requireUser();
-  return (
-    <ComingSoon
-      title="Kritik & Saran"
-      desc="Sampaikan masukan secara anonim — tanpa identitas, tanpa jejak."
-    />
-  );
+  const user = await requireUser();
+  if (user.role === "SUPERADMIN") return <FeedbackReview />;
+  return <FeedbackForm />;
 }

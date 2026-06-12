@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Badge, Button } from "@bpsprovkaltara/design-system";
 
@@ -15,6 +16,7 @@ const isActive = (s: TicketRow["status"]) => s !== "DITUTUP";
 const isDone = (s: TicketRow["status"]) => s === "SELESAI" || s === "DITUTUP";
 
 export function MyTicketsList({ tickets }: { tickets: TicketRow[] }) {
+  const router = useRouter();
   const [filter, setFilter] = useState<FilterId>("semua");
 
   const filters = useMemo(
@@ -40,10 +42,8 @@ export function MyTicketsList({ tickets }: { tickets: TicketRow[] }) {
           <h1>Tiket Saya</h1>
           <p>Pantau laporan yang Anda buat dan berikan konfirmasi penutupan.</p>
         </div>
-        <Button asChild>
-          <Link href="/buat">
-            <Icon name="plus" size={16} /> Buat Tiket
-          </Link>
+        <Button onClick={() => router.push("/buat")}>
+          <Icon name="plus" size={16} /> Buat Tiket
         </Button>
       </div>
 

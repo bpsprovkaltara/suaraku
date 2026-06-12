@@ -1,12 +1,7 @@
 import { requireRole } from "@/application/auth/session";
-import { ComingSoon } from "@/presentation/components/coming-soon";
+import { UsersManager } from "./users-manager";
 
 export default async function PenggunaPage() {
-  await requireRole("SUPERADMIN");
-  return (
-    <ComingSoon
-      title="Manajemen Pengguna"
-      desc="Kelola akun pegawai dan admin beserta peran serta bidangnya."
-    />
-  );
+  const user = await requireRole("SUPERADMIN");
+  return <UsersManager currentUserId={user.id} />;
 }

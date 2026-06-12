@@ -8,7 +8,7 @@ import { createTicketAction, type ActionState } from "@/application/tickets/acti
 import { PRIORITY_CONFIG } from "@/application/tickets/status";
 import type { KategoriOption } from "@/application/tickets/queries";
 import type { Priority } from "@/generated/prisma/client";
-import { Icon } from "@/presentation/components/icon";
+import { Icon, type IconName } from "@/presentation/components/icon";
 
 const INITIAL: ActionState = { error: null };
 const STEPS = ["Kategori", "Detail", "Tinjau"] as const;
@@ -70,7 +70,7 @@ export function Wizard({ kategori }: { kategori: KategoriOption[] }) {
                     color: `hsl(${k.bidangColor})`,
                   }}
                 >
-                  {k.icon && <Icon name={k.icon} size={19} />}
+                  {k.icon && <Icon name={k.icon as IconName} size={19} />}
                 </span>
                 <div>
                   <h4>{k.label}</h4>
@@ -81,7 +81,7 @@ export function Wizard({ kategori }: { kategori: KategoriOption[] }) {
           </div>
           <div className="t-wizard__foot">
             <span />
-            <Button disabled={!slug} onClick={() => setStep(1)}>
+            <Button type="button" disabled={!slug} onClick={() => setStep(1)}>
               Lanjut <Icon name="chevronRight" size={16} />
             </Button>
           </div>
@@ -160,10 +160,10 @@ export function Wizard({ kategori }: { kategori: KategoriOption[] }) {
           </div>
 
           <div className="t-wizard__foot">
-            <Button variant="ghost" onClick={() => setStep(0)}>
+            <Button type="button" variant="ghost" onClick={() => setStep(0)}>
               <Icon name="chevronLeft" size={16} /> Kembali
             </Button>
-            <Button disabled={!step2Valid} onClick={() => setStep(2)}>
+            <Button type="button" disabled={!step2Valid} onClick={() => setStep(2)}>
               Tinjau <Icon name="chevronRight" size={16} />
             </Button>
           </div>

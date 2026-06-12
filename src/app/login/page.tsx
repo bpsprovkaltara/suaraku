@@ -20,15 +20,6 @@ export default function LoginPage() {
   return (
     <div className="t-login">
       <aside className="t-login__brand">
-        <div className="t-login__bars">
-          {[34, 58, 42, 72, 50, 88, 64, 40, 76, 54, 92, 48].map((h, i) => (
-            <span
-              key={i}
-              className={i % 4 === 3 ? "is-amber" : undefined}
-              style={{ height: `${h}%` }}
-            />
-          ))}
-        </div>
         <div className="t-login__texture" />
 
         <div className="t-login__brandtop">
@@ -57,24 +48,13 @@ export default function LoginPage() {
         </div>
 
         <div className="t-login__hero">
-          <span className="t-login__eyebrow">Pelaporan & Masukan Pegawai</span>
           <h2>
-            Satu pintu untuk semua <em>keluhan & masukan</em> pegawai.
+            Tempat untuk semua <em>keluhan & masukan</em>.
           </h2>
           <p>
             Laporkan kendala, lacak penanganannya, dan sampaikan masukan secara
-            terbuka maupun anonim — semua dalam satu kanal resmi.
+            terbuka maupun anonim.
           </p>
-          <ul className="t-login__feats">
-            {FEATURES.map((f) => (
-              <li key={f.text}>
-                <span className="fic">
-                  <Icon name={f.icon} size={15} />
-                </span>
-                {f.text}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className="t-login__brandfoot">

@@ -1,0 +1,331 @@
+"use client";
+
+import { useEffect, useReducer } from "react";
+import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, useToast } from "@bpsprovkaltara/design-system";
+
+import type { Role } from "@/core/entities/enums";
+import { Modal } from "@/presentation/components/modal";
+import { ApiClientError } from "@/presentation/lib/api-client";
+import { useCreateUser, useUpdateUser, type UserDTO } from "@/presentation/hooks/use-users";
+import type { BidangDTO } from "@/presentation/hooks/use-bidang";
+import { ROLE_META } from "./users-manager";
+
+const ROLES: Role[] = ["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"];
+const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  mode: "create" | "edit";
+  bidangList: BidangDTO[];
+  user?: UserDTO | null;
+  currentUserId: string;
+}
+
+type FormState = {
+  nama: string;
+  username: string;
+  password: string;
+  role: Role;
+  bidangId: string;
+  nip: string;
+  inisial: string;
+  unitKerja: string;
+  errorMsg: string | null;
+};
+
+type FormAction =
+  | { type: "reset"; payload: Omit<FormState, "errorMsg"> }
+  | { type: "set_field"; field: keyof Omit<FormState, "errorMsg">; value: string }
+  | { type: "set_role"; value: Role }
+  | { type: "set_error"; msg: string | null };
+
+function emptyFormState(): FormState {
+  return {
+    nama: "",
+    username: "",
+    password: "",
+    role: "PEGAWAI",
+    bidangId: "",
+    nip: "",
+    inisial: "",
+    unitKerja: "",
+    errorMsg: null,
+  };
+}
+
+function fieldsFromUser(user: UserDTO): Omit<FormState, "errorMsg"> {
+  return {
+    nama: user.nama,
+    username: user.username,
+    password: "",
+    role: user.role,
+    bidangId: user.bidangId ?? "",
+    nip: user.nip ?? "",
+    inisial: user.inisial ?? "",
+    unitKerja: user.unitKerja ?? "",
+  };
+}
+
+function reducer(state: FormState, action: FormAction): FormState {
+  switch (action.type) {
+    case "reset":
+      return { ...action.payload, errorMsg: null };
+    case "set_field":
+      return { ...state, [action.field]: action.value, errorMsg: null };
+    case "set_role":
+      return {
+        ...state,
+        role: action.value,
+        bidangId: action.value !== "ADMIN" ? "" : state.bidangId,
+        errorMsg: null,
+      };
+    case "set_error":
+      return { ...state, errorMsg: action.msg };
+    default:
+      return state;
+  }
+}
+
+function isValid(s: FormState, mode: "create" | "edit"): boolean {
+  if (!s.nama.trim() || s.nama.trim().length > 120) return false;
+  if (mode === "create") {
+    if (s.username.trim().length < 3 || s.username.trim().length > 40) return false;
+    if (!USERNAME_REGEX.test(s.username.trim())) return false;
+    if (s.password.length < 8 || s.password.length > 72) return false;
+  } else {
+    if (s.password.length > 0 && (s.password.length < 8 || s.password.length > 72)) return false;
+  }
+  if (s.role === "ADMIN" && !s.bidangId) return false;
+  if (s.inisial.trim().length > 4) return false;
+  return true;
+}
+
+export function UserFormModal({ open, onClose, mode, bidangList, user }: Props) {
+  const [state, dispatch] = useReducer(reducer, emptyFormState());
+  const { toast } = useToast();
+
+  const createMutation = useCreateUser();
+  const updateMutation = useUpdateUser(user?.id ?? "");
+
+  useEffect(() => {
+    if (!open) return;
+    const payload = mode === "edit" && user ? fieldsFromUser(user) : {
+      nama: "", username: "", password: "", role: "PEGAWAI" as Role,
+      bidangId: "", nip: "", inisial: "", unitKerja: "",
+    };
+    dispatch({ type: "reset", payload });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, user?.id, mode]);
+
+  const valid = isValid(state, mode);
+  const isPending = createMutation.isPending || updateMutation.isPending;
+
+  async function handleSubmit() {
+    dispatch({ type: "set_error", msg: null });
+    try {
+      if (mode === "create") {
+        await createMutation.mutateAsync({
+          nama: state.nama.trim(),
+          username: state.username.trim(),
+          password: state.password,
+          role: state.role,
+          bidangId: state.role === "ADMIN" ? state.bidangId || null : null,
+          nip: state.nip.trim() || null,
+          inisial: state.inisial.trim() || null,
+          unitKerja: state.unitKerja.trim() || null,
+        });
+        toast({ title: "Pengguna berhasil ditambahkan" });
+      } else {
+        if (!user) return;
+        const patch: Record<string, unknown> = {};
+        if (state.nama.trim() !== user.nama) patch.nama = state.nama.trim();
+        if (state.role !== user.role) patch.role = state.role;
+        const newBidangId = state.role === "ADMIN" ? state.bidangId || null : null;
+        if (newBidangId !== user.bidangId) patch.bidangId = newBidangId;
+        const newNip = state.nip.trim() || null;
+        if (newNip !== user.nip) patch.nip = newNip;
+        const newInisial = state.inisial.trim() || null;
+        if (newInisial !== user.inisial) patch.inisial = newInisial;
+        const newUnitKerja = state.unitKerja.trim() || null;
+        if (newUnitKerja !== user.unitKerja) patch.unitKerja = newUnitKerja;
+        if (state.password) patch.password = state.password;
+
+        await updateMutation.mutateAsync(patch as Parameters<typeof updateMutation.mutateAsync>[0]);
+        toast({ title: "Data pengguna berhasil diperbarui" });
+      }
+      onClose();
+    } catch (e) {
+      const msg =
+        e instanceof ApiClientError
+          ? e.message
+          : e instanceof Error
+            ? e.message
+            : "Terjadi kesalahan. Coba lagi.";
+      dispatch({ type: "set_error", msg });
+    }
+  }
+
+  const title = mode === "create" ? "Tambah Pengguna" : "Ubah Pengguna";
+  const desc =
+    mode === "create"
+      ? "Isi data akun pengguna baru."
+      : "Ubah data akun. Username tidak dapat diubah.";
+
+  const footer = (
+    <>
+      <Button variant="ghost" onClick={onClose} disabled={isPending}>
+        Batal
+      </Button>
+      <Button onClick={handleSubmit} loading={isPending} disabled={!valid || isPending}>
+        Simpan
+      </Button>
+    </>
+  );
+
+  return (
+    <Modal open={open} onClose={onClose} icon="users" title={title} desc={desc} footer={footer}>
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-nama">
+          Nama Lengkap
+        </Label>
+        <Input
+          id="uf-nama"
+          value={state.nama}
+          onChange={(e) => dispatch({ type: "set_field", field: "nama", value: e.target.value })}
+          placeholder="Nama lengkap"
+          maxLength={120}
+          autoComplete="off"
+        />
+      </div>
+
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-username">
+          Username
+        </Label>
+        <Input
+          id="uf-username"
+          value={state.username}
+          onChange={(e) => dispatch({ type: "set_field", field: "username", value: e.target.value })}
+          placeholder="username"
+          disabled={mode === "edit"}
+          maxLength={40}
+          autoComplete="off"
+        />
+        {mode === "create" && (
+          <div className="t-hintsm">Min. 3 karakter, hanya huruf, angka, titik, dan tanda hubung.</div>
+        )}
+      </div>
+
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-password">
+          Kata Sandi
+        </Label>
+        <Input
+          id="uf-password"
+          type="password"
+          value={state.password}
+          onChange={(e) => dispatch({ type: "set_field", field: "password", value: e.target.value })}
+          placeholder={mode === "create" ? "Kata sandi" : "Kosongkan jika tidak diubah"}
+          autoComplete="new-password"
+        />
+        <div className="t-hintsm">
+          {mode === "create" ? "Min. 8 karakter." : "Kosongkan jika tidak diubah."}
+        </div>
+      </div>
+
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-role">
+          Peran
+        </Label>
+        <Select
+          value={state.role}
+          onValueChange={(v) => dispatch({ type: "set_role", value: v as Role })}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ROLES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {ROLE_META[r].label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {state.role === "ADMIN" && (
+        <div className="t-field">
+          <Label className="label" htmlFor="uf-bidang">
+            Bidang <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+          </Label>
+          <Select
+            value={state.bidangId || undefined}
+            onValueChange={(v) => dispatch({ type: "set_field", field: "bidangId", value: v })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="— Pilih bidang —" />
+            </SelectTrigger>
+            <SelectContent>
+              {bidangList.map((b) => (
+                <SelectItem key={b.id} value={b.id}>
+                  {b.label} — {b.namaLengkap}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-nip">
+          NIP (opsional)
+        </Label>
+        <Input
+          id="uf-nip"
+          value={state.nip}
+          onChange={(e) => dispatch({ type: "set_field", field: "nip", value: e.target.value })}
+          placeholder="Nomor Induk Pegawai"
+          maxLength={40}
+          autoComplete="off"
+        />
+      </div>
+
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-inisial">
+          Inisial (opsional)
+        </Label>
+        <Input
+          id="uf-inisial"
+          value={state.inisial}
+          onChange={(e) => dispatch({ type: "set_field", field: "inisial", value: e.target.value })}
+          placeholder="Maks. 4 karakter"
+          maxLength={4}
+          autoComplete="off"
+        />
+        <div className="t-hintsm">Digunakan sebagai avatar teks. Maks. 4 karakter.</div>
+      </div>
+
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-unitkerja">
+          Unit Kerja (opsional)
+        </Label>
+        <Input
+          id="uf-unitkerja"
+          value={state.unitKerja}
+          onChange={(e) => dispatch({ type: "set_field", field: "unitKerja", value: e.target.value })}
+          placeholder="Nama unit kerja"
+          maxLength={120}
+          autoComplete="off"
+        />
+      </div>
+
+      {state.errorMsg && (
+        <div style={{ marginTop: 4, fontSize: 13, color: "hsl(var(--feedback-danger))" }}>
+          {state.errorMsg}
+        </div>
+      )}
+    </Modal>
+  );
+}

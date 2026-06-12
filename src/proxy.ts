@@ -7,7 +7,6 @@ import { roleHome } from "@/application/rbac/home";
 const { auth } = NextAuth(authConfig);
 
 // Routes reachable without a session. Everything else requires login.
-const PUBLIC_EXACT = new Set(["/"]);
 const PUBLIC_PREFIXES = ["/login", "/lacak", "/faq", "/api/auth"];
 
 export default auth((req) => {
@@ -15,9 +14,14 @@ export default auth((req) => {
   const path = nextUrl.pathname;
   const isLoggedIn = !!req.auth;
 
-  const isPublic =
-    PUBLIC_EXACT.has(path) ||
-    PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
+  if (path === "/") {
+    const dest = isLoggedIn ? roleHome(req.auth!.user.role) : "/login";
+    return NextResponse.redirect(new URL(dest, nextUrl));
+  }
+
+  const isPublic = PUBLIC_PREFIXES.some(
+    (p) => path === p || path.startsWith(p + "/"),
+  );
 
   if (!isLoggedIn && !isPublic) {
     const url = new URL("/login", nextUrl);

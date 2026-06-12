@@ -1,12 +1,10 @@
 import { requireRole } from "@/application/auth/session";
-import { ComingSoon } from "@/presentation/components/coming-soon";
+import { serviceAnalytics } from "@/application/tickets/queries";
+import { inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
+import { AnalyticsView } from "./analytics-view";
 
 export default async function AnalitikPage() {
-  await requireRole("SUPERADMIN", "PIMPINAN");
-  return (
-    <ComingSoon
-      title="Analitik Layanan"
-      desc="Ringkasan kinerja penanganan tiket dan kepuasan pelapor."
-    />
-  );
+  const user = await requireRole("SUPERADMIN", "PIMPINAN");
+  const data = await serviceAnalytics(inboxScopeFor(user));
+  return <AnalyticsView data={data} />;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { requireUser } from "@/application/auth/session";
 import { formatDate, formatRelative } from "@/application/format";
@@ -20,9 +21,17 @@ import {
   ReplyBox,
   StatusControls,
 } from "./ticket-actions";
+import { TicketCreatedToast } from "./ticket-created-toast";
 
-const tlIcon = (tipe: TicketEventType): IconName =>
-  tipe === "BUAT" ? "plus" : tipe === "TUTUP" ? "check" : tipe === "STATUS" ? "clock" : "message";
+const getTlIcon = (tipe: TicketEventType, teks: string): IconName => {
+  if (tipe === "BUAT") return "plus";
+  if (tipe === "TUTUP") return "check";
+  if (tipe === "STATUS") {
+    if (teks.toLowerCase().includes("ditugaskan")) return "user";
+    return "clock";
+  }
+  return "message";
+};
 
 export default async function TicketDetailPage({
   params,
@@ -62,6 +71,9 @@ export default async function TicketDetailPage({
 
   return (
     <div>
+      <Suspense>
+        <TicketCreatedToast kode={ticket.kode} />
+      </Suspense>
       <Link href={backHref} className="t-back">
         <Icon name="arrowLeft" size={16} /> Kembali
       </Link>
@@ -151,45 +163,147 @@ export default async function TicketDetailPage({
           </div>
 
           {/* timeline */}
-          <div className="t-meta-row__k" style={{ marginBottom: 14 }}>
-            Riwayat penanganan
+          <div className="t-meta-row__k" style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
+            <span>Riwayat penanganan</span>
+            <span style={{ 
+              fontSize: 11, 
+              background: "hsl(var(--surface-sunken))", 
+              border: "1px solid hsl(var(--border-subtle))",
+              color: "hsl(var(--content-secondary))",
+              padding: "1px 6px",
+              borderRadius: "9999px",
+              fontWeight: 600,
+            }}>
+              {ticket.events.length} aktivitas
+            </span>
           </div>
           <div className="t-timeline">
-            {ticket.events.map((r) => (
-              <div className="t-tl" key={r.id}>
-                <span
-                  className="t-tl__dot"
-                  style={
-                    r.tipe === "TUTUP"
-                      ? {
-                          borderColor: "hsl(var(--feedback-success))",
-                          color: "hsl(var(--feedback-success))",
-                        }
-                      : undefined
-                  }
-                >
-                  <Icon name={tlIcon(r.tipe)} size={13} />
-                </span>
-                <div className="t-tl__head">
-                  <span className="t-tl__who">{r.user?.nama ?? "Sistem"}</span>{" "}
-                  {r.tipe === "KOMENTAR" ? "menulis" : ""}
-                </div>
-                <div className="t-tl__time">{formatDate(r.createdAt, true)}</div>
-                {r.tipe === "KOMENTAR" ? (
-                  <div className="t-tl__body">{r.teks}</div>
-                ) : (
-                  <div
+            {ticket.events.map((r) => {
+              const isPelapor = r.user?.nama === ticket.pelapor.nama;
+              const isAdmin = r.user?.role === "ADMIN" || r.user?.role === "SUPERADMIN";
+              const isPimpinan = r.user?.role === "PIMPINAN";
+
+              // Define custom dot colors/icons for better visual hierarchy
+              let dotBg = "hsl(var(--surface-sunken))";
+              let dotBorder = "hsl(var(--border-strong))";
+              let dotColor = "hsl(var(--content-secondary))";
+              
+              if (r.tipe === "BUAT") {
+                dotBg = "hsl(var(--brand-primary) / .08)";
+                dotBorder = "hsl(var(--brand-primary) / .3)";
+                dotColor = "hsl(var(--brand-primary))";
+              } else if (r.tipe === "TUTUP") {
+                dotBg = "hsl(var(--feedback-success) / .08)";
+                dotBorder = "hsl(var(--feedback-success) / .3)";
+                dotColor = "hsl(var(--feedback-success))";
+              } else if (r.tipe === "STATUS") {
+                dotBg = "hsl(var(--brand-accent) / .08)";
+                dotBorder = "hsl(var(--brand-accent) / .3)";
+                dotColor = "hsl(var(--brand-accent))";
+              } else if (r.tipe === "KOMENTAR") {
+                dotBg = "hsl(262 80% 50% / .08)";
+                dotBorder = "hsl(262 80% 50% / .25)";
+                dotColor = "hsl(262 80% 50%)";
+              }
+
+              return (
+                <div className={r.tipe === "KOMENTAR" ? "t-tl t-tl--comment" : "t-tl"} key={r.id}>
+                  <span
+                    className="t-tl__dot"
                     style={{
-                      fontSize: 13,
-                      color: "hsl(var(--content-secondary))",
-                      marginTop: 3,
+                      background: `linear-gradient(${dotBg}, ${dotBg}), hsl(var(--surface-canvas))`,
+                      borderColor: dotBorder,
+                      color: dotColor,
                     }}
                   >
-                    {r.teks}
-                  </div>
-                )}
-              </div>
-            ))}
+                    <Icon name={getTlIcon(r.tipe, r.teks)} size={12} strokeWidth={2.5} />
+                  </span>
+
+                  {r.tipe === "KOMENTAR" ? (
+                    <div 
+                      className="t-tl__body"
+                      style={{
+                        background: isAdmin ? "hsl(var(--brand-primary) / .02)" : "hsl(var(--surface-raised))",
+                        borderColor: isAdmin ? "hsl(var(--brand-primary) / .14)" : "hsl(var(--border-subtle))",
+                        borderWidth: "1.5px",
+                        borderStyle: "solid",
+                        borderRadius: "12px",
+                        padding: "16px",
+                        boxShadow: "var(--shadow-xs)",
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                        <Avatar inisial={r.user?.inisial} nama={r.user?.nama} color={r.user?.bidangColor} size={28} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                            <span style={{ fontWeight: 700, fontSize: 13.5, color: "hsl(var(--content-primary))" }}>
+                              {r.user?.nama ?? "Sistem"}
+                            </span>
+                            {isAdmin && (
+                              <span style={{ 
+                                fontSize: 10, 
+                                fontWeight: 700, 
+                                background: "hsl(var(--brand-primary) / .08)", 
+                                color: "hsl(var(--brand-primary))", 
+                                padding: "2px 6px", 
+                                borderRadius: "4px" 
+                              }}>
+                                Petugas
+                              </span>
+                            )}
+                            {isPelapor && (
+                              <span style={{ 
+                                fontSize: 10, 
+                                fontWeight: 700, 
+                                background: "hsl(var(--navy-500) / .08)", 
+                                color: "hsl(var(--navy-600))", 
+                                padding: "2px 6px", 
+                                borderRadius: "4px" 
+                              }}>
+                                Pelapor
+                              </span>
+                            )}
+                            {isPimpinan && (
+                              <span style={{ 
+                                fontSize: 10, 
+                                fontWeight: 700, 
+                                background: "hsl(var(--amber-500) / .08)", 
+                                color: "hsl(var(--amber-600))", 
+                                padding: "2px 6px", 
+                                borderRadius: "4px" 
+                              }}>
+                                Pimpinan
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))", marginTop: 1 }}>
+                            {formatRelative(r.createdAt)} · {formatDate(r.createdAt, true)}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ fontSize: 14, color: "hsl(var(--content-primary))", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
+                        {r.teks}
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ paddingLeft: 4, paddingTop: 1 }}>
+                      <div style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", lineHeight: 1.5 }}>
+                        {r.user && (
+                          <span style={{ fontWeight: 600, color: "hsl(var(--content-primary))", marginRight: 4 }}>
+                            {r.user.nama}
+                          </span>
+                        )}
+                        <span>{r.teks}</span>
+                      </div>
+                      <div style={{ fontSize: 11, color: "hsl(var(--content-tertiary))", marginTop: 3 }}>
+                        {formatRelative(r.createdAt)} · {formatDate(r.createdAt, true)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {/* owner: rate & close when admin marked resolved */}

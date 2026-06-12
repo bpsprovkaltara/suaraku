@@ -48,7 +48,7 @@ export function TCat({
   withIcon = true,
 }: {
   label: string;
-  icon?: IconName | null;
+  icon?: string | null;
   bidangColor?: string;
   withIcon?: boolean;
 }) {
@@ -56,7 +56,7 @@ export function TCat({
     <span className="t-cat">
       {withIcon && icon && (
         <span style={{ color: `hsl(${bidangColor ?? DEFAULT_AVATAR_COLOR})`, display: "flex" }}>
-          <Icon name={icon} size={13} />
+          <Icon name={icon as IconName} size={13} />
         </span>
       )}
       {label}
