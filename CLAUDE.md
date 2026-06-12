@@ -21,7 +21,7 @@ pnpm db:studio      # Prisma Studio
 ```
 
 - **Package manager is pnpm.** `pnpm install` needs `GITHUB_TOKEN` in env — `@bpsprovkaltara/design-system` is a private package on GitHub Packages (see `.npmrc`).
-- No test runner is configured. "Verify" = `pnpm type-check` + `pnpm lint` + manual via `pnpm dev`.
+- Tests: vitest (`pnpm test`, files in `tests/**/*.test.ts`). "Verify" = `pnpm type-check` + `pnpm lint` + `pnpm test`.
 - Env: copy `.env.example` → `.env` (`DATABASE_URL`, `AUTH_SECRET`, `NEXTAUTH_URL`).
 
 ## Architecture — Clean Architecture, dependencies point inward
