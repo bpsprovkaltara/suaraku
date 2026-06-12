@@ -50,3 +50,7 @@ next-env.d.ts
 # local uploads
 /var/uploads
 /public/uploads
+
+# debug artifacts
+/.playwright-mcp
+/ticket-detail-*.png

@@ -15,7 +15,7 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
-    "@bpsprovkaltara/design-system": "^4.1.0",
+    "@bpsprovkaltara/design-system": "^4.2.0",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "7.8.0",

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@bpsprovkaltara/design-system':
-        specifier: ^4.1.0
-        version: 4.1.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.0)
+        specifier: ^4.2.0
+        version: 4.2.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.0)
       '@hookform/resolvers':
         specifier: ^5.2.2
         version: 5.4.0(react-hook-form@7.78.0(react@19.2.4))
@@ -187,8 +187,8 @@ packages:
     resolution: {integrity: sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==}
     engines: {node: '>=6.9.0'}
 
-  '@bpsprovkaltara/design-system@4.1.0':
-    resolution: {integrity: sha512-m2NidxVEnCeD9O6IzhvunXHgHbfBQljsr7ruXGOGhbUVViT/AnXVMq4SBJaPM+GhXVPn3MrULyUZnDfjyOj/eA==, tarball: https://npm.pkg.github.com/download/@bpsprovkaltara/design-system/4.1.0/1072a720b551303a1f5c955bf85aa672dc1ce403}
+  '@bpsprovkaltara/design-system@4.2.0':
+    resolution: {integrity: sha512-ph8SeeTOtfN/F01x8WDIPkMNEznS5ToyEMDD7fLijDsOge9ZLdLvQ4uGnktfayBLeqNELV+hCb6kLJQuatKmug==, tarball: https://npm.pkg.github.com/download/@bpsprovkaltara/design-system/4.2.0/447d28115ee0a210e21bfd4e422639c3aedc7f4f}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=19'
@@ -3680,7 +3680,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@bpsprovkaltara/design-system@4.1.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.0)':
+  '@bpsprovkaltara/design-system@4.2.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.0)':
     dependencies:
       '@hookform/resolvers': 5.4.0(react-hook-form@7.78.0(react@19.2.4))
       '@radix-ui/react-accordion': 1.2.13(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
