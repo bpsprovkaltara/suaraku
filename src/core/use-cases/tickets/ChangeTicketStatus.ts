@@ -1,0 +1,31 @@
+import type { Actor } from "@/core/auth/Actor";
+import type { TicketStatus } from "@/core/entities/enums";
+import { Ticket } from "@/core/entities/Ticket";
+import { AuthorizationError, NotFoundError, ValidationError, type DomainError } from "@/core/errors";
+import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
+import { canHandleTicket } from "@/core/use-cases/tickets/ticket-authorization";
+import { err, ok, type Result } from "@/shared-kernel/result";
+
+export class ChangeTicketStatus {
+  constructor(private readonly repo: ITicketRepository) {}
+
+  async execute(
+    actor: Actor,
+    kode: string,
+    next: TicketStatus,
+  ): Promise<Result<void, DomainError>> {
+    const ticket = await this.repo.findContextByKode(kode);
+    if (!ticket) return err(new NotFoundError("Tiket tidak ditemukan."));
+    if (!canHandleTicket(actor, ticket))
+      return err(new AuthorizationError("Anda tidak berwenang."));
+    if (!Ticket.canChangeStatus(ticket.status, next))
+      return err(new ValidationError("Transisi status tidak valid."));
+
+    await this.repo.applyStatusChange(ticket.id, next, {
+      tipe: "STATUS",
+      teks: `Status diubah menjadi ${Ticket.statusLabel(next)}.`,
+      userId: actor.id,
+    });
+    return ok(undefined);
+  }
+}

@@ -1,0 +1,72 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import type { Role } from "@/core/entities/enums";
+import { api, qs } from "@/presentation/lib/api-client";
+import type { CreateUserInput, UpdateUserInput } from "@/shared/validations/user.validation";
+
+export type UserDTO = {
+  id: string;
+  nama: string;
+  nip: string | null;
+  username: string;
+  role: Role;
+  inisial: string | null;
+  unitKerja: string | null;
+  aktif: boolean;
+  bidangId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type UserListFilter = { role?: Role; bidangId?: string; aktif?: boolean; search?: string };
+
+const KEY = ["users"] as const;
+
+export function useUserList(filter: UserListFilter = {}) {
+  return useQuery({
+    queryKey: [...KEY, filter],
+    queryFn: () =>
+      api.get<UserDTO[]>(
+        `/users${qs({
+          role: filter.role,
+          bidangId: filter.bidangId,
+          aktif: filter.aktif === undefined ? undefined : String(filter.aktif),
+          search: filter.search,
+        })}`,
+      ),
+  });
+}
+
+export function useUser(id: string | undefined) {
+  return useQuery({
+    queryKey: [...KEY, id],
+    queryFn: () => api.get<UserDTO>(`/users/${id}`),
+    enabled: !!id,
+  });
+}
+
+export function useCreateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateUserInput) => api.post<UserDTO>("/users", input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+export function useUpdateUser(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateUserInput) => api.patch<UserDTO>(`/users/${id}`, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+export function useDeactivateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/users/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}

@@ -1,0 +1,92 @@
+import type { Role } from "@/core/entities/enums";
+import { User } from "@/core/entities/User";
+import type {
+  CreateUserDTO,
+  IUserRepository,
+  UpdateUserDTO,
+  UserFilter,
+} from "@/core/repositories/IUserRepository";
+import type { User as PrismaUser } from "@/generated/prisma/client";
+import { prisma } from "@/infrastructure/database/prisma/client";
+
+export class PrismaUserRepository implements IUserRepository {
+  private toDomain(row: PrismaUser): User {
+    return User.create({
+      id: row.id,
+      nama: row.nama,
+      nip: row.nip,
+      username: row.username,
+      passwordHash: row.passwordHash,
+      role: row.role as Role,
+      inisial: row.inisial,
+      unitKerja: row.unitKerja,
+      aktif: row.aktif,
+      bidangId: row.bidangId,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    });
+  }
+
+  async create(data: CreateUserDTO): Promise<User> {
+    return this.toDomain(
+      await prisma.user.create({
+        data: {
+          nama: data.nama,
+          nip: data.nip ?? null,
+          username: data.username,
+          passwordHash: data.passwordHash,
+          role: data.role,
+          inisial: data.inisial ?? null,
+          unitKerja: data.unitKerja ?? null,
+          bidangId: data.bidangId ?? null,
+        },
+      }),
+    );
+  }
+
+  async findById(id: string): Promise<User | null> {
+    const row = await prisma.user.findUnique({ where: { id } });
+    return row ? this.toDomain(row) : null;
+  }
+
+  async findByUsername(username: string): Promise<User | null> {
+    const row = await prisma.user.findUnique({ where: { username } });
+    return row ? this.toDomain(row) : null;
+  }
+
+  async list(filter?: UserFilter): Promise<User[]> {
+    const rows = await prisma.user.findMany({
+      where: {
+        role: filter?.role,
+        bidangId: filter?.bidangId,
+        aktif: filter?.aktif,
+        OR: filter?.search
+          ? [
+              { nama: { contains: filter.search, mode: "insensitive" } },
+              { username: { contains: filter.search, mode: "insensitive" } },
+            ]
+          : undefined,
+      },
+      orderBy: { nama: "asc" },
+    });
+    return rows.map((r) => this.toDomain(r));
+  }
+
+  async update(id: string, data: UpdateUserDTO): Promise<User> {
+    return this.toDomain(
+      await prisma.user.update({
+        where: { id },
+        data: {
+          nama: data.nama,
+          nip: data.nip ?? undefined,
+          passwordHash: data.passwordHash,
+          role: data.role,
+          inisial: data.inisial ?? undefined,
+          unitKerja: data.unitKerja ?? undefined,
+          bidangId: data.bidangId ?? undefined,
+          aktif: data.aktif,
+        },
+      }),
+    );
+  }
+}

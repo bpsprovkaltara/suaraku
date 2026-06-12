@@ -1,0 +1,533 @@
+import type { Priority, Role, TicketStatus } from "@/core/entities/enums";
+import { Ticket } from "@/core/entities/Ticket";
+import type {
+  AnalyticsOverview,
+  CreateTicketDTO,
+  InboxStats,
+  ITicketRepository,
+  TicketContext,
+  TicketDetailDTO,
+  TicketEventInput,
+  TicketInboxFilter,
+  TicketRowDTO,
+} from "@/core/repositories/ITicketRepository";
+import { prisma } from "@/infrastructure/database/prisma/client";
+
+const KATEGORI_SELECT = {
+  select: { slug: true, label: true, icon: true, bidang: { select: { color: true } } },
+} as const;
+
+const ASSIGNEE_SELECT = {
+  select: { nama: true, inisial: true, bidang: { select: { color: true } } },
+} as const;
+
+const ROW_SELECT = {
+  id: true,
+  kode: true,
+  judul: true,
+  status: true,
+  prioritas: true,
+  updatedAt: true,
+  rating: true,
+  kategori: KATEGORI_SELECT,
+  assignee: ASSIGNEE_SELECT,
+} as const;
+
+type RawKategori = { slug: string; label: string; icon: string | null; bidang: { color: string } };
+type RawAssignee = { nama: string; inisial: string | null; bidang: { color: string } | null } | null;
+
+function mapKategori(k: RawKategori): TicketRowDTO["kategori"] {
+  return { slug: k.slug, label: k.label, icon: k.icon, bidangColor: k.bidang.color };
+}
+
+function mapAssignee(a: RawAssignee): TicketRowDTO["assignee"] {
+  if (!a) return null;
+  return { inisial: a.inisial, nama: a.nama, bidangColor: a.bidang?.color ?? null };
+}
+
+type RawRow = {
+  id: string;
+  kode: string;
+  judul: string;
+  status: string;
+  prioritas: string;
+  updatedAt: Date;
+  rating: number | null;
+  kategori: RawKategori;
+  assignee: RawAssignee;
+};
+
+function mapRow(t: RawRow): TicketRowDTO {
+  return {
+    id: t.id,
+    kode: t.kode,
+    judul: t.judul,
+    status: t.status as TicketStatus,
+    prioritas: t.prioritas as Priority,
+    updatedAt: t.updatedAt.toISOString(),
+    rating: t.rating,
+    kategori: mapKategori(t.kategori),
+    assignee: mapAssignee(t.assignee),
+  };
+}
+
+/** ADMIN scope → only their bidang; null → all bidang (super/pimpinan). */
+function bidangScope(bidangId: string | null) {
+  return bidangId ? { kategori: { bidangId } } : {};
+}
+
+export class PrismaTicketRepository implements ITicketRepository {
+  // ── writes ─────────────────────────────────────────────────────────────────
+  private async nextKode(year: number): Promise<string> {
+    const prefix = `TKT-${year}-`;
+    const last = await prisma.ticket.findFirst({
+      where: { kode: { startsWith: prefix } },
+      orderBy: { kode: "desc" },
+      select: { kode: true },
+    });
+    const n = last ? parseInt(last.kode.slice(prefix.length), 10) + 1 : 1;
+    return prefix + String(n).padStart(4, "0");
+  }
+
+  async create(data: CreateTicketDTO): Promise<Ticket> {
+    const kode = await this.nextKode(new Date().getFullYear());
+    const row = await prisma.ticket.create({
+      data: {
+        kode,
+        judul: data.judul,
+        deskripsi: data.deskripsi,
+        prioritas: data.prioritas,
+        lokasi: data.lokasi,
+        kategoriId: data.kategoriId,
+        pelaporId: data.pelaporId,
+        events: { create: { tipe: "BUAT", teks: "Tiket dibuat.", userId: data.pelaporId } },
+      },
+    });
+    return Ticket.create({
+      id: row.id,
+      kode: row.kode,
+      judul: row.judul,
+      deskripsi: row.deskripsi,
+      prioritas: row.prioritas as Priority,
+      status: row.status as TicketStatus,
+      lokasi: row.lokasi,
+      rating: row.rating,
+      ulasan: row.ulasan,
+      views: row.views,
+      kategoriId: row.kategoriId,
+      pelaporId: row.pelaporId,
+      assigneeId: row.assigneeId,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    });
+  }
+
+  private readonly CONTEXT_SELECT = {
+    id: true,
+    kode: true,
+    status: true,
+    pelaporId: true,
+    assigneeId: true,
+    kategori: { select: { bidangId: true } },
+  } as const;
+
+  private toContext(t: {
+    id: string;
+    kode: string;
+    status: string;
+    pelaporId: string;
+    assigneeId: string | null;
+    kategori: { bidangId: string };
+  }): TicketContext {
+    return {
+      id: t.id,
+      kode: t.kode,
+      status: t.status as TicketStatus,
+      pelaporId: t.pelaporId,
+      assigneeId: t.assigneeId,
+      bidangId: t.kategori.bidangId,
+    };
+  }
+
+  async findContextByKode(kode: string): Promise<TicketContext | null> {
+    const t = await prisma.ticket.findUnique({ where: { kode }, select: this.CONTEXT_SELECT });
+    return t ? this.toContext(t) : null;
+  }
+
+  async findContextById(id: string): Promise<TicketContext | null> {
+    const t = await prisma.ticket.findUnique({ where: { id }, select: this.CONTEXT_SELECT });
+    return t ? this.toContext(t) : null;
+  }
+
+  async applyStatusChange(id: string, next: TicketStatus, event: TicketEventInput): Promise<void> {
+    await prisma.$transaction([
+      prisma.ticket.update({ where: { id }, data: { status: next } }),
+      prisma.ticketEvent.create({ data: { ticketId: id, ...event } }),
+    ]);
+  }
+
+  async assign(id: string, assigneeId: string, event: TicketEventInput): Promise<void> {
+    await prisma.$transaction([
+      prisma.ticket.update({ where: { id }, data: { assigneeId } }),
+      prisma.ticketEvent.create({ data: { ticketId: id, ...event } }),
+    ]);
+  }
+
+  async addEvent(id: string, event: TicketEventInput): Promise<void> {
+    await prisma.ticketEvent.create({ data: { ticketId: id, ...event } });
+  }
+
+  async close(
+    id: string,
+    data: { rating: number; ulasan: string | null },
+    event: TicketEventInput,
+  ): Promise<void> {
+    await prisma.$transaction([
+      prisma.ticket.update({
+        where: { id },
+        data: { status: "DITUTUP", rating: data.rating, ulasan: data.ulasan },
+      }),
+      prisma.ticketEvent.create({ data: { ticketId: id, ...event } }),
+    ]);
+  }
+
+  // ── reads ────────────────────────────────────────────────────────────────
+  async getDetailByKode(kode: string): Promise<TicketDetailDTO | null> {
+    const t = await prisma.ticket.findUnique({
+      where: { kode },
+      select: {
+        id: true,
+        kode: true,
+        judul: true,
+        status: true,
+        prioritas: true,
+        updatedAt: true,
+        createdAt: true,
+        rating: true,
+        ulasan: true,
+        deskripsi: true,
+        lokasi: true,
+        pelaporId: true,
+        kategori: {
+          select: {
+            slug: true,
+            label: true,
+            icon: true,
+            bidangId: true,
+            bidang: { select: { label: true, color: true } },
+          },
+        },
+        pelapor: { select: { nama: true, inisial: true } },
+        assignee: ASSIGNEE_SELECT,
+        events: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            tipe: true,
+            teks: true,
+            createdAt: true,
+            user: {
+              select: {
+                nama: true,
+                inisial: true,
+                role: true,
+                bidang: { select: { color: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!t) return null;
+    return {
+      id: t.id,
+      kode: t.kode,
+      judul: t.judul,
+      status: t.status as TicketStatus,
+      prioritas: t.prioritas as Priority,
+      updatedAt: t.updatedAt.toISOString(),
+      createdAt: t.createdAt.toISOString(),
+      rating: t.rating,
+      ulasan: t.ulasan,
+      deskripsi: t.deskripsi,
+      lokasi: t.lokasi,
+      pelaporId: t.pelaporId,
+      bidangId: t.kategori.bidangId,
+      bidangLabel: t.kategori.bidang.label,
+      kategori: {
+        slug: t.kategori.slug,
+        label: t.kategori.label,
+        icon: t.kategori.icon,
+        bidangColor: t.kategori.bidang.color,
+      },
+      assignee: mapAssignee(t.assignee),
+      pelapor: { nama: t.pelapor.nama, inisial: t.pelapor.inisial },
+      events: t.events.map((e) => ({
+        id: e.id,
+        tipe: e.tipe,
+        teks: e.teks,
+        createdAt: e.createdAt.toISOString(),
+        user: e.user
+          ? {
+              nama: e.user.nama,
+              inisial: e.user.inisial,
+              role: e.user.role as Role,
+              bidangColor: e.user.bidang?.color ?? null,
+            }
+          : null,
+      })),
+    };
+  }
+
+  async listMine(userId: string): Promise<TicketRowDTO[]> {
+    const rows = await prisma.ticket.findMany({
+      where: { pelaporId: userId },
+      orderBy: { updatedAt: "desc" },
+      select: ROW_SELECT,
+    });
+    return rows.map(mapRow);
+  }
+
+  async listInbox(bidangId: string | null, filter?: TicketInboxFilter): Promise<TicketRowDTO[]> {
+    const kategori = {
+      ...(bidangId ? { bidangId } : {}),
+      ...(filter?.kategoriSlug ? { slug: filter.kategoriSlug } : {}),
+    };
+    const rows = await prisma.ticket.findMany({
+      where: {
+        status: filter?.status,
+        ...(Object.keys(kategori).length ? { kategori } : {}),
+      },
+      orderBy: { updatedAt: "desc" },
+      select: ROW_SELECT,
+    });
+    return rows.map(mapRow);
+  }
+
+  async countMyActive(userId: string): Promise<number> {
+    return prisma.ticket.count({ where: { pelaporId: userId, status: { not: "DITUTUP" } } });
+  }
+
+  async countInboxOpen(bidangId: string | null): Promise<number> {
+    return prisma.ticket.count({ where: { ...bidangScope(bidangId), status: { not: "DITUTUP" } } });
+  }
+
+  async inboxStats(bidangId: string | null): Promise<InboxStats> {
+    const scope = bidangScope(bidangId);
+    const [baru, diproses, belumDitugaskan, selesai] = await Promise.all([
+      prisma.ticket.count({ where: { ...scope, status: "BARU" } }),
+      prisma.ticket.count({ where: { ...scope, status: "DIPROSES" } }),
+      prisma.ticket.count({ where: { ...scope, assigneeId: null, status: { not: "DITUTUP" } } }),
+      prisma.ticket.count({ where: { ...scope, status: { in: ["SELESAI", "DITUTUP"] } } }),
+    ]);
+    return { baru, diproses, belumDitugaskan, selesai };
+  }
+
+  async analyticsOverview(bidangId: string | null): Promise<AnalyticsOverview> {
+    const scope = bidangScope(bidangId);
+
+    // ── 1. Total & selesai % ────────────────────────────────────────────────
+    const [total, totalSelesai] = await Promise.all([
+      prisma.ticket.count({ where: { ...scope } }),
+      prisma.ticket.count({ where: { ...scope, status: { in: ["SELESAI", "DITUTUP"] } } }),
+    ]);
+    const selesaiPct = total > 0 ? Math.round((totalSelesai / total) * 100) : 0;
+
+    // ── 2. Status distribution ──────────────────────────────────────────────
+    const statusGroups = await prisma.ticket.groupBy({
+      by: ["status"],
+      where: { ...scope },
+      _count: { _all: true },
+    });
+    const STATUS_KEYS: TicketStatus[] = ["BARU", "DIPROSES", "TERTUNDA", "SELESAI", "DITUTUP"];
+    const statusMap = new Map(statusGroups.map((g) => [g.status, g._count._all]));
+    const status: AnalyticsOverview["status"] = STATUS_KEYS.map((s) => ({
+      status: s,
+      n: statusMap.get(s) ?? 0,
+    }));
+
+    // ── 3. Kepuasan (rating distribution) ──────────────────────────────────
+    const [ratingAgg, ratingGroups] = await Promise.all([
+      prisma.ticket.aggregate({
+        where: { ...scope, rating: { not: null } },
+        _avg: { rating: true },
+        _count: { rating: true },
+      }),
+      prisma.ticket.groupBy({
+        by: ["rating"],
+        where: { ...scope, rating: { not: null } },
+        _count: { _all: true },
+      }),
+    ]);
+    const kepuasanAvg =
+      ratingAgg._avg.rating != null
+        ? Math.round(ratingAgg._avg.rating * 10) / 10
+        : 0;
+    const jumlahPenilaian = ratingAgg._count.rating;
+    const ratingMap = new Map(ratingGroups.map((g) => [g.rating as number, g._count._all]));
+    const kepuasan: AnalyticsOverview["kepuasan"] = [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      n: ratingMap.get(star) ?? 0,
+    }));
+
+    // ── 4. Kategori distribution ────────────────────────────────────────────
+    const kategoriGroups = await prisma.ticket.groupBy({
+      by: ["kategoriId"],
+      where: { ...scope },
+      _count: { _all: true },
+      orderBy: { _count: { kategoriId: "desc" } },
+    });
+    const kategoriIds = kategoriGroups.map((g) => g.kategoriId);
+    const kategoriRows = await prisma.kategori.findMany({
+      where: { id: { in: kategoriIds } },
+      select: {
+        id: true,
+        slug: true,
+        label: true,
+        icon: true,
+        bidang: { select: { color: true } },
+      },
+    });
+    const kategoriById = new Map(kategoriRows.map((k) => [k.id, k]));
+    const kategori: AnalyticsOverview["kategori"] = kategoriGroups
+      .map((g) => {
+        const k = kategoriById.get(g.kategoriId);
+        if (!k) return null;
+        return {
+          slug: k.slug,
+          label: k.label,
+          icon: k.icon,
+          bidangColor: k.bidang.color,
+          count: g._count._all,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    // ── 5. TUTUP events → avgHari, bulanan.selesai, per-assignee resolution ─
+    // Build a Prisma-compatible where for scoping TUTUP events through category
+    const eventTicketWhere = bidangId ? { ticket: { kategori: { bidangId } } } : {};
+    const tutupEvents = await prisma.ticketEvent.findMany({
+      where: { tipe: "TUTUP", ...eventTicketWhere },
+      select: {
+        createdAt: true,
+        ticket: {
+          select: { createdAt: true, assigneeId: true, rating: true },
+        },
+      },
+    });
+
+    // avgHari overall (from ticket creation to TUTUP event)
+    let totalMs = 0;
+    for (const ev of tutupEvents) {
+      totalMs += ev.createdAt.getTime() - ev.ticket.createdAt.getTime();
+    }
+    const avgHari =
+      tutupEvents.length > 0
+        ? Math.round((totalMs / tutupEvents.length / (1000 * 60 * 60 * 24)) * 10) / 10
+        : 0;
+
+    // ── 6. Bulanan: masuk + selesai (last 6 calendar months) ───────────────
+    const BULAN_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const now = new Date();
+    // Build array of 6 months ending this month
+    const months: { year: number; month: number; bln: string }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push({ year: d.getFullYear(), month: d.getMonth(), bln: BULAN_ID[d.getMonth()] });
+    }
+    const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+
+    // Masuk: tickets created in last 6 months
+    const masukTickets = await prisma.ticket.findMany({
+      where: { ...scope, createdAt: { gte: sixMonthsAgo } },
+      select: { createdAt: true },
+    });
+    const masukByMonth = new Map<string, number>();
+    for (const t of masukTickets) {
+      const key = `${t.createdAt.getFullYear()}-${t.createdAt.getMonth()}`;
+      masukByMonth.set(key, (masukByMonth.get(key) ?? 0) + 1);
+    }
+
+    // Selesai (TUTUP events): bucket by event createdAt month
+    const selesaiByMonth = new Map<string, number>();
+    for (const ev of tutupEvents) {
+      if (ev.createdAt >= sixMonthsAgo) {
+        const key = `${ev.createdAt.getFullYear()}-${ev.createdAt.getMonth()}`;
+        selesaiByMonth.set(key, (selesaiByMonth.get(key) ?? 0) + 1);
+      }
+    }
+
+    const bulanan: AnalyticsOverview["bulanan"] = months.map((m) => {
+      const key = `${m.year}-${m.month}`;
+      return { bln: m.bln, masuk: masukByMonth.get(key) ?? 0, selesai: selesaiByMonth.get(key) ?? 0 };
+    });
+
+    // ── 7. Admin performance ────────────────────────────────────────────────
+    const assigneeGroups = await prisma.ticket.groupBy({
+      by: ["assigneeId"],
+      where: { ...scope, assigneeId: { not: null } },
+      _count: { _all: true },
+      _avg: { rating: true },
+    });
+
+    // Per-assignee resolution time from TUTUP events
+    const assigneeResolution = new Map<string, { totalMs: number; count: number }>();
+    for (const ev of tutupEvents) {
+      const aid = ev.ticket.assigneeId;
+      if (!aid) continue;
+      const prev = assigneeResolution.get(aid) ?? { totalMs: 0, count: 0 };
+      assigneeResolution.set(aid, {
+        totalMs: prev.totalMs + (ev.createdAt.getTime() - ev.ticket.createdAt.getTime()),
+        count: prev.count + 1,
+      });
+    }
+
+    const assigneeIds = assigneeGroups
+      .map((g) => g.assigneeId)
+      .filter((id): id is string => id !== null);
+
+    const adminUsers = await prisma.user.findMany({
+      where: { id: { in: assigneeIds }, role: "ADMIN" },
+      select: {
+        id: true,
+        nama: true,
+        inisial: true,
+        bidang: { select: { label: true, color: true } },
+      },
+    });
+    const adminGroupMap = new Map(assigneeGroups.map((g) => [g.assigneeId!, g]));
+
+    const admin: AnalyticsOverview["admin"] = adminUsers
+      .map((u) => {
+        const g = adminGroupMap.get(u.id);
+        if (!g) return null;
+        const res = assigneeResolution.get(u.id);
+        const adminAvgHari =
+          res && res.count > 0
+            ? Math.round((res.totalMs / res.count / (1000 * 60 * 60 * 24)) * 10) / 10
+            : 0;
+        const adminRating =
+          g._avg.rating != null ? Math.round(g._avg.rating * 10) / 10 : 0;
+        return {
+          nama: u.nama,
+          inisial: u.inisial,
+          bidangLabel: u.bidang?.label ?? "—",
+          bidangColor: u.bidang?.color ?? "215 16% 47%",
+          tiket: g._count._all,
+          avgHari: adminAvgHari,
+          rating: adminRating,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+      .sort((a, b) => b.tiket - a.tiket);
+
+    return {
+      ringkasan: { total, selesaiPct, avgHari, kepuasan: kepuasanAvg, jumlahPenilaian },
+      bulanan,
+      kategori,
+      admin,
+      status,
+      kepuasan,
+    };
+  }
+}

@@ -1,0 +1,32 @@
+import type { Role } from "@/core/entities/enums";
+import type { User } from "@/core/entities/User";
+
+export type CreateUserDTO = {
+  nama: string;
+  nip?: string | null;
+  username: string;
+  passwordHash: string;
+  role: Role;
+  inisial?: string | null;
+  unitKerja?: string | null;
+  bidangId?: string | null;
+};
+
+export type UpdateUserDTO = Partial<Omit<CreateUserDTO, "username">> & {
+  aktif?: boolean;
+};
+
+export type UserFilter = {
+  role?: Role;
+  bidangId?: string;
+  aktif?: boolean;
+  search?: string;
+};
+
+export interface IUserRepository {
+  create(data: CreateUserDTO): Promise<User>;
+  findById(id: string): Promise<User | null>;
+  findByUsername(username: string): Promise<User | null>;
+  list(filter?: UserFilter): Promise<User[]>;
+  update(id: string, data: UpdateUserDTO): Promise<User>;
+}
