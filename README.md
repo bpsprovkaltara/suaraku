@@ -79,7 +79,7 @@ pnpm dev                           # http://localhost:3003
 | `pnpm db:seed` | Seed data (`tsx prisma/seed.ts`; localhost non-prod only) |
 | `pnpm db:studio` | Open Prisma Studio |
 
-> No test runner is configured. Verification = `pnpm type-check` + `pnpm lint` + manual run.
+Verification = `pnpm type-check` + `pnpm lint` + `pnpm test`.
 
 ## Folder structure
 
@@ -87,7 +87,7 @@ pnpm dev                           # http://localhost:3003
 src/
 ├── app/                 # Next.js App Router — pages, layouts, /api/v1 routes
 ├── core/                # Domain layer: entities, use-cases, repository interfaces, errors
-├── application/         # Composition root (DI), server actions, auth/RBAC, policies
+├── application/         # Composition root (DI), auth/RBAC, policies
 ├── infrastructure/      # Prisma repository implementations, NextAuth + password hashing
 ├── interface-adapters/  # HTTP plumbing: guards, error mapping, response envelopes
 ├── presentation/        # Client hooks (react-query), api-client, components, styles

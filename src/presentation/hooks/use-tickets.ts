@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
+  AnalyticsOverview,
   InboxStats,
   TicketDetailDTO,
   TicketRowDTO,
@@ -12,6 +13,19 @@ import { api, qs } from "@/presentation/lib/api-client";
 import type { CreateTicketInput } from "@/shared/validations/ticket.validation";
 
 const KEY = ["tickets"] as const;
+
+export type TicketBadges = {
+  myActive: number | null;
+  inboxOpen: number | null;
+};
+
+export type TicketStats = InboxStats & {
+  badges: TicketBadges;
+};
+
+function fetchTicketStats() {
+  return api.get<TicketStats>("/tickets/stats");
+}
 
 export function useMyTickets() {
   return useQuery({
@@ -33,7 +47,22 @@ export function useInbox(filter: { status?: TicketStatus; kategori?: string } = 
 export function useInboxStats() {
   return useQuery({
     queryKey: [...KEY, "stats"],
-    queryFn: () => api.get<InboxStats>("/tickets/stats"),
+    queryFn: fetchTicketStats,
+  });
+}
+
+export function useTicketBadges() {
+  return useQuery({
+    queryKey: [...KEY, "stats"],
+    queryFn: fetchTicketStats,
+    select: (stats) => stats.badges,
+  });
+}
+
+export function useServiceAnalytics() {
+  return useQuery({
+    queryKey: [...KEY, "analytics"],
+    queryFn: () => api.get<AnalyticsOverview>("/tickets/analytics"),
   });
 }
 

@@ -6,18 +6,20 @@ import { useMemo, useState } from "react";
 import { Badge, Button } from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
-import type { TicketRow } from "@/application/tickets/queries";
+import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { Stars, TCat, TStatus } from "@/presentation/components/ticket-atoms";
+import { useMyTickets } from "@/presentation/hooks/use-tickets";
 
 type FilterId = "semua" | "aktif" | "selesai";
 
-const isActive = (s: TicketRow["status"]) => s !== "DITUTUP";
-const isDone = (s: TicketRow["status"]) => s === "SELESAI" || s === "DITUTUP";
+const isActive = (s: TicketRowDTO["status"]) => s !== "DITUTUP";
+const isDone = (s: TicketRowDTO["status"]) => s === "SELESAI" || s === "DITUTUP";
 
-export function MyTicketsList({ tickets }: { tickets: TicketRow[] }) {
+export function MyTicketsList() {
   const router = useRouter();
   const [filter, setFilter] = useState<FilterId>("semua");
+  const { data: tickets = [], isLoading, isError } = useMyTickets();
 
   const filters = useMemo(
     () => [
@@ -59,7 +61,11 @@ export function MyTicketsList({ tickets }: { tickets: TicketRow[] }) {
         ))}
       </div>
 
-      {shown.length === 0 ? (
+      {isLoading ? (
+        <div className="t-panel" style={{ padding: 18 }}>Memuat tiket...</div>
+      ) : isError ? (
+        <div className="t-panel" style={{ padding: 18 }}>Tiket tidak dapat dimuat.</div>
+      ) : shown.length === 0 ? (
         <div className="t-empty">Tidak ada tiket pada kategori ini.</div>
       ) : (
         <div className="t-tklist">

@@ -1,20 +1,21 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@bpsprovkaltara/design-system";
 
-import {
-  addReplyAction,
-  assignToMeAction,
-  changeStatusAction,
-  closeWithRatingAction,
-  type ActionState,
-} from "@/application/tickets/actions";
 import { STATUS_CONFIG } from "@/application/tickets/status";
 import type { TicketStatus } from "@/generated/prisma/client";
 import { Icon } from "@/presentation/components/icon";
+import {
+  useAssignTicket,
+  useChangeTicketStatus,
+  useCloseTicket,
+  useReplyTicket,
+} from "@/presentation/hooks/use-tickets";
 
-const INITIAL: ActionState = { error: null };
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Terjadi kesalahan. Coba lagi.";
+}
 
 function ErrorLine({ msg }: { msg: string | null }) {
   if (!msg) return null;
@@ -31,14 +32,17 @@ export function StatusControls({
   kode: string;
   status: TicketStatus;
 }) {
-  const [pending, start] = useTransition();
+  const mutation = useChangeTicketStatus(kode);
   const [err, setErr] = useState<string | null>(null);
 
-  const run = (next: TicketStatus) =>
-    start(async () => {
-      const r = await changeStatusAction(kode, next);
-      setErr(r.error);
-    });
+  async function run(next: TicketStatus) {
+    setErr(null);
+    try {
+      await mutation.mutateAsync({ status: next });
+    } catch (error) {
+      setErr(getErrorMessage(error));
+    }
+  }
 
   const forward: TicketStatus | null =
     status === "BARU" ? "DIPROSES" : status === "DIPROSES" ? "SELESAI" : status === "TERTUNDA" ? "DIPROSES" : null;
@@ -47,16 +51,16 @@ export function StatusControls({
     <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
       {forward &&
         (forward === "SELESAI" ? (
-          <Button size="sm" variant="success" loading={pending} onClick={() => run("SELESAI")}>
+          <Button size="sm" variant="success" loading={mutation.isPending} onClick={() => run("SELESAI")}>
             <Icon name="check" size={14} /> Tandai Selesai
           </Button>
         ) : (
-          <Button size="sm" loading={pending} onClick={() => run(forward)}>
+          <Button size="sm" loading={mutation.isPending} onClick={() => run(forward)}>
             Tandai {STATUS_CONFIG[forward].label}
           </Button>
         ))}
       {status !== "TERTUNDA" && (
-        <Button size="sm" variant="outline" loading={pending} onClick={() => run("TERTUNDA")}>
+        <Button size="sm" variant="outline" loading={mutation.isPending} onClick={() => run("TERTUNDA")}>
           Tunda
         </Button>
       )}
@@ -66,21 +70,26 @@ export function StatusControls({
 }
 
 export function AssignButton({ kode }: { kode: string }) {
-  const [pending, start] = useTransition();
+  const mutation = useAssignTicket(kode);
   const [err, setErr] = useState<string | null>(null);
+
+  async function assign() {
+    setErr(null);
+    try {
+      await mutation.mutateAsync();
+    } catch (error) {
+      setErr(getErrorMessage(error));
+    }
+  }
+
   return (
     <>
       <button
         type="button"
         className="t-link"
         style={{ fontSize: 12, marginTop: 8, background: "none", border: "none", padding: 0 }}
-        disabled={pending}
-        onClick={() =>
-          start(async () => {
-            const r = await assignToMeAction(kode);
-            setErr(r.error);
-          })
-        }
+        disabled={mutation.isPending}
+        onClick={assign}
       >
         + Tugaskan ke saya
       </button>
@@ -96,28 +105,38 @@ export function ReplyBox({
   kode: string;
   isAdmin: boolean;
 }) {
-  const action = addReplyAction.bind(null, kode);
-  const [state, formAction, pending] = useActionState(action, INITIAL);
+  const mutation = useReplyTicket(kode);
+  const [teks, setTeks] = useState("");
+  const [err, setErr] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-  }, [state]);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErr(null);
+    try {
+      await mutation.mutateAsync(teks);
+      setTeks("");
+      formRef.current?.reset();
+    } catch (error) {
+      setErr(getErrorMessage(error));
+    }
+  }
 
   return (
-    <form ref={formRef} action={formAction} className="t-replybox">
+    <form ref={formRef} onSubmit={submit} className="t-replybox">
       <textarea
         className="t-textarea"
-        name="teks"
         style={{ minHeight: 80 }}
         placeholder={
           isAdmin ? "Tulis balasan untuk pelapor…" : "Tambahkan komentar atau informasi…"
         }
+        value={teks}
+        onChange={(event) => setTeks(event.target.value)}
         required
       />
-      <ErrorLine msg={state.error} />
+      <ErrorLine msg={err} />
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <Button type="submit" loading={pending}>
+        <Button type="submit" loading={mutation.isPending}>
           <Icon name="send" size={15} /> Kirim Balasan
         </Button>
       </div>
@@ -148,13 +167,27 @@ function StarInput({ value, onChange }: { value: number; onChange: (n: number) =
 }
 
 export function RatingClose({ kode }: { kode: string }) {
-  const action = closeWithRatingAction.bind(null, kode);
-  const [state, formAction, pending] = useActionState(action, INITIAL);
+  const mutation = useCloseTicket(kode);
   const [rating, setRating] = useState(0);
+  const [ulasan, setUlasan] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErr(null);
+    try {
+      await mutation.mutateAsync({
+        rating,
+        ulasan: ulasan.trim() || null,
+      });
+    } catch (error) {
+      setErr(getErrorMessage(error));
+    }
+  }
 
   return (
     <form
-      action={formAction}
+      onSubmit={submit}
       className="t-replybox"
       style={{ borderColor: "hsl(var(--feedback-success))" }}
     >
@@ -168,15 +201,15 @@ export function RatingClose({ kode }: { kode: string }) {
         <span style={{ fontSize: 13, fontWeight: 600 }}>Penilaian:</span>
         <StarInput value={rating} onChange={setRating} />
       </div>
-      <input type="hidden" name="rating" value={rating} />
       <textarea
         className="t-textarea"
-        name="ulasan"
         style={{ minHeight: 70 }}
         placeholder="Ulasan singkat (opsional)…"
+        value={ulasan}
+        onChange={(event) => setUlasan(event.target.value)}
       />
-      <ErrorLine msg={state.error} />
-      <Button type="submit" variant="success" loading={pending} disabled={!rating}>
+      <ErrorLine msg={err} />
+      <Button type="submit" variant="success" loading={mutation.isPending} disabled={!rating}>
         <Icon name="check" size={15} /> Konfirmasi &amp; Tutup Tiket
       </Button>
     </form>

@@ -1,31 +1,74 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Button, Label } from "@bpsprovkaltara/design-system";
 
-import { createTicketAction, type ActionState } from "@/application/tickets/actions";
 import { PRIORITY_CONFIG } from "@/application/tickets/status";
-import type { KategoriOption } from "@/application/tickets/queries";
 import type { Priority } from "@/generated/prisma/client";
 import { Icon, type IconName } from "@/presentation/components/icon";
+import { useBidangList } from "@/presentation/hooks/use-bidang";
+import { useKategoriList } from "@/presentation/hooks/use-kategori";
+import { useCreateTicket } from "@/presentation/hooks/use-tickets";
 
-const INITIAL: ActionState = { error: null };
 const STEPS = ["Kategori", "Detail", "Tinjau"] as const;
 const PRIORITIES: Priority[] = ["RENDAH", "SEDANG", "TINGGI", "KRITIS"];
 
-export function Wizard({ kategori }: { kategori: KategoriOption[] }) {
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Terjadi kesalahan. Coba lagi.";
+}
+
+export function Wizard() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [slug, setSlug] = useState<string>("");
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [prioritas, setPrioritas] = useState<Priority>("SEDANG");
   const [lokasi, setLokasi] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
-  const [state, formAction, pending] = useActionState(createTicketAction, INITIAL);
+  const { data: kategoriRows = [], isLoading: kategoriLoading } = useKategoriList({ aktif: true });
+  const { data: bidangRows = [] } = useBidangList();
+  const createTicket = useCreateTicket();
+
+  const bidangById = useMemo(
+    () => new Map(bidangRows.map((bidang) => [bidang.id, bidang])),
+    [bidangRows],
+  );
+  const kategori = useMemo(
+    () =>
+      kategoriRows.map((k) => {
+        const bidang = bidangById.get(k.bidangId);
+        return {
+          ...k,
+          bidangLabel: bidang?.label ?? "Bidang terkait",
+          bidangColor: bidang?.color ?? "210 80% 45%",
+        };
+      }),
+    [bidangById, kategoriRows],
+  );
 
   const cat = kategori.find((k) => k.slug === slug);
   const step2Valid = judul.trim().length >= 5 && deskripsi.trim().length >= 15;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    try {
+      const created = await createTicket.mutateAsync({
+        kategoriSlug: slug,
+        judul,
+        deskripsi,
+        prioritas,
+        lokasi: lokasi.trim() || null,
+      });
+      router.push(`/tiket/${created.kode}?created=1`);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
 
   return (
     <div className="t-wizard">
@@ -55,30 +98,34 @@ export function Wizard({ kategori }: { kategori: KategoriOption[] }) {
       {/* Step 1 — category */}
       {step === 0 && (
         <>
-          <div className="t-catgrid">
-            {kategori.map((k) => (
-              <button
-                key={k.slug}
-                type="button"
-                className={`t-catopt${slug === k.slug ? " is-sel" : ""}`}
-                onClick={() => setSlug(k.slug)}
-              >
-                <span
-                  className="t-catopt__ico"
-                  style={{
-                    background: `hsl(${k.bidangColor} / .12)`,
-                    color: `hsl(${k.bidangColor})`,
-                  }}
+          {kategoriLoading ? (
+            <div className="t-panel" style={{ padding: 18 }}>Memuat kategori...</div>
+          ) : (
+            <div className="t-catgrid">
+              {kategori.map((k) => (
+                <button
+                  key={k.slug}
+                  type="button"
+                  className={`t-catopt${slug === k.slug ? " is-sel" : ""}`}
+                  onClick={() => setSlug(k.slug)}
                 >
-                  {k.icon && <Icon name={k.icon as IconName} size={19} />}
-                </span>
-                <div>
-                  <h4>{k.label}</h4>
-                  {k.deskripsi && <p>{k.deskripsi}</p>}
-                </div>
-              </button>
-            ))}
-          </div>
+                  <span
+                    className="t-catopt__ico"
+                    style={{
+                      background: `hsl(${k.bidangColor} / .12)`,
+                      color: `hsl(${k.bidangColor})`,
+                    }}
+                  >
+                    {k.icon && <Icon name={k.icon as IconName} size={19} />}
+                  </span>
+                  <div>
+                    <h4>{k.label}</h4>
+                    {k.deskripsi && <p>{k.deskripsi}</p>}
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="t-wizard__foot">
             <span />
             <Button type="button" disabled={!slug} onClick={() => setStep(1)}>
@@ -172,13 +219,7 @@ export function Wizard({ kategori }: { kategori: KategoriOption[] }) {
 
       {/* Step 3 — review & submit */}
       {step === 2 && (
-        <form action={formAction}>
-          <input type="hidden" name="kategoriSlug" value={slug} />
-          <input type="hidden" name="judul" value={judul} />
-          <input type="hidden" name="deskripsi" value={deskripsi} />
-          <input type="hidden" name="prioritas" value={prioritas} />
-          <input type="hidden" name="lokasi" value={lokasi} />
-
+        <form onSubmit={submit}>
           <div className="t-review">
             <div className="t-review__row">
               <span className="t-review__k">Kategori</span>
@@ -211,17 +252,17 @@ export function Wizard({ kategori }: { kategori: KategoriOption[] }) {
             </div>
           </div>
 
-          {state.error && (
+          {error && (
             <div style={{ marginTop: 12, fontSize: 13, color: "hsl(var(--feedback-danger))" }}>
-              {state.error}
+              {error}
             </div>
           )}
 
           <div className="t-wizard__foot">
-            <Button type="button" variant="ghost" onClick={() => setStep(1)} disabled={pending}>
+            <Button type="button" variant="ghost" onClick={() => setStep(1)} disabled={createTicket.isPending}>
               <Icon name="chevronLeft" size={16} /> Kembali
             </Button>
-            <Button type="submit" loading={pending}>
+            <Button type="submit" loading={createTicket.isPending}>
               <Icon name="send" size={15} /> Kirim Tiket
             </Button>
           </div>

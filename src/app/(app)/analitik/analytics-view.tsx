@@ -1,9 +1,12 @@
+"use client";
+
 import { KpiCard } from "@bpsprovkaltara/design-system";
 
 import { STATUS_CONFIG } from "@/application/tickets/status";
-import type { AnalyticsOverview } from "@/application/tickets/queries";
+import type { AnalyticsOverview } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { Avatar, Stars, TCat } from "@/presentation/components/ticket-atoms";
+import { useServiceAnalytics } from "@/presentation/hooks/use-tickets";
 
 function fmt(n: number): string {
   return new Intl.NumberFormat("id-ID").format(n);
@@ -328,7 +331,17 @@ function StatusDonut({ data }: { data: AnalyticsOverview["status"] }) {
 }
 
 // ── Root view ───────────────────────────────────────────────────────────────
-export function AnalyticsView({ data }: { data: AnalyticsOverview }) {
+export function AnalyticsView() {
+  const { data, isLoading, isError } = useServiceAnalytics();
+
+  if (isLoading) {
+    return <div className="t-panel" style={{ padding: 18 }}>Memuat analitik...</div>;
+  }
+
+  if (isError || !data) {
+    return <div className="t-panel" style={{ padding: 18 }}>Analitik tidak dapat dimuat.</div>;
+  }
+
   const r = data.ringkasan;
   return (
     <div>

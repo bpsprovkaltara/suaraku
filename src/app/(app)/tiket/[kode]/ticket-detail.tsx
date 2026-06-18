@@ -1,0 +1,430 @@
+"use client";
+
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { formatDate, formatRelative } from "@/application/format";
+import { STATUS_CONFIG } from "@/application/tickets/status";
+import type { Role, TicketEventType } from "@/generated/prisma/client";
+import { Icon, type IconName } from "@/presentation/components/icon";
+import {
+  Avatar,
+  Stars,
+  TCat,
+  TPriority,
+  TStatus,
+} from "@/presentation/components/ticket-atoms";
+import {
+  AssignButton,
+  RatingClose,
+  ReplyBox,
+  StatusControls,
+} from "./ticket-actions";
+import { TicketCreatedToast } from "./ticket-created-toast";
+import { useTicket } from "@/presentation/hooks/use-tickets";
+
+type Viewer = {
+  id: string;
+  role: Role;
+  bidangId: string | null;
+};
+
+const getTlIcon = (tipe: TicketEventType, teks: string): IconName => {
+  if (tipe === "BUAT") return "plus";
+  if (tipe === "TUTUP") return "check";
+  if (tipe === "STATUS") {
+    if (teks.toLowerCase().includes("ditugaskan")) return "user";
+    return "clock";
+  }
+  return "message";
+};
+
+export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer }) {
+  const { data: ticket, isLoading, isError } = useTicket(kode);
+
+  if (isLoading) {
+    return <div className="t-panel" style={{ padding: 18 }}>Memuat detail tiket...</div>;
+  }
+
+  if (isError || !ticket) {
+    return (
+      <div className="t-panel" style={{ padding: 18 }}>
+        Detail tiket tidak dapat dimuat.
+      </div>
+    );
+  }
+
+  const isOwner = ticket.pelaporId === viewer.id;
+  // PIMPINAN is read-only (oversight); only ADMIN-in-scope / SUPERADMIN mutate.
+  const canHandle =
+    viewer.role === "SUPERADMIN" ||
+    (viewer.role === "ADMIN" && ticket.bidangId === viewer.bidangId);
+  const canReply = (canHandle || isOwner) && ticket.status !== "DITUTUP";
+  const canClose = isOwner && ticket.status === "SELESAI";
+  const canAssign =
+    canHandle &&
+    !ticket.assignee &&
+    ticket.status !== "DITUTUP" &&
+    ticket.status !== "SELESAI";
+  const showStatusControls =
+    canHandle &&
+    (ticket.status === "BARU" ||
+      ticket.status === "DIPROSES" ||
+      ticket.status === "TERTUNDA");
+
+  const backHref = viewer.role === "PEGAWAI" ? "/tiket-saya" : "/kotak-masuk";
+
+  return (
+    <div>
+      <Suspense>
+        <TicketCreatedToast kode={ticket.kode} />
+      </Suspense>
+      <Link href={backHref} className="t-back">
+        <Icon name="arrowLeft" size={16} /> Kembali
+      </Link>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+        <span
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: 12.5,
+            color: "hsl(var(--content-tertiary))",
+          }}
+        >
+          {ticket.kode}
+        </span>
+        <TStatus status={ticket.status} />
+      </div>
+      <h1
+        style={{
+          fontSize: 21,
+          fontWeight: 700,
+          color: "hsl(var(--content-primary))",
+          margin: 0,
+          letterSpacing: "-.01em",
+        }}
+      >
+        {ticket.judul}
+      </h1>
+
+      <div
+        style={{
+          display: "flex",
+          gap: 9,
+          alignItems: "center",
+          margin: "12px 0 22px",
+          flexWrap: "wrap",
+        }}
+      >
+        <TCat
+          label={ticket.kategori.label}
+          icon={ticket.kategori.icon}
+          bidangColor={ticket.kategori.bidangColor}
+        />
+        <TPriority level={ticket.prioritas} />
+        <span className="t-dot-sep" />
+        <span style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}>
+          Dibuat {formatDate(ticket.createdAt, true)}
+        </span>
+      </div>
+
+      <div className="t-detail">
+        <div>
+          {/* original report */}
+          <div className="t-panel" style={{ padding: 0, marginBottom: 22 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                padding: "12px 16px",
+                borderBottom: "1px solid hsl(var(--border-subtle))",
+                background: "hsl(var(--surface-sunken))",
+              }}
+            >
+              <Avatar inisial={ticket.pelapor.inisial} nama={ticket.pelapor.nama} size={28} />
+              <div style={{ flex: 1 }}>
+                <span style={{ fontWeight: 700, fontSize: 13 }}>{ticket.pelapor.nama}</span>
+                <span style={{ fontSize: 12, color: "hsl(var(--content-tertiary))" }}>
+                  {" "}
+                  membuka laporan ini
+                </span>
+              </div>
+              <span style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))" }}>
+                {formatRelative(ticket.createdAt)}
+              </span>
+            </div>
+            <div
+              style={{
+                padding: "16px 18px",
+                fontSize: 14,
+                lineHeight: 1.6,
+                color: "hsl(var(--content-primary))",
+                whiteSpace: "pre-wrap",
+              }}
+            >
+              {ticket.deskripsi}
+            </div>
+          </div>
+
+          {/* timeline */}
+          <div className="t-meta-row__k" style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
+            <span>Riwayat penanganan</span>
+            <span style={{ 
+              fontSize: 11, 
+              background: "hsl(var(--surface-sunken))", 
+              border: "1px solid hsl(var(--border-subtle))",
+              color: "hsl(var(--content-secondary))",
+              padding: "1px 6px",
+              borderRadius: "9999px",
+              fontWeight: 600,
+            }}>
+              {ticket.events.length} aktivitas
+            </span>
+          </div>
+          <div className="t-timeline">
+            {ticket.events.map((r) => {
+              const isPelapor = r.user?.nama === ticket.pelapor.nama;
+              const isAdmin = r.user?.role === "ADMIN" || r.user?.role === "SUPERADMIN";
+              const isPimpinan = r.user?.role === "PIMPINAN";
+
+              // Define custom dot colors/icons for better visual hierarchy
+              let dotBg = "hsl(var(--surface-sunken))";
+              let dotBorder = "hsl(var(--border-strong))";
+              let dotColor = "hsl(var(--content-secondary))";
+              
+              if (r.tipe === "BUAT") {
+                dotBg = "hsl(var(--brand-primary) / .08)";
+                dotBorder = "hsl(var(--brand-primary) / .3)";
+                dotColor = "hsl(var(--brand-primary))";
+              } else if (r.tipe === "TUTUP") {
+                dotBg = "hsl(var(--feedback-success) / .08)";
+                dotBorder = "hsl(var(--feedback-success) / .3)";
+                dotColor = "hsl(var(--feedback-success))";
+              } else if (r.tipe === "STATUS") {
+                dotBg = "hsl(var(--brand-accent) / .08)";
+                dotBorder = "hsl(var(--brand-accent) / .3)";
+                dotColor = "hsl(var(--brand-accent))";
+              } else if (r.tipe === "KOMENTAR") {
+                dotBg = "hsl(262 80% 50% / .08)";
+                dotBorder = "hsl(262 80% 50% / .25)";
+                dotColor = "hsl(262 80% 50%)";
+              }
+
+              return (
+                <div className={r.tipe === "KOMENTAR" ? "t-tl t-tl--comment" : "t-tl"} key={r.id}>
+                  <span
+                    className="t-tl__dot"
+                    style={{
+                      background: `linear-gradient(${dotBg}, ${dotBg}), hsl(var(--surface-canvas))`,
+                      borderColor: dotBorder,
+                      color: dotColor,
+                    }}
+                  >
+                    <Icon name={getTlIcon(r.tipe, r.teks)} size={12} strokeWidth={2.5} />
+                  </span>
+
+                  {r.tipe === "KOMENTAR" ? (
+                    <div 
+                      className="t-tl__body"
+                      style={{
+                        background: isAdmin ? "hsl(var(--brand-primary) / .02)" : "hsl(var(--surface-raised))",
+                        borderColor: isAdmin ? "hsl(var(--brand-primary) / .14)" : "hsl(var(--border-subtle))",
+                        borderWidth: "1.5px",
+                        borderStyle: "solid",
+                        borderRadius: "12px",
+                        padding: "16px",
+                        boxShadow: "var(--shadow-xs)",
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                        <Avatar inisial={r.user?.inisial} nama={r.user?.nama} color={r.user?.bidangColor} size={28} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                            <span style={{ fontWeight: 700, fontSize: 13.5, color: "hsl(var(--content-primary))" }}>
+                              {r.user?.nama ?? "Sistem"}
+                            </span>
+                            {isAdmin && (
+                              <span style={{ 
+                                fontSize: 10, 
+                                fontWeight: 700, 
+                                background: "hsl(var(--brand-primary) / .08)", 
+                                color: "hsl(var(--brand-primary))", 
+                                padding: "2px 6px", 
+                                borderRadius: "4px" 
+                              }}>
+                                Petugas
+                              </span>
+                            )}
+                            {isPelapor && (
+                              <span style={{ 
+                                fontSize: 10, 
+                                fontWeight: 700, 
+                                background: "hsl(var(--navy-500) / .08)", 
+                                color: "hsl(var(--navy-600))", 
+                                padding: "2px 6px", 
+                                borderRadius: "4px" 
+                              }}>
+                                Pelapor
+                              </span>
+                            )}
+                            {isPimpinan && (
+                              <span style={{ 
+                                fontSize: 10, 
+                                fontWeight: 700, 
+                                background: "hsl(var(--amber-500) / .08)", 
+                                color: "hsl(var(--amber-600))", 
+                                padding: "2px 6px", 
+                                borderRadius: "4px" 
+                              }}>
+                                Pimpinan
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))", marginTop: 1 }}>
+                            {formatRelative(r.createdAt)} · {formatDate(r.createdAt, true)}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ fontSize: 14, color: "hsl(var(--content-primary))", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
+                        {r.teks}
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ paddingLeft: 4, paddingTop: 1 }}>
+                      <div style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", lineHeight: 1.5 }}>
+                        {r.user && (
+                          <span style={{ fontWeight: 600, color: "hsl(var(--content-primary))", marginRight: 4 }}>
+                            {r.user.nama}
+                          </span>
+                        )}
+                        <span>{r.teks}</span>
+                      </div>
+                      <div style={{ fontSize: 11, color: "hsl(var(--content-tertiary))", marginTop: 3 }}>
+                        {formatRelative(r.createdAt)} · {formatDate(r.createdAt, true)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* owner: rate & close when admin marked resolved */}
+          {canClose && <RatingClose kode={ticket.kode} />}
+
+          {/* admin/owner: reply while open */}
+          {canReply && <ReplyBox kode={ticket.kode} isAdmin={canHandle} />}
+
+          {/* closed: rating */}
+          {ticket.status === "DITUTUP" && ticket.rating != null && (
+            <div
+              className="t-replybox"
+              style={{
+                background: "hsl(var(--feedback-success-bg))",
+                borderColor: "hsl(var(--feedback-success))",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Stars value={ticket.rating} size={20} />
+                <span
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "hsl(var(--content-primary))",
+                  }}
+                >
+                  {ticket.rating}/5 dari pelapor
+                </span>
+              </div>
+              {ticket.ulasan && (
+                <div
+                  style={{
+                    fontSize: 13.5,
+                    color: "hsl(var(--content-primary))",
+                    fontStyle: "italic",
+                  }}
+                >
+                  &ldquo;{ticket.ulasan}&rdquo;
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* sidebar */}
+        <div className="t-meta-card">
+          <div className="t-meta-row">
+            <div className="t-meta-row__k">Status</div>
+            <TStatus status={ticket.status} />
+            <div style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))", marginTop: 6 }}>
+              {STATUS_CONFIG[ticket.status].desc}
+            </div>
+          </div>
+          <div className="t-meta-row">
+            <div className="t-meta-row__k">Pelapor</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Avatar inisial={ticket.pelapor.inisial} nama={ticket.pelapor.nama} size={24} />
+              <span style={{ fontSize: 13, fontWeight: 500 }}>{ticket.pelapor.nama}</span>
+            </div>
+          </div>
+          <div className="t-meta-row">
+            <div className="t-meta-row__k">Ditugaskan kepada</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Avatar
+                inisial={ticket.assignee?.inisial}
+                nama={ticket.assignee?.nama}
+                color={ticket.assignee?.bidangColor}
+                size={24}
+              />
+              <span
+                style={{
+                  fontSize: 13,
+                  fontWeight: 500,
+                  color: ticket.assignee
+                    ? "hsl(var(--content-primary))"
+                    : "hsl(var(--content-tertiary))",
+                }}
+              >
+                {ticket.assignee ? ticket.assignee.nama : "Belum ditugaskan"}
+              </span>
+            </div>
+            {canAssign && <AssignButton kode={ticket.kode} />}
+          </div>
+          <div className="t-meta-row">
+            <div className="t-meta-row__k">Kategori</div>
+            <TCat
+              label={ticket.kategori.label}
+              icon={ticket.kategori.icon}
+              bidangColor={ticket.kategori.bidangColor}
+            />
+            <div style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))", marginTop: 6 }}>
+              Ditangani {ticket.bidangLabel}
+            </div>
+          </div>
+          {showStatusControls && (
+            <div className="t-meta-row">
+              <div className="t-meta-row__k">Tindakan admin</div>
+              <StatusControls kode={ticket.kode} status={ticket.status} />
+            </div>
+          )}
+          {canHandle && ticket.status === "SELESAI" && (
+            <div className="t-meta-row">
+              <div className="t-meta-row__k">Tindakan admin</div>
+              <div style={{ fontSize: 12, color: "hsl(var(--content-secondary))" }}>
+                Menunggu konfirmasi &amp; penilaian dari pelapor.
+              </div>
+            </div>
+          )}
+          {ticket.lokasi && (
+            <div className="t-meta-row">
+              <div className="t-meta-row__k">Lokasi</div>
+              <div style={{ fontSize: 13 }}>{ticket.lokasi}</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

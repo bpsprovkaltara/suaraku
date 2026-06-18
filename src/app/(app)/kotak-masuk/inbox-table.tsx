@@ -6,7 +6,6 @@ import { Input, KpiCard } from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
 import { STATUS_CONFIG } from "@/application/tickets/status";
-import type { TicketRow } from "@/application/tickets/queries";
 import { Icon } from "@/presentation/components/icon";
 import {
   Avatar,
@@ -14,23 +13,29 @@ import {
   TPriority,
   TStatus,
 } from "@/presentation/components/ticket-atoms";
+import { useKategoriList } from "@/presentation/hooks/use-kategori";
+import { useInbox, useInboxStats } from "@/presentation/hooks/use-tickets";
 
 type TabId = "terbuka" | "ditutup";
 
 export function InboxTable({
-  rows,
-  stats,
-  cats,
+  bidangId,
   subtitle,
 }: {
-  rows: TicketRow[];
-  stats: { baru: number; diproses: number; belumDitugaskan: number; selesai: number };
-  cats: { slug: string; label: string }[];
+  bidangId?: string | null;
   subtitle: string;
 }) {
   const [tab, setTab] = useState<TabId>("terbuka");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("semua");
+  const { data: rows = [], isLoading: rowsLoading, isError: rowsError } = useInbox({
+    kategori: cat === "semua" ? undefined : cat,
+  });
+  const { data: stats, isLoading: statsLoading } = useInboxStats();
+  const { data: cats = [] } = useKategoriList({
+    aktif: true,
+    bidangId: bidangId ?? undefined,
+  });
 
   const openCount = rows.filter((t) => t.status !== "DITUTUP").length;
   const closedCount = rows.filter((t) => t.status === "DITUTUP").length;
@@ -53,10 +58,10 @@ export function InboxTable({
       </div>
 
       <div className="t-kpis">
-        <KpiCard title="Tiket Baru" value={String(stats.baru)} helper="Perlu ditinjau" />
-        <KpiCard title="Sedang Diproses" value={String(stats.diproses)} />
-        <KpiCard title="Belum Ditugaskan" value={String(stats.belumDitugaskan)} />
-        <KpiCard title="Selesai & Ditutup" value={String(stats.selesai)} />
+        <KpiCard title="Tiket Baru" value={statsLoading ? "..." : String(stats?.baru ?? 0)} helper="Perlu ditinjau" />
+        <KpiCard title="Sedang Diproses" value={statsLoading ? "..." : String(stats?.diproses ?? 0)} />
+        <KpiCard title="Belum Ditugaskan" value={statsLoading ? "..." : String(stats?.belumDitugaskan ?? 0)} />
+        <KpiCard title="Selesai & Ditutup" value={statsLoading ? "..." : String(stats?.selesai ?? 0)} />
       </div>
 
       <div className="t-issbar">
@@ -106,7 +111,15 @@ export function InboxTable({
       </div>
 
       <div className="t-isstable">
-        {shown.length === 0 ? (
+        {rowsLoading ? (
+          <div className="t-empty" style={{ padding: 40 }}>
+            Memuat tiket...
+          </div>
+        ) : rowsError ? (
+          <div className="t-empty" style={{ padding: 40 }}>
+            Kotak masuk tidak dapat dimuat.
+          </div>
+        ) : shown.length === 0 ? (
           <div className="t-empty" style={{ padding: 40 }}>
             Tidak ada tiket yang cocok.
           </div>
