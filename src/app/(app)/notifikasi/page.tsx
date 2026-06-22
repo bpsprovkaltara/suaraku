@@ -1,12 +1,7 @@
 import { requireRole } from "@/application/auth/session";
-import { ComingSoon } from "@/presentation/components/coming-soon";
+import { WaMonitor } from "./wa-monitor";
 
 export default async function NotifikasiPage() {
   await requireRole("SUPERADMIN");
-  return (
-    <ComingSoon
-      title="Notifikasi & Webhook"
-      desc="Konfigurasi kanal notifikasi dan webhook integrasi eksternal."
-    />
-  );
+  return <WaMonitor />;
 }

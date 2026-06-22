@@ -15,5 +15,5 @@ export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) =
   const { kode } = await params;
   const { rating, ulasan } = await parseBody(req, closeTicketSchema);
   unwrap(await resolveCloseTicketUseCase().execute(user, kode, rating, ulasan ?? null));
-  return ok(unwrap(await resolveGetTicketDetailUseCase().execute(kode)));
+  return ok(unwrap(await resolveGetTicketDetailUseCase().execute(user, kode)));
 });

@@ -12,6 +12,7 @@ const EMPTY_STATS: InboxStats = {
   diproses: 0,
   belumDitugaskan: 0,
   selesai: 0,
+  ditutup: 0,
 };
 
 // GET /api/v1/tickets/stats → inbox counters plus role-aware sidebar badges.

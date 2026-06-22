@@ -49,6 +49,14 @@ enum NotifEvent {
   ANON_MASUK
 }
 
+// Status pengiriman notifikasi WhatsApp (mirror status new-reminder).
+enum WaStatus {
+  QUEUED
+  SENT
+  FAILED
+  EXPIRED
+}
+
 // ─── Core domain ─────────────────────────────────────────────────────────────
 
 model Bidang {
@@ -86,12 +94,14 @@ model Kategori {
 model User {
   id           String   @id @default(cuid())
   nama         String
-  nip          String?
+  nip          String? // NIP BPS (internal, pendek)
+  nik          String? // NIK PNS (nasional)
   username     String   @unique
   passwordHash String
   role         Role     @default(PEGAWAI)
   inisial      String?
   unitKerja    String? // free text for pegawai
+  nomorWa      String? // nomor WhatsApp admin penerima notifikasi tiket
   aktif        Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -106,6 +116,8 @@ model User {
   notifications    Notification[]
   forumComments    ForumComment[]
   forumVotes       ForumVote[]
+  attachmentsUploaded Attachment[]
+  waNotifications  WaNotification[]
 
   @@index([bidangId])
 }
@@ -133,11 +145,12 @@ model Ticket {
   assigneeId String?
   assignee   User?   @relation("TicketAssignee", fields: [assigneeId], references: [id])
 
-  events        TicketEvent[]
-  attachments   Attachment[]
-  notifications Notification[]
-  forumComments ForumComment[]
-  forumVotes    ForumVote[]
+  events         TicketEvent[]
+  attachments    Attachment[]
+  notifications  Notification[]
+  forumComments  ForumComment[]
+  forumVotes     ForumVote[]
+  waNotifications WaNotification[]
 
   @@index([kategoriId])
   @@index([pelaporId])
@@ -171,6 +184,9 @@ model Attachment {
 
   ticketId String
   ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  uploadedById String?
+  uploadedBy   User?   @relation(fields: [uploadedById], references: [id])
 
   @@index([ticketId])
 }
@@ -223,6 +239,29 @@ model Webhook {
   aktif     Boolean      @default(true)
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
+}
+
+// Jejak audit notifikasi WhatsApp keluar via layanan new-reminder.
+model WaNotification {
+  id             String   @id @default(cuid())
+  reminderId     String? // id notifikasi di new-reminder, di-set setelah enqueue
+  phone          String
+  message        String
+  status         WaStatus @default(QUEUED)
+  idempotencyKey String   @unique
+  lastError      String?
+  sentAt         DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  ticketId String?
+  ticket   Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  recipientUserId String?
+  recipientUser   User?   @relation(fields: [recipientUserId], references: [id], onDelete: SetNull)
+
+  @@index([reminderId])
+  @@index([ticketId])
 }
 
 model ForumComment {

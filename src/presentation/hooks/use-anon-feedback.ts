@@ -5,8 +5,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/presentation/lib/api-client";
 import type { CreateAnonFeedbackInput } from "@/shared/validations/anon-feedback.validation";
 
+// No `id`: the server omits it on purpose to keep the feedback channel
+// zero-knowledge (a cuid id would leak the exact submission timestamp).
 export type AnonFeedbackDTO = {
-  id: string;
   isi: string;
   kategoriBebas: string | null;
   createdAt: string;

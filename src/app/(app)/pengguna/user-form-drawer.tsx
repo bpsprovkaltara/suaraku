@@ -4,7 +4,7 @@ import { useEffect, useReducer } from "react";
 import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, useToast } from "@bpsprovkaltara/design-system";
 
 import type { Role } from "@/core/entities/enums";
-import { Modal } from "@/presentation/components/modal";
+import { Drawer } from "@/presentation/components/drawer";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useCreateUser, useUpdateUser, type UserDTO } from "@/presentation/hooks/use-users";
 import type { BidangDTO } from "@/presentation/hooks/use-bidang";
@@ -29,10 +29,14 @@ type FormState = {
   role: Role;
   bidangId: string;
   nip: string;
+  nik: string;
   inisial: string;
   unitKerja: string;
+  nomorWa: string;
   errorMsg: string | null;
 };
+
+const NOMOR_WA_REGEX = /^(\+?62|0)\d{7,13}$/;
 
 type FormAction =
   | { type: "reset"; payload: Omit<FormState, "errorMsg"> }
@@ -48,8 +52,10 @@ function emptyFormState(): FormState {
     role: "PEGAWAI",
     bidangId: "",
     nip: "",
+    nik: "",
     inisial: "",
     unitKerja: "",
+    nomorWa: "",
     errorMsg: null,
   };
 }
@@ -62,8 +68,10 @@ function fieldsFromUser(user: UserDTO): Omit<FormState, "errorMsg"> {
     role: user.role,
     bidangId: user.bidangId ?? "",
     nip: user.nip ?? "",
+    nik: user.nik ?? "",
     inisial: user.inisial ?? "",
     unitKerja: user.unitKerja ?? "",
+    nomorWa: user.nomorWa ?? "",
   };
 }
 
@@ -98,10 +106,13 @@ function isValid(s: FormState, mode: "create" | "edit"): boolean {
   }
   if (s.role === "ADMIN" && !s.bidangId) return false;
   if (s.inisial.trim().length > 4) return false;
+  if (!s.nip.trim()) return false;
+  if (!s.nik.trim()) return false;
+  if (!s.nomorWa.trim() || !NOMOR_WA_REGEX.test(s.nomorWa.trim())) return false;
   return true;
 }
 
-export function UserFormModal({ open, onClose, mode, bidangList, user }: Props) {
+export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props) {
   const [state, dispatch] = useReducer(reducer, emptyFormState());
   const { toast } = useToast();
 
@@ -112,7 +123,7 @@ export function UserFormModal({ open, onClose, mode, bidangList, user }: Props) 
     if (!open) return;
     const payload = mode === "edit" && user ? fieldsFromUser(user) : {
       nama: "", username: "", password: "", role: "PEGAWAI" as Role,
-      bidangId: "", nip: "", inisial: "", unitKerja: "",
+      bidangId: "", nip: "", nik: "", inisial: "", unitKerja: "", nomorWa: "",
     };
     dispatch({ type: "reset", payload });
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -131,9 +142,11 @@ export function UserFormModal({ open, onClose, mode, bidangList, user }: Props) 
           password: state.password,
           role: state.role,
           bidangId: state.role === "ADMIN" ? state.bidangId || null : null,
-          nip: state.nip.trim() || null,
+          nip: state.nip.trim(),
+          nik: state.nik.trim(),
           inisial: state.inisial.trim() || null,
           unitKerja: state.unitKerja.trim() || null,
+          nomorWa: state.nomorWa.trim(),
         });
         toast({ title: "Pengguna berhasil ditambahkan" });
       } else {
@@ -145,10 +158,14 @@ export function UserFormModal({ open, onClose, mode, bidangList, user }: Props) 
         if (newBidangId !== user.bidangId) patch.bidangId = newBidangId;
         const newNip = state.nip.trim() || null;
         if (newNip !== user.nip) patch.nip = newNip;
+        const newNik = state.nik.trim() || null;
+        if (newNik !== user.nik) patch.nik = newNik;
         const newInisial = state.inisial.trim() || null;
         if (newInisial !== user.inisial) patch.inisial = newInisial;
         const newUnitKerja = state.unitKerja.trim() || null;
         if (newUnitKerja !== user.unitKerja) patch.unitKerja = newUnitKerja;
+        const newNomorWa = state.nomorWa.trim() || null;
+        if (newNomorWa !== user.nomorWa) patch.nomorWa = newNomorWa;
         if (state.password) patch.password = state.password;
 
         await updateMutation.mutateAsync(patch as Parameters<typeof updateMutation.mutateAsync>[0]);
@@ -184,7 +201,7 @@ export function UserFormModal({ open, onClose, mode, bidangList, user }: Props) 
   );
 
   return (
-    <Modal open={open} onClose={onClose} icon="users" title={title} desc={desc} footer={footer}>
+    <Drawer open={open} onClose={onClose} icon="users" title={title} desc={desc} footer={footer}>
       <div className="t-field">
         <Label className="label" htmlFor="uf-nama">
           Nama Lengkap
@@ -280,16 +297,47 @@ export function UserFormModal({ open, onClose, mode, bidangList, user }: Props) 
 
       <div className="t-field">
         <Label className="label" htmlFor="uf-nip">
-          NIP (opsional)
+          NIP BPS <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
         <Input
           id="uf-nip"
           value={state.nip}
           onChange={(e) => dispatch({ type: "set_field", field: "nip", value: e.target.value })}
-          placeholder="Nomor Induk Pegawai"
+          placeholder="Nomor Induk Pegawai BPS"
           maxLength={40}
           autoComplete="off"
         />
+      </div>
+
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-nik">
+          NIK <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+        </Label>
+        <Input
+          id="uf-nik"
+          value={state.nik}
+          onChange={(e) => dispatch({ type: "set_field", field: "nik", value: e.target.value })}
+          placeholder="Nomor Induk Kependudukan"
+          maxLength={40}
+          autoComplete="off"
+        />
+      </div>
+
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-nomorwa">
+          Nomor WhatsApp <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+        </Label>
+        <Input
+          id="uf-nomorwa"
+          value={state.nomorWa}
+          onChange={(e) => dispatch({ type: "set_field", field: "nomorWa", value: e.target.value })}
+          placeholder="08xxxxxxxxxx"
+          maxLength={16}
+          autoComplete="off"
+        />
+        <div className="t-hintsm">
+          Untuk admin penerima notifikasi tiket. Harus terdaftar di layanan reminder.
+        </div>
       </div>
 
       <div className="t-field">
@@ -326,6 +374,6 @@ export function UserFormModal({ open, onClose, mode, bidangList, user }: Props) 
           {state.errorMsg}
         </div>
       )}
-    </Modal>
+    </Drawer>
   );
 }

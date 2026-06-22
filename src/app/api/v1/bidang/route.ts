@@ -5,8 +5,7 @@ import { resolveCreateBidangUseCase, resolveListBidangUseCase } from "@/applicat
 import { createBidangSchema } from "@/shared/validations/bidang.validation";
 
 export const GET = withErrorMapping(async (req: NextRequest) => {
-  const user = await requireSession();
-  requireRoles(user, "ADMIN", "SUPERADMIN", "PIMPINAN");
+  await requireSession();
   const search = req.nextUrl.searchParams.get("search") ?? undefined;
   const result = await resolveListBidangUseCase().execute({ search });
   return ok(unwrap(result).map((b) => b.toJSON()));

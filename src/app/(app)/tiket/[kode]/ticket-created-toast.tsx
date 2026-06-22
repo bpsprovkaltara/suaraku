@@ -12,6 +12,13 @@ export function TicketCreatedToast({ kode }: { kode: string }) {
   useEffect(() => {
     if (params.get("created") !== "1") return;
     toast({ title: "Tiket berhasil dibuat", description: `Kode tiket Anda: ${kode}` });
+    if (params.get("uploadError") === "1") {
+      toast({
+        title: "Sebagian lampiran gagal diunggah",
+        description: "Tiket sudah tersimpan, namun tidak semua berkas berhasil dilampirkan.",
+        variant: "destructive",
+      });
+    }
     router.replace(`/tiket/${kode}`, { scroll: false });
   }, [params, kode, router, toast]);
 

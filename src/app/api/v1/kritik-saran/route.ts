@@ -11,7 +11,7 @@ import { createAnonFeedbackSchema } from "@/shared/validations/anon-feedback.val
 export const GET = withErrorMapping(async () => {
   const user = await requireSession();
   requireRoles(user, "SUPERADMIN");
-  return ok(unwrap(await resolveListAnonFeedbackUseCase().execute()).map((f) => f.toJSON()));
+  return ok(unwrap(await resolveListAnonFeedbackUseCase().execute()).map((f) => f.toPublicView()));
 });
 
 // Submission gates on a session (employees only) but persists NOTHING about the

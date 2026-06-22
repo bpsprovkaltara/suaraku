@@ -6,10 +6,40 @@ import {
   resolveListInboxUseCase,
   resolveListMyTicketsUseCase,
 } from "@/application/composition/tickets";
+import { resolveNotifyNewTicketAdminsUseCase } from "@/application/composition/notifications";
+import { logError } from "@/infrastructure/logging/logger";
 import { createTicketSchema } from "@/shared/validations/ticket.validation";
 import type { TicketInboxFilter } from "@/core/repositories/ITicketRepository";
-import type { TicketStatus } from "@/core/entities/enums";
+import { TicketStatus, type TicketStatus as TicketStatusType } from "@/core/entities/enums";
 import { inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
+
+const VALID_STATUSES = new Set<string>(Object.values(TicketStatus));
+
+function parseStatus(value: string | null): TicketStatusType | undefined {
+  if (!value || !VALID_STATUSES.has(value)) return undefined;
+  return value as TicketStatusType;
+}
+
+function parseStatusIn(value: string | null): TicketStatusType[] | undefined {
+  if (!value) return undefined;
+  const items = value
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => VALID_STATUSES.has(s)) as TicketStatusType[];
+  return items.length > 0 ? items : undefined;
+}
+
+function parsePage(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+function parsePageSize(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 100) : undefined;
+}
 
 // GET /api/v1/tickets?scope=mine        → reporter's own tickets
 // GET /api/v1/tickets?scope=inbox       → handler inbox (role-scoped to bidang)
@@ -21,8 +51,13 @@ export const GET = withErrorMapping(async (req: NextRequest) => {
   if (scope === "inbox") {
     requireRoles(user, "ADMIN", "SUPERADMIN", "PIMPINAN");
     const filter: TicketInboxFilter = {
-      status: (sp.get("status") as TicketStatus | null) ?? undefined,
+      status: parseStatus(sp.get("status")),
+      statusIn: parseStatusIn(sp.get("statusIn")),
+      statusNot: parseStatus(sp.get("statusNot")),
+      assignee: sp.get("assignee") === "none" ? "none" : undefined,
       kategoriSlug: sp.get("kategori") ?? undefined,
+      page: parsePage(sp.get("page")),
+      pageSize: parsePageSize(sp.get("pageSize")),
     };
     const result = await resolveListInboxUseCase().execute(inboxScopeFor(user), filter);
     return ok(unwrap(result));
@@ -36,5 +71,21 @@ export const POST = withErrorMapping(async (req: NextRequest) => {
   const user = await requireSession();
   const data = await parseBody(req, createTicketSchema);
   const result = await resolveCreateTicketUseCase().execute({ ...data, pelaporId: user.id });
-  return created(unwrap(result).toJSON());
+  const ticket = unwrap(result).toJSON();
+
+  // Best-effort: notifikasi WA ke admin bidang. Tidak boleh menggagalkan tiket.
+  try {
+    const notif = await resolveNotifyNewTicketAdminsUseCase().execute({
+      ticketId: ticket.id,
+      judul: ticket.judul,
+      prioritas: ticket.prioritas,
+    });
+    if (notif.ok && notif.value.recipients === 0) {
+      logError("Notifikasi WA dilewati: tidak ada admin bernomor", { ticketId: ticket.id });
+    }
+  } catch (e) {
+    logError("Gagal kirim notifikasi WA tiket", { ticketId: ticket.id }, e);
+  }
+
+  return created(ticket);
 });

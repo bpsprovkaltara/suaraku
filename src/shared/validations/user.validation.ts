@@ -2,9 +2,19 @@ import { z } from "zod";
 
 const roleEnum = z.enum(["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"]);
 
+// Wajib diisi. Nomor WhatsApp Indonesia: 08…, 62…, atau +62….
+const nipSchema = z.string().trim().min(1, "NIP wajib diisi.").max(40);
+const nikSchema = z.string().trim().min(1, "NIK wajib diisi.").max(40);
+const nomorWaSchema = z
+  .string()
+  .trim()
+  .min(1, "Nomor WhatsApp wajib diisi.")
+  .regex(/^(\+?62|0)\d{7,13}$/, "Format nomor WhatsApp tidak valid.");
+
 export const createUserSchema = z.object({
   nama: z.string().trim().min(1).max(120),
-  nip: z.string().trim().max(40).nullish(),
+  nip: nipSchema,
+  nik: nikSchema,
   username: z
     .string()
     .trim()
@@ -15,16 +25,19 @@ export const createUserSchema = z.object({
   role: roleEnum,
   inisial: z.string().trim().max(4).nullish(),
   unitKerja: z.string().trim().max(120).nullish(),
+  nomorWa: nomorWaSchema,
   bidangId: z.string().trim().min(1).nullish(),
 });
 
 export const updateUserSchema = z.object({
   nama: z.string().trim().min(1).max(120).optional(),
-  nip: z.string().trim().max(40).nullish(),
+  nip: nipSchema.optional(),
+  nik: nikSchema.optional(),
   password: z.string().min(8).max(72).optional(),
   role: roleEnum.optional(),
   inisial: z.string().trim().max(4).nullish(),
   unitKerja: z.string().trim().max(120).nullish(),
+  nomorWa: nomorWaSchema.optional(),
   bidangId: z.string().trim().min(1).nullish(),
   aktif: z.boolean().optional(),
 });

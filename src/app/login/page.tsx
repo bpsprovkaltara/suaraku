@@ -1,14 +1,7 @@
 import "@/presentation/styles/chrome.css";
 import { Suspense } from "react";
 
-import { Icon } from "@/presentation/components/icon";
 import { LoginForm } from "./login-form";
-
-const FEATURES = [
-  { icon: "ticket" as const, text: "Pelaporan terpandu, tiga langkah" },
-  { icon: "trending" as const, text: "Pelacakan status secara real-time" },
-  { icon: "shield" as const, text: "Kritik & saran anonim, tanpa jejak" },
-];
 
 const STATS = [
   { value: "5", label: "Bidang penanganan" },
@@ -49,7 +42,8 @@ export default function LoginPage() {
 
         <div className="t-login__hero">
           <h2>
-            Tempat untuk semua <em>keluhan & masukan</em>.
+            Tempat untuk semua <br />
+            <em>keluhan &amp; masukan</em>.
           </h2>
           <p>
             Laporkan kendala, lacak penanganannya, dan sampaikan masukan secara

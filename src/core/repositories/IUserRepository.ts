@@ -4,11 +4,13 @@ import type { User } from "@/core/entities/User";
 export type CreateUserDTO = {
   nama: string;
   nip?: string | null;
+  nik?: string | null;
   username: string;
   passwordHash: string;
   role: Role;
   inisial?: string | null;
   unitKerja?: string | null;
+  nomorWa?: string | null;
   bidangId?: string | null;
 };
 

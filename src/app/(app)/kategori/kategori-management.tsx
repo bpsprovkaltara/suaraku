@@ -1,10 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useState } from "react";
-import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bpsprovkaltara/design-system";
+import {
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@bpsprovkaltara/design-system";
 
 import { Modal } from "@/presentation/components/modal";
+import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
+import { ListSkeleton } from "@/presentation/components/skeleton";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import {
   useKategoriList,
@@ -80,11 +91,18 @@ function formReducer(state: FormState, action: FormAction): FormState {
         errorMsg: null,
       };
     case "set_label": {
-      const newSlug = !state.slugTouched ? deriveSlug(action.value) : state.slug;
+      const newSlug = !state.slugTouched
+        ? deriveSlug(action.value)
+        : state.slug;
       return { ...state, label: action.value, slug: newSlug, errorMsg: null };
     }
     case "set_slug":
-      return { ...state, slug: action.value, slugTouched: true, errorMsg: null };
+      return {
+        ...state,
+        slug: action.value,
+        slugTouched: true,
+        errorMsg: null,
+      };
     case "set_bidangId":
       return { ...state, bidangId: action.value, errorMsg: null };
     case "set_deskripsi":
@@ -104,7 +122,8 @@ const SLUG_RE = /^[a-z0-9-]+$/;
 
 function isFormValid(s: FormState): boolean {
   if (!s.label.trim() || s.label.trim().length > 80) return false;
-  if (s.slug.length < 2 || s.slug.length > 40 || !SLUG_RE.test(s.slug)) return false;
+  if (s.slug.length < 2 || s.slug.length > 40 || !SLUG_RE.test(s.slug))
+    return false;
   if (!s.bidangId) return false;
   if (s.deskripsi.length > 400) return false;
   if (s.icon.length > 40) return false;
@@ -128,7 +147,9 @@ export function KategoriManagement() {
 
   // Mutations
   const createMutation = useCreateKategori();
-  const [selectedForEdit, setSelectedForEdit] = useState<KategoriDTO | null>(null);
+  const [selectedForEdit, setSelectedForEdit] = useState<KategoriDTO | null>(
+    null,
+  );
   const updateMutation = useUpdateKategori(selectedForEdit?.id ?? "");
   const deleteMutation = useDeleteKategori();
   const toggleMutation = useToggleKategori();
@@ -144,7 +165,9 @@ export function KategoriManagement() {
   // Filter state
   const [search, setSearch] = useState("");
   const [filterBidang, setFilterBidang] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"semua" | "aktif" | "nonaktif">("semua");
+  const [filterStatus, setFilterStatus] = useState<
+    "semua" | "aktif" | "nonaktif"
+  >("semua");
 
   // Reset form when create/edit modal opens
   useEffect(() => {
@@ -166,7 +189,8 @@ export function KategoriManagement() {
     if (needle) {
       rows = rows.filter(
         (k) =>
-          k.label.toLowerCase().includes(needle) || k.slug.toLowerCase().includes(needle),
+          k.label.toLowerCase().includes(needle) ||
+          k.slug.toLowerCase().includes(needle),
       );
     }
     if (filterBidang) {
@@ -251,7 +275,9 @@ export function KategoriManagement() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   const isPendingSave =
-    modalMode === "create" ? createMutation.isPending : updateMutation.isPending;
+    modalMode === "create"
+      ? createMutation.isPending
+      : updateMutation.isPending;
 
   const formFooter = (
     <>
@@ -270,14 +296,22 @@ export function KategoriManagement() {
 
   const deleteFooter = (
     <>
-      <Button variant="ghost" onClick={closeModal} disabled={deleteMutation.isPending}>
+      <Button
+        variant="ghost"
+        onClick={closeModal}
+        disabled={deleteMutation.isPending}
+      >
         Batal
       </Button>
       <Button
         onClick={handleDelete}
         loading={deleteMutation.isPending}
         disabled={deleteMutation.isPending}
-        style={{ background: "hsl(var(--feedback-danger))", color: "#fff", border: "none" }}
+        style={{
+          background: "hsl(var(--feedback-danger))",
+          color: "#fff",
+          border: "none",
+        }}
       >
         Hapus
       </Button>
@@ -303,7 +337,8 @@ export function KategoriManagement() {
             {allKategori && (
               <>
                 {" "}
-                &mdash; <strong>{allKategori.length}</strong> kategori terdaftar.
+                &mdash; <strong>{allKategori.length}</strong> kategori
+                terdaftar.
               </>
             )}
           </p>
@@ -314,153 +349,171 @@ export function KategoriManagement() {
       </div>
 
       {/* Filter bar */}
-      <div className="t-issbar">
-        <div style={{ flex: 1, minWidth: 160 }}>
+      <div className="t-filterbar">
+        <div className="t-search t-search--grow">
+          <Icon name="search" size={14} className="t-search__ico" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari label atau slug…"
+            style={{ paddingLeft: 32, height: 36 }}
           />
         </div>
-        <Select
-          value={filterBidang === "" ? "__all__" : filterBidang}
-          onValueChange={(v) => setFilterBidang(v === "__all__" ? "" : v)}
-        >
-          <SelectTrigger size="sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">Semua Bidang</SelectItem>
-            {bidangList.map((b) => (
-              <SelectItem key={b.id} value={b.id}>
-                {b.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={filterStatus}
-          onValueChange={(v) => setFilterStatus(v as "semua" | "aktif" | "nonaktif")}
-        >
-          <SelectTrigger size="sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="semua">Semua Status</SelectItem>
-            <SelectItem value="aktif">Aktif</SelectItem>
-            <SelectItem value="nonaktif">Nonaktif</SelectItem>
-          </SelectContent>
-        </Select>
+        <div style={{ width: 160, flexShrink: 0 }}>
+          <Select
+            value={filterBidang === "" ? "__all__" : filterBidang}
+            onValueChange={(v) => setFilterBidang(v === "__all__" ? "" : v)}
+          >
+            <SelectTrigger size="sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">Semua Bidang</SelectItem>
+              {bidangList.map((b) => (
+                <SelectItem key={b.id} value={b.id}>
+                  {b.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div style={{ width: 150, flexShrink: 0 }}>
+          <Select
+            value={filterStatus}
+            onValueChange={(v) =>
+              setFilterStatus(v as "semua" | "aktif" | "nonaktif")
+            }
+          >
+            <SelectTrigger size="sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="semua">Semua Status</SelectItem>
+              <SelectItem value="aktif">Aktif</SelectItem>
+              <SelectItem value="nonaktif">Nonaktif</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Table */}
       <div className="t-isstable">
-      {isLoading ? (
-        <div className="t-empty">Memuat…</div>
-      ) : isError ? (
-        <div className="t-empty">
-          {error instanceof Error ? error.message : "Gagal memuat data."}
-        </div>
-      ) : !allKategori || allKategori.length === 0 ? (
-        <div className="t-empty">Belum ada kategori.</div>
-      ) : shown.length === 0 ? (
-        <div className="t-empty">Tidak ada kategori yang cocok.</div>
-      ) : (
-        <table className="t-mtable" style={{ border: "none", borderRadius: 0 }}>
-          <thead>
-            <tr>
-              <th>Label</th>
-              <th>Slug</th>
-              <th>Bidang</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((row) => {
-              const isTogglePending =
-                toggleMutation.isPending &&
-                toggleMutation.variables?.id === row.id;
+        {isLoading ? (
+          <ListSkeleton rows={6} />
+        ) : isError ? (
+          <div className="t-empty">
+            {error instanceof Error ? error.message : "Gagal memuat data."}
+          </div>
+        ) : !allKategori || allKategori.length === 0 ? (
+          <div className="t-empty">Belum ada kategori.</div>
+        ) : shown.length === 0 ? (
+          <div className="t-empty">Tidak ada kategori yang cocok.</div>
+        ) : (
+          <table
+            className="t-mtable"
+            style={{ border: "none", borderRadius: 0 }}
+          >
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Slug</th>
+                <th>Bidang</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((row) => {
+                const isTogglePending =
+                  toggleMutation.isPending &&
+                  toggleMutation.variables?.id === row.id;
 
-              return (
-                <tr key={row.id}>
-                  {/* LABEL */}
-                  <td style={{ fontWeight: 600 }}>{row.label}</td>
+                return (
+                  <tr key={row.id}>
+                    {/* LABEL */}
+                    <td style={{ fontWeight: 600 }}>{row.label}</td>
 
-                  {/* SLUG */}
-                  <td
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 12,
-                      color: "hsl(var(--content-tertiary))",
-                    }}
-                  >
-                    {row.slug}
-                  </td>
-
-                  {/* BIDANG */}
-                  <td>{bidangMap.get(row.bidangId) ?? row.bidangId}</td>
-
-                  {/* STATUS — clickable toggle pill */}
-                  <td>
-                    <button
-                      type="button"
-                      className="t-rolebadge"
-                      onClick={() =>
-                        !isTogglePending &&
-                        toggleMutation.mutate({ id: row.id, aktif: !row.aktif })
-                      }
-                      disabled={isTogglePending}
-                      aria-label={row.aktif ? "Nonaktifkan kategori" : "Aktifkan kategori"}
+                    {/* SLUG */}
+                    <td
                       style={{
-                        cursor: isTogglePending ? "wait" : "pointer",
-                        background: row.aktif
-                          ? "hsl(var(--feedback-success) / .12)"
-                          : "hsl(var(--surface-sunken))",
-                        color: row.aktif
-                          ? "hsl(var(--feedback-success))"
-                          : "hsl(var(--content-tertiary))",
-                        border: "none",
-                        opacity: isTogglePending ? 0.6 : 1,
-                        transition: "all 150ms",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 12,
+                        color: "hsl(var(--content-tertiary))",
                       }}
                     >
-                      {row.aktif ? "Aktif" : "Nonaktif"}
-                    </button>
-                  </td>
+                      {row.slug}
+                    </td>
 
-                  {/* AKSI */}
-                  <td>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(row)}
-                        aria-label={`Edit ${row.label}`}
+                    {/* BIDANG */}
+                    <td>{bidangMap.get(row.bidangId) ?? row.bidangId}</td>
+
+                    {/* STATUS — clickable toggle pill */}
+                    <td>
+                      <button
+                        type="button"
+                        className="t-rolebadge"
+                        onClick={() =>
+                          !isTogglePending &&
+                          toggleMutation.mutate({
+                            id: row.id,
+                            aktif: !row.aktif,
+                          })
+                        }
+                        disabled={isTogglePending}
+                        aria-label={
+                          row.aktif
+                            ? "Nonaktifkan kategori"
+                            : "Aktifkan kategori"
+                        }
+                        style={{
+                          cursor: isTogglePending ? "wait" : "pointer",
+                          background: row.aktif
+                            ? "hsl(var(--feedback-success) / .12)"
+                            : "hsl(var(--surface-sunken))",
+                          color: row.aktif
+                            ? "hsl(var(--feedback-success))"
+                            : "hsl(var(--content-tertiary))",
+                          border: "none",
+                          opacity: isTogglePending ? 0.6 : 1,
+                          transition: "all 150ms",
+                        }}
                       >
-                        <Icon name="edit" size={15} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openDelete(row)}
-                        aria-label={`Hapus ${row.label}`}
-                        style={{ color: "hsl(var(--feedback-danger))" }}
-                      >
-                        <Icon name="trash" size={15} />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
+                        {row.aktif ? "Aktif" : "Nonaktif"}
+                      </button>
+                    </td>
+
+                    {/* AKSI */}
+                    <td>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openEdit(row)}
+                          aria-label={`Edit ${row.label}`}
+                        >
+                          <Icon name="edit" size={15} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openDelete(row)}
+                          aria-label={`Hapus ${row.label}`}
+                          style={{ color: "hsl(var(--feedback-danger))" }}
+                        >
+                          <Icon name="trash" size={15} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
 
-      {/* Create / Edit modal */}
-      <Modal
+      {/* Create / Edit drawer */}
+      <Drawer
         open={modalMode === "create" || modalMode === "edit"}
         onClose={closeModal}
         icon="tag"
@@ -475,12 +528,15 @@ export function KategoriManagement() {
         {/* Label */}
         <div className="t-field">
           <Label className="label" htmlFor="kf-label">
-            Label <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+            Label{" "}
+            <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <Input
             id="kf-label"
             value={form.label}
-            onChange={(e) => dispatch({ type: "set_label", value: e.target.value })}
+            onChange={(e) =>
+              dispatch({ type: "set_label", value: e.target.value })
+            }
             placeholder="mis. Pengadaan Barang"
             maxLength={80}
             autoComplete="off"
@@ -495,7 +551,9 @@ export function KategoriManagement() {
           <Input
             id="kf-slug"
             value={form.slug}
-            onChange={(e) => dispatch({ type: "set_slug", value: e.target.value })}
+            onChange={(e) =>
+              dispatch({ type: "set_slug", value: e.target.value })
+            }
             placeholder="mis. pengadaan-barang"
             maxLength={40}
             autoComplete="off"
@@ -537,7 +595,9 @@ export function KategoriManagement() {
             id="kf-deskripsi"
             className="t-textarea"
             value={form.deskripsi}
-            onChange={(e) => dispatch({ type: "set_deskripsi", value: e.target.value })}
+            onChange={(e) =>
+              dispatch({ type: "set_deskripsi", value: e.target.value })
+            }
             placeholder="Keterangan singkat tentang kategori ini…"
             maxLength={400}
           />
@@ -551,7 +611,9 @@ export function KategoriManagement() {
           <Input
             id="kf-icon"
             value={form.icon}
-            onChange={(e) => dispatch({ type: "set_icon", value: e.target.value })}
+            onChange={(e) =>
+              dispatch({ type: "set_icon", value: e.target.value })
+            }
             placeholder="mis. tag"
             maxLength={40}
             autoComplete="off"
@@ -571,23 +633,41 @@ export function KategoriManagement() {
             id="kf-aktif"
             type="checkbox"
             checked={form.aktif}
-            onChange={(e) => dispatch({ type: "set_aktif", value: e.target.checked })}
-            style={{ width: 16, height: 16, accentColor: "hsl(var(--brand-primary))", cursor: "pointer" }}
+            onChange={(e) =>
+              dispatch({ type: "set_aktif", value: e.target.checked })
+            }
+            style={{
+              width: 16,
+              height: 16,
+              accentColor: "hsl(var(--brand-primary))",
+              cursor: "pointer",
+            }}
           />
-          <Label className="label" htmlFor="kf-aktif" style={{ margin: 0, cursor: "pointer" }}>
+          <Label
+            className="label"
+            htmlFor="kf-aktif"
+            style={{ margin: 0, cursor: "pointer" }}
+          >
             Kategori aktif
           </Label>
         </div>
 
         {form.errorMsg && (
-          <div style={{ fontSize: 13, color: "hsl(var(--feedback-danger))", marginTop: 4 }}>
+          <div
+            style={{
+              fontSize: 13,
+              color: "hsl(var(--feedback-danger))",
+              marginTop: 4,
+            }}
+          >
             {form.errorMsg}
           </div>
         )}
-      </Modal>
+      </Drawer>
 
       {/* Delete confirm modal */}
       <Modal
+        className="t-modal--confirm"
         open={modalMode === "delete"}
         onClose={closeModal}
         icon="trash"
@@ -607,8 +687,8 @@ export function KategoriManagement() {
             margin: 0,
           }}
         >
-          Tindakan ini tidak dapat dibatalkan. Jika kategori sedang dipakai oleh tiket,
-          penghapusan akan gagal.
+          Tindakan ini tidak dapat dibatalkan. Jika kategori sedang dipakai oleh
+          tiket, penghapusan akan gagal.
         </p>
 
         {deleteError && (

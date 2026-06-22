@@ -50,6 +50,7 @@ entity → repository interface (+ DTOs) → use cases → Zod schema in `shared
 - Roles: `PEGAWAI`, `ADMIN` (scoped to a `bidangId`), `SUPERADMIN`, `PIMPINAN`.
 - Route protection lives in **`src/proxy.ts`** (Next 16 middleware): everything requires a session except `PUBLIC_PREFIXES` (`/login`, `/lacak`, `/faq`, `/api/auth`) and `/`. Logged-in users hitting `/login` are sent to their `roleHome`.
 - Two guard layers, do not mix: **server components** use `requireUser()`/`requireRole()` from `application/auth/session.ts` (redirect on failure). **API routes** use `requireSession()`/`requireRoles()` from `interface-adapters/http` (throw → mapped to 401/403).
+- **Authz placement convention:** coarse **role** gates live at the HTTP boundary (`requireRoles` in the route). Fine-grained **row-level / ownership** rules live in the **use case**, taking an `Actor` and consulting pure predicates (e.g. `canHandleTicket`, `canViewTicket` in `core/use-cases/tickets/ticket-authorization.ts`). Never re-implement ownership checks inline in a route — call the use case.
 - Sidebar nav is role-driven via `NAV_BY_ROLE` in `application/rbac/nav.ts`.
 
 ## Conventions & gotchas

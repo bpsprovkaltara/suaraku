@@ -5,6 +5,7 @@ import { KpiCard } from "@bpsprovkaltara/design-system";
 import { STATUS_CONFIG } from "@/application/tickets/status";
 import type { AnalyticsOverview } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
+import { KpiGridSkeleton } from "@/presentation/components/skeleton";
 import { Avatar, Stars, TCat } from "@/presentation/components/ticket-atoms";
 import { useServiceAnalytics } from "@/presentation/hooks/use-tickets";
 
@@ -335,7 +336,7 @@ export function AnalyticsView() {
   const { data, isLoading, isError } = useServiceAnalytics();
 
   if (isLoading) {
-    return <div className="t-panel" style={{ padding: 18 }}>Memuat analitik...</div>;
+    return <KpiGridSkeleton kpis={4} cards={3} />;
   }
 
   if (isError || !data) {

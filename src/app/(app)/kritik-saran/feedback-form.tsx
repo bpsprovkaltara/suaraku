@@ -1,22 +1,49 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Label } from "@bpsprovkaltara/design-system";
+import { Badge, Button, Label, useToast } from "@bpsprovkaltara/design-system";
 
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useSubmitAnonFeedback } from "@/presentation/hooks/use-anon-feedback";
 import { Icon } from "@/presentation/components/icon";
 
-const KATEGORI_CHIPS = ["Fasilitas", "Layanan", "Sistem", "SDM", "Lainnya"] as const;
+const KATEGORI_CHIPS = [
+  "Fasilitas",
+  "Layanan",
+  "Sistem",
+  "SDM",
+  "Lainnya",
+] as const;
+
+// Mirror src/shared/validations/anon-feedback.validation.ts — keep in sync.
+const MIN = 5;
+const MAX = 4000;
 
 export function FeedbackForm() {
   const [isi, setIsi] = useState("");
   const [kategori, setKategori] = useState<string | null>(null);
 
+  const { toast } = useToast();
   const mutation = useSubmitAnonFeedback();
 
+  const count = isi.length;
+  const trimmedLen = isi.trim().length;
+  const tooShort = trimmedLen > 0 && trimmedLen < MIN;
+  const overMax = count > MAX;
+  const remaining = MAX - count;
+  const canSubmit = trimmedLen >= MIN && !overMax;
+
   function handleSubmit() {
-    mutation.mutate({ isi: isi.trim(), kategoriBebas: kategori });
+    mutation.mutate(
+      { isi: isi.trim(), kategoriBebas: kategori },
+      {
+        onSuccess: () =>
+          toast({
+            title: "Masukan terkirim secara anonim",
+            description: "Terima kasih atas masukan Anda.",
+          }),
+      },
+    );
   }
 
   function handleReset() {
@@ -40,40 +67,19 @@ export function FeedbackForm() {
           <p>Sampaikan masukan secara anonim — tanpa identitas, tanpa jejak.</p>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 16,
-            padding: "40px 0",
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: "50%",
-              background: "hsl(var(--feedback-success) / .12)",
-              color: "hsl(var(--feedback-success))",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Icon name="check" size={26} />
+        <div className="t-success">
+          <div className="t-success__ico">
+            <Icon name="checkCircle" size={28} />
           </div>
           <div>
-            <p style={{ fontWeight: 600, marginBottom: 4 }}>
-              Masukan terkirim secara anonim.
-            </p>
-            <p style={{ color: "hsl(var(--content-tertiary))", fontSize: 14 }}>
-              Terima kasih atas masukan Anda.
+            <p className="t-success__title">Masukan terkirim secara anonim.</p>
+            <p className="t-success__sub">
+              Tidak ada yang dapat menautkan masukan ini kepada Anda.
             </p>
           </div>
+          {kategori && <Badge variant="secondary">Kategori: {kategori}</Badge>}
           <Button variant="ghost" onClick={handleReset}>
-            Kirim lagi
+            <Icon name="send" size={15} /> Kirim lagi
           </Button>
         </div>
       </div>
@@ -88,29 +94,28 @@ export function FeedbackForm() {
       </div>
 
       {/* Privacy banner */}
-      <div
-        style={{
-          background: "hsl(var(--surface-overlay, var(--surface-secondary)))",
-          border: "1px solid hsl(var(--border-subtle, var(--border)))",
-          borderRadius: 8,
-          padding: "10px 14px",
-          display: "flex",
-          alignItems: "flex-start",
-          gap: 10,
-          marginBottom: 4,
-          fontSize: 13,
-          color: "hsl(var(--content-secondary))",
-        }}
-      >
-        <Icon
-          name="shield"
-          size={15}
-          style={{ color: "hsl(var(--content-tertiary))", flexShrink: 0, marginTop: 1 }}
-        />
-        <span>
-          Formulir ini sepenuhnya anonim. Identitas Anda tidak disimpan, tidak dilacak, dan tidak
-          dapat dikaitkan dengan masukan ini.
-        </span>
+      <div className="t-anon-banner">
+        <div className="t-anon-banner__ico">
+          <Icon name="shield" size={20} />
+        </div>
+        <div>
+          <h3>Sepenuhnya anonim</h3>
+          <p>
+            Identitas Anda tidak disimpan, tidak dilacak, dan tidak dapat
+            dikaitkan dengan masukan ini.
+          </p>
+          <div className="t-anon-checks">
+            <span className="t-anon-check">
+              <Icon name="eyeOff" size={13} /> Tanpa identitas
+            </span>
+            <span className="t-anon-check">
+              <Icon name="lock" size={13} /> Tanpa jejak perangkat
+            </span>
+            <span className="t-anon-check">
+              <Icon name="calendar" size={13} /> Tanggal dibulatkan ke hari
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Category chips */}
@@ -121,6 +126,7 @@ export function FeedbackForm() {
             <button
               key={chip}
               type="button"
+              aria-pressed={kategori === chip}
               className={`t-priochip${kategori === chip ? " is-sel" : ""}`}
               onClick={() => setKategori(kategori === chip ? null : chip)}
             >
@@ -141,13 +147,30 @@ export function FeedbackForm() {
           value={isi}
           onChange={(e) => setIsi(e.target.value)}
           placeholder="Tuliskan kritik, saran, atau masukan Anda di sini…"
+          maxLength={MAX}
+          aria-describedby="ks-hint ks-counter"
+          aria-invalid={tooShort || undefined}
         />
-        <div className="t-hintsm">Minimal 5 karakter.</div>
+        <div className="t-field__meta">
+          <span id="ks-hint" className={`t-hintsm${tooShort ? " is-err" : ""}`}>
+            {tooShort
+              ? `Kurang ${MIN - trimmedLen} karakter lagi.`
+              : "Minimal 5 karakter."}
+          </span>
+          <span
+            id="ks-counter"
+            aria-live="polite"
+            className={`t-charcount${overMax ? " is-over" : remaining <= 200 ? " is-warn" : ""}`}
+          >
+            {count} / {MAX}
+          </span>
+        </div>
       </div>
 
       {errorMessage && (
-        <div style={{ marginTop: 4, fontSize: 13, color: "hsl(var(--feedback-danger))" }}>
-          {errorMessage}
+        <div className="t-formerr">
+          <Icon name="alert" size={15} />
+          <span>{errorMessage}</span>
         </div>
       )}
 
@@ -156,7 +179,7 @@ export function FeedbackForm() {
         <Button
           onClick={handleSubmit}
           loading={mutation.isPending}
-          disabled={isi.trim().length < 5}
+          disabled={!canSubmit}
         >
           <Icon name="send" size={15} /> Kirim Masukan
         </Button>

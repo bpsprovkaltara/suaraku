@@ -26,6 +26,7 @@ export type TicketDetailDTO = TicketRowDTO & {
   pelaporId: string;
   bidangId: string;
   pelapor: { nama: string; inisial: string | null };
+  attachments: TicketAttachmentDTO[];
   events: {
     id: string;
     tipe: TicketEventType;
@@ -38,6 +39,23 @@ export type TicketDetailDTO = TicketRowDTO & {
       bidangColor: string | null;
     } | null;
   }[];
+};
+
+export type TicketAttachmentDTO = {
+  id: string;
+  namaFile: string;
+  mime: string;
+  size: number;
+  createdAt: string;
+  uploadedBy: { nama: string; inisial: string | null } | null;
+};
+
+export type AttachmentRecord = TicketAttachmentDTO & {
+  path: string;
+  ticketId: string;
+  pelaporId: string;
+  bidangId: string;
+  ticketKode: string;
 };
 
 // Lean context for mutation use cases — enough to authorise + run the machine.
@@ -55,6 +73,15 @@ export type InboxStats = {
   diproses: number;
   belumDitugaskan: number;
   selesai: number;
+  ditutup: number;
+};
+
+export type PaginatedResult<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 };
 
 export type AnalyticsOverview = {
@@ -88,7 +115,12 @@ export type AnalyticsOverview = {
 
 export type TicketInboxFilter = {
   status?: TicketStatus;
+  statusIn?: TicketStatus[];
+  statusNot?: TicketStatus;
+  assignee?: "none";
   kategoriSlug?: string;
+  page?: number;
+  pageSize?: number;
 };
 
 // An audit-trail event appended atomically with a ticket mutation.
@@ -107,6 +139,14 @@ export type CreateTicketDTO = {
   pelaporId: string;
 };
 
+export type CreateAttachmentDTO = {
+  namaFile: string;
+  path: string;
+  mime: string;
+  size: number;
+  uploadedById: string;
+};
+
 export interface ITicketRepository {
   // writes
   create(data: CreateTicketDTO): Promise<Ticket>;
@@ -120,11 +160,17 @@ export interface ITicketRepository {
     data: { rating: number; ulasan: string | null },
     event: TicketEventInput,
   ): Promise<void>;
+  addAttachment(ticketId: string, data: CreateAttachmentDTO): Promise<TicketAttachmentDTO>;
+  countAttachments(ticketId: string): Promise<number>;
+  findAttachmentById(id: string): Promise<AttachmentRecord | null>;
 
   // reads
   getDetailByKode(kode: string): Promise<TicketDetailDTO | null>;
   listMine(userId: string): Promise<TicketRowDTO[]>;
-  listInbox(bidangId: string | null, filter?: TicketInboxFilter): Promise<TicketRowDTO[]>;
+  listInbox(
+    bidangId: string | null,
+    filter?: TicketInboxFilter,
+  ): Promise<PaginatedResult<TicketRowDTO>>;
   countMyActive(userId: string): Promise<number>;
   countInboxOpen(bidangId: string | null): Promise<number>;
   inboxStats(bidangId: string | null): Promise<InboxStats>;

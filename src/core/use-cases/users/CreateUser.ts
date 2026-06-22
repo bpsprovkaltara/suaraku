@@ -9,11 +9,13 @@ import { err, ok, type Result } from "@/shared-kernel/result";
 export type CreateUserInput = {
   nama: string;
   nip?: string | null;
+  nik?: string | null;
   username: string;
   password: string;
   role: Role;
   inisial?: string | null;
   unitKerja?: string | null;
+  nomorWa?: string | null;
   bidangId?: string | null;
 };
 
@@ -41,11 +43,13 @@ export class CreateUser {
     const user = await this.repo.create({
       nama: input.nama,
       nip: input.nip ?? null,
+      nik: input.nik ?? null,
       username: input.username,
       passwordHash,
       role: input.role,
       inisial: input.inisial ?? null,
       unitKerja: input.unitKerja ?? null,
+      nomorWa: input.nomorWa ?? null,
       bidangId: input.bidangId ?? null,
     });
     return ok(user);

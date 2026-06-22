@@ -14,5 +14,5 @@ export const POST = withErrorMapping(async (_req: NextRequest, { params }: Ctx) 
   requireRoles(user, "ADMIN", "SUPERADMIN");
   const { kode } = await params;
   unwrap(await resolveAssignTicketUseCase().execute(user, kode));
-  return ok(unwrap(await resolveGetTicketDetailUseCase().execute(kode)));
+  return ok(unwrap(await resolveGetTicketDetailUseCase().execute(user, kode)));
 });

@@ -7,7 +7,7 @@ import { roleHome } from "@/application/rbac/home";
 const { auth } = NextAuth(authConfig);
 
 // Routes reachable without a session. Everything else requires login.
-const PUBLIC_PREFIXES = ["/login", "/lacak", "/faq", "/api/auth"];
+const PUBLIC_PREFIXES = ["/login", "/lacak", "/faq", "/api/auth", "/api/webhooks"];
 
 export default auth((req) => {
   const { nextUrl } = req;

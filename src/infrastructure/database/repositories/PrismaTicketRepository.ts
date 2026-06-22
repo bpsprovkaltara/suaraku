@@ -2,16 +2,26 @@ import type { Priority, Role, TicketStatus } from "@/core/entities/enums";
 import { Ticket } from "@/core/entities/Ticket";
 import type {
   AnalyticsOverview,
+  AttachmentRecord,
+  CreateAttachmentDTO,
   CreateTicketDTO,
   InboxStats,
   ITicketRepository,
+  TicketAttachmentDTO,
   TicketContext,
   TicketDetailDTO,
   TicketEventInput,
   TicketInboxFilter,
+  PaginatedResult,
   TicketRowDTO,
 } from "@/core/repositories/ITicketRepository";
 import { prisma } from "@/infrastructure/database/prisma/client";
+import {
+  avgDays,
+  avgDaysFromSpans,
+  countByMonth,
+  last6Months,
+} from "@/core/use-cases/tickets/analytics-math";
 
 const KATEGORI_SELECT = {
   select: { slug: true, label: true, icon: true, bidang: { select: { color: true } } },
@@ -74,6 +84,38 @@ function mapRow(t: RawRow): TicketRowDTO {
 /** ADMIN scope → only their bidang; null → all bidang (super/pimpinan). */
 function bidangScope(bidangId: string | null) {
   return bidangId ? { kategori: { bidangId } } : {};
+}
+
+function buildInboxWhere(bidangId: string | null, filter?: TicketInboxFilter) {
+  const kategori = {
+    ...(bidangId ? { bidangId } : {}),
+    ...(filter?.kategoriSlug ? { slug: filter.kategoriSlug } : {}),
+  };
+
+  const where: {
+    kategori?: typeof kategori;
+    status?: TicketStatus | { in: TicketStatus[] } | { not: TicketStatus };
+    assigneeId?: null;
+  } = {
+    ...(Object.keys(kategori).length ? { kategori } : {}),
+  };
+
+  if (filter?.status) {
+    where.status = filter.status;
+  } else if (filter?.statusIn?.length) {
+    where.status = { in: filter.statusIn };
+  } else if (filter?.statusNot) {
+    where.status = { not: filter.statusNot };
+  }
+
+  if (filter?.assignee === "none") {
+    where.assigneeId = null;
+    if (!filter.status && !filter.statusIn?.length) {
+      where.status = { not: "DITUTUP" };
+    }
+  }
+
+  return where;
 }
 
 export class PrismaTicketRepository implements ITicketRepository {
@@ -191,6 +233,80 @@ export class PrismaTicketRepository implements ITicketRepository {
     ]);
   }
 
+  async addAttachment(ticketId: string, data: CreateAttachmentDTO): Promise<TicketAttachmentDTO> {
+    const row = await prisma.attachment.create({
+      data: {
+        ticketId,
+        namaFile: data.namaFile,
+        path: data.path,
+        mime: data.mime,
+        size: data.size,
+        uploadedById: data.uploadedById,
+      },
+      select: {
+        id: true,
+        namaFile: true,
+        mime: true,
+        size: true,
+        createdAt: true,
+        uploadedBy: { select: { nama: true, inisial: true } },
+      },
+    });
+    return {
+      id: row.id,
+      namaFile: row.namaFile,
+      mime: row.mime,
+      size: row.size,
+      createdAt: row.createdAt.toISOString(),
+      uploadedBy: row.uploadedBy
+        ? { nama: row.uploadedBy.nama, inisial: row.uploadedBy.inisial }
+        : null,
+    };
+  }
+
+  async countAttachments(ticketId: string): Promise<number> {
+    return prisma.attachment.count({ where: { ticketId } });
+  }
+
+  async findAttachmentById(id: string): Promise<AttachmentRecord | null> {
+    const row = await prisma.attachment.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        namaFile: true,
+        path: true,
+        mime: true,
+        size: true,
+        createdAt: true,
+        ticketId: true,
+        uploadedBy: { select: { nama: true, inisial: true } },
+        ticket: {
+          select: {
+            kode: true,
+            pelaporId: true,
+            kategori: { select: { bidangId: true } },
+          },
+        },
+      },
+    });
+    if (!row) return null;
+    return {
+      id: row.id,
+      namaFile: row.namaFile,
+      path: row.path,
+      mime: row.mime,
+      size: row.size,
+      createdAt: row.createdAt.toISOString(),
+      uploadedBy: row.uploadedBy
+        ? { nama: row.uploadedBy.nama, inisial: row.uploadedBy.inisial }
+        : null,
+      ticketId: row.ticketId,
+      ticketKode: row.ticket.kode,
+      pelaporId: row.ticket.pelaporId,
+      bidangId: row.ticket.kategori.bidangId,
+    };
+  }
+
   // ── reads ────────────────────────────────────────────────────────────────
   async getDetailByKode(kode: string): Promise<TicketDetailDTO | null> {
     const t = await prisma.ticket.findUnique({
@@ -219,6 +335,17 @@ export class PrismaTicketRepository implements ITicketRepository {
         },
         pelapor: { select: { nama: true, inisial: true } },
         assignee: ASSIGNEE_SELECT,
+        attachments: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            namaFile: true,
+            mime: true,
+            size: true,
+            createdAt: true,
+            uploadedBy: { select: { nama: true, inisial: true } },
+          },
+        },
         events: {
           orderBy: { createdAt: "asc" },
           select: {
@@ -262,6 +389,16 @@ export class PrismaTicketRepository implements ITicketRepository {
       },
       assignee: mapAssignee(t.assignee),
       pelapor: { nama: t.pelapor.nama, inisial: t.pelapor.inisial },
+      attachments: t.attachments.map((a) => ({
+        id: a.id,
+        namaFile: a.namaFile,
+        mime: a.mime,
+        size: a.size,
+        createdAt: a.createdAt.toISOString(),
+        uploadedBy: a.uploadedBy
+          ? { nama: a.uploadedBy.nama, inisial: a.uploadedBy.inisial }
+          : null,
+      })),
       events: t.events.map((e) => ({
         id: e.id,
         tipe: e.tipe,
@@ -288,20 +425,32 @@ export class PrismaTicketRepository implements ITicketRepository {
     return rows.map(mapRow);
   }
 
-  async listInbox(bidangId: string | null, filter?: TicketInboxFilter): Promise<TicketRowDTO[]> {
-    const kategori = {
-      ...(bidangId ? { bidangId } : {}),
-      ...(filter?.kategoriSlug ? { slug: filter.kategoriSlug } : {}),
+  async listInbox(
+    bidangId: string | null,
+    filter?: TicketInboxFilter,
+  ): Promise<PaginatedResult<TicketRowDTO>> {
+    const page = Math.max(1, filter?.page ?? 1);
+    const pageSize = Math.min(100, Math.max(1, filter?.pageSize ?? 20));
+    const where = buildInboxWhere(bidangId, filter);
+
+    const [total, rows] = await Promise.all([
+      prisma.ticket.count({ where }),
+      prisma.ticket.findMany({
+        where,
+        orderBy: { updatedAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: ROW_SELECT,
+      }),
+    ]);
+
+    return {
+      items: rows.map(mapRow),
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
     };
-    const rows = await prisma.ticket.findMany({
-      where: {
-        status: filter?.status,
-        ...(Object.keys(kategori).length ? { kategori } : {}),
-      },
-      orderBy: { updatedAt: "desc" },
-      select: ROW_SELECT,
-    });
-    return rows.map(mapRow);
   }
 
   async countMyActive(userId: string): Promise<number> {
@@ -314,13 +463,14 @@ export class PrismaTicketRepository implements ITicketRepository {
 
   async inboxStats(bidangId: string | null): Promise<InboxStats> {
     const scope = bidangScope(bidangId);
-    const [baru, diproses, belumDitugaskan, selesai] = await Promise.all([
+    const [baru, diproses, belumDitugaskan, selesai, ditutup] = await Promise.all([
       prisma.ticket.count({ where: { ...scope, status: "BARU" } }),
       prisma.ticket.count({ where: { ...scope, status: "DIPROSES" } }),
       prisma.ticket.count({ where: { ...scope, assigneeId: null, status: { not: "DITUTUP" } } }),
       prisma.ticket.count({ where: { ...scope, status: { in: ["SELESAI", "DITUTUP"] } } }),
+      prisma.ticket.count({ where: { ...scope, status: "DITUTUP" } }),
     ]);
-    return { baru, diproses, belumDitugaskan, selesai };
+    return { baru, diproses, belumDitugaskan, selesai, ditutup };
   }
 
   async analyticsOverview(bidangId: string | null): Promise<AnalyticsOverview> {
@@ -417,50 +567,31 @@ export class PrismaTicketRepository implements ITicketRepository {
     });
 
     // avgHari overall (from ticket creation to TUTUP event)
-    let totalMs = 0;
-    for (const ev of tutupEvents) {
-      totalMs += ev.createdAt.getTime() - ev.ticket.createdAt.getTime();
-    }
-    const avgHari =
-      tutupEvents.length > 0
-        ? Math.round((totalMs / tutupEvents.length / (1000 * 60 * 60 * 24)) * 10) / 10
-        : 0;
+    const avgHari = avgDaysFromSpans(
+      tutupEvents.map((ev) => ({ start: ev.ticket.createdAt, end: ev.createdAt })),
+    );
 
     // ── 6. Bulanan: masuk + selesai (last 6 calendar months) ───────────────
-    const BULAN_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const now = new Date();
-    // Build array of 6 months ending this month
-    const months: { year: number; month: number; bln: string }[] = [];
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({ year: d.getFullYear(), month: d.getMonth(), bln: BULAN_ID[d.getMonth()] });
-    }
-    const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    const { months, since: sixMonthsAgo } = last6Months(now);
 
     // Masuk: tickets created in last 6 months
     const masukTickets = await prisma.ticket.findMany({
       where: { ...scope, createdAt: { gte: sixMonthsAgo } },
       select: { createdAt: true },
     });
-    const masukByMonth = new Map<string, number>();
-    for (const t of masukTickets) {
-      const key = `${t.createdAt.getFullYear()}-${t.createdAt.getMonth()}`;
-      masukByMonth.set(key, (masukByMonth.get(key) ?? 0) + 1);
-    }
+    const masukByMonth = countByMonth(masukTickets.map((t) => t.createdAt));
 
-    // Selesai (TUTUP events): bucket by event createdAt month
-    const selesaiByMonth = new Map<string, number>();
-    for (const ev of tutupEvents) {
-      if (ev.createdAt >= sixMonthsAgo) {
-        const key = `${ev.createdAt.getFullYear()}-${ev.createdAt.getMonth()}`;
-        selesaiByMonth.set(key, (selesaiByMonth.get(key) ?? 0) + 1);
-      }
-    }
+    // Selesai (TUTUP events): bucket by event createdAt month, within window
+    const selesaiByMonth = countByMonth(
+      tutupEvents.map((ev) => ev.createdAt).filter((d) => d >= sixMonthsAgo),
+    );
 
-    const bulanan: AnalyticsOverview["bulanan"] = months.map((m) => {
-      const key = `${m.year}-${m.month}`;
-      return { bln: m.bln, masuk: masukByMonth.get(key) ?? 0, selesai: selesaiByMonth.get(key) ?? 0 };
-    });
+    const bulanan: AnalyticsOverview["bulanan"] = months.map((m) => ({
+      bln: m.bln,
+      masuk: masukByMonth.get(m.key) ?? 0,
+      selesai: selesaiByMonth.get(m.key) ?? 0,
+    }));
 
     // ── 7. Admin performance ────────────────────────────────────────────────
     const assigneeGroups = await prisma.ticket.groupBy({
@@ -502,10 +633,7 @@ export class PrismaTicketRepository implements ITicketRepository {
         const g = adminGroupMap.get(u.id);
         if (!g) return null;
         const res = assigneeResolution.get(u.id);
-        const adminAvgHari =
-          res && res.count > 0
-            ? Math.round((res.totalMs / res.count / (1000 * 60 * 60 * 24)) * 10) / 10
-            : 0;
+        const adminAvgHari = res ? avgDays(res.totalMs, res.count) : 0;
         const adminRating =
           g._avg.rating != null ? Math.round(g._avg.rating * 10) / 10 : 0;
         return {

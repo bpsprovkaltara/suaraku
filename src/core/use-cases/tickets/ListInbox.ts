@@ -1,6 +1,7 @@
 import type { DomainError } from "@/core/errors";
 import type {
   ITicketRepository,
+  PaginatedResult,
   TicketInboxFilter,
   TicketRowDTO,
 } from "@/core/repositories/ITicketRepository";
@@ -13,7 +14,7 @@ export class ListInbox {
   async execute(
     bidangId: string | null,
     filter?: TicketInboxFilter,
-  ): Promise<Result<TicketRowDTO[], DomainError>> {
+  ): Promise<Result<PaginatedResult<TicketRowDTO>, DomainError>> {
     return ok(await this.repo.listInbox(bidangId, filter));
   }
 }

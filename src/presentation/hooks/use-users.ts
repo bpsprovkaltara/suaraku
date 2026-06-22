@@ -10,10 +10,12 @@ export type UserDTO = {
   id: string;
   nama: string;
   nip: string | null;
+  nik: string | null;
   username: string;
   role: Role;
   inisial: string | null;
   unitKerja: string | null;
+  nomorWa: string | null;
   aktif: boolean;
   bidangId: string | null;
   createdAt: string;

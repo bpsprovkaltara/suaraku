@@ -20,8 +20,11 @@ import {
   ReplyBox,
   StatusControls,
 } from "./ticket-actions";
+import { TicketAttachments } from "./ticket-attachments";
 import { TicketCreatedToast } from "./ticket-created-toast";
+import { TicketDetailSkeleton } from "@/presentation/components/skeleton";
 import { useTicket } from "@/presentation/hooks/use-tickets";
+import { ApiClientError } from "@/presentation/lib/api-client";
 
 type Viewer = {
   id: string;
@@ -40,16 +43,30 @@ const getTlIcon = (tipe: TicketEventType, teks: string): IconName => {
 };
 
 export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer }) {
-  const { data: ticket, isLoading, isError } = useTicket(kode);
+  const { data: ticket, isLoading, isError, error } = useTicket(kode);
 
   if (isLoading) {
-    return <div className="t-panel" style={{ padding: 18 }}>Memuat detail tiket...</div>;
+    return <TicketDetailSkeleton />;
   }
 
   if (isError || !ticket) {
+    const message =
+      error instanceof ApiClientError
+        ? error.message
+        : "Detail tiket tidak dapat dimuat.";
+    const hint =
+      error instanceof ApiClientError && error.status === 500
+        ? "Coba muat ulang halaman. Jika masih gagal, jalankan pnpm db:push lalu restart server dev."
+        : null;
+
     return (
       <div className="t-panel" style={{ padding: 18 }}>
-        Detail tiket tidak dapat dimuat.
+        <div>{message}</div>
+        {hint && (
+          <div style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))", marginTop: 8 }}>
+            {hint}
+          </div>
+        )}
       </div>
     );
   }
@@ -166,6 +183,11 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
               {ticket.deskripsi}
             </div>
           </div>
+
+          <TicketAttachments
+            kode={ticket.kode}
+            attachments={ticket.attachments ?? []}
+          />
 
           {/* timeline */}
           <div className="t-meta-row__k" style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>

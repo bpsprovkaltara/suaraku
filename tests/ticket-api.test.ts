@@ -77,7 +77,7 @@ describe("tickets API", () => {
       },
     });
     mocks.getInboxStats.mockResolvedValue(
-      ok({ baru: 1, diproses: 2, belumDitugaskan: 1, selesai: 4 }),
+      ok({ baru: 1, diproses: 2, belumDitugaskan: 1, selesai: 4, ditutup: 2 }),
     );
     mocks.countOpenInbox.mockResolvedValue(ok(5));
 

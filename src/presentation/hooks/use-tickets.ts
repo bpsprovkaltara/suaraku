@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AnalyticsOverview,
   InboxStats,
+  PaginatedResult,
+  TicketAttachmentDTO,
   TicketDetailDTO,
   TicketRowDTO,
 } from "@/core/repositories/ITicketRepository";
@@ -34,12 +36,31 @@ export function useMyTickets() {
   });
 }
 
-export function useInbox(filter: { status?: TicketStatus; kategori?: string } = {}) {
+export type InboxFilter = {
+  status?: TicketStatus;
+  statusIn?: TicketStatus[];
+  statusNot?: TicketStatus;
+  assignee?: "none";
+  kategori?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export function useInbox(filter: InboxFilter = {}) {
   return useQuery({
     queryKey: [...KEY, "inbox", filter],
     queryFn: () =>
-      api.get<TicketRowDTO[]>(
-        `/tickets${qs({ scope: "inbox", status: filter.status, kategori: filter.kategori })}`,
+      api.get<PaginatedResult<TicketRowDTO>>(
+        `/tickets${qs({
+          scope: "inbox",
+          status: filter.status,
+          statusIn: filter.statusIn?.join(","),
+          statusNot: filter.statusNot,
+          assignee: filter.assignee,
+          kategori: filter.kategori,
+          page: filter.page,
+          pageSize: filter.pageSize,
+        })}`,
       ),
   });
 }
@@ -114,4 +135,22 @@ export function useCloseTicket(kode: string) {
     (k, vars) => api.post<TicketDetailDTO>(`/tickets/${k}/close`, vars),
     kode,
   );
+}
+
+export function uploadTicketAttachmentFile(kode: string, file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return api.postForm<TicketAttachmentDTO>(`/tickets/${kode}/attachments`, form);
+}
+
+export function useUploadTicketAttachment(kode: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => uploadTicketAttachmentFile(kode, file),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+export function ticketAttachmentUrl(kode: string, id: string): string {
+  return `/api/v1/tickets/${encodeURIComponent(kode)}/attachments/${encodeURIComponent(id)}`;
 }

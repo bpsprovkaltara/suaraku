@@ -1,12 +1,7 @@
 import { requireUser } from "@/application/auth/session";
-import { ComingSoon } from "@/presentation/components/coming-soon";
+import { KbView } from "./kb-view";
 
 export default async function KbPage() {
-  await requireUser();
-  return (
-    <ComingSoon
-      title="Knowledge Base"
-      desc="Pertanyaan umum dan panduan mandiri seputar layanan internal."
-    />
-  );
+  const user = await requireUser();
+  return <KbView role={user.role} />;
 }

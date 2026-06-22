@@ -9,10 +9,12 @@ import { err, ok, type Result } from "@/shared-kernel/result";
 export type UpdateUserInput = {
   nama?: string;
   nip?: string | null;
+  nik?: string | null;
   password?: string;
   role?: Role;
   inisial?: string | null;
   unitKerja?: string | null;
+  nomorWa?: string | null;
   bidangId?: string | null;
   aktif?: boolean;
 };
@@ -54,9 +56,11 @@ export class UpdateUser {
     const data: UpdateUserDTO = {
       nama: input.nama,
       nip: input.nip,
+      nik: input.nik,
       role: input.role,
       inisial: input.inisial,
       unitKerja: input.unitKerja,
+      nomorWa: input.nomorWa,
       bidangId: input.bidangId,
       aktif: input.aktif,
     };

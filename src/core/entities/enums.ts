@@ -43,3 +43,11 @@ export const NotifEvent = {
   ANON_MASUK: "ANON_MASUK",
 } as const;
 export type NotifEvent = (typeof NotifEvent)[keyof typeof NotifEvent];
+
+export const WaStatus = {
+  QUEUED: "QUEUED",
+  SENT: "SENT",
+  FAILED: "FAILED",
+  EXPIRED: "EXPIRED",
+} as const;
+export type WaStatus = (typeof WaStatus)[keyof typeof WaStatus];

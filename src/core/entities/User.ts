@@ -8,11 +8,13 @@ export type UserProps = {
   id: string;
   nama: string;
   nip: string | null;
+  nik: string | null;
   username: string;
   passwordHash: string;
   role: Role;
   inisial: string | null;
   unitKerja: string | null;
+  nomorWa: string | null;
   aktif: boolean;
   bidangId: string | null;
   createdAt: Date;
@@ -53,6 +55,9 @@ export class User {
   }
   get bidangId(): string | null {
     return this.props.bidangId;
+  }
+  get nomorWa(): string | null {
+    return this.props.nomorWa;
   }
   get aktif(): boolean {
     return this.props.aktif;

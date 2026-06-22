@@ -28,6 +28,9 @@ import {
   TPriority,
   TStatus,
 } from "@/presentation/components/ticket-atoms";
+import { motion } from "motion/react";
+import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
+import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { useKategoriList } from "@/presentation/hooks/use-kategori";
 import {
   useInbox,
@@ -271,9 +274,7 @@ export function InboxTable({
       </div>
 
       {rowsLoading ? (
-        <div className="t-empty" style={{ padding: 40 }}>
-          Memuat tiket...
-        </div>
+        <TableRowsSkeleton rows={7} cols={5} />
       ) : rowsError ? (
         <div className="t-empty" style={{ padding: 40 }}>
           Kotak masuk tidak dapat dimuat.
@@ -296,10 +297,12 @@ export function InboxTable({
               <th>Diperbarui</th>
             </tr>
           </thead>
-          <tbody>
+          <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
             {shown.map((t) => (
-              <tr
+              <motion.tr
                 key={t.id}
+                variants={fadeInUp}
+                transition={transitionMedium}
                 onClick={() => router.push(`/tiket/${t.kode}`)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -371,9 +374,9 @@ export function InboxTable({
                 >
                   {formatRelative(t.updatedAt)}
                 </td>
-              </tr>
+              </motion.tr>
             ))}
-          </tbody>
+          </motion.tbody>
         </table>
       )}
 

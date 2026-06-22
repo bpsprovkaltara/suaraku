@@ -1,14 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bpsprovkaltara/design-system";
+import {
+  Button,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@bpsprovkaltara/design-system";
 
 import type { Role } from "@/core/entities/enums";
+import { motion } from "motion/react";
+import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
+import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
 import { useUserList, type UserDTO } from "@/presentation/hooks/use-users";
-import { UserFormModal } from "./user-form-modal";
+import { UserFormDrawer } from "./user-form-drawer";
 
 export const ROLE_META: Record<Role, { label: string; hsl: string }> = {
   PEGAWAI: { label: "Pegawai", hsl: "220 9% 46%" },
@@ -29,13 +40,18 @@ function RolePill({ role }: { role: Role }) {
         fontSize: 11,
       }}
     >
-      <span className="t-status__dot" style={{ background: `hsl(${meta.hsl})` }} />
+      <span
+        className="t-status__dot"
+        style={{ background: `hsl(${meta.hsl})` }}
+      />
       {meta.label}
     </span>
   );
 }
 
-type ModalState = { mode: "create" | "edit"; selected: UserDTO | null } | { mode: null; selected: null };
+type DrawerState =
+  | { mode: "create" | "edit"; selected: UserDTO | null }
+  | { mode: null; selected: null };
 
 export function UsersManager({ currentUserId }: { currentUserId: string }) {
   const [role, setRole] = useState<Role | "">("");
@@ -43,7 +59,10 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
   const [status, setStatus] = useState<"semua" | "aktif" | "nonaktif">("semua");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [modal, setModal] = useState<ModalState>({ mode: null, selected: null });
+  const [drawer, setDrawer] = useState<DrawerState>({
+    mode: null,
+    selected: null,
+  });
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 300);
@@ -59,20 +78,28 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
   });
 
   function openCreate() {
-    setModal({ mode: "create", selected: null });
+    setDrawer({ mode: "create", selected: null });
   }
 
   function openEdit(user: UserDTO) {
-    setModal({ mode: "edit", selected: user });
+    setDrawer({ mode: "edit", selected: user });
   }
 
-  function closeModal() {
-    setModal({ mode: null, selected: null });
+  function closeDrawer() {
+    setDrawer({ mode: null, selected: null });
   }
 
   return (
     <div>
-      <div className="t-pagehead" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+      <div
+        className="t-pagehead"
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: 12,
+        }}
+      >
         <div>
           <h1>Manajemen Pengguna</h1>
           <p>Kelola akun pegawai dan admin beserta peran serta bidangnya.</p>
@@ -82,153 +109,233 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
         </Button>
       </div>
 
-      <div className="t-issbar">
-        <Select
-          value={role === "" ? "__all__" : role}
-          onValueChange={(v) => setRole(v === "__all__" ? "" : v as Role)}
-        >
-          <SelectTrigger size="sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">Semua peran</SelectItem>
-            {(Object.keys(ROLE_META) as Role[]).map((r) => (
-              <SelectItem key={r} value={r}>
-                {ROLE_META[r].label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="t-filterbar">
+        <div style={{ width: 148, flexShrink: 0 }}>
+          <Select
+            value={role === "" ? "__all__" : role}
+            onValueChange={(v) => setRole(v === "__all__" ? "" : (v as Role))}
+          >
+            <SelectTrigger size="sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">Semua peran</SelectItem>
+              {(Object.keys(ROLE_META) as Role[]).map((r) => (
+                <SelectItem key={r} value={r}>
+                  {ROLE_META[r].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-        <Select
-          value={bidangId === "" ? "__all__" : bidangId}
-          onValueChange={(v) => setBidangId(v === "__all__" ? "" : v)}
-        >
-          <SelectTrigger size="sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">Semua bidang</SelectItem>
-            {bidangList.map((b) => (
-              <SelectItem key={b.id} value={b.id}>
-                {b.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div style={{ width: 160, flexShrink: 0 }}>
+          <Select
+            value={bidangId === "" ? "__all__" : bidangId}
+            onValueChange={(v) => setBidangId(v === "__all__" ? "" : v)}
+          >
+            <SelectTrigger size="sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">Semua bidang</SelectItem>
+              {bidangList.map((b) => (
+                <SelectItem key={b.id} value={b.id}>
+                  {b.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-        <Select
-          value={status}
-          onValueChange={(v) => setStatus(v as "semua" | "aktif" | "nonaktif")}
-        >
-          <SelectTrigger size="sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="semua">Semua status</SelectItem>
-            <SelectItem value="aktif">Aktif</SelectItem>
-            <SelectItem value="nonaktif">Nonaktif</SelectItem>
-          </SelectContent>
-        </Select>
+        <div style={{ width: 150, flexShrink: 0 }}>
+          <Select
+            value={status}
+            onValueChange={(v) =>
+              setStatus(v as "semua" | "aktif" | "nonaktif")
+            }
+          >
+            <SelectTrigger size="sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="semua">Semua status</SelectItem>
+              <SelectItem value="aktif">Aktif</SelectItem>
+              <SelectItem value="nonaktif">Nonaktif</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1 }} />
+        <div className="t-search">
+          <Icon name="search" size={14} className="t-search__ico" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama atau username…"
+            style={{ paddingLeft: 32, height: 36 }}
           />
         </div>
       </div>
 
-      <div className="t-isstable">
-        {isLoading ? (
-          <div style={{ padding: "28px 20px", fontSize: 13, color: "hsl(var(--content-tertiary))" }}>
-            Memuat data…
-          </div>
-        ) : !users || users.length === 0 ? (
-          <div className="t-empty">Tidak ada pengguna yang cocok.</div>
-        ) : (
-          users.map((u) => {
-            const bidang = u.bidangId ? bidangList.find((b) => b.id === u.bidangId) : null;
-            const avatarColor = bidang?.color ?? null;
+      {isLoading ? (
+        <TableRowsSkeleton rows={6} cols={5} />
+      ) : !users || users.length === 0 ? (
+        <div className="t-empty">Tidak ada pengguna yang cocok.</div>
+      ) : (
+        <table className="t-mtable">
+          <thead>
+            <tr>
+              <th>Pengguna</th>
+              <th>Unit Kerja</th>
+              <th>Bidang</th>
+              <th>Peran</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
+            {users.map((u) => {
+              const bidang = u.bidangId
+                ? bidangList.find((b) => b.id === u.bidangId)
+                : null;
+              const avatarColor = bidang?.color ?? null;
 
-            return (
-              <div
-                key={u.id}
-                className="t-issrow"
-                onClick={() => openEdit(u)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") openEdit(u); }}
-              >
-                <Avatar
-                  inisial={u.inisial}
-                  nama={u.nama}
-                  color={avatarColor}
-                  size={32}
-                />
-
-                <div className="t-issrow__main">
-                  <div className="t-issrow__title">{u.nama}</div>
-                  <div className="t-issrow__sub">
-                    <span>@{u.username}</span>
-                    {u.unitKerja && <span>{u.unitKerja}</span>}
-                    {u.nip && <span>NIP {u.nip}</span>}
-                    {bidang && u.role === "ADMIN" && (
+              return (
+                <motion.tr
+                  key={u.id}
+                  variants={fadeInUp}
+                  transition={transitionMedium}
+                  onClick={() => openEdit(u)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      if (e.key === " ") e.preventDefault();
+                      openEdit(u);
+                    }
+                  }}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Ubah ${u.nama}`}
+                  style={{ cursor: "pointer" }}
+                >
+                  <td>
+                    <div
+                      style={{ display: "flex", alignItems: "center", gap: 10 }}
+                    >
+                      <Avatar
+                        inisial={u.inisial}
+                        nama={u.nama}
+                        color={avatarColor}
+                        size={32}
+                      />
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{u.nama}</div>
+                        <div
+                          style={{
+                            fontSize: 11.5,
+                            color: "hsl(var(--content-tertiary))",
+                          }}
+                        >
+                          @{u.username}
+                        </div>
+                        {u.nip && (
+                          <div
+                            style={{
+                              fontSize: 11.5,
+                              color: "hsl(var(--content-tertiary))",
+                            }}
+                          >
+                            NIP {u.nip}
+                          </div>
+                        )}
+                        {u.nik && (
+                          <div
+                            style={{
+                              fontSize: 11.5,
+                              color: "hsl(var(--content-tertiary))",
+                            }}
+                          >
+                            NIK {u.nik}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td>{u.unitKerja ?? "—"}</td>
+                  <td>
+                    {bidang ? (
                       <span
                         style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 4,
                           color: `hsl(${bidang.color})`,
                           fontWeight: 600,
                         }}
                       >
                         {bidang.label}
                       </span>
+                    ) : (
+                      "—"
                     )}
-                  </div>
-                </div>
-
-                <div className="t-issrow__right">
-                  <RolePill role={u.role} />
-                  {!u.aktif && (
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: "hsl(var(--content-tertiary))",
-                        background: "hsl(var(--surface-sunken))",
-                        border: "1px solid hsl(var(--border-subtle))",
-                        borderRadius: 9999,
-                        padding: "2px 8px",
-                      }}
-                    >
-                      Nonaktif
-                    </span>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => { e.stopPropagation(); openEdit(u); }}
-                    aria-label={`Edit ${u.nama}`}
+                  </td>
+                  <td>
+                    <RolePill role={u.role} />
+                  </td>
+                  <td>
+                    {u.aktif ? (
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: "hsl(var(--feedback-success))",
+                          background: "hsl(var(--feedback-success) / .1)",
+                          borderRadius: 9999,
+                          padding: "2px 8px",
+                        }}
+                      >
+                        Aktif
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: "hsl(var(--content-tertiary))",
+                          background: "hsl(var(--surface-sunken))",
+                          border: "1px solid hsl(var(--border-subtle))",
+                          borderRadius: 9999,
+                          padding: "2px 8px",
+                        }}
+                      >
+                        Nonaktif
+                      </span>
+                    )}
+                  </td>
+                  <td
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
                   >
-                    <Icon name="edit" size={15} />
-                  </Button>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openEdit(u)}
+                      aria-label={`Edit ${u.nama}`}
+                    >
+                      <Icon name="edit" size={15} />
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
 
-      {modal.mode !== null && (
-        <UserFormModal
+      {drawer.mode !== null && (
+        <UserFormDrawer
           open
-          onClose={closeModal}
-          mode={modal.mode}
+          onClose={closeDrawer}
+          mode={drawer.mode}
           bidangList={bidangList}
-          user={modal.selected}
+          user={drawer.selected}
           currentUserId={currentUserId}
         />
       )}
