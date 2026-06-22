@@ -1,9 +1,32 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Badge } from "@bpsprovkaltara/design-system";
+import {
+  Badge,
+  Button,
+  Input,
+  KpiCard,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@bpsprovkaltara/design-system";
 
+import { Icon } from "@/presentation/components/icon";
+import type { AnonFeedbackDTO } from "@/presentation/hooks/use-anon-feedback";
 import { useAnonFeedbackList } from "@/presentation/hooks/use-anon-feedback";
+
+type SortOrder = "newest" | "oldest";
+type Range = "all" | "7" | "30" | "90";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function filterByRange(rows: AnonFeedbackDTO[], range: Range): AnonFeedbackDTO[] {
+  if (range === "all") return rows;
+  const cutoff = Date.now() - Number(range) * DAY_MS;
+  return rows.filter((d) => new Date(d.createdAt).getTime() >= cutoff);
+}
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("id-ID", {
@@ -13,9 +36,62 @@ function formatDate(iso: string): string {
   });
 }
 
+function computeSummary(data: AnonFeedbackDTO[]) {
+  const thirtyDaysAgo = Date.now() - 30 * DAY_MS;
+  const recentCount = data.filter((d) => new Date(d.createdAt).getTime() >= thirtyDaysAgo).length;
+
+  const kategoriCounts = new Map<string, number>();
+  for (const item of data) {
+    const kat = item.kategoriBebas ?? "Lainnya";
+    kategoriCounts.set(kat, (kategoriCounts.get(kat) ?? 0) + 1);
+  }
+
+  const distinctKategori = [...new Set(data.map((d) => d.kategoriBebas).filter(Boolean) as string[])];
+
+  let topKategori = "—";
+  let topCount = 0;
+  for (const [kat, count] of kategoriCounts) {
+    if (count > topCount) {
+      topCount = count;
+      topKategori = kat;
+    }
+  }
+
+  return {
+    total: data.length,
+    distinctKategoriCount: distinctKategori.length,
+    recentCount,
+    topKategori,
+    topCount,
+    kategoriCounts,
+  };
+}
+
+function ReviewSkeleton() {
+  return (
+    <>
+      <div className="t-kpis">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="t-skel t-skel--kpi" />
+        ))}
+      </div>
+      <div className="t-feed">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="t-skel t-skel--card" />
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function FeedbackReview() {
   const { data, isLoading, isError, error } = useAnonFeedbackList();
   const [activeFilter, setActiveFilter] = useState<string>("Semua");
+  const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [range, setRange] = useState<Range>("all");
+
+  const summary = useMemo(() => (data ? computeSummary(data) : null), [data]);
 
   const distinctKategori = useMemo(() => {
     if (!data) return [];
@@ -25,76 +101,235 @@ export function FeedbackReview() {
 
   const filterOptions = ["Semua", ...distinctKategori];
 
+  const bars = useMemo(() => {
+    if (!summary || summary.total === 0) return [];
+    return [...summary.kategoriCounts.entries()]
+      .map(([k, c]) => ({ k, c, pct: Math.round((c / summary.total) * 100) }))
+      .sort((a, b) => b.c - a.c);
+  }, [summary]);
+
   const shown = useMemo(() => {
     if (!data) return [];
-    if (activeFilter === "Semua") return data;
-    return data.filter((d) => d.kategoriBebas === activeFilter);
-  }, [data, activeFilter]);
+
+    let rows = activeFilter === "Semua"
+      ? data
+      : data.filter((d) => d.kategoriBebas === activeFilter);
+
+    rows = filterByRange(rows, range);
+
+    const needle = search.trim().toLowerCase();
+    if (needle) {
+      rows = rows.filter((d) => d.isi.toLowerCase().includes(needle));
+    }
+
+    return [...rows].sort((a, b) => {
+      const diff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return sortOrder === "newest" ? diff : -diff;
+    });
+  }, [data, activeFilter, search, sortOrder, range]);
+
+  const hasActiveFilters =
+    activeFilter !== "Semua" || search.trim().length > 0 || range !== "all";
+
+  function resetFilters() {
+    setActiveFilter("Semua");
+    setSearch("");
+    setRange("all");
+  }
 
   return (
     <div>
       <div className="t-pagehead">
         <h1>Tinjau Kritik &amp; Saran</h1>
-        <p>
-          Masukan anonim dari seluruh pegawai.
-          {data && (
-            <> &mdash; <strong>{data.length}</strong> masukan diterima.</>
-          )}
-        </p>
+        <p>Masukan anonim dari seluruh pegawai — tanpa identitas, tanpa jejak.</p>
       </div>
 
-      {isLoading && <div className="t-empty">Memuat…</div>}
+      {isLoading && <ReviewSkeleton />}
 
       {isError && (
         <div className="t-empty">
-          {error instanceof Error ? error.message : "Gagal memuat data."}
+          <div className="t-empty__ico">
+            <Icon name="alert" size={24} />
+          </div>
+          <div className="t-empty__title">
+            {error instanceof Error ? error.message : "Gagal memuat data."}
+          </div>
+          <div className="t-empty__sub">Coba muat ulang halaman.</div>
         </div>
       )}
 
-      {!isLoading && !isError && data && (
+      {!isLoading && !isError && data && summary && (
         <>
-          {/* Category filter chips */}
-          {distinctKategori.length > 0 && (
-            <div className="t-priorow" style={{ marginBottom: 16 }}>
-              {filterOptions.map((opt) => (
+          <div className="t-kpis">
+            <KpiCard
+              title="Total Masukan"
+              value={String(summary.total)}
+              helper="Sepanjang waktu"
+            />
+            <KpiCard
+              title="Kategori Unik"
+              value={String(summary.distinctKategoriCount)}
+              helper="Topik berbeda"
+            />
+            <KpiCard
+              title="30 Hari Terakhir"
+              value={String(summary.recentCount)}
+              helper="Masukan terbaru"
+            />
+            <KpiCard
+              title="Kategori Terbanyak"
+              value={summary.topKategori}
+              helper={summary.topCount > 0 ? `${summary.topCount} masukan` : "Belum ada data"}
+            />
+          </div>
+
+          {bars.length > 0 && (
+            <div className="t-dist">
+              <div className="t-dist__head">
+                <Icon name="chart" size={14} /> Distribusi Kategori
+              </div>
+              {bars.map((b) => (
                 <button
-                  key={opt}
+                  key={b.k}
                   type="button"
-                  className={`t-priochip${activeFilter === opt ? " is-sel" : ""}`}
-                  onClick={() => setActiveFilter(opt)}
+                  className={`t-distrow${activeFilter === b.k ? " is-sel" : ""}`}
+                  onClick={() => setActiveFilter(activeFilter === b.k ? "Semua" : b.k)}
                 >
-                  {opt}
+                  <span className="t-distrow__label">{b.k}</span>
+                  <span className="t-distrow__track">
+                    <span className="t-distrow__fill" style={{ width: `${b.pct}%` }} />
+                  </span>
+                  <span className="t-distrow__val">
+                    {b.c} · {b.pct}%
+                  </span>
                 </button>
               ))}
             </div>
           )}
 
-          {shown.length === 0 ? (
-            <div className="t-empty">Belum ada masukan.</div>
-          ) : (
-            <div className="t-tklist">
-              {shown.map((item) => (
-                <div key={item.id} className="t-tkcard" style={{ cursor: "default" }}>
-                  <div className="t-tkcard__main">
-                    <p
-                      className="t-tkcard__title"
-                      style={{ whiteSpace: "pre-wrap", fontWeight: 400 }}
+          <div className="t-filterbar">
+            {distinctKategori.length > 0 && (
+              <div className="t-priorow" style={{ flexWrap: "wrap" }}>
+                {filterOptions.map((opt) => {
+                  const count = opt === "Semua"
+                    ? data.length
+                    : summary.kategoriCounts.get(opt) ?? 0;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      aria-pressed={activeFilter === opt}
+                      className={`t-priochip${activeFilter === opt ? " is-sel" : ""}`}
+                      style={{ flex: "none" }}
+                      onClick={() => setActiveFilter(opt)}
                     >
-                      {item.isi}
-                    </p>
-                    <div className="t-tkcard__meta">
-                      {item.kategoriBebas && (
-                        <Badge variant="secondary">{item.kategoriBebas}</Badge>
-                      )}
-                      <span
-                        className="t-tkcard__time"
-                        style={{ marginLeft: "auto" }}
-                      >
-                        {formatDate(item.createdAt)}
-                      </span>
-                    </div>
-                  </div>
+                      {opt}
+                      <span className="t-chipcount">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <div style={{ flex: 1, minWidth: 0 }} />
+            <div style={{ width: 130, flexShrink: 0 }}>
+              <Select value={range} onValueChange={(v) => setRange(v as Range)}>
+                <SelectTrigger size="sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua waktu</SelectItem>
+                  <SelectItem value="7">7 hari terakhir</SelectItem>
+                  <SelectItem value="30">30 hari terakhir</SelectItem>
+                  <SelectItem value="90">90 hari terakhir</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div style={{ width: 140, flexShrink: 0 }}>
+              <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrder)}>
+                <SelectTrigger size="sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">Terbaru dulu</SelectItem>
+                  <SelectItem value="oldest">Terlama dulu</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="t-search">
+              <Icon name="search" size={14} className="t-search__ico" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari isi masukan…"
+                style={{ paddingLeft: 32, paddingRight: search.trim() ? 32 : undefined, height: 36 }}
+              />
+              {search.trim() && (
+                <button
+                  type="button"
+                  aria-label="Hapus pencarian"
+                  onClick={() => setSearch("")}
+                  className="t-search__clear"
+                >
+                  <Icon name="x" size={14} />
+                </button>
+              )}
+            </div>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="t-filterclear"
+                onClick={resetFilters}
+                aria-label="Reset semua filter"
+              >
+                <Icon name="x" size={12} />
+                Reset
+              </button>
+            )}
+            <span className="t-filtercount">
+              {shown.length} / {data.length}
+            </span>
+          </div>
+
+          {shown.length === 0 ? (
+            hasActiveFilters ? (
+              <div className="t-empty">
+                <div className="t-empty__ico">
+                  <Icon name="search" size={24} />
                 </div>
+                <div className="t-empty__title">Tidak ada masukan yang cocok.</div>
+                <div className="t-empty__sub">Coba ubah kata kunci atau filter.</div>
+                <div style={{ marginTop: 16 }}>
+                  <Button variant="ghost" onClick={resetFilters}>
+                    <Icon name="x" size={15} /> Reset filter
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="t-empty">
+                <div className="t-empty__ico">
+                  <Icon name="inbox" size={24} />
+                </div>
+                <div className="t-empty__title">Belum ada masukan.</div>
+                <div className="t-empty__sub">Masukan anonim akan muncul di sini.</div>
+              </div>
+            )
+          ) : (
+            <div className="t-feed">
+              {shown.map((item, index) => (
+                <article className="t-fcard" key={index}>
+                  <div className="t-fcard__top">
+                    {item.kategoriBebas ? (
+                      <Badge variant="secondary">{item.kategoriBebas}</Badge>
+                    ) : (
+                      <Badge variant="outline">Tanpa kategori</Badge>
+                    )}
+                    <span className="t-fcard__date">
+                      <Icon name="calendar" size={12} />
+                      {formatDate(item.createdAt)}
+                    </span>
+                  </div>
+                  <p className="t-fcard__body">{item.isi}</p>
+                </article>
               ))}
             </div>
           )}
