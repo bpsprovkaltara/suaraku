@@ -17,5 +17,7 @@ export default defineConfig({
   },
   datasource: {
     url: process.env["DATABASE_URL"],
+    // Only used by `prisma migrate dev/diff` locally; unset (undefined) in prod.
+    shadowDatabaseUrl: process.env["SHADOW_DATABASE_URL"],
   },
 });
