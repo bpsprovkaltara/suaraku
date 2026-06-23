@@ -56,13 +56,36 @@ describe("tickets API", () => {
       },
     });
     mocks.countMyActive.mockResolvedValue(ok(3));
+    mocks.countOpenInbox.mockResolvedValue(ok(2));
 
     const response = await getStats();
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.data.badges).toEqual({ myActive: 3, inboxOpen: null });
+    expect(body.data.badges).toEqual({ myActive: 3, inboxOpen: 2 });
+    expect(mocks.countOpenInbox).toHaveBeenCalledWith("bidang-1");
     expect(mocks.getInboxStats).not.toHaveBeenCalled();
+  });
+
+  it("GET /tickets/stats returns null inbox badge for pegawai tanpa bidang", async () => {
+    mocks.auth.mockResolvedValue({
+      user: {
+        id: "pegawai-2",
+        role: "PEGAWAI",
+        bidangId: null,
+        bidangSlug: null,
+        inisial: "PG",
+        name: "Pegawai",
+      },
+    });
+    mocks.countMyActive.mockResolvedValue(ok(1));
+
+    const response = await getStats();
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.data.badges).toEqual({ myActive: 1, inboxOpen: null });
+    expect(mocks.countOpenInbox).not.toHaveBeenCalled();
   });
 
   it("GET /tickets/stats preserves inbox stats and adds handler badge", async () => {
