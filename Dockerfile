@@ -12,7 +12,10 @@ FROM node:24-bookworm-slim AS base
 ENV PNPM_HOME="/pnpm" \
     PATH="/pnpm:$PATH" \
     NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable
+RUN apt-get update -y \
+    && apt-get install -y --no-install-recommends openssl ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && corepack enable
 WORKDIR /app
 
 # ── deps ─────────────────────────────────────────────────────────────────────
@@ -21,7 +24,6 @@ WORKDIR /app
 FROM base AS deps
 ARG GITHUB_TOKEN
 COPY package.json pnpm-lock.yaml .npmrc ./
-# Coolify passes GITHUB_TOKEN as build-arg; .npmrc reads it for GitHub Packages.
 RUN pnpm install --frozen-lockfile
 
 # ── builder ──────────────────────────────────────────────────────────────────
