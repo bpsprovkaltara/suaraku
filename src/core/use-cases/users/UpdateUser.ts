@@ -8,8 +8,8 @@ import { err, ok, type Result } from "@/shared-kernel/result";
 
 export type UpdateUserInput = {
   nama?: string;
+  nipBps?: string | null;
   nip?: string | null;
-  nik?: string | null;
   password?: string;
   role?: Role;
   inisial?: string | null;
@@ -55,8 +55,8 @@ export class UpdateUser {
 
     const data: UpdateUserDTO = {
       nama: input.nama,
+      nipBps: input.nipBps,
       nip: input.nip,
-      nik: input.nik,
       role: input.role,
       inisial: input.inisial,
       unitKerja: input.unitKerja,

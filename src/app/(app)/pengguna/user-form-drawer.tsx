@@ -28,8 +28,8 @@ type FormState = {
   password: string;
   role: Role;
   bidangId: string;
+  nipBps: string;
   nip: string;
-  nik: string;
   inisial: string;
   unitKerja: string;
   nomorWa: string;
@@ -51,8 +51,8 @@ function emptyFormState(): FormState {
     password: "",
     role: "PEGAWAI",
     bidangId: "",
+    nipBps: "",
     nip: "",
-    nik: "",
     inisial: "",
     unitKerja: "",
     nomorWa: "",
@@ -67,8 +67,8 @@ function fieldsFromUser(user: UserDTO): Omit<FormState, "errorMsg"> {
     password: "",
     role: user.role,
     bidangId: user.bidangId ?? "",
+    nipBps: user.nipBps ?? "",
     nip: user.nip ?? "",
-    nik: user.nik ?? "",
     inisial: user.inisial ?? "",
     unitKerja: user.unitKerja ?? "",
     nomorWa: user.nomorWa ?? "",
@@ -112,8 +112,8 @@ function isValid(s: FormState, mode: "create" | "edit"): boolean {
   }
   if (s.role === "ADMIN" && !s.bidangId) return false;
   if (s.inisial.trim().length > 4) return false;
+  if (!s.nipBps.trim()) return false;
   if (!s.nip.trim()) return false;
-  if (!s.nik.trim()) return false;
   if (!s.nomorWa.trim() || !NOMOR_WA_REGEX.test(s.nomorWa.trim())) return false;
   return true;
 }
@@ -129,7 +129,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
     if (!open) return;
     const payload = mode === "edit" && user ? fieldsFromUser(user) : {
       nama: "", username: "", password: "", role: "PEGAWAI" as Role,
-      bidangId: "", nip: "", nik: "", inisial: "", unitKerja: "", nomorWa: "",
+      bidangId: "", nipBps: "", nip: "", inisial: "", unitKerja: "", nomorWa: "",
     };
     dispatch({ type: "reset", payload });
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,8 +148,8 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
           password: state.password,
           role: state.role,
           bidangId: roleCanHaveBidang(state.role) ? state.bidangId || null : null,
+          nipBps: state.nipBps.trim(),
           nip: state.nip.trim(),
-          nik: state.nik.trim(),
           inisial: state.inisial.trim() || null,
           unitKerja: state.unitKerja.trim() || null,
           nomorWa: state.nomorWa.trim(),
@@ -162,10 +162,10 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         if (state.role !== user.role) patch.role = state.role;
         const newBidangId = roleCanHaveBidang(state.role) ? state.bidangId || null : null;
         if (newBidangId !== user.bidangId) patch.bidangId = newBidangId;
+        const newNipBps = state.nipBps.trim() || null;
+        if (newNipBps !== user.nipBps) patch.nipBps = newNipBps;
         const newNip = state.nip.trim() || null;
         if (newNip !== user.nip) patch.nip = newNip;
-        const newNik = state.nik.trim() || null;
-        if (newNik !== user.nik) patch.nik = newNik;
         const newInisial = state.inisial.trim() || null;
         if (newInisial !== user.inisial) patch.inisial = newInisial;
         const newUnitKerja = state.unitKerja.trim() || null;
@@ -313,27 +313,27 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
 
       <div className="t-field">
         <Label className="label" htmlFor="uf-nip">
-          NIP BPS <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+          NIP <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
         <Input
           id="uf-nip"
           value={state.nip}
           onChange={(e) => dispatch({ type: "set_field", field: "nip", value: e.target.value })}
-          placeholder="Nomor Induk Pegawai BPS"
+          placeholder="Nomor Induk Pegawai (nasional)"
           maxLength={40}
           autoComplete="off"
         />
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-nik">
-          NIK <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+        <Label className="label" htmlFor="uf-nipbps">
+          NIP BPS <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
         <Input
-          id="uf-nik"
-          value={state.nik}
-          onChange={(e) => dispatch({ type: "set_field", field: "nik", value: e.target.value })}
-          placeholder="Nomor Induk Kependudukan"
+          id="uf-nipbps"
+          value={state.nipBps}
+          onChange={(e) => dispatch({ type: "set_field", field: "nipBps", value: e.target.value })}
+          placeholder="NIP khusus BPS"
           maxLength={40}
           autoComplete="off"
         />

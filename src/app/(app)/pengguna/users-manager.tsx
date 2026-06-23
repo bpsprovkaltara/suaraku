@@ -270,14 +270,14 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
                             NIP {u.nip}
                           </div>
                         )}
-                        {u.nik && (
+                        {u.nipBps && (
                           <div
                             style={{
                               fontSize: 11.5,
                               color: "hsl(var(--content-tertiary))",
                             }}
                           >
-                            NIK {u.nik}
+                            NIP BPS {u.nipBps}
                           </div>
                         )}
                       </div>

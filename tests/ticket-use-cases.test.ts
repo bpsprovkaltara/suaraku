@@ -167,8 +167,8 @@ function makeUser(id: string, role: Role, bidangId: string | null, aktif = true)
   return User.create({
     id,
     nama: `User ${id}`,
+    nipBps: null,
     nip: null,
-    nik: null,
     username: id,
     passwordHash: "hash",
     role,

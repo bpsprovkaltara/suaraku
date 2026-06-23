@@ -13,7 +13,7 @@ function baseUserProps(overrides: Partial<Parameters<typeof User.create>[0]> = {
     id: "u-1",
     nama: "Budi Santoso",
     nip: null,
-    nik: null,
+    nipBps: null,
     username: "budi",
     passwordHash: "hash-abc",
     role: "PEGAWAI" as const,
@@ -113,8 +113,8 @@ describe("createUserSchema — validasi field", () => {
     username: "budi.123",
     password: "rahasia123",
     role: "PEGAWAI",
-    nip: "12345",
-    nik: "1234567890123456",
+    nip: "1234567890123456",
+    nipBps: "12345",
     nomorWa: "081234567890",
   };
 
@@ -156,12 +156,12 @@ describe("createUserSchema — validasi field", () => {
     expect(createUserSchema.safeParse({ ...base, nip: "9".repeat(41) }).success).toBe(false);
   });
 
-  // nik — wajib
-  it("nik: kosong/omit → gagal (wajib)", () => {
-    expect(createUserSchema.safeParse({ ...base, nik: "" }).success).toBe(false);
-    const { nik: _nik, ...tanpaNik } = base;
-    void _nik;
-    expect(createUserSchema.safeParse(tanpaNik).success).toBe(false);
+  // nipBps — wajib
+  it("nipBps: kosong/omit → gagal (wajib)", () => {
+    expect(createUserSchema.safeParse({ ...base, nipBps: "" }).success).toBe(false);
+    const { nipBps: _nipBps, ...tanpaNipBps } = base;
+    void _nipBps;
+    expect(createUserSchema.safeParse(tanpaNipBps).success).toBe(false);
   });
 
   // nomorWa — wajib + format

@@ -56,6 +56,18 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 
+# Migration toolchain, isolated from the slim standalone app under /migrate.
+# The entrypoint runs `prisma migrate deploy` against this on every container
+# start (idempotent) so deploys are always schema-current. Seeding stays a
+# separate one-shot (`pnpm exec tsx prisma/seed-prod.ts`), never on boot.
+COPY --from=migrator /app/node_modules /migrate/node_modules
+COPY --from=migrator /app/prisma /migrate/prisma
+COPY --from=migrator /app/package.json /migrate/package.json
+COPY --from=migrator /app/prisma.config.ts /migrate/prisma.config.ts
+COPY --from=builder /app/src/generated/prisma /migrate/src/generated/prisma
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 # Writable uploads dir owned by the unprivileged `node` user.
 RUN mkdir -p /app/var/uploads && chown -R node:node /app/var
 
@@ -65,4 +77,5 @@ EXPOSE 3003
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3003)+'/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["node", "server.js"]

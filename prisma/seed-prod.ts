@@ -1,0 +1,105 @@
+import { PrismaClient, Role } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import bcrypt from "bcryptjs";
+
+import { PEGAWAI } from "./data/pegawai";
+import { BIDANG } from "./data/bidang";
+
+/**
+ * PRODUCTION populate — additive only, never overwrites, never deletes.
+ *
+ * Unlike `seed.ts` (destructive demo, localhost-only), this is SAFE to run against
+ * production. It seeds the 5 bidang (`prisma/data/bidang.ts`) and the real roster
+ * (`prisma/data/pegawai.ts`).
+ *
+ * Roles & bidang come from pegawai.ts (Muryanto = SUPERADMIN, fachri.lazuardi =
+ * SUPERADMIN, 8 ADMIN scoped to a bidang, Mustaqim = PIMPINAN, sisanya PEGAWAI).
+ *
+ * Re-run safety: rows that already exist (matched by bidang.slug / user.username)
+ * are SKIPPED entirely — nothing is ever updated or overwritten. Re-running only
+ * INSERTs rows not yet present (e.g. pegawai baru / mutasi masuk). So edits made
+ * later via the UI (role, bidang, password, status) always survive. New accounts
+ * get INITIAL_USER_PASSWORD (else "suaraku123"); tell users to change it on login.
+ */
+
+const DEFAULT_PASSWORD = process.env.INITIAL_USER_PASSWORD ?? "suaraku123";
+
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
+const prisma = new PrismaClient({ adapter });
+
+async function main() {
+  // 1. Bidang (needed before linking ADMIN.bidangId). Create-if-absent only —
+  //    existing rows are left untouched; we still grab their id to link admins.
+  const bidangIdBySlug = new Map<string, string>();
+  let bidangCreated = 0;
+  for (const b of BIDANG) {
+    const existing = await prisma.bidang.findUnique({
+      where: { slug: b.slug },
+      select: { id: true },
+    });
+    if (existing) {
+      bidangIdBySlug.set(b.slug, existing.id);
+    } else {
+      const row = await prisma.bidang.create({ data: b, select: { id: true } });
+      bidangIdBySlug.set(b.slug, row.id);
+      bidangCreated++;
+    }
+  }
+
+  // 2. Users. Insert only when the username is absent; existing rows are SKIPPED
+  //    entirely (no update) so nothing is ever overwritten.
+  const passwordHash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
+  let created = 0;
+  let skipped = 0;
+
+  for (const p of PEGAWAI) {
+    const existing = await prisma.user.findUnique({
+      where: { username: p.username },
+      select: { id: true },
+    });
+    if (existing) {
+      skipped++;
+      continue;
+    }
+
+    const bidangId = p.bidangSlug ? bidangIdBySlug.get(p.bidangSlug) ?? null : null;
+    if (p.bidangSlug && !bidangId) {
+      throw new Error(`Bidang slug tak dikenal untuk ${p.username}: ${p.bidangSlug}`);
+    }
+    // Only ADMIN is bidang-scoped; never scope SUPERADMIN/PIMPINAN/PEGAWAI.
+    const scopedBidangId = p.role === Role.ADMIN ? bidangId : null;
+
+    await prisma.user.create({
+      data: {
+        nama: p.nama,
+        nip: p.nip, //    Nomor Induk Pegawai (nasional)
+        nipBps: p.nipBps, // NIP khusus BPS
+        inisial: p.inisial,
+        nomorWa: p.nomorWa ?? null,
+        role: p.role,
+        bidangId: scopedBidangId,
+        username: p.username,
+        passwordHash,
+        aktif: true,
+      },
+    });
+    created++;
+  }
+
+  const supers = PEGAWAI.filter((p) => p.role === Role.SUPERADMIN).map((p) => p.username);
+  console.log(
+    `Populate selesai: bidang ${bidangCreated} dibuat / ${BIDANG.length - bidangCreated} dilewati; ` +
+      `user ${created} dibuat / ${skipped} dilewati (total ${PEGAWAI.length}).`,
+  );
+  console.log(`SUPERADMIN (di data sumber): ${supers.join(", ")}`);
+  if (created > 0) {
+    console.log(`Password awal akun baru: "${DEFAULT_PASSWORD}" — minta user ganti saat login pertama.`);
+  }
+}
+
+main()
+  .then(() => prisma.$disconnect())
+  .catch((e) => {
+    console.error(e);
+    prisma.$disconnect().finally(() => process.exit(1));
+  });

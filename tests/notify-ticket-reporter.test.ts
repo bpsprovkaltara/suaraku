@@ -30,8 +30,8 @@ function makePelapor(nomorWa: string | null): User {
   return User.create({
     id: "p-1",
     nama: "Pelapor Satu",
+    nipBps: null,
     nip: null,
-    nik: null,
     username: "pelapor",
     passwordHash: "hash",
     role: "PEGAWAI",

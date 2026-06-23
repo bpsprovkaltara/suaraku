@@ -9,8 +9,8 @@ import type { CreateUserInput, UpdateUserInput } from "@/shared/validations/user
 export type UserDTO = {
   id: string;
   nama: string;
+  nipBps: string | null;
   nip: string | null;
-  nik: string | null;
   username: string;
   role: Role;
   inisial: string | null;

@@ -35,8 +35,8 @@ function makeHandler(
   return User.create({
     id,
     nama: `${role} ${id}`,
+    nipBps: null,
     nip: null,
-    nik: null,
     username: id,
     passwordHash: "hash",
     role,

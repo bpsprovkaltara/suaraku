@@ -3,8 +3,8 @@ import type { User } from "@/core/entities/User";
 
 export type CreateUserDTO = {
   nama: string;
+  nipBps?: string | null;
   nip?: string | null;
-  nik?: string | null;
   username: string;
   passwordHash: string;
   role: Role;

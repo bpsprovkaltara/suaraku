@@ -8,8 +8,8 @@ import { err, ok, type Result } from "@/shared-kernel/result";
 
 export type CreateUserInput = {
   nama: string;
+  nipBps?: string | null;
   nip?: string | null;
-  nik?: string | null;
   username: string;
   password: string;
   role: Role;
@@ -42,8 +42,8 @@ export class CreateUser {
     const passwordHash = await this.hasher.hash(input.password);
     const user = await this.repo.create({
       nama: input.nama,
+      nipBps: input.nipBps ?? null,
       nip: input.nip ?? null,
-      nik: input.nik ?? null,
       username: input.username,
       passwordHash,
       role: input.role,

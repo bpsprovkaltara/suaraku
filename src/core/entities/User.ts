@@ -7,8 +7,8 @@ import type { Role } from "@/core/entities/enums";
 export type UserProps = {
   id: string;
   nama: string;
+  nipBps: string | null;
   nip: string | null;
-  nik: string | null;
   username: string;
   passwordHash: string;
   role: Role;

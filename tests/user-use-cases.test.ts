@@ -19,8 +19,8 @@ function makeUser(overrides: Partial<Parameters<typeof User.create>[0]> = {}): U
   return User.create({
     id: "u-1",
     nama: "Budi Santoso",
+    nipBps: null,
     nip: null,
-    nik: null,
     username: "budi",
     passwordHash: "hash-x",
     role: "PEGAWAI",

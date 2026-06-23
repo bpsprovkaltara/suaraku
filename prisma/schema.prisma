@@ -99,8 +99,8 @@ model Kategori {
 model User {
   id           String   @id @default(cuid())
   nama         String
-  nip          String? // NIP BPS (internal, pendek)
-  nik          String? // NIK PNS (nasional)
+  nip          String? // Nomor Induk Pegawai (NIP nasional)
+  nipBps       String? // NIP khusus BPS (internal, pendek)
   username     String   @unique
   passwordHash String
   role         Role     @default(PEGAWAI)

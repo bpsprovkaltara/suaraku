@@ -55,7 +55,7 @@ function userMock(overrides: Record<string, unknown> = {}) {
     toJSON: () => ({
       id: "u-1",
       nama: "Budi Santoso",
-      nip: null,
+      nipBps: null,
       username: "budi",
       role: "PEGAWAI",
       inisial: null,
@@ -206,8 +206,8 @@ describe("users API", () => {
         username: "budi",
         password: "rahasia123",
         role: "PEGAWAI",
-        nip: "12345",
-        nik: "1234567890123456",
+        nipBps: "12345",
+        nip: "1234567890123456",
         nomorWa: "081234567890",
       },
     });
@@ -372,8 +372,8 @@ describe("users API", () => {
         username: "budi",
         password: "12345678",
         role: "PEGAWAI",
-        nip: "12345",
-        nik: "1234567890123456",
+        nipBps: "12345",
+        nip: "1234567890123456",
         nomorWa: "081234567890",
       },
     });

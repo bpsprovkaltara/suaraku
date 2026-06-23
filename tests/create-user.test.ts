@@ -12,8 +12,8 @@ function userFrom(data: CreateUserDTO): User {
   return User.create({
     id: "u-new",
     nama: data.nama,
+    nipBps: data.nipBps ?? null,
     nip: data.nip ?? null,
-    nik: data.nik ?? null,
     username: data.username,
     passwordHash: data.passwordHash,
     role: data.role,

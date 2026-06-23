@@ -4,7 +4,7 @@ const roleEnum = z.enum(["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"]);
 
 // Wajib diisi. Nomor WhatsApp Indonesia: 08…, 62…, atau +62….
 const nipSchema = z.string().trim().min(1, "NIP wajib diisi.").max(40);
-const nikSchema = z.string().trim().min(1, "NIK wajib diisi.").max(40);
+const nipBpsSchema = z.string().trim().min(1, "NIP BPS wajib diisi.").max(40);
 const nomorWaSchema = z
   .string()
   .trim()
@@ -14,7 +14,7 @@ const nomorWaSchema = z
 export const createUserSchema = z.object({
   nama: z.string().trim().min(1).max(120),
   nip: nipSchema,
-  nik: nikSchema,
+  nipBps: nipBpsSchema,
   username: z
     .string()
     .trim()
@@ -32,7 +32,7 @@ export const createUserSchema = z.object({
 export const updateUserSchema = z.object({
   nama: z.string().trim().min(1).max(120).optional(),
   nip: nipSchema.optional(),
-  nik: nikSchema.optional(),
+  nipBps: nipBpsSchema.optional(),
   password: z.string().min(8).max(72).optional(),
   role: roleEnum.optional(),
   inisial: z.string().trim().max(4).nullish(),

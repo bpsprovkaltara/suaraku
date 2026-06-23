@@ -3,8 +3,13 @@
 # Quick start:
 #   1. cp .env.docker.example .env            # set POSTGRES_PASSWORD, AUTH_SECRET, GITHUB_TOKEN
 #   2. docker compose build
-#   3. docker compose run --rm migrate        # apply DB migrations once
-#   4. docker compose up -d app
+#   3. docker compose up -d app               # app auto-runs `prisma migrate deploy` on start
+#   4. first deploy only — seed bidang + roster (one-shot):
+#      docker compose run --rm -e INITIAL_USER_PASSWORD=<pick> migrate \
+#        pnpm exec tsx prisma/seed-prod.ts
+#
+# The standalone `migrate` service below is optional now (migrations auto-apply on
+# app start); keep it as the vehicle for the one-shot seed above or manual runs.
 
 services:
   db:

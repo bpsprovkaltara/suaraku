@@ -14,8 +14,8 @@ export class PrismaUserRepository implements IUserRepository {
     return User.create({
       id: row.id,
       nama: row.nama,
+      nipBps: row.nipBps,
       nip: row.nip,
-      nik: row.nik,
       username: row.username,
       passwordHash: row.passwordHash,
       role: row.role as Role,
@@ -34,8 +34,8 @@ export class PrismaUserRepository implements IUserRepository {
       await prisma.user.create({
         data: {
           nama: data.nama,
+          nipBps: data.nipBps ?? null,
           nip: data.nip ?? null,
-          nik: data.nik ?? null,
           username: data.username,
           passwordHash: data.passwordHash,
           role: data.role,
@@ -82,8 +82,8 @@ export class PrismaUserRepository implements IUserRepository {
         where: { id },
         data: {
           nama: data.nama,
-          nip: data.nip ?? undefined,
-          nik: data.nik === undefined ? undefined : data.nik,
+          nipBps: data.nipBps ?? undefined,
+          nip: data.nip === undefined ? undefined : data.nip,
           passwordHash: data.passwordHash,
           role: data.role,
           inisial: data.inisial ?? undefined,
