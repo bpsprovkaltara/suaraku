@@ -1,27 +1,18 @@
-# Nixpacks config (Coolify / Railway auto-detector).
-# WAJIB: set GITHUB_TOKEN (scope read:packages) sebagai build-time env di platform deploy.
-# PAT harus bisa mengunduh @bpsprovkaltara/design-system dari GitHub Packages.
+# Nixpacks config (Coolify). Prefer build pack "Dockerfile" + target "runner" if builds keep failing.
+#
+# Required build-time env in Coolify:
+#   GITHUB_TOKEN — PAT scope read:packages (checkbox "Available at Buildtime")
+#
+# Do NOT set NODE_ENV=production here — it strips devDependencies needed for `next build`.
 
 [variables]
-NODE_ENV = "production"
+NIXPACKS_NODE_VERSION = "24"
 NEXT_TELEMETRY_DISABLED = "1"
 HOSTNAME = "0.0.0.0"
-# Prisma 7.8+ requires Node 20.19+, 22.12+, or 24+. Nixpkgs nodejs_22 is too old.
-NIXPACKS_NODE_VERSION = "24"
-
-[phases.setup]
-nixPkgs = ["nodejs_24", "pnpm"]
-
-[phases.install]
-cmds = ["pnpm install --frozen-lockfile"]
+NODE_OPTIONS = "--max-old-space-size=4096"
 
 [phases.build]
-cmds = [
-  "pnpm db:generate",
-  "pnpm build",
-  "cp -r .next/static .next/standalone/.next/static",
-  "cp -r public .next/standalone/public",
-]
+cmds = ["bash scripts/build-standalone.sh"]
 
 [start]
 cmd = "node .next/standalone/server.js"

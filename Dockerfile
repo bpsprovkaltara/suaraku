@@ -21,6 +21,7 @@ WORKDIR /app
 FROM base AS deps
 ARG GITHUB_TOKEN
 COPY package.json pnpm-lock.yaml .npmrc ./
+# Coolify passes GITHUB_TOKEN as build-arg; .npmrc reads it for GitHub Packages.
 RUN pnpm install --frozen-lockfile
 
 # ── builder ──────────────────────────────────────────────────────────────────
