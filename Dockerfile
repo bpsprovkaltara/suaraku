@@ -16,13 +16,12 @@ RUN corepack enable
 WORKDIR /app
 
 # ── deps ─────────────────────────────────────────────────────────────────────
-# GITHUB_TOKEN is mounted as a BuildKit secret so it never lands in an image layer.
-# .npmrc maps @bpsprovkaltara → GitHub Packages and reads ${GITHUB_TOKEN} from env.
+# Private package @bpsprovkaltara/design-system needs GITHUB_TOKEN at install time.
+# Set as build-arg / build-time env (Coolify: "Available at Buildtime").
 FROM base AS deps
+ARG GITHUB_TOKEN
 COPY package.json pnpm-lock.yaml .npmrc ./
-RUN --mount=type=secret,id=github_token \
-    GITHUB_TOKEN="$(cat /run/secrets/github_token)" \
-    pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 # ── builder ──────────────────────────────────────────────────────────────────
 FROM base AS builder

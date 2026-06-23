@@ -1,13 +1,10 @@
 # Suaraku — production-ish deployment (PostgreSQL + Next.js).
 #
 # Quick start:
-#   1. cp .env.docker.example .env            # then edit the secrets
-#   2. echo "$GITHUB_TOKEN" > github_token.txt  # PAT with read:packages
-#   3. docker compose build
-#   4. docker compose run --rm migrate        # apply DB migrations once
-#   5. docker compose up -d app
-#
-# Build requires BuildKit (default on modern Docker) for the github_token secret.
+#   1. cp .env.docker.example .env            # set POSTGRES_PASSWORD, AUTH_SECRET, GITHUB_TOKEN
+#   2. docker compose build
+#   3. docker compose run --rm migrate        # apply DB migrations once
+#   4. docker compose up -d app
 
 services:
   db:
@@ -32,7 +29,8 @@ services:
     build:
       context: .
       target: migrator
-      secrets: [github_token]
+      args:
+        GITHUB_TOKEN: ${GITHUB_TOKEN:?set GITHUB_TOKEN in .env}
     image: suaraku-migrator:latest
     environment:
       DATABASE_URL: ${DATABASE_URL}
@@ -46,7 +44,8 @@ services:
     build:
       context: .
       target: runner
-      secrets: [github_token]
+      args:
+        GITHUB_TOKEN: ${GITHUB_TOKEN:?set GITHUB_TOKEN in .env}
     image: suaraku-app:latest
     restart: unless-stopped
     environment:
@@ -76,7 +75,3 @@ volumes:
 
 networks:
   internal:
-
-secrets:
-  github_token:
-    file: ./github_token.txt
