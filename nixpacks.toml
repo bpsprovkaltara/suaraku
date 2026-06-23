@@ -6,9 +6,11 @@
 NODE_ENV = "production"
 NEXT_TELEMETRY_DISABLED = "1"
 HOSTNAME = "0.0.0.0"
+# Prisma 7.8+ requires Node 20.19+, 22.12+, or 24+. Nixpkgs nodejs_22 is too old.
+NIXPACKS_NODE_VERSION = "24"
 
 [phases.setup]
-nixPkgs = ["nodejs_22", "pnpm"]
+nixPkgs = ["nodejs_24", "pnpm"]
 
 [phases.install]
 cmds = ["pnpm install --frozen-lockfile"]
