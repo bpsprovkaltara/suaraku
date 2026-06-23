@@ -3,7 +3,7 @@ import type { ForumComment } from "@/core/entities/ForumComment";
 import { AuthorizationError, ConflictError, NotFoundError, ValidationError, type DomainError } from "@/core/errors";
 import type { IForumRepository } from "@/core/repositories/IForumRepository";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
-import { canHandleTicket } from "@/core/use-cases/tickets/ticket-authorization";
+import { canDiscussTicket } from "@/core/use-cases/tickets/ticket-authorization";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export class AddForumComment {
@@ -19,8 +19,7 @@ export class AddForumComment {
     const ticket = await this.ticketRepo.findContextByKode(kode);
     if (!ticket) return err(new NotFoundError("Tiket tidak ditemukan."));
 
-    const isOwner = ticket.pelaporId === actor.id;
-    if (!isOwner && !canHandleTicket(actor, ticket))
+    if (!canDiscussTicket(actor, ticket))
       return err(new AuthorizationError("Anda tidak berwenang."));
     if (ticket.status === "DITUTUP") return err(new ConflictError("Tiket sudah ditutup."));
 

@@ -5,11 +5,16 @@ export const createTicketSchema = z.object({
   deskripsi: z.string().trim().min(15, "Deskripsi minimal 15 karakter.").max(4000),
   kategoriSlug: z.string().trim().min(1, "Pilih kategori."),
   prioritas: z.enum(["RENDAH", "SEDANG", "TINGGI", "KRITIS"]),
+  visibilitas: z.enum(["PRIVAT", "PUBLIK"]).default("PRIVAT"),
   lokasi: z.string().trim().max(160).nullish(),
 });
 
 export const changeStatusSchema = z.object({
   status: z.enum(["BARU", "DIPROSES", "TERTUNDA", "SELESAI", "DITUTUP"]),
+});
+
+export const assignTicketSchema = z.object({
+  assigneeId: z.string().trim().min(1, "Pilih penerima tugas."),
 });
 
 export const replySchema = z.object({

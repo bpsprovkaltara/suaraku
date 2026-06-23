@@ -1,7 +1,7 @@
 import { requireRole } from "@/application/auth/session";
-import { KategoriManagement } from "./kategori-management";
+import { KategoriTabs } from "./kategori-tabs";
 
 export default async function KategoriPage() {
   await requireRole("SUPERADMIN");
-  return <KategoriManagement />;
+  return <KategoriTabs />;
 }

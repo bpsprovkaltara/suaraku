@@ -5,17 +5,58 @@
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const BULAN_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
+// Full Indonesian month names for the monthly report label.
+export const BULAN_ID_FULL = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+
+// A single calendar month expressed as an exclusive half-open range [start, end).
+// All dates are LOCAL time (matches lastNMonths/countByMonth conventions).
+export type MonthRange = { start: Date; end: Date; bulan: number; tahun: number };
+
+/**
+ * Returns the last FULL calendar month relative to `now` (local time).
+ * Example: now = 2026-06-23 → Mei 2026 → start=2026-05-01, end=2026-06-01 (exclusive).
+ */
+export function lastFullMonth(now: Date): MonthRange {
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0-indexed; this is the current month
+  // Previous month (0-indexed)
+  const prevMonth = month === 0 ? 11 : month - 1;
+  const prevYear = month === 0 ? year - 1 : year;
+  const start = new Date(prevYear, prevMonth, 1);
+  const end = new Date(year, month, 1); // exclusive upper bound = 1st of current month
+  return { start, end, bulan: prevMonth, tahun: prevYear };
+}
+
+/**
+ * Returns the month BEFORE the given MonthRange (local time).
+ * Example: May 2026 → April 2026.
+ */
+export function priorMonth(range: MonthRange): MonthRange {
+  const { bulan, tahun } = range;
+  const prevMonth = bulan === 0 ? 11 : bulan - 1;
+  const prevYear = bulan === 0 ? tahun - 1 : tahun;
+  const start = new Date(prevYear, prevMonth, 1);
+  const end = new Date(tahun, bulan, 1); // exclusive upper bound = start of `range`
+  return { start, end, bulan: prevMonth, tahun: prevYear };
+}
+
 export type MonthBucket = { year: number; month: number; bln: string; key: string };
 
 export function monthKey(year: number, month: number): string {
   return `${year}-${month}`;
 }
 
-// The six calendar months ending with `now`'s month (oldest first), plus the
-// start-of-month Date six buckets back — used as the `gte` bound for queries.
-export function last6Months(now: Date): { months: MonthBucket[]; since: Date } {
+// The `count` calendar months ending with `now`'s month (oldest first), plus the
+// start-of-month Date `count - 1` buckets back — used as the `gte` bound for queries.
+export function lastNMonths(
+  now: Date,
+  count: number,
+): { months: MonthBucket[]; since: Date } {
   const months: MonthBucket[] = [];
-  for (let i = 5; i >= 0; i--) {
+  for (let i = count - 1; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     months.push({
       year: d.getFullYear(),
@@ -24,8 +65,13 @@ export function last6Months(now: Date): { months: MonthBucket[]; since: Date } {
       key: monthKey(d.getFullYear(), d.getMonth()),
     });
   }
-  const since = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+  const since = new Date(now.getFullYear(), now.getMonth() - (count - 1), 1);
   return { months, since };
+}
+
+// Backward-compatible alias for the six-month window.
+export function last6Months(now: Date): { months: MonthBucket[]; since: Date } {
+  return lastNMonths(now, 6);
 }
 
 // Count dates into year-month buckets.

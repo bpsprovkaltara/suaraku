@@ -17,6 +17,7 @@ import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
+import { TablePagination } from "@/presentation/components/table-pagination";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
 import { useUserList, type UserDTO } from "@/presentation/hooks/use-users";
 import { UserFormDrawer } from "./user-form-drawer";
@@ -53,12 +54,15 @@ type DrawerState =
   | { mode: "create" | "edit"; selected: UserDTO | null }
   | { mode: null; selected: null };
 
+const PAGE_SIZE = 12;
+
 export function UsersManager({ currentUserId }: { currentUserId: string }) {
   const [role, setRole] = useState<Role | "">("");
   const [bidangId, setBidangId] = useState("");
   const [status, setStatus] = useState<"semua" | "aktif" | "nonaktif">("semua");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [drawer, setDrawer] = useState<DrawerState>({
     mode: null,
     selected: null,
@@ -76,6 +80,14 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
     aktif: status === "semua" ? undefined : status === "aktif",
     search: debouncedSearch || undefined,
   });
+
+  const total = users?.length ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = (users ?? []).slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   function openCreate() {
     setDrawer({ mode: "create", selected: null });
@@ -113,7 +125,10 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
         <div style={{ width: 148, flexShrink: 0 }}>
           <Select
             value={role === "" ? "__all__" : role}
-            onValueChange={(v) => setRole(v === "__all__" ? "" : (v as Role))}
+            onValueChange={(v) => {
+              setRole(v === "__all__" ? "" : (v as Role));
+              setPage(1);
+            }}
           >
             <SelectTrigger size="sm">
               <SelectValue />
@@ -132,7 +147,10 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
         <div style={{ width: 160, flexShrink: 0 }}>
           <Select
             value={bidangId === "" ? "__all__" : bidangId}
-            onValueChange={(v) => setBidangId(v === "__all__" ? "" : v)}
+            onValueChange={(v) => {
+              setBidangId(v === "__all__" ? "" : v);
+              setPage(1);
+            }}
           >
             <SelectTrigger size="sm">
               <SelectValue />
@@ -151,9 +169,10 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
         <div style={{ width: 150, flexShrink: 0 }}>
           <Select
             value={status}
-            onValueChange={(v) =>
-              setStatus(v as "semua" | "aktif" | "nonaktif")
-            }
+            onValueChange={(v) => {
+              setStatus(v as "semua" | "aktif" | "nonaktif");
+              setPage(1);
+            }}
           >
             <SelectTrigger size="sm">
               <SelectValue />
@@ -171,7 +190,10 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
           <Icon name="search" size={14} className="t-search__ico" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Cari nama atau username…"
             style={{ paddingLeft: 32, height: 36 }}
           />
@@ -195,7 +217,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
             </tr>
           </thead>
           <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
-            {users.map((u) => {
+            {paged.map((u) => {
               const bidang = u.bidangId
                 ? bidangList.find((b) => b.id === u.bidangId)
                 : null;
@@ -322,11 +344,21 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
                       <Icon name="edit" size={15} />
                     </Button>
                   </td>
-                </tr>
+                </motion.tr>
               );
             })}
-          </tbody>
+          </motion.tbody>
         </table>
+      )}
+
+      {!isLoading && total > 0 && (
+        <TablePagination
+          page={safePage}
+          totalPages={totalPages}
+          total={total}
+          unit="pengguna"
+          onPageChange={setPage}
+        />
       )}
 
       {drawer.mode !== null && (

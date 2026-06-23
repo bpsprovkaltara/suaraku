@@ -10,7 +10,9 @@ import type {
   TicketDetailDTO,
   TicketRowDTO,
 } from "@/core/repositories/ITicketRepository";
+import type { MonthlyReportView } from "@/core/use-cases/tickets/GetMonthlyReport";
 import type { TicketStatus } from "@/core/entities/enums";
+import type { HandlerOption } from "@/core/use-cases/tickets/ListBidangHandlers";
 import { api, qs } from "@/presentation/lib/api-client";
 import type { CreateTicketInput } from "@/shared/validations/ticket.validation";
 
@@ -65,6 +67,24 @@ export function useInbox(filter: InboxFilter = {}) {
   });
 }
 
+export function usePublicTickets(filter: InboxFilter = {}) {
+  return useQuery({
+    queryKey: [...KEY, "public", filter],
+    queryFn: () =>
+      api.get<PaginatedResult<TicketRowDTO>>(
+        `/tickets${qs({
+          scope: "public",
+          status: filter.status,
+          statusIn: filter.statusIn?.join(","),
+          statusNot: filter.statusNot,
+          kategori: filter.kategori,
+          page: filter.page,
+          pageSize: filter.pageSize,
+        })}`,
+      ),
+  });
+}
+
 export function useInboxStats() {
   return useQuery({
     queryKey: [...KEY, "stats"],
@@ -84,6 +104,13 @@ export function useServiceAnalytics() {
   return useQuery({
     queryKey: [...KEY, "analytics"],
     queryFn: () => api.get<AnalyticsOverview>("/tickets/analytics"),
+  });
+}
+
+export function useMonthlyReport() {
+  return useQuery({
+    queryKey: [...KEY, "laporan"],
+    queryFn: () => api.get<MonthlyReportView>("/tickets/laporan"),
   });
 }
 
@@ -118,14 +145,26 @@ export function useChangeTicketStatus(kode: string) {
   );
 }
 
+export function useBidangHandlers(kode: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: [...KEY, "handlers", kode],
+    queryFn: () => api.get<HandlerOption[]>(`/tickets/${kode}/assignees`),
+    enabled: !!kode && enabled,
+  });
+}
+
 export function useAssignTicket(kode: string) {
-  return useTicketMutation<void>((k) => api.post<TicketDetailDTO>(`/tickets/${k}/assign`), kode);
+  return useTicketMutation<{ assigneeId: string }>(
+    (k, vars) => api.post<TicketDetailDTO>(`/tickets/${k}/assign`, vars),
+    kode,
+  );
 }
 
 export function useReplyTicket(kode: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (teks: string) => api.post(`/tickets/${kode}/replies`, { teks }),
+    mutationFn: (teks: string) =>
+      api.post<{ eventId: string }>(`/tickets/${kode}/replies`, { teks }),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }
@@ -137,9 +176,10 @@ export function useCloseTicket(kode: string) {
   );
 }
 
-export function uploadTicketAttachmentFile(kode: string, file: File) {
+export function uploadTicketAttachmentFile(kode: string, file: File, eventId?: string) {
   const form = new FormData();
   form.append("file", file);
+  if (eventId) form.append("eventId", eventId);
   return api.postForm<TicketAttachmentDTO>(`/tickets/${kode}/attachments`, form);
 }
 

@@ -19,14 +19,27 @@ import { isOk } from "@/shared-kernel/result";
 // ---------------------------------------------------------------------------
 
 function makeAdmin(id: string, nomorWa: string | null, aktif = true): User {
+  return makeHandler(id, "ADMIN", nomorWa, aktif);
+}
+
+function makePegawai(id: string, nomorWa: string | null, aktif = true): User {
+  return makeHandler(id, "PEGAWAI", nomorWa, aktif);
+}
+
+function makeHandler(
+  id: string,
+  role: "ADMIN" | "PEGAWAI",
+  nomorWa: string | null,
+  aktif = true,
+): User {
   return User.create({
     id,
-    nama: `Admin ${id}`,
+    nama: `${role} ${id}`,
     nip: null,
     nik: null,
     username: id,
     passwordHash: "hash",
-    role: "ADMIN",
+    role,
     inisial: null,
     unitKerja: null,
     nomorWa,
@@ -41,6 +54,7 @@ const CONTEXT: TicketContext = {
   id: "t-1",
   kode: "TKT-2026-0001",
   status: "BARU",
+  visibilitas: "PRIVAT",
   pelaporId: "p-1",
   assigneeId: null,
   bidangId: "b-1",
@@ -69,7 +83,8 @@ function makeBidangRepo(): IBidangRepository {
 function makeUserRepo(admins: User[]): IUserRepository {
   return {
     list: async (filter?: UserFilter) => {
-      expect(filter?.role).toBe("ADMIN");
+      // Penerima kini berbasis bidang (ADMIN + PEGAWAI bidang), bukan role tunggal.
+      expect(filter?.role).toBeUndefined();
       expect(filter?.bidangId).toBe("b-1");
       expect(filter?.aktif).toBe(true);
       // Repo memfilter aktif; kembalikan hanya yang aktif untuk meniru perilaku DB.
@@ -190,6 +205,30 @@ describe("NotifyNewTicketAdmins", () => {
     expect(sent[0].callbackUrl).toBe(`${APP_URL}/api/webhooks/new-reminder`);
     expect(sent[0].message).toContain("TKT-2026-0001");
     expect(wa.reminderIds).toEqual(["wa-1:rem-1", "wa-2:rem-2"]);
+  });
+
+  it("termasuk pegawai bidang sebagai penerima (bukan hanya admin)", async () => {
+    const recipients = [makeAdmin("a1", "081111"), makePegawai("p2", "082222")];
+    const wa = makeWaRepo();
+    const { notifier, sent } = makeNotifier();
+    const uc = new NotifyNewTicketAdmins(
+      makeTicketRepo(),
+      makeUserRepo(recipients),
+      makeBidangRepo(),
+      wa.repo,
+      notifier,
+      APP_URL,
+    );
+
+    const res = await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "SEDANG" });
+
+    expect(isOk(res)).toBe(true);
+    if (isOk(res)) expect(res.value).toEqual({ recipients: 2, queued: 2, failed: 0 });
+    expect(sent.map((s) => s.phone)).toEqual(["081111", "082222"]);
+    expect(sent.map((s) => s.idempotencyKey)).toEqual([
+      "suaraku:tiket:t-1:a1",
+      "suaraku:tiket:t-1:p2",
+    ]);
   });
 
   it("lewati admin tanpa nomor dan admin non-aktif", async () => {

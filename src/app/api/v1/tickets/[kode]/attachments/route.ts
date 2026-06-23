@@ -17,6 +17,9 @@ export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) =
     throw new ValidationError("Berkas wajib diunggah.");
   }
 
+  const eventIdRaw = form.get("eventId");
+  const eventId = typeof eventIdRaw === "string" && eventIdRaw.trim() ? eventIdRaw.trim() : null;
+
   const buffer = Buffer.from(await raw.arrayBuffer());
   const attachment = unwrap(
     await resolveUploadTicketAttachmentUseCase().execute(user, kode, {
@@ -24,6 +27,7 @@ export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) =
       mime: raw.type || "application/octet-stream",
       size: raw.size,
       buffer,
+      eventId,
     }),
   );
 

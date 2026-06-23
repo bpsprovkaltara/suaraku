@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@bpsprovkaltara/design-system";
 import type { Role } from "@/generated/prisma/client";
+import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { Icon } from "@/presentation/components/icon";
 import { topicsForRole, type WalkthroughTopic } from "./walkthrough-data";
 
@@ -221,16 +222,17 @@ export function Walkthrough({ role }: { role: Role }) {
 
   return (
     <div>
-      <div className="t-kbgrid">
+      <StaggerList className="t-kbgrid">
         {topics.map((topic) => (
-          <TopicCard
-            key={topic.id}
-            topic={topic}
-            done={doneIds.includes(topic.id)}
-            onClick={() => openTopic(topic.id)}
-          />
+          <StaggerItem key={topic.id}>
+            <TopicCard
+              topic={topic}
+              done={doneIds.includes(topic.id)}
+              onClick={() => openTopic(topic.id)}
+            />
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerList>
     </div>
   );
 }

@@ -59,6 +59,14 @@ const KATEGORI = [
   { slug: "data", label: "Permintaan Data", bidang: "layanan", icon: "database", deskripsi: "Layanan data statistik & rekomendasi" },
 ];
 
+const FEEDBACK_KATEGORI = [
+  { slug: "fasilitas", label: "Fasilitas", icon: "building" },
+  { slug: "layanan", label: "Layanan", icon: "headphones" },
+  { slug: "sistem", label: "Sistem", icon: "monitor" },
+  { slug: "sdm", label: "SDM", icon: "users" },
+  { slug: "lainnya", label: "Lainnya", icon: "tag" },
+];
+
 type UserSeed = {
   key: string; // u1..u10 + pimpinan
   nama: string;
@@ -312,6 +320,7 @@ async function main() {
   await prisma.ticket.deleteMany();
   await prisma.kbArticle.deleteMany();
   await prisma.anonFeedback.deleteMany();
+  await prisma.feedbackKategori.deleteMany();
   await prisma.webhook.deleteMany();
   await prisma.kategori.deleteMany();
   await prisma.user.deleteMany();
@@ -337,6 +346,13 @@ async function main() {
       },
     });
     kategoriBySlug.set(k.slug, row.id);
+  }
+
+  console.log("→ Kategori Kritik & Saran");
+  for (const k of FEEDBACK_KATEGORI) {
+    await prisma.feedbackKategori.create({
+      data: { slug: k.slug, label: k.label, icon: k.icon },
+    });
   }
 
   console.log("→ Users (shared demo password — see DEFAULT_PASSWORD in seed.ts)");

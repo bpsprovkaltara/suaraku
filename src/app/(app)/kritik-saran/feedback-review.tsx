@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  Badge,
   Button,
   Input,
   KpiCard,
@@ -16,6 +15,7 @@ import {
 import { Icon } from "@/presentation/components/icon";
 import type { AnonFeedbackDTO } from "@/presentation/hooks/use-anon-feedback";
 import { useAnonFeedbackList } from "@/presentation/hooks/use-anon-feedback";
+import { useFeedbackKategoriList } from "@/presentation/hooks/use-feedback-kategori";
 
 type SortOrder = "newest" | "oldest";
 type Range = "all" | "7" | "30" | "90";
@@ -86,6 +86,7 @@ function ReviewSkeleton() {
 
 export function FeedbackReview() {
   const { data, isLoading, isError, error } = useAnonFeedbackList();
+  const { data: managedKategori = [] } = useFeedbackKategoriList({ aktif: true });
   const [activeFilter, setActiveFilter] = useState<string>("Semua");
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
@@ -94,10 +95,15 @@ export function FeedbackReview() {
   const summary = useMemo(() => (data ? computeSummary(data) : null), [data]);
 
   const distinctKategori = useMemo(() => {
-    if (!data) return [];
-    const cats = new Set(data.map((d) => d.kategoriBebas).filter(Boolean) as string[]);
+    const cats = new Set<string>();
+    for (const k of managedKategori) cats.add(k.label);
+    if (data) {
+      for (const d of data) {
+        if (d.kategoriBebas) cats.add(d.kategoriBebas);
+      }
+    }
     return Array.from(cats).sort();
-  }, [data]);
+  }, [data, managedKategori]);
 
   const filterOptions = ["Semua", ...distinctKategori];
 
@@ -209,7 +215,7 @@ export function FeedbackReview() {
 
           <div className="t-filterbar">
             {distinctKategori.length > 0 && (
-              <div className="t-priorow" style={{ flexWrap: "wrap" }}>
+              <div className="t-priorow t-priorow--wrap">
                 {filterOptions.map((opt) => {
                   const count = opt === "Semua"
                     ? data.length
@@ -219,8 +225,7 @@ export function FeedbackReview() {
                       key={opt}
                       type="button"
                       aria-pressed={activeFilter === opt}
-                      className={`t-priochip${activeFilter === opt ? " is-sel" : ""}`}
-                      style={{ flex: "none" }}
+                      className={`t-priochip t-priochip--compact${activeFilter === opt ? " is-sel" : ""}`}
                       onClick={() => setActiveFilter(opt)}
                     >
                       {opt}
@@ -319,9 +324,9 @@ export function FeedbackReview() {
                 <article className="t-fcard" key={index}>
                   <div className="t-fcard__top">
                     {item.kategoriBebas ? (
-                      <Badge variant="secondary">{item.kategoriBebas}</Badge>
+                      <span className="t-labelchip">{item.kategoriBebas}</span>
                     ) : (
-                      <Badge variant="outline">Tanpa kategori</Badge>
+                      <span className="t-labelchip t-labelchip--outline">Tanpa kategori</span>
                     )}
                     <span className="t-fcard__date">
                       <Icon name="calendar" size={12} />

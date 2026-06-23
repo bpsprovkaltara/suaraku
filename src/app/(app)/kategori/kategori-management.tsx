@@ -12,10 +12,13 @@ import {
   SelectValue,
 } from "@bpsprovkaltara/design-system";
 
+import { motion } from "motion/react";
+import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Modal } from "@/presentation/components/modal";
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
+import { TablePagination } from "@/presentation/components/table-pagination";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import {
   useKategoriList,
@@ -119,6 +122,7 @@ function formReducer(state: FormState, action: FormAction): FormState {
 }
 
 const SLUG_RE = /^[a-z0-9-]+$/;
+const PAGE_SIZE = 12;
 
 function isFormValid(s: FormState): boolean {
   if (!s.label.trim() || s.label.trim().length > 80) return false;
@@ -168,6 +172,7 @@ export function KategoriManagement() {
   const [filterStatus, setFilterStatus] = useState<
     "semua" | "aktif" | "nonaktif"
   >("semua");
+  const [page, setPage] = useState(1);
 
   // Reset form when create/edit modal opens
   useEffect(() => {
@@ -203,6 +208,11 @@ export function KategoriManagement() {
     }
     return rows;
   }, [allKategori, search, filterBidang, filterStatus]);
+
+  const total = shown.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = shown.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -354,7 +364,10 @@ export function KategoriManagement() {
           <Icon name="search" size={14} className="t-search__ico" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Cari label atau slug…"
             style={{ paddingLeft: 32, height: 36 }}
           />
@@ -362,7 +375,10 @@ export function KategoriManagement() {
         <div style={{ width: 160, flexShrink: 0 }}>
           <Select
             value={filterBidang === "" ? "__all__" : filterBidang}
-            onValueChange={(v) => setFilterBidang(v === "__all__" ? "" : v)}
+            onValueChange={(v) => {
+              setFilterBidang(v === "__all__" ? "" : v);
+              setPage(1);
+            }}
           >
             <SelectTrigger size="sm">
               <SelectValue />
@@ -380,9 +396,10 @@ export function KategoriManagement() {
         <div style={{ width: 150, flexShrink: 0 }}>
           <Select
             value={filterStatus}
-            onValueChange={(v) =>
-              setFilterStatus(v as "semua" | "aktif" | "nonaktif")
-            }
+            onValueChange={(v) => {
+              setFilterStatus(v as "semua" | "aktif" | "nonaktif");
+              setPage(1);
+            }}
           >
             <SelectTrigger size="sm">
               <SelectValue />
@@ -422,14 +439,14 @@ export function KategoriManagement() {
                 <th>Aksi</th>
               </tr>
             </thead>
-            <tbody>
-              {shown.map((row) => {
+            <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
+              {paged.map((row) => {
                 const isTogglePending =
                   toggleMutation.isPending &&
                   toggleMutation.variables?.id === row.id;
 
                 return (
-                  <tr key={row.id}>
+                  <motion.tr key={row.id} variants={fadeInUp} transition={transitionMedium}>
                     {/* LABEL */}
                     <td style={{ fontWeight: 600 }}>{row.label}</td>
 
@@ -504,13 +521,23 @@ export function KategoriManagement() {
                         </Button>
                       </div>
                     </td>
-                  </tr>
+                  </motion.tr>
                 );
               })}
-            </tbody>
+            </motion.tbody>
           </table>
         )}
       </div>
+
+      {!isLoading && !isError && total > 0 && (
+        <TablePagination
+          page={safePage}
+          totalPages={totalPages}
+          total={total}
+          unit="kategori"
+          onPageChange={setPage}
+        />
+      )}
 
       {/* Create / Edit drawer */}
       <Drawer

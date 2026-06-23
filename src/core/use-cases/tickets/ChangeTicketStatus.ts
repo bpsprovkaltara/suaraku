@@ -21,6 +21,12 @@ export class ChangeTicketStatus {
     if (!Ticket.canChangeStatus(ticket.status, next))
       return err(new ValidationError("Transisi status tidak valid."));
 
+    // Petugas wajib memberi jawaban kepada pelapor sebelum menandai selesai.
+    if (next === "SELESAI" && !(await this.repo.hasHandlerReply(ticket.id, ticket.pelaporId)))
+      return err(
+        new ValidationError("Berikan jawaban kepada pelapor sebelum menandai selesai."),
+      );
+
     await this.repo.applyStatusChange(ticket.id, next, {
       tipe: "STATUS",
       teks: `Status diubah menjadi ${Ticket.statusLabel(next)}.`,

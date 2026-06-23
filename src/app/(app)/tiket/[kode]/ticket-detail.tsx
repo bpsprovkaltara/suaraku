@@ -16,12 +16,13 @@ import {
 } from "@/presentation/components/ticket-atoms";
 import {
   AssignButton,
-  RatingClose,
+  RatingCloseTrigger,
   ReplyBox,
   StatusControls,
 } from "./ticket-actions";
 import { TicketAttachments } from "./ticket-attachments";
 import { TicketCreatedToast } from "./ticket-created-toast";
+import { TicketDiscussion, ThreadVoteButton } from "./ticket-discussion";
 import { TicketDetailSkeleton } from "@/presentation/components/skeleton";
 import { useTicket } from "@/presentation/hooks/use-tickets";
 import { ApiClientError } from "@/presentation/lib/api-client";
@@ -72,17 +73,25 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
   }
 
   const isOwner = ticket.pelaporId === viewer.id;
-  // PIMPINAN is read-only (oversight); only ADMIN-in-scope / SUPERADMIN mutate.
+  // Handler = SUPERADMIN, or an ADMIN/PEGAWAI scoped to the ticket's bidang.
+  // PIMPINAN is read-only (oversight).
+  const inBidang = ticket.bidangId === viewer.bidangId;
   const canHandle =
     viewer.role === "SUPERADMIN" ||
-    (viewer.role === "ADMIN" && ticket.bidangId === viewer.bidangId);
+    ((viewer.role === "ADMIN" || viewer.role === "PEGAWAI") &&
+      viewer.bidangId !== null &&
+      inBidang);
+  // Only a SUPERADMIN or the bidang ADMIN may delegate the ticket to someone.
+  const canDelegate =
+    viewer.role === "SUPERADMIN" || (viewer.role === "ADMIN" && inBidang);
   const canReply = (canHandle || isOwner) && ticket.status !== "DITUTUP";
   const canClose = isOwner && ticket.status === "SELESAI";
+  // Server enforces this by userId; here we gate the UI using the event author.
+  const hasHandlerReply = ticket.events.some(
+    (e) => e.tipe === "KOMENTAR" && e.user != null && e.user.nama !== ticket.pelapor.nama,
+  );
   const canAssign =
-    canHandle &&
-    !ticket.assignee &&
-    ticket.status !== "DITUTUP" &&
-    ticket.status !== "SELESAI";
+    canDelegate && ticket.status !== "DITUTUP" && ticket.status !== "SELESAI";
   const showStatusControls =
     canHandle &&
     (ticket.status === "BARU" ||
@@ -111,6 +120,23 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
           {ticket.kode}
         </span>
         <TStatus status={ticket.status} />
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
+            fontSize: 11,
+            fontWeight: 700,
+            padding: "2px 8px",
+            borderRadius: 9999,
+            border: "1px solid hsl(var(--border-subtle))",
+            color: "hsl(var(--content-secondary))",
+            background: "hsl(var(--surface-sunken))",
+          }}
+        >
+          <Icon name={ticket.visibilitas === "PUBLIK" ? "eye" : "lock"} size={11} />
+          {ticket.visibilitas === "PUBLIK" ? "Publik" : "Privat"}
+        </span>
       </div>
       <h1
         style={{
@@ -143,6 +169,12 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
         <span style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}>
           Dibuat {formatDate(ticket.createdAt, true)}
         </span>
+        {ticket.visibilitas === "PUBLIK" && (
+          <>
+            <span style={{ flex: 1 }} />
+            <ThreadVoteButton kode={ticket.kode} initialVotes={ticket.voteCount} />
+          </>
+        )}
       </div>
 
       <div className="t-detail">
@@ -182,16 +214,16 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
             >
               {ticket.deskripsi}
             </div>
+            <TicketAttachments
+              kode={ticket.kode}
+              attachments={ticket.attachments ?? []}
+              embedded
+            />
           </div>
 
-          <TicketAttachments
-            kode={ticket.kode}
-            attachments={ticket.attachments ?? []}
-          />
-
-          {/* timeline */}
+          {/* timeline — comments + history, chronological (GitHub issue style) */}
           <div className="t-meta-row__k" style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
-            <span>Riwayat penanganan</span>
+            <span>Riwayat &amp; diskusi</span>
             <span style={{ 
               fontSize: 11, 
               background: "hsl(var(--surface-sunken))", 
@@ -312,6 +344,11 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
                       <div style={{ fontSize: 14, color: "hsl(var(--content-primary))", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
                         {r.teks}
                       </div>
+                      {r.attachments.length > 0 && (
+                        <div style={{ marginTop: 4 }}>
+                          <TicketAttachments kode={ticket.kode} attachments={r.attachments} embedded />
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div style={{ paddingLeft: 4, paddingTop: 1 }}>
@@ -333,11 +370,25 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
             })}
           </div>
 
-          {/* owner: rate & close when admin marked resolved */}
-          {canClose && <RatingClose kode={ticket.kode} />}
+          {/* PRIVAT: admin/owner reply into the handling timeline.
+              Owner closes via the modal trigger placed left of the submit. */}
+          {canReply && ticket.visibilitas === "PRIVAT" && (
+            <ReplyBox
+              kode={ticket.kode}
+              isAdmin={canHandle}
+              leadingAction={canClose ? <RatingCloseTrigger kode={ticket.kode} /> : undefined}
+            />
+          )}
 
-          {/* admin/owner: reply while open */}
-          {canReply && <ReplyBox kode={ticket.kode} isAdmin={canHandle} />}
+          {/* PUBLIK: single channel — open discussion + voting for everyone */}
+          {ticket.visibilitas === "PUBLIK" && (
+            <TicketDiscussion
+              kode={ticket.kode}
+              canDiscuss={ticket.status !== "DITUTUP"}
+              canMarkSolution={canHandle || isOwner}
+              leadingAction={canClose ? <RatingCloseTrigger kode={ticket.kode} /> : undefined}
+            />
+          )}
 
           {/* closed: rating */}
           {ticket.status === "DITUTUP" && ticket.rating != null && (
@@ -427,13 +478,17 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
           </div>
           {showStatusControls && (
             <div className="t-meta-row">
-              <div className="t-meta-row__k">Tindakan admin</div>
-              <StatusControls kode={ticket.kode} status={ticket.status} />
+              <div className="t-meta-row__k">Tindakan penanganan</div>
+              <StatusControls
+                kode={ticket.kode}
+                status={ticket.status}
+                canResolve={hasHandlerReply}
+              />
             </div>
           )}
           {canHandle && ticket.status === "SELESAI" && (
             <div className="t-meta-row">
-              <div className="t-meta-row__k">Tindakan admin</div>
+              <div className="t-meta-row__k">Tindakan penanganan</div>
               <div style={{ fontSize: 12, color: "hsl(var(--content-secondary))" }}>
                 Menunggu konfirmasi &amp; penilaian dari pelapor.
               </div>

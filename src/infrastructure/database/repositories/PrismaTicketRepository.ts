@@ -1,4 +1,4 @@
-import type { Priority, Role, TicketStatus } from "@/core/entities/enums";
+import type { Priority, Role, TicketStatus, TicketVisibility } from "@/core/entities/enums";
 import { Ticket } from "@/core/entities/Ticket";
 import type {
   AnalyticsOverview,
@@ -7,6 +7,7 @@ import type {
   CreateTicketDTO,
   InboxStats,
   ITicketRepository,
+  MonthlyReport,
   TicketAttachmentDTO,
   TicketContext,
   TicketDetailDTO,
@@ -20,7 +21,7 @@ import {
   avgDays,
   avgDaysFromSpans,
   countByMonth,
-  last6Months,
+  lastNMonths,
 } from "@/core/use-cases/tickets/analytics-math";
 
 const KATEGORI_SELECT = {
@@ -37,10 +38,12 @@ const ROW_SELECT = {
   judul: true,
   status: true,
   prioritas: true,
+  visibilitas: true,
   updatedAt: true,
   rating: true,
   kategori: KATEGORI_SELECT,
   assignee: ASSIGNEE_SELECT,
+  _count: { select: { forumVotes: true } },
 } as const;
 
 type RawKategori = { slug: string; label: string; icon: string | null; bidang: { color: string } };
@@ -61,10 +64,12 @@ type RawRow = {
   judul: string;
   status: string;
   prioritas: string;
+  visibilitas: string;
   updatedAt: Date;
   rating: number | null;
   kategori: RawKategori;
   assignee: RawAssignee;
+  _count: { forumVotes: number };
 };
 
 function mapRow(t: RawRow): TicketRowDTO {
@@ -74,6 +79,8 @@ function mapRow(t: RawRow): TicketRowDTO {
     judul: t.judul,
     status: t.status as TicketStatus,
     prioritas: t.prioritas as Priority,
+    visibilitas: t.visibilitas as TicketVisibility,
+    voteCount: t._count.forumVotes,
     updatedAt: t.updatedAt.toISOString(),
     rating: t.rating,
     kategori: mapKategori(t.kategori),
@@ -139,6 +146,7 @@ export class PrismaTicketRepository implements ITicketRepository {
         judul: data.judul,
         deskripsi: data.deskripsi,
         prioritas: data.prioritas,
+        visibilitas: data.visibilitas,
         lokasi: data.lokasi,
         kategoriId: data.kategoriId,
         pelaporId: data.pelaporId,
@@ -152,6 +160,7 @@ export class PrismaTicketRepository implements ITicketRepository {
       deskripsi: row.deskripsi,
       prioritas: row.prioritas as Priority,
       status: row.status as TicketStatus,
+      visibilitas: row.visibilitas as TicketVisibility,
       lokasi: row.lokasi,
       rating: row.rating,
       ulasan: row.ulasan,
@@ -168,6 +177,7 @@ export class PrismaTicketRepository implements ITicketRepository {
     id: true,
     kode: true,
     status: true,
+    visibilitas: true,
     pelaporId: true,
     assigneeId: true,
     kategori: { select: { bidangId: true } },
@@ -177,6 +187,7 @@ export class PrismaTicketRepository implements ITicketRepository {
     id: string;
     kode: string;
     status: string;
+    visibilitas: string;
     pelaporId: string;
     assigneeId: string | null;
     kategori: { bidangId: string };
@@ -185,6 +196,7 @@ export class PrismaTicketRepository implements ITicketRepository {
       id: t.id,
       kode: t.kode,
       status: t.status as TicketStatus,
+      visibilitas: t.visibilitas as TicketVisibility,
       pelaporId: t.pelaporId,
       assigneeId: t.assigneeId,
       bidangId: t.kategori.bidangId,
@@ -215,8 +227,30 @@ export class PrismaTicketRepository implements ITicketRepository {
     ]);
   }
 
-  async addEvent(id: string, event: TicketEventInput): Promise<void> {
-    await prisma.ticketEvent.create({ data: { ticketId: id, ...event } });
+  async addEvent(id: string, event: TicketEventInput): Promise<string> {
+    const row = await prisma.ticketEvent.create({
+      data: { ticketId: id, ...event },
+      select: { id: true },
+    });
+    return row.id;
+  }
+
+  async hasHandlerReply(ticketId: string, pelaporId: string): Promise<boolean> {
+    const count = await prisma.ticketEvent.count({
+      where: {
+        ticketId,
+        tipe: "KOMENTAR",
+        userId: { not: null, notIn: [pelaporId] },
+      },
+    });
+    return count > 0;
+  }
+
+  async findEventById(id: string): Promise<{ id: string; ticketId: string } | null> {
+    return prisma.ticketEvent.findUnique({
+      where: { id },
+      select: { id: true, ticketId: true },
+    });
   }
 
   async close(
@@ -242,6 +276,7 @@ export class PrismaTicketRepository implements ITicketRepository {
         mime: data.mime,
         size: data.size,
         uploadedById: data.uploadedById,
+        eventId: data.eventId ?? null,
       },
       select: {
         id: true,
@@ -284,6 +319,7 @@ export class PrismaTicketRepository implements ITicketRepository {
           select: {
             kode: true,
             pelaporId: true,
+            visibilitas: true,
             kategori: { select: { bidangId: true } },
           },
         },
@@ -304,6 +340,7 @@ export class PrismaTicketRepository implements ITicketRepository {
       ticketKode: row.ticket.kode,
       pelaporId: row.ticket.pelaporId,
       bidangId: row.ticket.kategori.bidangId,
+      visibilitas: row.ticket.visibilitas as TicketVisibility,
     };
   }
 
@@ -317,6 +354,7 @@ export class PrismaTicketRepository implements ITicketRepository {
         judul: true,
         status: true,
         prioritas: true,
+        visibilitas: true,
         updatedAt: true,
         createdAt: true,
         rating: true,
@@ -324,6 +362,7 @@ export class PrismaTicketRepository implements ITicketRepository {
         deskripsi: true,
         lokasi: true,
         pelaporId: true,
+        _count: { select: { forumVotes: true } },
         kategori: {
           select: {
             slug: true,
@@ -336,6 +375,7 @@ export class PrismaTicketRepository implements ITicketRepository {
         pelapor: { select: { nama: true, inisial: true } },
         assignee: ASSIGNEE_SELECT,
         attachments: {
+          where: { eventId: null },
           orderBy: { createdAt: "asc" },
           select: {
             id: true,
@@ -361,6 +401,17 @@ export class PrismaTicketRepository implements ITicketRepository {
                 bidang: { select: { color: true } },
               },
             },
+            attachments: {
+              orderBy: { createdAt: "asc" },
+              select: {
+                id: true,
+                namaFile: true,
+                mime: true,
+                size: true,
+                createdAt: true,
+                uploadedBy: { select: { nama: true, inisial: true } },
+              },
+            },
           },
         },
       },
@@ -372,6 +423,8 @@ export class PrismaTicketRepository implements ITicketRepository {
       judul: t.judul,
       status: t.status as TicketStatus,
       prioritas: t.prioritas as Priority,
+      visibilitas: t.visibilitas as TicketVisibility,
+      voteCount: t._count.forumVotes,
       updatedAt: t.updatedAt.toISOString(),
       createdAt: t.createdAt.toISOString(),
       rating: t.rating,
@@ -412,6 +465,16 @@ export class PrismaTicketRepository implements ITicketRepository {
               bidangColor: e.user.bidang?.color ?? null,
             }
           : null,
+        attachments: e.attachments.map((a) => ({
+          id: a.id,
+          namaFile: a.namaFile,
+          mime: a.mime,
+          size: a.size,
+          createdAt: a.createdAt.toISOString(),
+          uploadedBy: a.uploadedBy
+            ? { nama: a.uploadedBy.nama, inisial: a.uploadedBy.inisial }
+            : null,
+        })),
       })),
     };
   }
@@ -438,6 +501,32 @@ export class PrismaTicketRepository implements ITicketRepository {
       prisma.ticket.findMany({
         where,
         orderBy: { updatedAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: ROW_SELECT,
+      }),
+    ]);
+
+    return {
+      items: rows.map(mapRow),
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    };
+  }
+
+  async listPublic(filter?: TicketInboxFilter): Promise<PaginatedResult<TicketRowDTO>> {
+    const page = Math.max(1, filter?.page ?? 1);
+    const pageSize = Math.min(100, Math.max(1, filter?.pageSize ?? 20));
+    // Open board: all PUBLIK tickets across every bidang, ranked by support.
+    const where = { ...buildInboxWhere(null, filter), visibilitas: "PUBLIK" as const };
+
+    const [total, rows] = await Promise.all([
+      prisma.ticket.count({ where }),
+      prisma.ticket.findMany({
+        where,
+        orderBy: [{ forumVotes: { _count: "desc" } }, { updatedAt: "desc" }],
         skip: (page - 1) * pageSize,
         take: pageSize,
         select: ROW_SELECT,
@@ -571,20 +660,20 @@ export class PrismaTicketRepository implements ITicketRepository {
       tutupEvents.map((ev) => ({ start: ev.ticket.createdAt, end: ev.createdAt })),
     );
 
-    // ── 6. Bulanan: masuk + selesai (last 6 calendar months) ───────────────
+    // ── 6. Bulanan: masuk + selesai (last 12 calendar months) ──────────────
     const now = new Date();
-    const { months, since: sixMonthsAgo } = last6Months(now);
+    const { months, since: twelveMonthsAgo } = lastNMonths(now, 12);
 
-    // Masuk: tickets created in last 6 months
+    // Masuk: tickets created in last 12 months
     const masukTickets = await prisma.ticket.findMany({
-      where: { ...scope, createdAt: { gte: sixMonthsAgo } },
+      where: { ...scope, createdAt: { gte: twelveMonthsAgo } },
       select: { createdAt: true },
     });
     const masukByMonth = countByMonth(masukTickets.map((t) => t.createdAt));
 
     // Selesai (TUTUP events): bucket by event createdAt month, within window
     const selesaiByMonth = countByMonth(
-      tutupEvents.map((ev) => ev.createdAt).filter((d) => d >= sixMonthsAgo),
+      tutupEvents.map((ev) => ev.createdAt).filter((d) => d >= twelveMonthsAgo),
     );
 
     const bulanan: AnalyticsOverview["bulanan"] = months.map((m) => ({
@@ -652,6 +741,170 @@ export class PrismaTicketRepository implements ITicketRepository {
     return {
       ringkasan: { total, selesaiPct, avgHari, kepuasan: kepuasanAvg, jumlahPenilaian },
       bulanan,
+      kategori,
+      admin,
+      status,
+      kepuasan,
+    };
+  }
+
+  async monthlyReport(
+    bidangId: string | null,
+    range: { start: Date; end: Date },
+  ): Promise<MonthlyReport> {
+    const { start, end } = range;
+    const scope = bidangScope(bidangId);
+    const createdInRange = { createdAt: { gte: start, lt: end } };
+
+    // ── 1. masuk = tickets CREATED in range ────────────────────────────────
+    const masuk = await prisma.ticket.count({ where: { ...scope, ...createdInRange } });
+
+    // ── 2. Status distribution for tickets CREATED in range (by CURRENT status) ──
+    // Note: this is current-status of created-in-range tickets, not a historical snapshot.
+    const statusGroups = await prisma.ticket.groupBy({
+      by: ["status"],
+      where: { ...scope, ...createdInRange },
+      _count: { _all: true },
+    });
+    const STATUS_KEYS: import("@/core/entities/enums").TicketStatus[] = [
+      "BARU", "DIPROSES", "TERTUNDA", "SELESAI", "DITUTUP",
+    ];
+    const statusMap = new Map(statusGroups.map((g) => [g.status, g._count._all]));
+    const status: MonthlyReport["status"] = STATUS_KEYS.map((s) => ({
+      status: s,
+      n: statusMap.get(s) ?? 0,
+    }));
+
+    // ── 3. Kategori for tickets CREATED in range ────────────────────────────
+    const kategoriGroups = await prisma.ticket.groupBy({
+      by: ["kategoriId"],
+      where: { ...scope, ...createdInRange },
+      _count: { _all: true },
+      orderBy: { _count: { kategoriId: "desc" } },
+    });
+    const kategoriIds = kategoriGroups.map((g) => g.kategoriId);
+    const kategoriRows = await prisma.kategori.findMany({
+      where: { id: { in: kategoriIds } },
+      select: {
+        id: true,
+        slug: true,
+        label: true,
+        icon: true,
+        bidang: { select: { color: true } },
+      },
+    });
+    const kategoriById = new Map(kategoriRows.map((k) => [k.id, k]));
+    const kategori: MonthlyReport["kategori"] = kategoriGroups
+      .map((g) => {
+        const k = kategoriById.get(g.kategoriId);
+        if (!k) return null;
+        return {
+          slug: k.slug,
+          label: k.label,
+          icon: k.icon,
+          bidangColor: k.bidang.color,
+          count: g._count._all,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    // ── 4. TUTUP events IN range → selesai, avgHari, kepuasan, admin perf ──
+    // Scope TUTUP events through ticket's category bidang.
+    const eventTicketWhere = bidangId ? { ticket: { kategori: { bidangId } } } : {};
+    const tutupEvents = await prisma.ticketEvent.findMany({
+      where: {
+        tipe: "TUTUP",
+        createdAt: { gte: start, lt: end },
+        ...eventTicketWhere,
+      },
+      select: {
+        createdAt: true,
+        ticket: {
+          select: { createdAt: true, assigneeId: true, rating: true },
+        },
+      },
+    });
+
+    const selesai = tutupEvents.length;
+    // Throughput ratio (can exceed 100% in a catch-up month) — label "Selesai ÷ Masuk".
+    const selesaiPct = masuk > 0 ? Math.round((selesai / masuk) * 100) : 0;
+
+    // avgHari: ticket creation → TUTUP event time
+    const avgHari = avgDaysFromSpans(
+      tutupEvents.map((ev) => ({ start: ev.ticket.createdAt, end: ev.createdAt })),
+    );
+
+    // kepuasan: ratings of tickets whose TUTUP is in range
+    const ratedTickets = tutupEvents.filter((ev) => ev.ticket.rating != null);
+    const jumlahPenilaian = ratedTickets.length;
+    const kepuasanAvg =
+      jumlahPenilaian > 0
+        ? Math.round(
+            (ratedTickets.reduce((s, ev) => s + (ev.ticket.rating ?? 0), 0) / jumlahPenilaian) * 10,
+          ) / 10
+        : 0;
+
+    // rating distribution from tutupEvents cohort
+    const ratingCountMap = new Map<number, number>();
+    for (const ev of tutupEvents) {
+      if (ev.ticket.rating == null) continue;
+      ratingCountMap.set(ev.ticket.rating, (ratingCountMap.get(ev.ticket.rating) ?? 0) + 1);
+    }
+    const kepuasan: MonthlyReport["kepuasan"] = [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      n: ratingCountMap.get(star) ?? 0,
+    }));
+
+    // ── 5. Admin performance: per assignee with TUTUP in range (ADMIN role only) ─
+    const assigneeResolution = new Map<string, { totalMs: number; count: number; ratingSum: number; ratingCount: number }>();
+    for (const ev of tutupEvents) {
+      const aid = ev.ticket.assigneeId;
+      if (!aid) continue;
+      const prev = assigneeResolution.get(aid) ?? { totalMs: 0, count: 0, ratingSum: 0, ratingCount: 0 };
+      assigneeResolution.set(aid, {
+        totalMs: prev.totalMs + (ev.createdAt.getTime() - ev.ticket.createdAt.getTime()),
+        count: prev.count + 1,
+        ratingSum: prev.ratingSum + (ev.ticket.rating ?? 0),
+        ratingCount: prev.ratingCount + (ev.ticket.rating != null ? 1 : 0),
+      });
+    }
+
+    const assigneeIds = [...assigneeResolution.keys()];
+    const adminUsers =
+      assigneeIds.length > 0
+        ? await prisma.user.findMany({
+            where: { id: { in: assigneeIds }, role: "ADMIN" },
+            select: {
+              id: true,
+              nama: true,
+              inisial: true,
+              bidang: { select: { label: true, color: true } },
+            },
+          })
+        : [];
+
+    const admin: MonthlyReport["admin"] = adminUsers
+      .map((u) => {
+        const res = assigneeResolution.get(u.id);
+        if (!res) return null;
+        const adminAvgHari = avgDays(res.totalMs, res.count);
+        const adminRating =
+          res.ratingCount > 0 ? Math.round((res.ratingSum / res.ratingCount) * 10) / 10 : 0;
+        return {
+          nama: u.nama,
+          inisial: u.inisial,
+          bidangLabel: u.bidang?.label ?? "—",
+          bidangColor: u.bidang?.color ?? "215 16% 47%",
+          tiket: res.count,
+          avgHari: adminAvgHari,
+          rating: adminRating,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+      .sort((a, b) => b.tiket - a.tiket);
+
+    return {
+      ringkasan: { masuk, selesai, selesaiPct, avgHari, kepuasan: kepuasanAvg, jumlahPenilaian },
       kategori,
       admin,
       status,

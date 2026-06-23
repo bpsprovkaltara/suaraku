@@ -1,4 +1,10 @@
-import type { Priority, Role, TicketEventType, TicketStatus } from "@/core/entities/enums";
+import type {
+  Priority,
+  Role,
+  TicketEventType,
+  TicketStatus,
+  TicketVisibility,
+} from "@/core/entities/enums";
 import type { Ticket } from "@/core/entities/Ticket";
 
 // ── Read models (CQRS-lite) ──────────────────────────────────────────────────
@@ -11,6 +17,8 @@ export type TicketRowDTO = {
   judul: string;
   status: TicketStatus;
   prioritas: Priority;
+  visibilitas: TicketVisibility;
+  voteCount: number;
   updatedAt: string;
   rating: number | null;
   kategori: { slug: string; label: string; icon: string | null; bidangColor: string };
@@ -38,6 +46,7 @@ export type TicketDetailDTO = TicketRowDTO & {
       role: Role;
       bidangColor: string | null;
     } | null;
+    attachments: TicketAttachmentDTO[];
   }[];
 };
 
@@ -55,6 +64,7 @@ export type AttachmentRecord = TicketAttachmentDTO & {
   ticketId: string;
   pelaporId: string;
   bidangId: string;
+  visibilitas: TicketVisibility;
   ticketKode: string;
 };
 
@@ -63,6 +73,7 @@ export type TicketContext = {
   id: string;
   kode: string;
   status: TicketStatus;
+  visibilitas: TicketVisibility;
   pelaporId: string;
   assigneeId: string | null;
   bidangId: string;
@@ -113,6 +124,46 @@ export type AnalyticsOverview = {
   kepuasan: { star: number; n: number }[];
 };
 
+/**
+ * MonthlyReport — aggregate for a single calendar month [start, end) range.
+ * Cohort semantics:
+ *   ringkasan.masuk    = tickets CREATED in range.
+ *   ringkasan.selesai  = TUTUP events IN range (closed-in-month throughput).
+ *   status             = tickets CREATED in range by CURRENT status (not historical snapshot).
+ *   kategori           = top categories among tickets created in range.
+ *   admin              = per assignee derived from TUTUP events in range (ADMIN role only).
+ *   kepuasan           = ratings of tickets whose TUTUP event falls in range.
+ */
+export type MonthlyReport = {
+  ringkasan: {
+    masuk: number;
+    selesai: number;
+    // Throughput ratio: selesai/masuk*100 — can exceed 100% in a catch-up month. 0 when masuk=0.
+    selesaiPct: number;
+    avgHari: number;
+    kepuasan: number;
+    jumlahPenilaian: number;
+  };
+  kategori: {
+    slug: string;
+    label: string;
+    icon: string | null;
+    bidangColor: string;
+    count: number;
+  }[];
+  admin: {
+    nama: string;
+    inisial: string | null;
+    bidangLabel: string;
+    bidangColor: string;
+    tiket: number;
+    avgHari: number;
+    rating: number;
+  }[];
+  status: { status: TicketStatus; n: number }[];
+  kepuasan: { star: number; n: number }[];
+};
+
 export type TicketInboxFilter = {
   status?: TicketStatus;
   statusIn?: TicketStatus[];
@@ -134,6 +185,7 @@ export type CreateTicketDTO = {
   judul: string;
   deskripsi: string;
   prioritas: Priority;
+  visibilitas: TicketVisibility;
   lokasi: string | null;
   kategoriId: string;
   pelaporId: string;
@@ -145,6 +197,7 @@ export type CreateAttachmentDTO = {
   mime: string;
   size: number;
   uploadedById: string;
+  eventId?: string | null;
 };
 
 export interface ITicketRepository {
@@ -154,7 +207,9 @@ export interface ITicketRepository {
   findContextById(id: string): Promise<TicketContext | null>;
   applyStatusChange(id: string, next: TicketStatus, event: TicketEventInput): Promise<void>;
   assign(id: string, assigneeId: string, event: TicketEventInput): Promise<void>;
-  addEvent(id: string, event: TicketEventInput): Promise<void>;
+  addEvent(id: string, event: TicketEventInput): Promise<string>;
+  hasHandlerReply(ticketId: string, pelaporId: string): Promise<boolean>;
+  findEventById(id: string): Promise<{ id: string; ticketId: string } | null>;
   close(
     id: string,
     data: { rating: number; ulasan: string | null },
@@ -171,8 +226,10 @@ export interface ITicketRepository {
     bidangId: string | null,
     filter?: TicketInboxFilter,
   ): Promise<PaginatedResult<TicketRowDTO>>;
+  listPublic(filter?: TicketInboxFilter): Promise<PaginatedResult<TicketRowDTO>>;
   countMyActive(userId: string): Promise<number>;
   countInboxOpen(bidangId: string | null): Promise<number>;
   inboxStats(bidangId: string | null): Promise<InboxStats>;
   analyticsOverview(bidangId: string | null): Promise<AnalyticsOverview>;
+  monthlyReport(bidangId: string | null, range: { start: Date; end: Date }): Promise<MonthlyReport>;
 }

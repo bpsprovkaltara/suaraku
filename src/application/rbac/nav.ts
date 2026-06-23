@@ -20,6 +20,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   PEGAWAI: [
     { section: "Layanan" },
     { id: "tiket-saya", label: "Tiket Saya", icon: "ticket", href: "/tiket-saya" },
+    { id: "forum", label: "Forum Aspirasi", icon: "messageCircle", href: "/forum" },
     { section: "Bantuan" },
     { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
     { id: "kritik-saran", label: "Kritik & Saran", icon: "shield", href: "/kritik-saran" },
@@ -27,12 +28,15 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   ADMIN: [
     { section: "Bidang" },
     { id: "kotak-masuk", label: "Kotak Masuk", icon: "inbox", href: "/kotak-masuk" },
+    { id: "forum", label: "Forum Aspirasi", icon: "messageCircle", href: "/forum" },
     { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
   ],
   SUPERADMIN: [
     { section: "Operasional" },
     { id: "kotak-masuk", label: "Kotak Masuk", icon: "inbox", href: "/kotak-masuk" },
+    { id: "forum", label: "Forum Aspirasi", icon: "messageCircle", href: "/forum" },
     { id: "analitik", label: "Analitik", icon: "chart", href: "/analitik" },
+    { id: "laporan", label: "Laporan Bulanan", icon: "fileText", href: "/laporan" },
     { section: "Administrasi" },
     { id: "pengguna", label: "Manajemen Pengguna", icon: "users", href: "/pengguna" },
     { id: "kategori", label: "Manajemen Kategori", icon: "tag", href: "/kategori" },
@@ -43,10 +47,27 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   PIMPINAN: [
     { section: "Pimpinan" },
     { id: "analitik", label: "Analitik", icon: "chart", href: "/analitik" },
+    { id: "laporan", label: "Laporan Bulanan", icon: "fileText", href: "/laporan" },
     { id: "kotak-masuk", label: "Kotak Masuk", icon: "inbox", href: "/kotak-masuk" },
+    { id: "forum", label: "Forum Aspirasi", icon: "messageCircle", href: "/forum" },
     { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
   ],
 };
+
+// Sidebar nav for a specific user. A bidang-scoped PEGAWAI is a ticket handler,
+// so surface "Kotak Masuk" for them (the role's base nav otherwise omits it).
+export function navFor(role: Role, bidangId: string | null): NavItem[] {
+  const base = NAV_BY_ROLE[role];
+  if (role !== "PEGAWAI" || !bidangId) return base;
+  const inbox: NavLink = {
+    id: "kotak-masuk",
+    label: "Kotak Masuk",
+    icon: "inbox",
+    href: "/kotak-masuk",
+  };
+  // Sisipkan tepat setelah header "Layanan".
+  return [base[0], inbox, ...base.slice(1)];
+}
 
 export const ROLE_LABEL: Record<Role, string> = {
   PEGAWAI: "Pegawai",

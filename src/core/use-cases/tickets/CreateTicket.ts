@@ -1,5 +1,5 @@
 import type { Ticket } from "@/core/entities/Ticket";
-import type { Priority } from "@/core/entities/enums";
+import type { Priority, TicketVisibility } from "@/core/entities/enums";
 import { ValidationError, type DomainError } from "@/core/errors";
 import type { IKategoriRepository } from "@/core/repositories/IKategoriRepository";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
@@ -10,6 +10,7 @@ export type CreateTicketInput = {
   deskripsi: string;
   kategoriSlug: string;
   prioritas: Priority;
+  visibilitas: TicketVisibility;
   lokasi?: string | null;
   pelaporId: string;
 };
@@ -29,6 +30,7 @@ export class CreateTicket {
       judul: input.judul,
       deskripsi: input.deskripsi,
       prioritas: input.prioritas,
+      visibilitas: input.visibilitas,
       lokasi: input.lokasi ?? null,
       kategoriId: kategori.id,
       pelaporId: input.pelaporId,

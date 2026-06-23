@@ -85,7 +85,7 @@ function reducer(state: FormState, action: FormAction): FormState {
       return {
         ...state,
         role: action.value,
-        bidangId: action.value !== "ADMIN" ? "" : state.bidangId,
+        bidangId: roleCanHaveBidang(action.value) ? state.bidangId : "",
         errorMsg: null,
       };
     case "set_error":
@@ -93,6 +93,12 @@ function reducer(state: FormState, action: FormAction): FormState {
     default:
       return state;
   }
+}
+
+// ADMIN wajib bidang; PEGAWAI boleh bidang (opsional) untuk jadi penanggung
+// jawab bidang. SUPERADMIN/PIMPINAN selalu lintas-bidang (tanpa bidang).
+function roleCanHaveBidang(role: Role): boolean {
+  return role === "ADMIN" || role === "PEGAWAI";
 }
 
 function isValid(s: FormState, mode: "create" | "edit"): boolean {
@@ -141,7 +147,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
           username: state.username.trim(),
           password: state.password,
           role: state.role,
-          bidangId: state.role === "ADMIN" ? state.bidangId || null : null,
+          bidangId: roleCanHaveBidang(state.role) ? state.bidangId || null : null,
           nip: state.nip.trim(),
           nik: state.nik.trim(),
           inisial: state.inisial.trim() || null,
@@ -154,7 +160,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         const patch: Record<string, unknown> = {};
         if (state.nama.trim() !== user.nama) patch.nama = state.nama.trim();
         if (state.role !== user.role) patch.role = state.role;
-        const newBidangId = state.role === "ADMIN" ? state.bidangId || null : null;
+        const newBidangId = roleCanHaveBidang(state.role) ? state.bidangId || null : null;
         if (newBidangId !== user.bidangId) patch.bidangId = newBidangId;
         const newNip = state.nip.trim() || null;
         if (newNip !== user.nip) patch.nip = newNip;
@@ -272,10 +278,15 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         </Select>
       </div>
 
-      {state.role === "ADMIN" && (
+      {roleCanHaveBidang(state.role) && (
         <div className="t-field">
           <Label className="label" htmlFor="uf-bidang">
-            Bidang <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+            Bidang{" "}
+            {state.role === "ADMIN" ? (
+              <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+            ) : (
+              <span style={{ color: "hsl(var(--content-secondary))" }}>(opsional)</span>
+            )}
           </Label>
           <Select
             value={state.bidangId || undefined}
@@ -292,6 +303,11 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
               ))}
             </SelectContent>
           </Select>
+          {state.role === "PEGAWAI" && (
+            <div className="t-hintsm">
+              Pegawai bidang ikut menerima notifikasi tiket baru & dapat ditugaskan menangani tiket.
+            </div>
+          )}
         </div>
       )}
 

@@ -5,12 +5,6 @@ import { useMemo, useState } from "react";
 import {
   Input,
   KpiCard,
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
   Select,
   SelectContent,
   SelectItem,
@@ -31,6 +25,7 @@ import {
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
+import { TablePagination } from "@/presentation/components/table-pagination";
 import { useKategoriList } from "@/presentation/hooks/use-kategori";
 import {
   useInbox,
@@ -188,14 +183,6 @@ export function InboxTable({
       (t.judul + t.kode).toLowerCase().includes(needle),
     );
   }, [inbox?.items, q]);
-
-  const pageNumbers = useMemo(() => {
-    const pages: number[] = [];
-    const start = Math.max(1, page - 2);
-    const end = Math.min(totalPages, page + 2);
-    for (let i = start; i <= end; i += 1) pages.push(i);
-    return pages;
-  }, [page, totalPages]);
 
   return (
     <div>
@@ -380,72 +367,14 @@ export function InboxTable({
         </table>
       )}
 
-      {!rowsLoading && !rowsError && total > 0 && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            padding: "12px 4px 0",
-          }}
-        >
-          <span
-            style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}
-          >
-            {total} tiket · halaman {page} dari {totalPages}
-          </span>
-          {totalPages > 1 && (
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    href="#"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (page > 1) setPage(page - 1);
-                    }}
-                    aria-disabled={page <= 1}
-                    style={
-                      page <= 1
-                        ? { pointerEvents: "none", opacity: 0.5 }
-                        : undefined
-                    }
-                  />
-                </PaginationItem>
-                {pageNumbers.map((n) => (
-                  <PaginationItem key={n}>
-                    <PaginationLink
-                      href="#"
-                      isActive={n === page}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setPage(n);
-                      }}
-                    >
-                      {n}
-                    </PaginationLink>
-                  </PaginationItem>
-                ))}
-                <PaginationItem>
-                  <PaginationNext
-                    href="#"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (page < totalPages) setPage(page + 1);
-                    }}
-                    aria-disabled={page >= totalPages}
-                    style={
-                      page >= totalPages
-                        ? { pointerEvents: "none", opacity: 0.5 }
-                        : undefined
-                    }
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          )}
-        </div>
+      {!rowsLoading && !rowsError && (
+        <TablePagination
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          unit="tiket"
+          onPageChange={setPage}
+        />
       )}
     </div>
   );

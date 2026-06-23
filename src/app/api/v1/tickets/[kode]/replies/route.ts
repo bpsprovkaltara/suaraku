@@ -7,10 +7,11 @@ import { replySchema } from "@/shared/validations/ticket.validation";
 type Ctx = { params: Promise<{ kode: string }> };
 
 // POST = append a reply/comment. Owner or handler; blocked once DITUTUP.
+// Returns the created event id so the client can attach documents to it.
 export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) => {
   const user = await requireSession();
   const { kode } = await params;
   const { teks } = await parseBody(req, replySchema);
-  unwrap(await resolveAddTicketReplyUseCase().execute(user, kode, teks));
-  return created({ ok: true });
+  const { eventId } = unwrap(await resolveAddTicketReplyUseCase().execute(user, kode, teks));
+  return created({ eventId });
 });

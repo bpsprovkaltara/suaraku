@@ -3,23 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import {
-  Badge,
-  Button,
-  Input,
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@bpsprovkaltara/design-system";
+import { Button, Input } from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
 import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { Stars, TCat, TStatus } from "@/presentation/components/ticket-atoms";
+import { TablePagination } from "@/presentation/components/table-pagination";
 import { useMyTickets } from "@/presentation/hooks/use-tickets";
 
 type FilterId = "semua" | "aktif" | "selesai";
@@ -70,14 +61,6 @@ export function MyTicketsList() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const shown = matched.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-
-  const pageNumbers = useMemo(() => {
-    const pages: number[] = [];
-    const start = Math.max(1, safePage - 2);
-    const end = Math.min(totalPages, safePage + 2);
-    for (let i = start; i <= end; i += 1) pages.push(i);
-    return pages;
-  }, [safePage, totalPages]);
 
   const searching = q.trim().length > 0;
 
@@ -202,7 +185,7 @@ export function MyTicketsList() {
                       bidangColor={t.kategori.bidangColor}
                     />
                     {t.status === "SELESAI" && (
-                      <Badge variant="secondary">Perlu konfirmasi Anda</Badge>
+                      <span className="t-nudge">Perlu konfirmasi Anda</span>
                     )}
                     {t.rating != null && <Stars value={t.rating} size={13} />}
                   </div>
@@ -227,63 +210,13 @@ export function MyTicketsList() {
             ))}
           </StaggerList>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              padding: "14px 4px 0",
-            }}
-          >
-            <span style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}>
-              {total} tiket{totalPages > 1 ? ` · halaman ${safePage} dari ${totalPages}` : ""}
-            </span>
-            {totalPages > 1 && (
-              <Pagination style={{ margin: 0, width: "auto" }}>
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (safePage > 1) setPage(safePage - 1);
-                      }}
-                      aria-disabled={safePage <= 1}
-                      style={safePage <= 1 ? { pointerEvents: "none", opacity: 0.5 } : undefined}
-                    />
-                  </PaginationItem>
-                  {pageNumbers.map((n) => (
-                    <PaginationItem key={n}>
-                      <PaginationLink
-                        href="#"
-                        isActive={n === safePage}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setPage(n);
-                        }}
-                      >
-                        {n}
-                      </PaginationLink>
-                    </PaginationItem>
-                  ))}
-                  <PaginationItem>
-                    <PaginationNext
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (safePage < totalPages) setPage(safePage + 1);
-                      }}
-                      aria-disabled={safePage >= totalPages}
-                      style={
-                        safePage >= totalPages ? { pointerEvents: "none", opacity: 0.5 } : undefined
-                      }
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            )}
-          </div>
+          <TablePagination
+            page={safePage}
+            totalPages={totalPages}
+            total={total}
+            unit="tiket"
+            onPageChange={setPage}
+          />
         </>
       )}
     </div>

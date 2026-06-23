@@ -40,6 +40,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# docker build secret (GitHub Packages PAT) — never commit
+/github_token.txt
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

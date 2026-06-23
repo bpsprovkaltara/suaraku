@@ -34,6 +34,11 @@ enum Priority {
   KRITIS
 }
 
+enum TicketVisibility {
+  PRIVAT
+  PUBLIK
+}
+
 enum TicketEventType {
   BUAT
   STATUS
@@ -127,8 +132,9 @@ model Ticket {
   kode       String       @unique // TKT-YYYY-NNNN
   judul      String
   deskripsi  String
-  prioritas  Priority     @default(SEDANG)
-  status     TicketStatus @default(BARU)
+  prioritas  Priority         @default(SEDANG)
+  status     TicketStatus     @default(BARU)
+  visibilitas TicketVisibility @default(PRIVAT)
   lokasi     String?
   rating     Int? // 1..5
   ulasan     String?
@@ -156,6 +162,7 @@ model Ticket {
   @@index([pelaporId])
   @@index([assigneeId])
   @@index([status])
+  @@index([visibilitas])
 }
 
 model TicketEvent {
@@ -169,6 +176,8 @@ model TicketEvent {
 
   userId String?
   user   User?   @relation(fields: [userId], references: [id])
+
+  attachments Attachment[]
 
   @@index([ticketId])
   @@index([userId])
@@ -185,10 +194,16 @@ model Attachment {
   ticketId String
   ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
+  // When set, the attachment belongs to a specific reply/comment (TicketEvent).
+  // When null, it is an original-report (ticket-level) attachment.
+  eventId String?
+  event   TicketEvent? @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
   uploadedById String?
   uploadedBy   User?   @relation(fields: [uploadedById], references: [id])
 
   @@index([ticketId])
+  @@index([eventId])
 }
 
 model KbArticle {
@@ -212,6 +227,18 @@ model AnonFeedback {
   isi           String
   kategoriBebas String?
   createdAt     DateTime @default(now())
+}
+
+// Kategori untuk channel Kritik & Saran (bidang-free, label-driven).
+model FeedbackKategori {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  label     String
+  deskripsi String?
+  icon      String?
+  aktif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Notification {

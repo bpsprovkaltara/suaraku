@@ -5,7 +5,9 @@ import {
   avgDaysFromSpans,
   countByMonth,
   last6Months,
+  lastFullMonth,
   monthKey,
+  priorMonth,
 } from "@/core/use-cases/tickets/analytics-math";
 
 describe("analytics-math", () => {
@@ -58,6 +60,59 @@ describe("analytics-math", () => {
 
     it("count 0 → 0 (tanpa divide-by-zero)", () => {
       expect(avgDays(1000, 0)).toBe(0);
+    });
+  });
+
+  describe("lastFullMonth", () => {
+    it("Jun 23 2026 → Mei 2026 (bulan=4, tahun=2026)", () => {
+      const range = lastFullMonth(new Date(2026, 5, 23)); // 5 = June (0-indexed)
+      // start = 2026-05-01 (local)
+      expect(range.start.getFullYear()).toBe(2026);
+      expect(range.start.getMonth()).toBe(4); // May
+      expect(range.start.getDate()).toBe(1);
+      // end = 2026-06-01 (exclusive)
+      expect(range.end.getFullYear()).toBe(2026);
+      expect(range.end.getMonth()).toBe(5); // June
+      expect(range.end.getDate()).toBe(1);
+      // bulan/tahun
+      expect(range.bulan).toBe(4); // May (0-indexed)
+      expect(range.tahun).toBe(2026);
+    });
+
+    it("Jan 2026 → Desember 2025 (year rollover)", () => {
+      const range = lastFullMonth(new Date(2026, 0, 15)); // 0 = January
+      expect(range.start.getFullYear()).toBe(2025);
+      expect(range.start.getMonth()).toBe(11); // December
+      expect(range.start.getDate()).toBe(1);
+      expect(range.end.getFullYear()).toBe(2026);
+      expect(range.end.getMonth()).toBe(0); // January
+      expect(range.end.getDate()).toBe(1);
+      expect(range.bulan).toBe(11); // December (0-indexed)
+      expect(range.tahun).toBe(2025);
+    });
+  });
+
+  describe("priorMonth", () => {
+    it("Mei 2026 → April 2026", () => {
+      const mei = lastFullMonth(new Date(2026, 5, 23)); // Mei 2026
+      const apr = priorMonth(mei);
+      expect(apr.start.getFullYear()).toBe(2026);
+      expect(apr.start.getMonth()).toBe(3); // April
+      expect(apr.start.getDate()).toBe(1);
+      expect(apr.end.getFullYear()).toBe(2026);
+      expect(apr.end.getMonth()).toBe(4); // May
+      expect(apr.end.getDate()).toBe(1);
+      expect(apr.bulan).toBe(3); // April (0-indexed)
+      expect(apr.tahun).toBe(2026);
+    });
+
+    it("Januari 2026 → Desember 2025 (year rollover)", () => {
+      const jan = lastFullMonth(new Date(2026, 1, 10)); // Januari 2026
+      const des = priorMonth(jan);
+      expect(des.start.getFullYear()).toBe(2025);
+      expect(des.start.getMonth()).toBe(11); // December
+      expect(des.tahun).toBe(2025);
+      expect(des.bulan).toBe(11);
     });
   });
 

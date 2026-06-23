@@ -11,7 +11,7 @@ import {
   MAX_ATTACHMENTS_PER_TICKET,
   validateAttachmentInput,
 } from "@/core/use-cases/tickets/attachment-policy";
-import type { Priority } from "@/generated/prisma/client";
+import type { Priority, TicketVisibility } from "@/generated/prisma/client";
 import { Icon, type IconName } from "@/presentation/components/icon";
 import { CategoryGridSkeleton } from "@/presentation/components/skeleton";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
@@ -124,6 +124,7 @@ export function Wizard() {
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [prioritas, setPrioritas] = useState<Priority>("SEDANG");
+  const [visibilitas, setVisibilitas] = useState<TicketVisibility>("PRIVAT");
   const [lokasi, setLokasi] = useState("");
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
@@ -212,6 +213,7 @@ export function Wizard() {
         judul,
         deskripsi,
         prioritas,
+        visibilitas,
         lokasi: lokasi.trim() || null,
       });
 
@@ -352,6 +354,49 @@ export function Wizard() {
           </div>
 
           <div className="t-field">
+            <Label className="label">Visibilitas</Label>
+            <div className="t-priorow">
+              {([
+                {
+                  value: "PRIVAT" as const,
+                  icon: "lock" as IconName,
+                  label: "Privat",
+                  hint: "Hanya Anda & petugas bidang terkait.",
+                },
+                {
+                  value: "PUBLIK" as const,
+                  icon: "eye" as IconName,
+                  label: "Publik",
+                  hint: "Semua pegawai bisa lihat, dukung & berdiskusi.",
+                },
+              ]).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`t-priochip${visibilitas === opt.value ? " is-sel" : ""}`}
+                  style={{
+                    flex: 1,
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                    gap: 4,
+                    textAlign: "left",
+                    height: "auto",
+                    padding: "10px 12px",
+                  }}
+                  onClick={() => setVisibilitas(opt.value)}
+                >
+                  <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+                    <Icon name={opt.icon} size={14} /> {opt.label}
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 400, color: "hsl(var(--content-secondary))" }}>
+                    {opt.hint}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="t-field">
             <Label className="label" htmlFor="w-lok">
               Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
             </Label>
@@ -474,6 +519,12 @@ export function Wizard() {
             <div className="t-review__row">
               <span className="t-review__k">Prioritas</span>
               <span className="t-review__v">{PRIORITY_CONFIG[prioritas].label}</span>
+            </div>
+            <div className="t-review__row">
+              <span className="t-review__k">Visibilitas</span>
+              <span className="t-review__v">
+                {visibilitas === "PUBLIK" ? "Publik — terbuka untuk semua pegawai" : "Privat"}
+              </span>
             </div>
             {lokasi.trim() && (
               <div className="t-review__row">

@@ -8,6 +8,7 @@ import type {
   CreateAttachmentDTO,
   InboxStats,
   ITicketRepository,
+  MonthlyReport,
   PaginatedResult,
   TicketAttachmentDTO,
   TicketContext,
@@ -16,6 +17,10 @@ import type {
   TicketRowDTO,
 } from "@/core/repositories/ITicketRepository";
 import { Ticket } from "@/core/entities/Ticket";
+import { User } from "@/core/entities/User";
+import type { Role } from "@/core/entities/enums";
+import type { IUserRepository } from "@/core/repositories/IUserRepository";
+import { AssignTicket } from "@/core/use-cases/tickets/AssignTicket";
 import { ChangeTicketStatus } from "@/core/use-cases/tickets/ChangeTicketStatus";
 import { CloseTicketWithRating } from "@/core/use-cases/tickets/CloseTicketWithRating";
 import { AddTicketReply } from "@/core/use-cases/tickets/AddTicketReply";
@@ -29,6 +34,7 @@ function ctx(overrides: Partial<TicketContext> = {}): TicketContext {
     id: "t-1",
     kode: "TKT-2026-0001",
     status: "BARU",
+    visibilitas: "PRIVAT",
     pelaporId: "owner",
     assigneeId: null,
     bidangId: "b-1",
@@ -43,6 +49,8 @@ function detail(overrides: Partial<TicketDetailDTO> = {}): TicketDetailDTO {
     judul: "Judul tiket uji",
     status: "BARU",
     prioritas: "SEDANG",
+    visibilitas: "PRIVAT",
+    voteCount: 0,
     updatedAt: "2026-01-01T00:00:00.000Z",
     rating: null,
     kategori: { slug: "ti", label: "TI", icon: null, bidangColor: "0 0% 0%" },
@@ -68,6 +76,7 @@ class FakeTicketRepo implements ITicketRepository {
   events: TicketEventInput[] = [];
   statusChanges: { id: string; next: TicketStatus }[] = [];
   closed: { id: string; rating: number; ulasan: string | null }[] = [];
+  handlerReply = false;
 
   async create(): Promise<Ticket> {
     throw new Error("unused");
@@ -85,8 +94,15 @@ class FakeTicketRepo implements ITicketRepository {
   async assign(_id: string, _assigneeId: string, event: TicketEventInput): Promise<void> {
     this.events.push(event);
   }
-  async addEvent(_id: string, event: TicketEventInput): Promise<void> {
+  async addEvent(_id: string, event: TicketEventInput): Promise<string> {
     this.events.push(event);
+    return `evt-${this.events.length}`;
+  }
+  async hasHandlerReply(): Promise<boolean> {
+    return this.handlerReply;
+  }
+  async findEventById(id: string): Promise<{ id: string; ticketId: string } | null> {
+    return { id, ticketId: this.context?.id ?? "t-1" };
   }
   async close(
     id: string,
@@ -124,6 +140,9 @@ class FakeTicketRepo implements ITicketRepository {
   async listInbox(): Promise<PaginatedResult<TicketRowDTO>> {
     throw new Error("unused");
   }
+  async listPublic(): Promise<PaginatedResult<TicketRowDTO>> {
+    throw new Error("unused");
+  }
   async countMyActive(): Promise<number> {
     throw new Error("unused");
   }
@@ -136,10 +155,51 @@ class FakeTicketRepo implements ITicketRepository {
   async analyticsOverview(): Promise<AnalyticsOverview> {
     throw new Error("unused");
   }
+  async monthlyReport(): Promise<MonthlyReport> {
+    throw new Error("unused");
+  }
 }
 
 const admin: Actor = { id: "admin-1", role: "ADMIN", bidangId: "b-1" };
 const owner: Actor = { id: "owner", role: "PEGAWAI", bidangId: null };
+
+function makeUser(id: string, role: Role, bidangId: string | null, aktif = true): User {
+  return User.create({
+    id,
+    nama: `User ${id}`,
+    nip: null,
+    nik: null,
+    username: id,
+    passwordHash: "hash",
+    role,
+    inisial: null,
+    unitKerja: null,
+    nomorWa: "62800",
+    aktif,
+    bidangId,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+}
+
+class FakeUserRepo implements IUserRepository {
+  constructor(private readonly users: User[]) {}
+  async create(): Promise<User> {
+    throw new Error("unused");
+  }
+  async findById(id: string): Promise<User | null> {
+    return this.users.find((u) => u.id === id) ?? null;
+  }
+  async findByUsername(): Promise<User | null> {
+    return null;
+  }
+  async list(): Promise<User[]> {
+    return this.users;
+  }
+  async update(): Promise<User> {
+    throw new Error("unused");
+  }
+}
 
 let repo: FakeTicketRepo;
 beforeEach(() => {
@@ -167,9 +227,67 @@ describe("ChangeTicketStatus", () => {
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
   });
 
+  it("menandai SELESAI tanpa jawaban petugas → VALIDATION", async () => {
+    repo.context = ctx({ status: "DIPROSES" });
+    repo.handlerReply = false;
+    const res = await new ChangeTicketStatus(repo).execute(admin, "TKT-2026-0001", "SELESAI");
+    expect(isErr(res) && res.error.code).toBe("VALIDATION");
+    expect(repo.statusChanges).toHaveLength(0);
+  });
+
+  it("menandai SELESAI setelah ada jawaban petugas → sukses", async () => {
+    repo.context = ctx({ status: "DIPROSES" });
+    repo.handlerReply = true;
+    const res = await new ChangeTicketStatus(repo).execute(admin, "TKT-2026-0001", "SELESAI");
+    expect(isOk(res)).toBe(true);
+    expect(repo.statusChanges).toEqual([{ id: "t-1", next: "SELESAI" }]);
+  });
+
   it("tiket tidak ada → NOT_FOUND", async () => {
     repo.context = null;
     const res = await new ChangeTicketStatus(repo).execute(admin, "X", "DIPROSES");
+    expect(isErr(res) && res.error.code).toBe("NOT_FOUND");
+  });
+});
+
+describe("AssignTicket (delegasi)", () => {
+  it("admin menugaskan pegawai bidang yang sama → sukses & event mencatat nama", async () => {
+    repo.context = ctx({ bidangId: "b-1" });
+    const users = new FakeUserRepo([makeUser("peg-1", "PEGAWAI", "b-1")]);
+    const res = await new AssignTicket(repo, users).execute(admin, "TKT-2026-0001", "peg-1");
+    expect(isOk(res)).toBe(true);
+    expect(repo.events[0]).toMatchObject({ tipe: "STATUS" });
+    expect(repo.events[0].teks).toContain("User peg-1");
+  });
+
+  it("target di luar bidang tiket → VALIDATION", async () => {
+    repo.context = ctx({ bidangId: "b-1" });
+    const users = new FakeUserRepo([makeUser("adm-2", "ADMIN", "b-2")]);
+    const res = await new AssignTicket(repo, users).execute(admin, "TKT-2026-0001", "adm-2");
+    expect(isErr(res) && res.error.code).toBe("VALIDATION");
+    expect(repo.events).toHaveLength(0);
+  });
+
+  it("target tidak aktif → VALIDATION", async () => {
+    repo.context = ctx({ bidangId: "b-1" });
+    const users = new FakeUserRepo([makeUser("peg-1", "PEGAWAI", "b-1", false)]);
+    const res = await new AssignTicket(repo, users).execute(admin, "TKT-2026-0001", "peg-1");
+    expect(isErr(res) && res.error.code).toBe("VALIDATION");
+  });
+
+  it("pegawai handler tidak boleh mendelegasikan → AUTHORIZATION", async () => {
+    repo.context = ctx({ bidangId: "b-1" });
+    const pegawai: Actor = { id: "peg-x", role: "PEGAWAI", bidangId: "b-1" };
+    const users = new FakeUserRepo([makeUser("peg-1", "PEGAWAI", "b-1")]);
+    const res = await new AssignTicket(repo, users).execute(pegawai, "TKT-2026-0001", "peg-1");
+    expect(isErr(res) && res.error.code).toBe("AUTHORIZATION");
+    expect(repo.events).toHaveLength(0);
+  });
+
+  it("tiket tidak ada → NOT_FOUND", async () => {
+    repo.context = null;
+    const users = new FakeUserRepo([makeUser("peg-1", "PEGAWAI", "b-1")]);
+    const res = await new AssignTicket(repo, users).execute(admin, "X", "peg-1");
     expect(isErr(res) && res.error.code).toBe("NOT_FOUND");
   });
 });

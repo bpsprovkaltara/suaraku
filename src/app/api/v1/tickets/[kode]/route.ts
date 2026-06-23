@@ -5,6 +5,8 @@ import {
   resolveChangeTicketStatusUseCase,
   resolveGetTicketDetailUseCase,
 } from "@/application/composition/tickets";
+import { resolveNotifyTicketReporterUseCase } from "@/application/composition/notifications";
+import { logError } from "@/infrastructure/logging/logger";
 import { changeStatusSchema } from "@/shared/validations/ticket.validation";
 
 type Ctx = { params: Promise<{ kode: string }> };
@@ -16,13 +18,27 @@ export const GET = withErrorMapping(async (_req: NextRequest, { params }: Ctx) =
   return ok(unwrap(await resolveGetTicketDetailUseCase().execute(user, kode)));
 });
 
-// PATCH = admin status transition.
+// PATCH = handler status transition (admin/superadmin or bidang pegawai).
 export const PATCH = withErrorMapping(async (req: NextRequest, { params }: Ctx) => {
   const user = await requireSession();
-  requireRoles(user, "ADMIN", "SUPERADMIN");
+  requireRoles(user, "ADMIN", "SUPERADMIN", "PEGAWAI");
   const { kode } = await params;
   const { status } = await parseBody(req, changeStatusSchema);
   unwrap(await resolveChangeTicketStatusUseCase().execute(user, kode, status));
-  const detail = await resolveGetTicketDetailUseCase().execute(user, kode);
-  return ok(unwrap(detail));
+  const detail = unwrap(await resolveGetTicketDetailUseCase().execute(user, kode));
+
+  // Best-effort: beri tahu pelapor saat tiket mulai diproses / diselesaikan.
+  if (status === "DIPROSES" || status === "SELESAI") {
+    try {
+      await resolveNotifyTicketReporterUseCase().execute({
+        ticketId: detail.id,
+        event: status,
+        judul: detail.judul,
+      });
+    } catch (e) {
+      logError("Gagal kirim notifikasi WA status ke pelapor", { kode, status }, e);
+    }
+  }
+
+  return ok(detail);
 });

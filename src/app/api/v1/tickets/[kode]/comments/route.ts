@@ -12,7 +12,7 @@ type Ctx = { params: Promise<{ kode: string }> };
 export const GET = withErrorMapping(async (_req: NextRequest, { params }: Ctx) => {
   const user = await requireSession();
   const { kode } = await params;
-  return ok(unwrap(await resolveListForumCommentsUseCase().execute(kode, user.id)));
+  return ok(unwrap(await resolveListForumCommentsUseCase().execute(user, kode)));
 });
 
 export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) => {

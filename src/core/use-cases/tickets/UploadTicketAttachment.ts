@@ -20,6 +20,8 @@ export type UploadAttachmentInput = {
   mime: string;
   size: number;
   buffer: Buffer;
+  // When set, the attachment is linked to a specific reply/comment (TicketEvent).
+  eventId?: string | null;
 };
 
 export class UploadTicketAttachment {
@@ -51,6 +53,13 @@ export class UploadTicketAttachment {
       );
     }
 
+    // If linking to a comment, ensure that event belongs to this ticket.
+    if (file.eventId) {
+      const event = await this.repo.findEventById(file.eventId);
+      if (!event || event.ticketId !== ticket.id)
+        return err(new ValidationError("Komentar tujuan lampiran tidak valid."));
+    }
+
     let storedPath: string | null = null;
     try {
       const stored = await this.storage.save(ticket.id, {
@@ -65,6 +74,7 @@ export class UploadTicketAttachment {
         mime: file.mime,
         size: file.size,
         uploadedById: actor.id,
+        eventId: file.eventId ?? null,
       });
 
       return ok(attachment);

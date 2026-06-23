@@ -1,0 +1,82 @@
+# Suaraku — production-ish deployment (PostgreSQL + Next.js).
+#
+# Quick start:
+#   1. cp .env.docker.example .env            # then edit the secrets
+#   2. echo "$GITHUB_TOKEN" > github_token.txt  # PAT with read:packages
+#   3. docker compose build
+#   4. docker compose run --rm migrate        # apply DB migrations once
+#   5. docker compose up -d app
+#
+# Build requires BuildKit (default on modern Docker) for the github_token secret.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-suaraku}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-suaraku}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-suaraku} -d ${POSTGRES_DB:-suaraku}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+  # One-shot: run `prisma migrate deploy`, then exit. Invoke before `app`:
+  #   docker compose run --rm migrate
+  migrate:
+    build:
+      context: .
+      target: migrator
+      secrets: [github_token]
+    image: suaraku-migrator:latest
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+      secrets: [github_token]
+    image: suaraku-app:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      DATABASE_URL: ${DATABASE_URL}
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-${NEXTAUTH_URL}}
+      UPLOAD_DIR: /app/var/uploads
+      # WhatsApp notification integration (optional)
+      REMINDER_API_URL: ${REMINDER_API_URL:-}
+      REMINDER_API_KEY: ${REMINDER_API_KEY:-}
+      REMINDER_WEBHOOK_SECRET: ${REMINDER_WEBHOOK_SECRET:-}
+    volumes:
+      - uploads:/app/var/uploads
+    ports:
+      - "${APP_PORT:-3003}:3003"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+
+volumes:
+  db_data:
+  uploads:
+
+networks:
+  internal:
+
+secrets:
+  github_token:
+    file: ./github_token.txt

@@ -21,9 +21,13 @@ export const GET = withErrorMapping(async () => {
 
   if (user.role === "PEGAWAI") {
     const myActive = unwrap(await resolveCountMyActiveTicketsUseCase().execute(user.id));
+    // Pegawai bidang juga handler → sertakan badge kotak masuk untuk bidangnya.
+    const inboxOpen = user.bidangId
+      ? unwrap(await resolveCountOpenInboxUseCase().execute(user.bidangId))
+      : null;
     return ok({
       ...EMPTY_STATS,
-      badges: { myActive, inboxOpen: null },
+      badges: { myActive, inboxOpen },
     });
   }
 

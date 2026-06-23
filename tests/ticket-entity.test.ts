@@ -10,6 +10,7 @@ function baseProps(overrides: Partial<TicketProps> = {}): TicketProps {
     deskripsi: "Printer di ruang IPDS tidak bisa mencetak sejak pagi.",
     prioritas: "SEDANG",
     status: "BARU",
+    visibilitas: "PRIVAT",
     lokasi: null,
     rating: null,
     ulasan: null,

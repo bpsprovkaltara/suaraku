@@ -7,7 +7,11 @@ import { err, ok, type Result } from "@/shared-kernel/result";
 export class AddTicketReply {
   constructor(private readonly repo: ITicketRepository) {}
 
-  async execute(actor: Actor, kode: string, teks: string): Promise<Result<void, DomainError>> {
+  async execute(
+    actor: Actor,
+    kode: string,
+    teks: string,
+  ): Promise<Result<{ eventId: string }, DomainError>> {
     const body = teks.trim();
     if (!body) return err(new ValidationError("Balasan tidak boleh kosong."));
 
@@ -19,7 +23,11 @@ export class AddTicketReply {
       return err(new AuthorizationError("Anda tidak berwenang."));
     if (ticket.status === "DITUTUP") return err(new ConflictError("Tiket sudah ditutup."));
 
-    await this.repo.addEvent(ticket.id, { tipe: "KOMENTAR", teks: body, userId: actor.id });
-    return ok(undefined);
+    const eventId = await this.repo.addEvent(ticket.id, {
+      tipe: "KOMENTAR",
+      teks: body,
+      userId: actor.id,
+    });
+    return ok({ eventId });
   }
 }

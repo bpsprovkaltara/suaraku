@@ -1,0 +1,39 @@
+# Dependencies & build artifacts (re-created inside the image)
+node_modules
+.next
+out
+build
+coverage
+
+# Prisma client is regenerated during the build
+src/generated/prisma
+
+# Local env & secrets — never bake into an image
+.env
+.env.*
+!.env.docker.example
+
+# Local uploads & runtime data
+var
+public/uploads
+
+# VCS & tooling
+.git
+.gitignore
+.github
+.vscode
+.cursor
+.idea
+
+# Tests & docs not needed at runtime
+tests
+docs
+ui_kits
+*.md
+
+# OS / debug junk
+.DS_Store
+*.log
+.playwright-mcp
+ticket-detail-*.png
+login-grain-drift.png

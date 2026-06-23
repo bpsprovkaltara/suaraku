@@ -4,6 +4,7 @@ import { MarkAllNotificationsRead } from "@/core/use-cases/notifications/MarkAll
 import { MarkNotificationRead } from "@/core/use-cases/notifications/MarkNotificationRead";
 import { ListWaNotifications } from "@/core/use-cases/notifications/ListWaNotifications";
 import { NotifyNewTicketAdmins } from "@/core/use-cases/notifications/NotifyNewTicketAdmins";
+import { NotifyTicketReporter } from "@/core/use-cases/notifications/NotifyTicketReporter";
 import { RecordWaDeliveryStatus } from "@/core/use-cases/notifications/RecordWaDeliveryStatus";
 import { PrismaBidangRepository } from "@/infrastructure/database/repositories/PrismaBidangRepository";
 import { PrismaNotificationRepository } from "@/infrastructure/database/repositories/PrismaNotificationRepository";
@@ -24,6 +25,16 @@ const appPublicUrl = () => process.env.APP_PUBLIC_URL ?? process.env.NEXTAUTH_UR
 
 export const resolveNotifyNewTicketAdminsUseCase = () =>
   new NotifyNewTicketAdmins(
+    new PrismaTicketRepository(),
+    new PrismaUserRepository(),
+    new PrismaBidangRepository(),
+    new PrismaWaNotificationRepository(),
+    new ReminderNotifier(),
+    appPublicUrl(),
+  );
+
+export const resolveNotifyTicketReporterUseCase = () =>
+  new NotifyTicketReporter(
     new PrismaTicketRepository(),
     new PrismaUserRepository(),
     new PrismaBidangRepository(),

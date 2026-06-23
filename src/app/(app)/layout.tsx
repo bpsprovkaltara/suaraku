@@ -1,7 +1,7 @@
 import "@/presentation/styles/chrome.css";
 
 import { requireUser } from "@/application/auth/session";
-import { isNavLink, NAV_BY_ROLE, ROLE_LABEL, type NavItem } from "@/application/rbac/nav";
+import { navFor, ROLE_LABEL, type NavItem } from "@/application/rbac/nav";
 import { AppShellWithBadges } from "@/presentation/components/app-shell-with-badges";
 
 export default async function AppLayout({
@@ -11,10 +11,7 @@ export default async function AppLayout({
 }) {
   const user = await requireUser();
 
-  const nav: NavItem[] = NAV_BY_ROLE[user.role].map((item) => {
-    if (!isNavLink(item)) return item;
-    return item;
-  });
+  const nav: NavItem[] = navFor(user.role, user.bidangId ?? null);
 
   return (
     <AppShellWithBadges

@@ -15,14 +15,15 @@ export type NotifyNewTicketInput = {
 
 // Ringkasan hasil — dikembalikan agar lapisan delivery dapat mencatat log.
 export type NotifySummary = {
-  recipients: number; // admin bernomor yang ditargetkan
+  recipients: number; // penanggung jawab bernomor yang ditargetkan
   queued: number; // berhasil di-enqueue ke layanan pengirim
   failed: number; // gagal enqueue (sudah dicatat di baris WaNotification)
 };
 
-// Best-effort: kirim notifikasi WA ke setiap ADMIN aktif (bernomor) dari bidang
-// pemilik tiket. Tidak pernah throw karena masalah pengiriman — kegagalan
-// tercatat di tabel WaNotification dan terangkum di NotifySummary.
+// Best-effort: kirim notifikasi WA ke setiap penanggung jawab aktif (bernomor)
+// dari bidang pemilik tiket — yaitu ADMIN dan PEGAWAI yang di-scope ke bidang
+// tersebut. Tidak pernah throw karena masalah pengiriman — kegagalan tercatat
+// di tabel WaNotification dan terangkum di NotifySummary.
 export class NotifyNewTicketAdmins {
   constructor(
     private readonly ticketRepo: ITicketRepository,
@@ -38,7 +39,9 @@ export class NotifyNewTicketAdmins {
     if (!ctx) return ok({ recipients: 0, queued: 0, failed: 0 });
 
     const bidang = await this.bidangRepo.findById(ctx.bidangId);
-    const admins = (await this.userRepo.list({ role: "ADMIN", bidangId: ctx.bidangId, aktif: true }))
+    // Penanggung jawab bidang = siapa pun yang di-scope ke bidang ini (ADMIN +
+    // PEGAWAI bidang). SUPERADMIN/PIMPINAN/pelapor punya bidangId null → terkecuali.
+    const admins = (await this.userRepo.list({ bidangId: ctx.bidangId, aktif: true }))
       .filter((a) => !!a.nomorWa && a.nomorWa.trim().length > 0);
 
     if (admins.length === 0) return ok({ recipients: 0, queued: 0, failed: 0 });
@@ -92,12 +95,12 @@ export class NotifyNewTicketAdmins {
     bidangLabel: string;
   }): string {
     return [
-      `🎫 Tiket baru *${args.kode}*`,
+      `🎫 *Tiket Baru* — ${args.kode}`,
       args.judul,
-      `Prioritas: ${args.prioritas}`,
-      `Bidang: ${args.bidangLabel}`,
+      `Bidang: ${args.bidangLabel} · Prioritas: ${args.prioritas}`,
       "",
-      `Tinjau: ${this.appPublicUrl}/tiket/${args.kode}`,
+      "Mohon tinjau & tindak lanjuti di sistem:",
+      `${this.appPublicUrl}/tiket/${args.kode}`,
     ].join("\n");
   }
 }

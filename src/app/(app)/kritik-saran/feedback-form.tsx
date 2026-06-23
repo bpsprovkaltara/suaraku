@@ -1,19 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Button, Label, useToast } from "@bpsprovkaltara/design-system";
+import { Button, Label, useToast } from "@bpsprovkaltara/design-system";
 
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useSubmitAnonFeedback } from "@/presentation/hooks/use-anon-feedback";
+import { useFeedbackKategoriList } from "@/presentation/hooks/use-feedback-kategori";
 import { Icon } from "@/presentation/components/icon";
-
-const KATEGORI_CHIPS = [
-  "Fasilitas",
-  "Layanan",
-  "Sistem",
-  "SDM",
-  "Lainnya",
-] as const;
 
 // Mirror src/shared/validations/anon-feedback.validation.ts — keep in sync.
 const MIN = 5;
@@ -25,6 +18,7 @@ export function FeedbackForm() {
 
   const { toast } = useToast();
   const mutation = useSubmitAnonFeedback();
+  const { data: kategoriList = [] } = useFeedbackKategoriList({ aktif: true });
 
   const count = isi.length;
   const trimmedLen = isi.trim().length;
@@ -77,7 +71,7 @@ export function FeedbackForm() {
               Tidak ada yang dapat menautkan masukan ini kepada Anda.
             </p>
           </div>
-          {kategori && <Badge variant="secondary">Kategori: {kategori}</Badge>}
+          {kategori && <span className="t-labelchip">Kategori: {kategori}</span>}
           <Button variant="ghost" onClick={handleReset}>
             <Icon name="send" size={15} /> Kirim lagi
           </Button>
@@ -119,22 +113,24 @@ export function FeedbackForm() {
       </div>
 
       {/* Category chips */}
-      <div className="t-field">
-        <Label className="label">Kategori (opsional)</Label>
-        <div className="t-priorow">
-          {KATEGORI_CHIPS.map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              aria-pressed={kategori === chip}
-              className={`t-priochip${kategori === chip ? " is-sel" : ""}`}
-              onClick={() => setKategori(kategori === chip ? null : chip)}
-            >
-              {chip}
-            </button>
-          ))}
+      {kategoriList.length > 0 && (
+        <div className="t-field">
+          <Label className="label">Kategori (opsional)</Label>
+          <div className="t-priorow t-priorow--wrap">
+            {kategoriList.map((kat) => (
+              <button
+                key={kat.id}
+                type="button"
+                aria-pressed={kategori === kat.label}
+                className={`t-priochip t-priochip--compact${kategori === kat.label ? " is-sel" : ""}`}
+                onClick={() => setKategori(kategori === kat.label ? null : kat.label)}
+              >
+                {kat.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Feedback textarea */}
       <div className="t-field">

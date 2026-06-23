@@ -5,6 +5,7 @@ import { KpiCard } from "@bpsprovkaltara/design-system";
 import { STATUS_CONFIG } from "@/application/tickets/status";
 import type { AnalyticsOverview } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
+import { FadeIn } from "@/presentation/components/fade-in";
 import { KpiGridSkeleton } from "@/presentation/components/skeleton";
 import { Avatar, Stars, TCat } from "@/presentation/components/ticket-atoms";
 import { useServiceAnalytics } from "@/presentation/hooks/use-tickets";
@@ -17,11 +18,40 @@ function fmtDec(n: number): string {
   return String(n).replace(".", ",");
 }
 
+// Round a raw maximum up to a clean axis bound (1, 2, 5, 10, 20, 50, …).
+function niceCeil(v: number): number {
+  if (v <= 1) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  const norm = v / mag;
+  const nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+  return nice * mag;
+}
+
 // ── Panel 1 – Tren Volume Tiket ─────────────────────────────────────────────
 function VolumeChart({ data }: { data: AnalyticsOverview["bulanan"] }) {
-  const max = Math.max(...data.map((d) => d.masuk), 1);
+  const n = data.length;
+  const peak = Math.max(...data.map((d) => Math.max(d.masuk, d.selesai)), 1);
+  const axisMax = niceCeil(peak);
+  const totalMasuk = data.reduce((s, d) => s + d.masuk, 0);
+  const totalSelesai = data.reduce((s, d) => s + d.selesai, 0);
+
+  const TOP = 6; // viewBox headroom so the peak never touches the top edge
+  const px = (i: number) => (n <= 1 ? 50 : ((i + 0.5) / n) * 100);
+  const py = (v: number) => TOP + (1 - v / axisMax) * (100 - TOP);
+
+  const line = (key: "masuk" | "selesai") =>
+    data.map((d, i) => `${i === 0 ? "M" : "L"}${px(i)},${py(d[key])}`).join(" ");
+  const area = (key: "masuk" | "selesai") =>
+    `${line(key)} L${px(n - 1)},100 L${px(0)},100 Z`;
+
+  const ticks = [axisMax, axisMax / 2, 0];
+  const series = [
+    { key: "masuk" as const, color: "var(--brand-primary)", grad: "lcMasuk" },
+    { key: "selesai" as const, color: "var(--feedback-success)", grad: "lcSelesai" },
+  ];
+
   return (
-    <div className="t-panel">
+    <div className="t-panel t-panel--chart">
       <div className="t-panel__head">
         <div>
           <div className="t-panel__title">Tren Volume Tiket</div>
@@ -35,43 +65,99 @@ function VolumeChart({ data }: { data: AnalyticsOverview["bulanan"] }) {
               marginTop: 2,
             }}
           >
-            6 bulan terakhir
+            12 bulan terakhir
           </div>
         </div>
         <div className="t-chartlegend">
           <span>
-            <i style={{ background: "hsl(var(--brand-primary))" }}></i> Masuk
+            <i style={{ background: "hsl(var(--brand-primary))" }}></i> Masuk{" "}
+            <b style={{ color: "hsl(var(--content-primary))" }}>{fmt(totalMasuk)}</b>
           </span>
           <span>
-            <i style={{ background: "hsl(var(--feedback-success))" }}></i> Selesai
+            <i style={{ background: "hsl(var(--feedback-success))" }}></i> Selesai{" "}
+            <b style={{ color: "hsl(var(--content-primary))" }}>{fmt(totalSelesai)}</b>
           </span>
         </div>
       </div>
-      <div style={{ padding: "8px 18px 18px" }}>
-        <div className="t-vbars">
-          {data.map((d, i) => (
-            <div className="t-vbars__col" key={i}>
-              <div className="t-vbars__pair">
-                <div
-                  className="t-vbars__bar"
-                  title={`Masuk: ${d.masuk}`}
+
+      <div className="t-lc">
+        <div className="t-lc__main">
+          <div className="t-lc__gutter">
+            {ticks.map((t) => (
+              <span key={t} className="t-lc__ylabel" style={{ top: `${py(t)}%` }}>
+                {fmt(Math.round(t))}
+              </span>
+            ))}
+          </div>
+          <div className="t-lc__area">
+            <svg className="t-lc__svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <defs>
+                {series.map((s) => (
+                  <linearGradient key={s.grad} id={s.grad} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={`hsl(${s.color} / .18)`} />
+                    <stop offset="100%" stopColor={`hsl(${s.color} / 0)`} />
+                  </linearGradient>
+                ))}
+              </defs>
+              {ticks.map((t) => (
+                <line
+                  key={t}
+                  x1="0"
+                  x2="100"
+                  y1={py(t)}
+                  y2={py(t)}
+                  stroke="hsl(var(--border-subtle))"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+              {series.map((s) => (
+                <path key={`a-${s.grad}`} d={area(s.key)} fill={`url(#${s.grad})`} />
+              ))}
+              {series.map((s) => (
+                <path
+                  key={`l-${s.grad}`}
+                  d={line(s.key)}
+                  fill="none"
+                  stroke={`hsl(${s.color})`}
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </svg>
+            {series.map((s) =>
+              data.map((d, i) => (
+                <span
+                  key={`${s.grad}-${i}`}
+                  className="t-lc__dot"
                   style={{
-                    height: `${(d.masuk / max) * 100}%`,
-                    background: "hsl(var(--brand-primary))",
+                    left: `${px(i)}%`,
+                    top: `${py(d[s.key])}%`,
+                    background: `hsl(${s.color})`,
                   }}
-                ></div>
+                />
+              )),
+            )}
+            <div className="t-lc__hover">
+              {data.map((d, i) => (
                 <div
-                  className="t-vbars__bar"
-                  title={`Selesai: ${d.selesai}`}
-                  style={{
-                    height: `${(d.selesai / max) * 100}%`,
-                    background: "hsl(var(--feedback-success))",
-                  }}
-                ></div>
-              </div>
-              <div className="t-vbars__lbl">{d.bln}</div>
+                  key={i}
+                  className="t-lc__hovercol"
+                  title={`${d.bln} — Masuk: ${d.masuk} · Selesai: ${d.selesai}`}
+                />
+              ))}
             </div>
-          ))}
+          </div>
+        </div>
+        <div className="t-lc__xaxis">
+          <div className="t-lc__gutter" aria-hidden />
+          <div className="t-lc__xlabels">
+            {data.map((d, i) => (
+              <span key={i}>{d.bln}</span>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -79,7 +165,7 @@ function VolumeChart({ data }: { data: AnalyticsOverview["bulanan"] }) {
 }
 
 // ── Panel 2 – Masalah Terbanyak ─────────────────────────────────────────────
-function CategoryChart({ data }: { data: AnalyticsOverview["kategori"] }) {
+export function CategoryChart({ data }: { data: AnalyticsOverview["kategori"] }) {
   const sorted = [...data].sort((a, b) => b.count - a.count);
   const max = sorted[0]?.count ?? 1;
   return (
@@ -118,7 +204,7 @@ function CategoryChart({ data }: { data: AnalyticsOverview["kategori"] }) {
 }
 
 // ── Panel 3 – Kinerja Tim Admin ─────────────────────────────────────────────
-function AdminPerformance({ data }: { data: AnalyticsOverview["admin"] }) {
+export function AdminPerformance({ data }: { data: AnalyticsOverview["admin"] }) {
   return (
     <div className="t-panel">
       <div className="t-panel__head">
@@ -212,7 +298,7 @@ function AdminPerformance({ data }: { data: AnalyticsOverview["admin"] }) {
 }
 
 // ── Panel 4 – Kepuasan Pegawai ──────────────────────────────────────────────
-function Satisfaction({
+export function Satisfaction({
   kepuasan,
   avgKepuasan,
   jumlahPenilaian,
@@ -273,7 +359,7 @@ function Satisfaction({
 }
 
 // ── Panel 5 – Komposisi Status ──────────────────────────────────────────────
-function StatusDonut({ data }: { data: AnalyticsOverview["status"] }) {
+export function StatusDonut({ data }: { data: AnalyticsOverview["status"] }) {
   const total = data.reduce((s, x) => s + x.n, 0);
   const nonEmpty = data.filter((s) => s.n > 0);
   const stops = nonEmpty
@@ -345,7 +431,7 @@ export function AnalyticsView() {
 
   const r = data.ringkasan;
   return (
-    <div>
+    <FadeIn>
       <div className="t-pagehead">
         <span className="t-eyebrow">Dashboard Pimpinan</span>
         <h1>Analitik Layanan</h1>
@@ -392,6 +478,6 @@ export function AnalyticsView() {
         />
         <StatusDonut data={data.status} />
       </div>
-    </div>
+    </FadeIn>
   );
 }
