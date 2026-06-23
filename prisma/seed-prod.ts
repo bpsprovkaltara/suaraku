@@ -5,6 +5,14 @@ import bcrypt from "bcryptjs";
 import { PEGAWAI } from "./data/pegawai";
 import { BIDANG } from "./data/bidang";
 
+// Load .env for local runs (Node built-in). No-op in the container where
+// DATABASE_URL / INITIAL_USER_PASSWORD are injected and no .env file exists.
+try {
+  process.loadEnvFile();
+} catch {
+  // no .env — env comes from the runtime
+}
+
 /**
  * PRODUCTION populate — additive only, never overwrites, never deletes.
  *
