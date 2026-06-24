@@ -25,7 +25,7 @@ export function KategoriTabs() {
           className={`t-tab${activeTab === "kritik-saran" ? " is-active" : ""}`}
           onClick={() => setActiveTab("kritik-saran")}
         >
-          Kritik &amp; Saran
+          Ide dan Masukan
         </button>
       </div>
 

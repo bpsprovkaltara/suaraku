@@ -146,7 +146,7 @@ export function FeedbackReview() {
   return (
     <div>
       <div className="t-pagehead">
-        <h1>Tinjau Kritik &amp; Saran</h1>
+        <h1>Tinjau Ide dan Masukan</h1>
         <p>Masukan anonim dari seluruh pegawai — tanpa identitas, tanpa jejak.</p>
       </div>
 

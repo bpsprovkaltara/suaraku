@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Suaraku — internal ticketing + anonymous feedback app for BPS Kaltara (employee reporting & input). Next.js 16 (App Router, React 19), TypeScript strict, PostgreSQL via Prisma (`adapter-pg`), NextAuth v5 credentials. UI and all domain terms are **Indonesian** (bidang, kategori, tiket, kritik-saran, pelapor) — match this when adding text.
+Suaraku — internal staff platform for BPS Kaltara: ticketing (tiket), anonymous feedback (kritik & saran), a public-to-staff aspirations forum (forum aspirasi), a knowledge base (KB), and WhatsApp notifications. Next.js 16 (App Router, React 19), TypeScript strict, PostgreSQL via Prisma (`adapter-pg`), NextAuth v5 credentials. UI and all domain terms are **Indonesian** (bidang, kategori, tiket, kritik-saran, aspirasi, pelapor) — match this when adding text.
 
 ## Commands
 
@@ -45,10 +45,16 @@ app → interface-adapters → presentation → application → infrastructure �
 ### Adding a feature module (the established pattern)
 entity → repository interface (+ DTOs) → use cases → Zod schema in `shared/validations/` → Prisma repo impl → `application/composition/<module>.ts` resolvers → `app/api/v1/<module>/route.ts` → `presentation/hooks/use-<module>.ts`. Mirror an existing module end-to-end (`bidang` is the canonical simple example; `kategori` shows a use case injecting a second repo to validate a foreign relation).
 
+### Domain modules
+Current modules (each follows the pattern above): `bidang`, `kategori`, `tickets`, `aspirasi`, `forum`, `kb`, `anon-feedback`, `feedback-kategori`, `notifications`, `users`, `webhooks`. **Route/UI name ≠ module name in two cases:** the **Kritik & Saran** surface (`/api/v1/kritik-saran/*`, `/kritik-saran` page) is the **`anon-feedback`** module; **Forum Aspirasi** (`/forum`) is the **`aspirasi`** module (posts) plus the **`forum`** module (comments / votes / accepted-solution).
+- **users** — multi-role assignment + account ops: self-service password change (`ChangePassword` → `POST /users/me/password`), bulk WhatsApp password reset (`BulkResetPasswords` → `POST /users/reset-passwords`, mints temp passwords via `generate-password.ts` and sets `mustChangePassword`), plus create / update / deactivate. `mustChangePassword` forces a reset on next login.
+- **anon-feedback → laporan** — `SubmitAnonFeedback`, `ListAnonFeedback`, and `GetFeedbackReport` (monthly recap of kritik & saran with month-over-month delta, **SUPERADMIN only** → `GET /kritik-saran/report`, rendered at `/laporan`). Still zero-knowledge (see gotchas).
+- **WhatsApp** — ticket notifications dispatched via `POST /api/webhooks/new-reminder` (public prefix); delivery rows in `WaNotification`; admin view `/notifikasi` (`wa-notifications` hook). Ticket analytics at `/analitik`, ticket exports via `/tickets/laporan`.
+
 ## Auth & RBAC
 
-- Roles: `PEGAWAI`, `ADMIN` (scoped to a `bidangId`), `SUPERADMIN`, `PIMPINAN`.
-- Route protection lives in **`src/proxy.ts`** (Next 16 middleware): everything requires a session except `PUBLIC_PREFIXES` (`/login`, `/lacak`, `/faq`, `/api/auth`) and `/`. Logged-in users hitting `/login` are sent to their `roleHome`.
+- Roles: `PEGAWAI`, `ADMIN` (scoped to a `bidangId`), `SUPERADMIN`, `PIMPINAN`. **A user holds a SET of roles** (`User.roles: Role[]`), not one. The session carries both `user.roles` (full set) and `user.role` (the single *active* role). On login the active role defaults to the **lowest-privilege** role in the set (`lowestRole` in `core/entities/role-priority.ts` — security: least privilege by default). A multi-role user switches active role from the profile switcher in `presentation/components/app-shell.tsx`, which calls NextAuth `session.update({ role })`; `infrastructure/auth/auth.config.ts` validates the requested role is in the set before applying. `roleHome` and `NAV_BY_ROLE` key off the active `role`.
+- Route protection lives in **`src/proxy.ts`** (Next 16 middleware): everything requires a session except `PUBLIC_PREFIXES` (`/login`, `/lacak`, `/faq`, `/api/auth`, `/api/webhooks`) and `/`. Logged-in users hitting `/login` are sent to their `roleHome`.
 - Two guard layers, do not mix: **server components** use `requireUser()`/`requireRole()` from `application/auth/session.ts` (redirect on failure). **API routes** use `requireSession()`/`requireRoles()` from `interface-adapters/http` (throw → mapped to 401/403).
 - **Authz placement convention:** coarse **role** gates live at the HTTP boundary (`requireRoles` in the route). Fine-grained **row-level / ownership** rules live in the **use case**, taking an `Actor` and consulting pure predicates (e.g. `canHandleTicket`, `canViewTicket` in `core/use-cases/tickets/ticket-authorization.ts`). Never re-implement ownership checks inline in a route — call the use case.
 - Sidebar nav is role-driven via `NAV_BY_ROLE` in `application/rbac/nav.ts`.

@@ -71,15 +71,15 @@ export const WALKTHROUGH_TOPICS: WalkthroughTopic[] = [
   },
   {
     id: "kritik-saran-anonim",
-    title: "Kritik & Saran Anonim",
+    title: "Ide dan Masukan Anonim",
     summary: "Sampaikan masukan secara rahasia tanpa identitas Anda terekam sama sekali.",
     icon: "shield",
     roles: ["PEGAWAI"],
     steps: [
       {
-        title: "Buka saluran Kritik & Saran",
-        body: "Klik menu \"Kritik & Saran\" di sidebar. Halaman ini dirancang khusus sebagai saluran zero-knowledge — tidak ada data pengguna, alamat IP, atau perangkat yang dikaitkan dengan kiriman Anda.",
-        tip: "Berbeda dengan tiket biasa, kritik & saran tidak memerlukan login yang dikaitkan ke pesan Anda.",
+        title: "Buka saluran Ide dan Masukan",
+        body: "Klik menu \"Ide dan Masukan\" di sidebar. Halaman ini dirancang khusus sebagai saluran zero-knowledge — tidak ada data pengguna, alamat IP, atau perangkat yang dikaitkan dengan kiriman Anda.",
+        tip: "Berbeda dengan tiket biasa, ide dan masukan tidak memerlukan login yang dikaitkan ke pesan Anda.",
       },
       {
         title: "Tulis dan kirim masukan",
@@ -187,14 +187,14 @@ export const WALKTHROUGH_TOPICS: WalkthroughTopic[] = [
   },
   {
     id: "tinjau-kritik-saran",
-    title: "Meninjau Kritik & Saran",
+    title: "Meninjau Ide dan Masukan",
     summary: "Baca dan tindaklanjuti masukan anonim dari seluruh karyawan.",
     icon: "shield",
     roles: ["SUPERADMIN"],
     steps: [
       {
-        title: "Buka halaman Kritik & Saran",
-        body: "Klik menu \"Kritik & Saran\" di sidebar. Sebagai Superadmin, Anda melihat tampilan tinjauan — bukan formulir pengiriman — berisi semua masukan yang masuk.",
+        title: "Buka halaman Ide dan Masukan",
+        body: "Klik menu \"Ide dan Masukan\" di sidebar. Sebagai Superadmin, Anda melihat tampilan tinjauan — bukan formulir pengiriman — berisi semua masukan yang masuk.",
       },
       {
         title: "Baca dan filter masukan",

@@ -119,28 +119,31 @@ export function AppShell({
 
       <aside className={`thub-side${mobileOpen ? " is-open" : ""}${collapsed ? " is-collapsed" : ""}`}>
         <div className="thub-side__brand">
-          <span
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 9,
-              background: "hsl(var(--brand-accent))",
-              color: "hsl(var(--navy-950))",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: 800,
-              fontSize: 15,
-              flexShrink: 0,
-            }}
-          >
-            S
-          </span>
-          {!collapsed && (
-            <div>
-              <div className="nm">Suaraku</div>
-              <div className="sb">BPS Kaltara</div>
-            </div>
+          {collapsed ? (
+            <span
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 9,
+                background: "hsl(var(--brand-accent))",
+                color: "hsl(var(--navy-950))",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontWeight: 800,
+                fontSize: 15,
+                flexShrink: 0,
+              }}
+            >
+              S
+            </span>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/suaraku.svg"
+              alt="Suaraku"
+              style={{ height: 40, width: "auto", maxWidth: "100%" }}
+            />
           )}
         </div>
 

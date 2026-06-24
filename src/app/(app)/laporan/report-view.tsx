@@ -126,8 +126,8 @@ function FeedbackSection() {
   return (
     <>
       <div className="t-pagehead" style={{ marginTop: 28 }}>
-        <span className="t-eyebrow">Kritik &amp; Saran</span>
-        <h1>Rekap Kritik &amp; Saran</h1>
+        <span className="t-eyebrow">Ide dan Masukan</span>
+        <h1>Rekap Ide dan Masukan</h1>
         <p>{data.periode.label} — kanal anonim (tanpa identitas)</p>
       </div>
 

@@ -66,7 +66,7 @@ function fieldsFromUser(user: UserDTO): Omit<FormState, "errorMsg"> {
     nama: user.nama,
     username: user.username,
     password: "",
-    roles: user.roles ?? [user.role],
+    roles: user.roles ?? [],
     bidangId: user.bidangId ?? "",
     nipBps: user.nipBps ?? "",
     nip: user.nip ?? "",
@@ -171,7 +171,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         if (!user) return;
         const patch: Record<string, unknown> = {};
         if (state.nama.trim() !== user.nama) patch.nama = state.nama.trim();
-        const userRoles = user.roles ?? [user.role];
+        const userRoles = user.roles ?? [];
         if (JSON.stringify([...state.roles].sort()) !== JSON.stringify([...userRoles].sort()))
           patch.roles = state.roles;
         const newBidangId = rolesCanHaveBidang(state.roles) ? state.bidangId || null : null;

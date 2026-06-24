@@ -20,10 +20,10 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   PEGAWAI: [
     { section: "Layanan" },
     { id: "tiket-saya", label: "Tiket Saya", icon: "ticket", href: "/tiket-saya" },
+    { id: "kritik-saran", label: "Ide dan Masukan", icon: "shield", href: "/kritik-saran" },
     { id: "forum", label: "Forum Aspirasi", icon: "messageCircle", href: "/forum" },
     { section: "Bantuan" },
     { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
-    { id: "kritik-saran", label: "Kritik & Saran", icon: "shield", href: "/kritik-saran" },
   ],
   ADMIN: [
     { section: "Bidang" },
@@ -41,7 +41,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { id: "bidang", label: "Manajemen Bidang", icon: "building", href: "/bidang" },
     { id: "pengguna", label: "Manajemen Pengguna", icon: "users", href: "/pengguna" },
     { id: "kategori", label: "Manajemen Kategori", icon: "tag", href: "/kategori" },
-    { id: "kritik-saran", label: "Kritik & Saran", icon: "shield", href: "/kritik-saran" },
+    { id: "kritik-saran", label: "Ide dan Masukan", icon: "shield", href: "/kritik-saran" },
     { id: "notifikasi", label: "Notifikasi WhatsApp", icon: "bell", href: "/notifikasi" },
     { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
   ],

@@ -13,7 +13,10 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Suaraku — BPS Kaltara",
+  title: {
+    default: "Suaraku",
+    template: "%s · Suaraku",
+  },
   description:
     "Aplikasi pelaporan & masukan pegawai BPS Provinsi Kalimantan Utara",
 };

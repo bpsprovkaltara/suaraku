@@ -285,7 +285,7 @@ export function FeedbackKategoriManagement() {
         }}
       >
         <div>
-          <h1>Manajemen Kategori Kritik &amp; Saran</h1>
+          <h1>Manajemen Kategori Ide dan Masukan</h1>
           <p>
             Kelola kategori pilihan untuk masukan anonim.
             {allKategori && (
@@ -444,7 +444,7 @@ export function FeedbackKategoriManagement() {
         title={modalMode === "create" ? "Tambah Kategori" : "Ubah Kategori"}
         desc={
           modalMode === "create"
-            ? "Isi data kategori baru untuk Kritik & Saran."
+            ? "Isi data kategori baru untuk Ide dan Masukan."
             : "Perbarui data kategori."
         }
         footer={formFooter}

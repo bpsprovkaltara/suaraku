@@ -20,9 +20,7 @@ export type UserDTO = {
   nipBps: string | null;
   nip: string | null;
   username: string;
-  /** Active/highest role — kept for backward compat with display code. */
-  role: Role;
-  /** Full set of roles the user holds. */
+  /** Full set of roles the user holds (the API never sends a single `role`). */
   roles: Role[];
   inisial: string | null;
   unitKerja: string | null;

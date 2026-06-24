@@ -18,26 +18,12 @@ export default function LoginPage() {
 
         <div className="t-login__brandtop">
           <div className="t-login__logo">
-            <span
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 11,
-                background: "hsl(var(--brand-accent))",
-                color: "hsl(var(--navy-950))",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 800,
-                fontSize: 18,
-              }}
-            >
-              S
-            </span>
-            <div>
-              <div className="t1">Suaraku</div>
-              <div className="t2">BPS Provinsi Kalimantan Utara</div>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/suaraku.svg"
+              alt="Suaraku"
+              style={{ height: 64, width: "auto" }}
+            />
           </div>
         </div>
 

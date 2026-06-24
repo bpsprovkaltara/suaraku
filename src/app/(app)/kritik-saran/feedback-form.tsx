@@ -57,7 +57,7 @@ export function FeedbackForm() {
     return (
       <div className="t-wizard">
         <div className="t-pagehead">
-          <h1>Kritik &amp; Saran</h1>
+          <h1>Ide dan Masukan</h1>
           <p>Sampaikan masukan secara anonim — tanpa identitas, tanpa jejak.</p>
         </div>
 
@@ -83,7 +83,7 @@ export function FeedbackForm() {
   return (
     <div className="t-wizard">
       <div className="t-pagehead">
-        <h1>Kritik &amp; Saran</h1>
+        <h1>Ide dan Masukan</h1>
         <p>Sampaikan masukan secara anonim — tanpa identitas, tanpa jejak.</p>
       </div>
 

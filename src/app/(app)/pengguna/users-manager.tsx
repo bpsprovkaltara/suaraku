@@ -389,7 +389,11 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
                     )}
                   </td>
                   <td>
-                    <RolePill role={u.role} />
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                      {u.roles.map((r) => (
+                        <RolePill key={r} role={r} />
+                      ))}
+                    </div>
                   </td>
                   <td>
                     {u.aktif ? (
