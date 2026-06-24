@@ -23,7 +23,8 @@ function makeUser(overrides: Partial<Parameters<typeof User.create>[0]> = {}): U
     nip: null,
     username: "budi",
     passwordHash: "hash-x",
-    role: "PEGAWAI",
+    roles: ["PEGAWAI"],
+    mustChangePassword: false,
     inisial: null,
     unitKerja: null,
     nomorWa: null,
@@ -36,7 +37,7 @@ function makeUser(overrides: Partial<Parameters<typeof User.create>[0]> = {}): U
 }
 
 function makeSuperAdmin(overrides: Partial<Parameters<typeof User.create>[0]> = {}): User {
-  return makeUser({ id: "sa-1", role: "SUPERADMIN", ...overrides });
+  return makeUser({ id: "sa-1", roles: ["SUPERADMIN"], ...overrides });
 }
 
 // ---------------------------------------------------------------------------
@@ -112,7 +113,7 @@ describe("UpdateUser", () => {
   it("aktor menurunkan peran SUPERADMIN sendiri → VALIDATION", async () => {
     const user = makeSuperAdmin({ id: "sa-1" });
     const uc = makeUseCase({ found: user });
-    const res = await uc.execute("sa-1", { role: "PEGAWAI" }, "sa-1");
+    const res = await uc.execute("sa-1", { roles: ["PEGAWAI"] }, "sa-1");
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
   });
 
@@ -139,31 +140,31 @@ describe("UpdateUser", () => {
     expect(isOk(res)).toBe(true);
   });
 
-  it("mengubah role ke SUPERADMIN lain tanpa bidangId → sukses (tidak butuh bidang)", async () => {
-    const user = makeUser({ id: "u-1", role: "PEGAWAI" });
+  it("mengubah roles ke SUPERADMIN lain tanpa bidangId → sukses (tidak butuh bidang)", async () => {
+    const user = makeUser({ id: "u-1", roles: ["PEGAWAI"] });
     const uc = makeUseCase({ found: user });
-    const res = await uc.execute("u-1", { role: "SUPERADMIN" });
+    const res = await uc.execute("u-1", { roles: ["SUPERADMIN"] });
     expect(isOk(res)).toBe(true);
   });
 
-  it("role → ADMIN tanpa bidangId → VALIDATION", async () => {
-    const user = makeUser({ id: "u-1", role: "PEGAWAI" });
+  it("roles → ADMIN tanpa bidangId → VALIDATION", async () => {
+    const user = makeUser({ id: "u-1", roles: ["PEGAWAI"] });
     const uc = makeUseCase({ found: user });
-    const res = await uc.execute("u-1", { role: "ADMIN", bidangId: null });
+    const res = await uc.execute("u-1", { roles: ["ADMIN"], bidangId: null });
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
   });
 
-  it("role → ADMIN dengan bidang tidak ditemukan → NOT_FOUND", async () => {
-    const user = makeUser({ id: "u-1", role: "PEGAWAI" });
+  it("roles → ADMIN dengan bidang tidak ditemukan → NOT_FOUND", async () => {
+    const user = makeUser({ id: "u-1", roles: ["PEGAWAI"] });
     const uc = makeUseCase({ found: user, bidangExists: false });
-    const res = await uc.execute("u-1", { role: "ADMIN", bidangId: "b-x" });
+    const res = await uc.execute("u-1", { roles: ["ADMIN"], bidangId: "b-x" });
     expect(isErr(res) && res.error.code).toBe("NOT_FOUND");
   });
 
-  it("role → ADMIN dengan bidang valid → sukses", async () => {
-    const user = makeUser({ id: "u-1", role: "PEGAWAI" });
+  it("roles → ADMIN dengan bidang valid → sukses", async () => {
+    const user = makeUser({ id: "u-1", roles: ["PEGAWAI"] });
     const uc = makeUseCase({ found: user, bidangExists: true });
-    const res = await uc.execute("u-1", { role: "ADMIN", bidangId: "b-1" });
+    const res = await uc.execute("u-1", { roles: ["ADMIN"], bidangId: "b-1" });
     expect(isOk(res)).toBe(true);
   });
 
@@ -233,7 +234,7 @@ describe("DeactivateUser", () => {
   });
 
   it("happy path PEGAWAI → sukses (aktif=false)", async () => {
-    const user = makeUser({ id: "u-1", role: "PEGAWAI" });
+    const user = makeUser({ id: "u-1", roles: ["PEGAWAI"] });
     const uc = new DeactivateUser(makeUserRepo({ found: user }));
     const res = await uc.execute("u-1", "admin-x");
     expect(isOk(res)).toBe(true);

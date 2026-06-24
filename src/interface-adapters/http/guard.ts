@@ -6,7 +6,11 @@ import { auth } from "@/infrastructure/auth/auth";
 
 export type SessionUser = {
   id: string;
+  /** Active role (the currently-selected profile). */
   role: Role;
+  /** Full set of roles the user holds. */
+  roles: Role[];
+  mustChangePassword: boolean;
   bidangId: string | null;
   bidangSlug: string | null;
   inisial: string | null;

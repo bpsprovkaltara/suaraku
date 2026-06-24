@@ -71,25 +71,26 @@ type UserSeed = {
   key: string; // u1..u10 + pimpinan
   nama: string;
   nip: string;
-  role: Role;
+  roles: Role[];
   bidangSlug?: string; // admins → bidang slug
   unitKerja?: string; // pegawai → free text
   inisial: string;
 };
 
 const USERS: UserSeed[] = [
-  { key: "u1", nama: "Ahmad Suhardi", nip: "19850312", role: Role.PEGAWAI, unitKerja: "Statistik Sosial", inisial: "AS" },
-  { key: "u2", nama: "Dewi Lestari", nip: "19900521", role: Role.ADMIN, bidangSlug: "ipds", inisial: "DL" },
-  { key: "u3", nama: "Bayu Pratama", nip: "19880714", role: Role.ADMIN, bidangSlug: "umum", inisial: "BP" },
-  { key: "u4", nama: "Siti Nurhaliza", nip: "19920908", role: Role.PEGAWAI, unitKerja: "Neraca Wilayah", inisial: "SN" },
-  { key: "u5", nama: "Rizky Maulana", nip: "19830101", role: Role.SUPERADMIN, unitKerja: "Bagian Umum", inisial: "RM" },
-  { key: "u6", nama: "Putri Andini", nip: "19950317", role: Role.PEGAWAI, unitKerja: "Distribusi", inisial: "PA" },
-  { key: "u7", nama: "Indah Permata", nip: "19910204", role: Role.ADMIN, bidangSlug: "keuangan", inisial: "IP" },
-  { key: "u8", nama: "Fajar Nugroho", nip: "19870630", role: Role.ADMIN, bidangSlug: "kepegawaian", inisial: "FN" },
-  { key: "u9", nama: "Lia Marlina", nip: "19930812", role: Role.ADMIN, bidangSlug: "layanan", inisial: "LM" },
-  { key: "u10", nama: "Eko Saputra", nip: "19960125", role: Role.PEGAWAI, unitKerja: "Statistik Produksi", inisial: "ES" },
+  { key: "u1", nama: "Ahmad Suhardi", nip: "19850312", roles: [Role.PEGAWAI], unitKerja: "Statistik Sosial", inisial: "AS" },
+  { key: "u2", nama: "Dewi Lestari", nip: "19900521", roles: [Role.ADMIN], bidangSlug: "ipds", inisial: "DL" },
+  { key: "u3", nama: "Bayu Pratama", nip: "19880714", roles: [Role.ADMIN], bidangSlug: "umum", inisial: "BP" },
+  { key: "u4", nama: "Siti Nurhaliza", nip: "19920908", roles: [Role.PEGAWAI], unitKerja: "Neraca Wilayah", inisial: "SN" },
+  // Rizky Maulana: PEGAWAI + SUPERADMIN — demo multi-role / profile switcher.
+  { key: "u5", nama: "Rizky Maulana", nip: "19830101", roles: [Role.PEGAWAI, Role.SUPERADMIN], unitKerja: "Bagian Umum", inisial: "RM" },
+  { key: "u6", nama: "Putri Andini", nip: "19950317", roles: [Role.PEGAWAI], unitKerja: "Distribusi", inisial: "PA" },
+  { key: "u7", nama: "Indah Permata", nip: "19910204", roles: [Role.ADMIN], bidangSlug: "keuangan", inisial: "IP" },
+  { key: "u8", nama: "Fajar Nugroho", nip: "19870630", roles: [Role.ADMIN], bidangSlug: "kepegawaian", inisial: "FN" },
+  { key: "u9", nama: "Lia Marlina", nip: "19930812", roles: [Role.ADMIN], bidangSlug: "layanan", inisial: "LM" },
+  { key: "u10", nama: "Eko Saputra", nip: "19960125", roles: [Role.PEGAWAI], unitKerja: "Statistik Produksi", inisial: "ES" },
   // Tambahan: pimpinan (dashboard analitik)
-  { key: "pimpinan", nama: "Drs. Hardiansyah", nip: "19800505", role: Role.PIMPINAN, unitKerja: "Kepala BPS Provinsi", inisial: "DH" },
+  { key: "pimpinan", nama: "Drs. Hardiansyah", nip: "19800505", roles: [Role.PIMPINAN], unitKerja: "Kepala BPS Provinsi", inisial: "DH" },
 ];
 
 type RiwayatSeed = { t: string; who: string; tipe: TicketEventType; teks: string };
@@ -366,7 +367,7 @@ async function main() {
         nip: u.nip,
         username: usernameOf(u.nama),
         passwordHash,
-        role: u.role,
+        roles: u.roles,
         inisial: u.inisial,
         unitKerja: u.unitKerja,
         bidangId: u.bidangSlug ? bidangBySlug.get(u.bidangSlug)! : null,

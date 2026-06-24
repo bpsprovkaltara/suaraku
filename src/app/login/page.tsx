@@ -14,6 +14,7 @@ export default function LoginPage() {
     <div className="t-login">
       <aside className="t-login__brand">
         <div className="t-login__texture" />
+        <div className="t-login__aurora" aria-hidden />
 
         <div className="t-login__brandtop">
           <div className="t-login__logo">

@@ -84,7 +84,7 @@ async function main() {
         nipBps: p.nipBps, // NIP khusus BPS
         inisial: p.inisial,
         nomorWa: p.nomorWa ?? null,
-        role: p.role,
+        roles: [p.role],
         bidangId: scopedBidangId,
         username: p.username,
         passwordHash,
@@ -94,7 +94,7 @@ async function main() {
     created++;
   }
 
-  const supers = PEGAWAI.filter((p) => p.role === Role.SUPERADMIN).map((p) => p.username);
+  const supers = PEGAWAI.filter((p) => p.role === Role.SUPERADMIN || (Array.isArray((p as { roles?: Role[] }).roles) && ((p as { roles?: Role[] }).roles ?? []).includes(Role.SUPERADMIN))).map((p) => p.username);
   console.log(
     `Populate selesai: bidang ${bidangCreated} dibuat / ${BIDANG.length - bidangCreated} dilewati; ` +
       `user ${created} dibuat / ${skipped} dilewati (total ${PEGAWAI.length}).`,

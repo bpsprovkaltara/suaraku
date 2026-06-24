@@ -143,6 +143,7 @@ const ICON_PATHS = {
   chevronRight: <polyline points="9 18 15 12 9 6" />,
   chevronLeft: <polyline points="15 18 9 12 15 6" />,
   chevronDown: <polyline points="6 9 12 15 18 9" />,
+  chevronUp: <polyline points="18 15 12 9 6 15" />,
   arrowLeft: (
     <>
       <line x1="19" y1="12" x2="5" y2="12" />

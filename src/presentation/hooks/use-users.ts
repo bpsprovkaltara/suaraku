@@ -4,7 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { Role } from "@/core/entities/enums";
 import { api, qs } from "@/presentation/lib/api-client";
-import type { CreateUserInput, UpdateUserInput } from "@/shared/validations/user.validation";
+import type { ChangePasswordInput, CreateUserInput, UpdateUserInput } from "@/shared/validations/user.validation";
+
+export type BulkResetSummary = {
+  total: number;
+  reset: number;
+  terkirim: number;
+  gagal: number;
+  dilewati: number;
+};
 
 export type UserDTO = {
   id: string;
@@ -12,7 +20,10 @@ export type UserDTO = {
   nipBps: string | null;
   nip: string | null;
   username: string;
+  /** Active/highest role — kept for backward compat with display code. */
   role: Role;
+  /** Full set of roles the user holds. */
+  roles: Role[];
   inisial: string | null;
   unitKerja: string | null;
   nomorWa: string | null;
@@ -69,6 +80,20 @@ export function useDeactivateUser() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/users/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (input: ChangePasswordInput) => api.post("/users/me/password", input),
+  });
+}
+
+export function useBulkResetPasswords() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<BulkResetSummary>("/users/reset-passwords", {}),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }

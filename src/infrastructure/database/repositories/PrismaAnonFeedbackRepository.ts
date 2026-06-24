@@ -1,5 +1,6 @@
 import { AnonFeedback } from "@/core/entities/AnonFeedback";
 import type {
+  AnonFeedbackRecap,
   CreateAnonFeedbackDTO,
   IAnonFeedbackRepository,
 } from "@/core/repositories/IAnonFeedbackRepository";
@@ -34,5 +35,30 @@ export class PrismaAnonFeedbackRepository implements IAnonFeedbackRepository {
   async list(): Promise<AnonFeedback[]> {
     const rows = await prisma.anonFeedback.findMany({ orderBy: { createdAt: "desc" } });
     return rows.map((r) => this.toDomain(r));
+  }
+
+  async recap(range: { start: Date; end: Date }): Promise<AnonFeedbackRecap> {
+    const [grouped, entris] = await Promise.all([
+      prisma.anonFeedback.groupBy({
+        by: ["kategoriBebas"],
+        where: { createdAt: { gte: range.start, lt: range.end } },
+        _count: { _all: true },
+        orderBy: { _count: { kategoriBebas: "desc" } },
+      }),
+      prisma.anonFeedback.findMany({
+        where: { createdAt: { gte: range.start, lt: range.end } },
+        orderBy: { createdAt: "desc" },
+        take: 200,
+        select: { isi: true, kategoriBebas: true, createdAt: true },
+      }),
+    ]);
+
+    const masuk = grouped.reduce((sum, g) => sum + g._count._all, 0);
+    const perKategori = grouped.map((g) => ({
+      kategori: g.kategoriBebas,
+      n: g._count._all,
+    }));
+
+    return { masuk, perKategori, entri: entris };
   }
 }

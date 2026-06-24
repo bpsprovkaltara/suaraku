@@ -11,7 +11,7 @@ export type UpdateUserInput = {
   nipBps?: string | null;
   nip?: string | null;
   password?: string;
-  role?: Role;
+  roles?: Role[];
   inisial?: string | null;
   unitKerja?: string | null;
   nomorWa?: string | null;
@@ -30,24 +30,34 @@ export class UpdateUser {
     const current = await this.repo.findById(id);
     if (!current) return err(new NotFoundError("Pengguna tidak ditemukan."));
 
-    if (actorId === id && input.role && input.role !== "SUPERADMIN" && current.role === "SUPERADMIN")
+    // Anti self-demotion: actor cannot remove SUPERADMIN from their own roles.
+    if (
+      actorId === id &&
+      input.roles !== undefined &&
+      current.roles.includes("SUPERADMIN") &&
+      !input.roles.includes("SUPERADMIN")
+    ) {
       return err(new ValidationError("Anda tidak dapat menurunkan peran akun Anda sendiri."));
+    }
 
     if (actorId === id && input.aktif === false)
       return err(new ValidationError("Anda tidak dapat menonaktifkan akun Anda sendiri."));
 
-    if (
-      current.role === "SUPERADMIN" &&
-      ((input.role && input.role !== "SUPERADMIN") || input.aktif === false)
-    ) {
+    // Guard: must keep ≥1 active SUPERADMIN in the system.
+    const isCurrentSuperAdmin = current.roles.includes("SUPERADMIN");
+    const wouldRemoveSuperAdmin =
+      input.roles !== undefined && !input.roles.includes("SUPERADMIN");
+    const wouldDeactivate = input.aktif === false;
+
+    if (isCurrentSuperAdmin && (wouldRemoveSuperAdmin || wouldDeactivate)) {
       const supers = await this.repo.list({ role: "SUPERADMIN", aktif: true });
       if (supers.length <= 1)
         return err(new ValidationError("Minimal harus ada satu Super Admin aktif."));
     }
 
-    const nextRole = input.role ?? current.role;
+    const nextRoles = input.roles ?? current.roles;
     const nextBidangId = input.bidangId !== undefined ? input.bidangId : current.bidangId;
-    if (nextRole === "ADMIN") {
+    if (nextRoles.includes("ADMIN")) {
       if (!nextBidangId) return err(new ValidationError("Admin harus terhubung ke sebuah bidang."));
       const bidang = await this.bidangRepo.findById(nextBidangId);
       if (!bidang) return err(new NotFoundError("Bidang tidak ditemukan."));
@@ -57,7 +67,7 @@ export class UpdateUser {
       nama: input.nama,
       nipBps: input.nipBps,
       nip: input.nip,
-      role: input.role,
+      roles: input.roles,
       inisial: input.inisial,
       unitKerja: input.unitKerja,
       nomorWa: input.nomorWa,

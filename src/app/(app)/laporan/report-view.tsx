@@ -6,6 +6,7 @@ import { Icon } from "@/presentation/components/icon";
 import { FadeIn } from "@/presentation/components/fade-in";
 import { KpiGridSkeleton } from "@/presentation/components/skeleton";
 import { useMonthlyReport } from "@/presentation/hooks/use-tickets";
+import { useFeedbackReport } from "@/presentation/hooks/use-anon-feedback";
 import {
   AdminPerformance,
   CategoryChart,
@@ -92,7 +93,124 @@ function KpiBlock({
   );
 }
 
-export function ReportView() {
+function fmtTanggal(iso: string): string {
+  return new Date(iso).toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+// SUPERADMIN-only recap of the anonymous kritik & saran channel.
+function FeedbackSection() {
+  const { data, isLoading, isError } = useFeedbackReport(true);
+
+  if (isLoading) {
+    return (
+      <div className="t-panel" style={{ padding: 18 }}>
+        Memuat rekap kritik &amp; saran…
+      </div>
+    );
+  }
+  if (isError || !data) {
+    return (
+      <div className="t-panel" style={{ padding: 18 }}>
+        Rekap kritik &amp; saran tidak dapat dimuat.
+      </div>
+    );
+  }
+
+  const { current: c, delta } = data;
+
+  return (
+    <>
+      <div className="t-pagehead" style={{ marginTop: 28 }}>
+        <span className="t-eyebrow">Kritik &amp; Saran</span>
+        <h1>Rekap Kritik &amp; Saran</h1>
+        <p>{data.periode.label} — kanal anonim (tanpa identitas)</p>
+      </div>
+
+      <div className="t-kpis">
+        <KpiBlock title="Masukan Masuk" value={String(c.masuk)} delta={delta.masuk} />
+      </div>
+
+      <div className="t-an-grid t-an-2">
+        <div className="t-panel" style={{ padding: 18 }}>
+          <h3 style={{ marginTop: 0, marginBottom: 12, fontSize: 14 }}>Per Kategori</h3>
+          {c.perKategori.length === 0 ? (
+            <p style={{ color: "hsl(var(--content-tertiary))", fontSize: 13 }}>
+              Belum ada masukan pada periode ini.
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {c.perKategori.map((k) => (
+                <div
+                  key={k.kategori ?? "__none__"}
+                  style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}
+                >
+                  <span>{k.kategori ?? "Tanpa kategori"}</span>
+                  <span style={{ fontFamily: "var(--font-mono)", fontWeight: 700 }}>{k.n}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="t-panel" style={{ padding: 18 }}>
+          <h3 style={{ marginTop: 0, marginBottom: 12, fontSize: 14 }}>
+            Daftar Masukan ({c.entri.length})
+          </h3>
+          {c.entri.length === 0 ? (
+            <p style={{ color: "hsl(var(--content-tertiary))", fontSize: 13 }}>
+              Belum ada masukan pada periode ini.
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12, maxHeight: 420, overflowY: "auto" }}>
+              {c.entri.map((e, i) => (
+                <div
+                  key={i}
+                  style={{
+                    paddingBottom: 12,
+                    borderBottom: "1px solid hsl(var(--border-subtle))",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      alignItems: "center",
+                      marginBottom: 4,
+                      fontSize: 11,
+                      color: "hsl(var(--content-tertiary))",
+                    }}
+                  >
+                    {e.kategoriBebas && (
+                      <span
+                        style={{
+                          padding: "1px 7px",
+                          borderRadius: 999,
+                          background: "hsl(var(--surface-sunken))",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {e.kategoriBebas}
+                      </span>
+                    )}
+                    <span>{fmtTanggal(e.createdAt)}</span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{e.isi}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function ReportView({ canSeeFeedback = false }: { canSeeFeedback?: boolean }) {
   const { data, isLoading, isError } = useMonthlyReport();
 
   if (isLoading) {
@@ -182,6 +300,8 @@ export function ReportView() {
           jumlahPenilaian={r.jumlahPenilaian}
         />
       </div>
+
+      {canSeeFeedback && <FeedbackSection />}
     </FadeIn>
   );
 }

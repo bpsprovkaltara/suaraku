@@ -7,7 +7,8 @@ export type CreateUserDTO = {
   nip?: string | null;
   username: string;
   passwordHash: string;
-  role: Role;
+  roles: Role[];
+  mustChangePassword?: boolean;
   inisial?: string | null;
   unitKerja?: string | null;
   nomorWa?: string | null;

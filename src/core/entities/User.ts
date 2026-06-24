@@ -11,7 +11,8 @@ export type UserProps = {
   nip: string | null;
   username: string;
   passwordHash: string;
-  role: Role;
+  roles: readonly Role[];
+  mustChangePassword: boolean;
   inisial: string | null;
   unitKerja: string | null;
   nomorWa: string | null;
@@ -36,8 +37,10 @@ export class User {
     if (!this.props.nama.trim()) throw new ValidationError("Nama pengguna wajib diisi.");
     if (!this.props.username.trim()) throw new ValidationError("Username wajib diisi.");
     if (!this.props.passwordHash) throw new ValidationError("Kata sandi wajib diisi.");
+    if (!this.props.roles || this.props.roles.length === 0)
+      throw new ValidationError("Pengguna harus memiliki minimal satu peran.");
     // Admins must be scoped to a bidang; super/pimpinan/pegawai are global.
-    if (this.props.role === "ADMIN" && !this.props.bidangId)
+    if (this.props.roles.includes("ADMIN") && !this.props.bidangId)
       throw new ValidationError("Admin harus terhubung ke sebuah bidang.");
   }
 
@@ -50,8 +53,20 @@ export class User {
   get username(): string {
     return this.props.username;
   }
+  get roles(): readonly Role[] {
+    return this.props.roles;
+  }
+  /** Convenience getter — the highest-privilege role for display / compat. */
   get role(): Role {
-    return this.props.role;
+    // Import-free inline: find max by hard-coded priority to keep entity pure.
+    const priority: Record<Role, number> = { PEGAWAI: 1, ADMIN: 2, PIMPINAN: 3, SUPERADMIN: 4 };
+    return this.props.roles.reduce(
+      (a, b) => (priority[a] >= priority[b] ? a : b),
+      this.props.roles[0] ?? ("PEGAWAI" as Role),
+    );
+  }
+  get mustChangePassword(): boolean {
+    return this.props.mustChangePassword;
   }
   get bidangId(): string | null {
     return this.props.bidangId;

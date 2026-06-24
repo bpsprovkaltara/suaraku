@@ -16,7 +16,8 @@ function baseUserProps(overrides: Partial<Parameters<typeof User.create>[0]> = {
     nipBps: null,
     username: "budi",
     passwordHash: "hash-abc",
-    role: "PEGAWAI" as const,
+    roles: ["PEGAWAI"] as const,
+    mustChangePassword: false,
     inisial: null,
     unitKerja: null,
     nomorWa: null,
@@ -59,26 +60,38 @@ describe("User entity — invariants", () => {
     expect(() => User.create(baseUserProps({ passwordHash: "" }))).toThrow(ValidationError);
   });
 
-  it("create: role ADMIN tanpa bidangId → ValidationError", () => {
+  it("create: roles [] (kosong) → ValidationError", () => {
     expect(() =>
-      User.create(baseUserProps({ role: "ADMIN", bidangId: null })),
+      User.create(baseUserProps({ roles: [] as unknown as ["PEGAWAI"] })),
     ).toThrow(ValidationError);
   });
 
-  it("create: role ADMIN dengan bidangId → sukses", () => {
-    const user = User.create(baseUserProps({ role: "ADMIN", bidangId: "b-1" }));
+  it("create: roles includes ADMIN tanpa bidangId → ValidationError", () => {
+    expect(() =>
+      User.create(baseUserProps({ roles: ["ADMIN"], bidangId: null })),
+    ).toThrow(ValidationError);
+  });
+
+  it("create: roles includes ADMIN dengan bidangId → sukses", () => {
+    const user = User.create(baseUserProps({ roles: ["ADMIN"], bidangId: "b-1" }));
     expect(user.role).toBe("ADMIN");
     expect(user.bidangId).toBe("b-1");
   });
 
-  it("create: role SUPERADMIN tanpa bidangId → sukses (global role)", () => {
-    const user = User.create(baseUserProps({ role: "SUPERADMIN", bidangId: null }));
+  it("create: roles SUPERADMIN tanpa bidangId → sukses (global role)", () => {
+    const user = User.create(baseUserProps({ roles: ["SUPERADMIN"], bidangId: null }));
     expect(user.role).toBe("SUPERADMIN");
   });
 
-  it("create: role PIMPINAN tanpa bidangId → sukses (global role)", () => {
-    const user = User.create(baseUserProps({ role: "PIMPINAN", bidangId: null }));
+  it("create: roles PIMPINAN tanpa bidangId → sukses (global role)", () => {
+    const user = User.create(baseUserProps({ roles: ["PIMPINAN"], bidangId: null }));
     expect(user.role).toBe("PIMPINAN");
+  });
+
+  it("create: multi-role PEGAWAI+SUPERADMIN → role getter returns SUPERADMIN (highest)", () => {
+    const user = User.create(baseUserProps({ roles: ["PEGAWAI", "SUPERADMIN"], bidangId: null }));
+    expect(user.role).toBe("SUPERADMIN");
+    expect(user.roles).toEqual(["PEGAWAI", "SUPERADMIN"]);
   });
 
   it("toJSON: tidak membocorkan passwordHash", () => {
@@ -112,7 +125,7 @@ describe("createUserSchema — validasi field", () => {
     nama: "Budi Santoso",
     username: "budi.123",
     password: "rahasia123",
-    role: "PEGAWAI",
+    roles: ["PEGAWAI"],
     nip: "1234567890123456",
     nipBps: "12345",
     nomorWa: "081234567890",
@@ -228,15 +241,23 @@ describe("createUserSchema — validasi field", () => {
     expect(createUserSchema.safeParse({ ...base, password: "a".repeat(73) }).success).toBe(false);
   });
 
-  // role
-  it("role: 4 nilai valid (PEGAWAI, ADMIN, SUPERADMIN, PIMPINAN)", () => {
+  // roles (array)
+  it("roles: 4 nilai valid sebagai array 1-item", () => {
     for (const role of ["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"]) {
-      expect(createUserSchema.safeParse({ ...base, role }).success).toBe(true);
+      expect(createUserSchema.safeParse({ ...base, roles: [role] }).success).toBe(true);
     }
   });
 
-  it("role: nilai lain → gagal", () => {
-    expect(createUserSchema.safeParse({ ...base, role: "STAFF" }).success).toBe(false);
+  it("roles: array kosong → gagal (min1)", () => {
+    expect(createUserSchema.safeParse({ ...base, roles: [] }).success).toBe(false);
+  });
+
+  it("roles: nilai tidak dikenal → gagal", () => {
+    expect(createUserSchema.safeParse({ ...base, roles: ["STAFF"] }).success).toBe(false);
+  });
+
+  it("roles: multi-role valid → ok", () => {
+    expect(createUserSchema.safeParse({ ...base, roles: ["PEGAWAI", "SUPERADMIN"] }).success).toBe(true);
   });
 
   // inisial
@@ -310,9 +331,14 @@ describe("updateUserSchema — validasi field", () => {
     expect(updateUserSchema.safeParse({ password: "12345678" }).success).toBe(true);
   });
 
-  it("role: opsional, jika diisi harus dari enum", () => {
-    expect(updateUserSchema.safeParse({ role: "INVALID" }).success).toBe(false);
-    expect(updateUserSchema.safeParse({ role: "ADMIN" }).success).toBe(true);
+  it("roles: opsional, jika diisi harus array dengan nilai valid", () => {
+    expect(updateUserSchema.safeParse({ roles: ["INVALID"] }).success).toBe(false);
+    expect(updateUserSchema.safeParse({ roles: ["ADMIN"] }).success).toBe(true);
+    expect(updateUserSchema.safeParse({ roles: ["PEGAWAI", "SUPERADMIN"] }).success).toBe(true);
+  });
+
+  it("roles: array kosong → gagal (min1)", () => {
+    expect(updateUserSchema.safeParse({ roles: [] }).success).toBe(false);
   });
 });
 

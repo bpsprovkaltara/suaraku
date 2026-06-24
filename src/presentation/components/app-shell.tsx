@@ -1,15 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 
+import type { Role } from "@/generated/prisma/client";
+import { roleHome } from "@/application/rbac/home";
+import { ROLE_LABEL } from "@/application/rbac/nav";
 import { Icon } from "@/presentation/components/icon";
 import { Breadcrumb } from "@/presentation/components/breadcrumb";
 import { isNavLink, type NavItem } from "@/application/rbac/nav";
 
-type ShellUser = { nama: string; role: string; inisial: string };
+type ShellUser = {
+  nama: string;
+  role: string;
+  roles: Role[];
+  activeRole: Role;
+  inisial: string;
+};
 
 export function AppShell({
   nav,
@@ -21,11 +30,15 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { update } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -54,12 +67,33 @@ export function AppShell({
     return () => document.removeEventListener("click", handleClick);
   }, [notifOpen]);
 
+  // Close user menu dropdown on outside click
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    function handleClick(e: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener("click", handleClick);
+    return () => document.removeEventListener("click", handleClick);
+  }, [userMenuOpen]);
+
   const activeHref =
     nav
       .filter(isNavLink)
       .map((n) => n.href)
       .filter((href) => pathname === href || pathname.startsWith(href + "/"))
       .sort((a, b) => b.length - a.length)[0] ?? null;
+
+  async function handleSwitchRole(role: Role) {
+    setUserMenuOpen(false);
+    await update({ role });
+    router.push(roleHome(role));
+    router.refresh();
+  }
+
+  const hasMultipleRoles = user.roles.length > 1;
 
   return (
     <div className={`thub${collapsed ? " thub--collapsed" : ""}`}>
@@ -137,26 +171,141 @@ export function AppShell({
         </nav>
 
         <div className="thub-side__foot">
-          <div className="thub-user">
-            <span className="thub-user__av">{user.inisial}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="thub-user__nm">{user.nama}</div>
-              <div className="thub-user__rl">{user.role}</div>
-            </div>
+          <div ref={userMenuRef} style={{ position: "relative" }}>
+            {/* User block — click opens the menu */}
             <button
               type="button"
-              title="Keluar"
-              onClick={() => signOut({ redirectTo: "/login" })}
+              className="thub-user"
               style={{
+                width: "100%",
                 background: "none",
                 border: "none",
-                color: "rgba(255,255,255,.4)",
-                display: "flex",
-                padding: 4,
+                padding: 0,
+                cursor: "pointer",
+                textAlign: "left",
               }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setUserMenuOpen((v) => !v);
+              }}
+              aria-expanded={userMenuOpen}
+              aria-label="Menu pengguna"
             >
-              <Icon name="logOut" size={15} />
+              <span className="thub-user__av">{user.inisial}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="thub-user__nm">{user.nama}</div>
+                <div className="thub-user__rl">{user.role}</div>
+              </div>
+              <Icon
+                name={userMenuOpen ? "chevronUp" : "chevronDown"}
+                size={13}
+                style={{ color: "rgba(255,255,255,.4)", flexShrink: 0 }}
+              />
             </button>
+
+            {/* Dropdown menu */}
+            {userMenuOpen && (
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "calc(100% + 6px)",
+                  left: 0,
+                  right: 0,
+                  background: "hsl(var(--navy-900, 222 47% 11%))",
+                  border: "1px solid rgba(255,255,255,.1)",
+                  borderRadius: 8,
+                  overflow: "hidden",
+                  boxShadow: "0 4px 20px rgba(0,0,0,.4)",
+                  zIndex: 100,
+                }}
+              >
+                {/* Profile switcher — only when the user has more than one role */}
+                {hasMultipleRoles && (
+                  <>
+                    <div
+                      style={{
+                        padding: "6px 12px 4px",
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: "rgba(255,255,255,.35)",
+                        textTransform: "uppercase",
+                        letterSpacing: ".06em",
+                      }}
+                    >
+                      Profil
+                    </div>
+                    {user.roles.map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => { void handleSwitchRole(r); }}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                          width: "100%",
+                          background: "none",
+                          border: "none",
+                          padding: "7px 12px",
+                          fontSize: 13,
+                          color: r === user.activeRole
+                            ? "hsl(var(--brand-accent, 210 100% 66%))"
+                            : "rgba(255,255,255,.75)",
+                          cursor: r === user.activeRole ? "default" : "pointer",
+                          textAlign: "left",
+                        }}
+                      >
+                        <span style={{ width: 14, textAlign: "center" }}>
+                          {r === user.activeRole ? "✓" : ""}
+                        </span>
+                        {ROLE_LABEL[r]}
+                      </button>
+                    ))}
+                    <hr style={{ margin: "4px 0", border: "none", borderTop: "1px solid rgba(255,255,255,.08)" }} />
+                  </>
+                )}
+
+                {/* Ganti Password */}
+                <Link
+                  href="/akun"
+                  onClick={() => setUserMenuOpen(false)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    padding: "7px 12px",
+                    fontSize: 13,
+                    color: "rgba(255,255,255,.75)",
+                    textDecoration: "none",
+                  }}
+                >
+                  <Icon name="lock" size={13} />
+                  Ganti Password
+                </Link>
+
+                {/* Keluar */}
+                <button
+                  type="button"
+                  onClick={() => { void signOut({ redirectTo: "/login" }); }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    width: "100%",
+                    background: "none",
+                    border: "none",
+                    padding: "7px 12px",
+                    fontSize: 13,
+                    color: "rgba(255,255,255,.75)",
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <Icon name="logOut" size={13} />
+                  Keluar
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </aside>

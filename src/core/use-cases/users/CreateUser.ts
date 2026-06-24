@@ -12,7 +12,7 @@ export type CreateUserInput = {
   nip?: string | null;
   username: string;
   password: string;
-  role: Role;
+  roles: Role[];
   inisial?: string | null;
   unitKerja?: string | null;
   nomorWa?: string | null;
@@ -30,10 +30,13 @@ export class CreateUser {
     if (input.password.length < 8)
       return err(new ValidationError("Kata sandi minimal 8 karakter."));
 
+    if (!input.roles || input.roles.length === 0)
+      return err(new ValidationError("Pengguna harus memiliki minimal satu peran."));
+
     const clash = await this.repo.findByUsername(input.username);
     if (clash) return err(new ConflictError(`Username "${input.username}" sudah dipakai.`));
 
-    if (input.role === "ADMIN") {
+    if (input.roles.includes("ADMIN")) {
       if (!input.bidangId) return err(new ValidationError("Admin harus terhubung ke sebuah bidang."));
       const bidang = await this.bidangRepo.findById(input.bidangId);
       if (!bidang) return err(new NotFoundError("Bidang tidak ditemukan."));
@@ -46,7 +49,7 @@ export class CreateUser {
       nip: input.nip ?? null,
       username: input.username,
       passwordHash,
-      role: input.role,
+      roles: input.roles,
       inisial: input.inisial ?? null,
       unitKerja: input.unitKerja ?? null,
       nomorWa: input.nomorWa ?? null,

@@ -9,6 +9,10 @@ const { auth } = NextAuth(authConfig);
 // Routes reachable without a session. Everything else requires login.
 const PUBLIC_PREFIXES = ["/login", "/lacak", "/faq", "/api/auth", "/api/webhooks"];
 
+// Paths exempt from the mustChangePassword redirect. The user must be able to
+// reach their account page, change-password API, auth endpoints, and sign-out.
+const MUST_CHANGE_PASSWORD_ALLOWLIST = ["/akun", "/api/v1/users/me/password", "/api/auth"];
+
 export default auth((req) => {
   const { nextUrl } = req;
   const path = nextUrl.pathname;
@@ -31,6 +35,17 @@ export default auth((req) => {
 
   if (isLoggedIn && path === "/login") {
     return NextResponse.redirect(new URL(roleHome(req.auth!.user.role), nextUrl));
+  }
+
+  // Enforce password-change: redirect to /akun when mustChangePassword is set,
+  // unless the user is already heading to an allowed path.
+  if (isLoggedIn && req.auth!.user.mustChangePassword) {
+    const isAllowed = MUST_CHANGE_PASSWORD_ALLOWLIST.some(
+      (p) => path === p || path.startsWith(p + "/"),
+    );
+    if (!isAllowed) {
+      return NextResponse.redirect(new URL("/akun", nextUrl));
+    }
   }
 
   return NextResponse.next();

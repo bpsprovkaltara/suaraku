@@ -98,7 +98,8 @@ model User {
   nipBps       String? // NIP khusus BPS (internal, pendek)
   username     String   @unique
   passwordHash String
-  role         Role     @default(PEGAWAI)
+  roles             Role[]
+  mustChangePassword Boolean  @default(false)
   inisial      String?
   unitKerja    String? // free text for pegawai
   nomorWa      String? // nomor WhatsApp admin penerima notifikasi tiket

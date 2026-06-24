@@ -22,7 +22,7 @@ export const createUserSchema = z.object({
     .max(40)
     .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya huruf, angka, titik, dan tanda hubung."),
   password: z.string().min(8, "Kata sandi minimal 8 karakter.").max(72),
-  role: roleEnum,
+  roles: z.array(roleEnum).min(1, "Pengguna harus memiliki minimal satu peran."),
   inisial: z.string().trim().max(4).nullish(),
   unitKerja: z.string().trim().max(120).nullish(),
   nomorWa: nomorWaSchema,
@@ -34,7 +34,7 @@ export const updateUserSchema = z.object({
   nip: nipSchema.optional(),
   nipBps: nipBpsSchema.optional(),
   password: z.string().min(8).max(72).optional(),
-  role: roleEnum.optional(),
+  roles: z.array(roleEnum).min(1, "Pengguna harus memiliki minimal satu peran.").optional(),
   inisial: z.string().trim().max(4).nullish(),
   unitKerja: z.string().trim().max(120).nullish(),
   nomorWa: nomorWaSchema.optional(),
@@ -49,5 +49,11 @@ export const userFilterSchema = z.object({
   search: z.string().optional(),
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Kata sandi saat ini wajib diisi."),
+  newPassword: z.string().min(8, "Kata sandi minimal 8 karakter.").max(72),
+});
+
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

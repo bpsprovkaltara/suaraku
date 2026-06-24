@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useReducer } from "react";
-import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, useToast } from "@bpsprovkaltara/design-system";
+import { Button, Input, Label, useToast } from "@bpsprovkaltara/design-system";
 
 import type { Role } from "@/core/entities/enums";
 import { Drawer } from "@/presentation/components/drawer";
@@ -9,8 +9,9 @@ import { ApiClientError } from "@/presentation/lib/api-client";
 import { useCreateUser, useUpdateUser, type UserDTO } from "@/presentation/hooks/use-users";
 import type { BidangDTO } from "@/presentation/hooks/use-bidang";
 import { ROLE_META } from "./users-manager";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bpsprovkaltara/design-system";
 
-const ROLES: Role[] = ["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"];
+const ALL_ROLES: Role[] = ["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"];
 const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
 
 interface Props {
@@ -26,7 +27,7 @@ type FormState = {
   nama: string;
   username: string;
   password: string;
-  role: Role;
+  roles: Role[];
   bidangId: string;
   nipBps: string;
   nip: string;
@@ -40,8 +41,8 @@ const NOMOR_WA_REGEX = /^(\+?62|0)\d{7,13}$/;
 
 type FormAction =
   | { type: "reset"; payload: Omit<FormState, "errorMsg"> }
-  | { type: "set_field"; field: keyof Omit<FormState, "errorMsg">; value: string }
-  | { type: "set_role"; value: Role }
+  | { type: "set_field"; field: keyof Omit<FormState, "errorMsg" | "roles">; value: string }
+  | { type: "toggle_role"; value: Role }
   | { type: "set_error"; msg: string | null };
 
 function emptyFormState(): FormState {
@@ -49,7 +50,7 @@ function emptyFormState(): FormState {
     nama: "",
     username: "",
     password: "",
-    role: "PEGAWAI",
+    roles: ["PEGAWAI"],
     bidangId: "",
     nipBps: "",
     nip: "",
@@ -65,7 +66,7 @@ function fieldsFromUser(user: UserDTO): Omit<FormState, "errorMsg"> {
     nama: user.nama,
     username: user.username,
     password: "",
-    role: user.role,
+    roles: user.roles ?? [user.role],
     bidangId: user.bidangId ?? "",
     nipBps: user.nipBps ?? "",
     nip: user.nip ?? "",
@@ -75,30 +76,40 @@ function fieldsFromUser(user: UserDTO): Omit<FormState, "errorMsg"> {
   };
 }
 
+// If any selected role is ADMIN, bidang is required; PEGAWAI is optional; others: no bidang.
+function rolesCanHaveBidang(roles: Role[]): boolean {
+  return roles.includes("ADMIN") || roles.includes("PEGAWAI");
+}
+
+function roleRequiresBidang(roles: Role[]): boolean {
+  return roles.includes("ADMIN");
+}
+
 function reducer(state: FormState, action: FormAction): FormState {
   switch (action.type) {
     case "reset":
       return { ...action.payload, errorMsg: null };
     case "set_field":
       return { ...state, [action.field]: action.value, errorMsg: null };
-    case "set_role":
+    case "toggle_role": {
+      const current = state.roles;
+      const next = current.includes(action.value)
+        ? current.filter((r) => r !== action.value)
+        : [...current, action.value];
+      // If ADMIN is no longer selected, clear bidang unless PEGAWAI still needs it.
+      const clearBidang = !next.includes("ADMIN") && !next.includes("PEGAWAI");
       return {
         ...state,
-        role: action.value,
-        bidangId: roleCanHaveBidang(action.value) ? state.bidangId : "",
+        roles: next,
+        bidangId: clearBidang ? "" : state.bidangId,
         errorMsg: null,
       };
+    }
     case "set_error":
       return { ...state, errorMsg: action.msg };
     default:
       return state;
   }
-}
-
-// ADMIN wajib bidang; PEGAWAI boleh bidang (opsional) untuk jadi penanggung
-// jawab bidang. SUPERADMIN/PIMPINAN selalu lintas-bidang (tanpa bidang).
-function roleCanHaveBidang(role: Role): boolean {
-  return role === "ADMIN" || role === "PEGAWAI";
 }
 
 function isValid(s: FormState, mode: "create" | "edit"): boolean {
@@ -110,7 +121,8 @@ function isValid(s: FormState, mode: "create" | "edit"): boolean {
   } else {
     if (s.password.length > 0 && (s.password.length < 8 || s.password.length > 72)) return false;
   }
-  if (s.role === "ADMIN" && !s.bidangId) return false;
+  if (s.roles.length === 0) return false;
+  if (roleRequiresBidang(s.roles) && !s.bidangId) return false;
   if (s.inisial.trim().length > 4) return false;
   if (!s.nipBps.trim()) return false;
   if (!s.nip.trim()) return false;
@@ -128,7 +140,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
   useEffect(() => {
     if (!open) return;
     const payload = mode === "edit" && user ? fieldsFromUser(user) : {
-      nama: "", username: "", password: "", role: "PEGAWAI" as Role,
+      nama: "", username: "", password: "", roles: ["PEGAWAI"] as Role[],
       bidangId: "", nipBps: "", nip: "", inisial: "", unitKerja: "", nomorWa: "",
     };
     dispatch({ type: "reset", payload });
@@ -146,8 +158,8 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
           nama: state.nama.trim(),
           username: state.username.trim(),
           password: state.password,
-          role: state.role,
-          bidangId: roleCanHaveBidang(state.role) ? state.bidangId || null : null,
+          roles: state.roles,
+          bidangId: rolesCanHaveBidang(state.roles) ? state.bidangId || null : null,
           nipBps: state.nipBps.trim(),
           nip: state.nip.trim(),
           inisial: state.inisial.trim() || null,
@@ -159,8 +171,10 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         if (!user) return;
         const patch: Record<string, unknown> = {};
         if (state.nama.trim() !== user.nama) patch.nama = state.nama.trim();
-        if (state.role !== user.role) patch.role = state.role;
-        const newBidangId = roleCanHaveBidang(state.role) ? state.bidangId || null : null;
+        const userRoles = user.roles ?? [user.role];
+        if (JSON.stringify([...state.roles].sort()) !== JSON.stringify([...userRoles].sort()))
+          patch.roles = state.roles;
+        const newBidangId = rolesCanHaveBidang(state.roles) ? state.bidangId || null : null;
         if (newBidangId !== user.bidangId) patch.bidangId = newBidangId;
         const newNipBps = state.nipBps.trim() || null;
         if (newNipBps !== user.nipBps) patch.nipBps = newNipBps;
@@ -258,31 +272,44 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-role">
-          Peran
+        <Label className="label">
+          Peran <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
-        <Select
-          value={state.role}
-          onValueChange={(v) => dispatch({ type: "set_role", value: v as Role })}
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {ROLES.map((r) => (
-              <SelectItem key={r} value={r}>
-                {ROLE_META[r].label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
+          {ALL_ROLES.map((r) => (
+            <label
+              key={r}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 13,
+                cursor: "pointer",
+                userSelect: "none",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={state.roles.includes(r)}
+                onChange={() => dispatch({ type: "toggle_role", value: r })}
+                style={{ width: 15, height: 15 }}
+              />
+              {ROLE_META[r].label}
+            </label>
+          ))}
+        </div>
+        {state.roles.length === 0 && (
+          <div className="t-hintsm" style={{ color: "hsl(var(--feedback-danger))" }}>
+            Pilih minimal satu peran.
+          </div>
+        )}
       </div>
 
-      {roleCanHaveBidang(state.role) && (
+      {rolesCanHaveBidang(state.roles) && (
         <div className="t-field">
           <Label className="label" htmlFor="uf-bidang">
             Bidang{" "}
-            {state.role === "ADMIN" ? (
+            {roleRequiresBidang(state.roles) ? (
               <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
             ) : (
               <span style={{ color: "hsl(var(--content-secondary))" }}>(opsional)</span>
@@ -303,7 +330,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
               ))}
             </SelectContent>
           </Select>
-          {state.role === "PEGAWAI" && (
+          {state.roles.includes("PEGAWAI") && !state.roles.includes("ADMIN") && (
             <div className="t-hintsm">
               Pegawai bidang ikut menerima notifikasi tiket baru & dapat ditugaskan menangani tiket.
             </div>

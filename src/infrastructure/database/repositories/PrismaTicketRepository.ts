@@ -1,4 +1,5 @@
 import type { Priority, Role, TicketStatus } from "@/core/entities/enums";
+import { highestRole } from "@/core/entities/role-priority";
 import { Ticket } from "@/core/entities/Ticket";
 import type {
   AnalyticsOverview,
@@ -388,7 +389,7 @@ export class PrismaTicketRepository implements ITicketRepository {
               select: {
                 nama: true,
                 inisial: true,
-                role: true,
+                roles: true,
                 bidang: { select: { color: true } },
               },
             },
@@ -450,7 +451,7 @@ export class PrismaTicketRepository implements ITicketRepository {
           ? {
               nama: e.user.nama,
               inisial: e.user.inisial,
-              role: e.user.role as Role,
+              role: highestRole(e.user.roles as Role[]),
               bidangColor: e.user.bidang?.color ?? null,
             }
           : null,
@@ -710,7 +711,7 @@ export class PrismaTicketRepository implements ITicketRepository {
       .filter((id): id is string => id !== null);
 
     const adminUsers = await prisma.user.findMany({
-      where: { id: { in: assigneeIds }, role: "ADMIN" },
+      where: { id: { in: assigneeIds }, roles: { has: "ADMIN" } },
       select: {
         id: true,
         nama: true,
@@ -876,7 +877,7 @@ export class PrismaTicketRepository implements ITicketRepository {
     const adminUsers =
       assigneeIds.length > 0
         ? await prisma.user.findMany({
-            where: { id: { in: assigneeIds }, role: "ADMIN" },
+            where: { id: { in: assigneeIds }, roles: { has: "ADMIN" } },
             select: {
               id: true,
               nama: true,

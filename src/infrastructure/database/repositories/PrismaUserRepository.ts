@@ -18,7 +18,8 @@ export class PrismaUserRepository implements IUserRepository {
       nip: row.nip,
       username: row.username,
       passwordHash: row.passwordHash,
-      role: row.role as Role,
+      roles: row.roles as Role[],
+      mustChangePassword: row.mustChangePassword,
       inisial: row.inisial,
       unitKerja: row.unitKerja,
       nomorWa: row.nomorWa,
@@ -38,7 +39,8 @@ export class PrismaUserRepository implements IUserRepository {
           nip: data.nip ?? null,
           username: data.username,
           passwordHash: data.passwordHash,
-          role: data.role,
+          roles: data.roles,
+          mustChangePassword: data.mustChangePassword ?? false,
           inisial: data.inisial ?? null,
           unitKerja: data.unitKerja ?? null,
           nomorWa: data.nomorWa ?? null,
@@ -61,7 +63,8 @@ export class PrismaUserRepository implements IUserRepository {
   async list(filter?: UserFilter): Promise<User[]> {
     const rows = await prisma.user.findMany({
       where: {
-        role: filter?.role,
+        // UserFilter.role = "has this role" filter on the array column.
+        roles: filter?.role ? { has: filter.role } : undefined,
         bidangId: filter?.bidangId,
         aktif: filter?.aktif,
         OR: filter?.search
@@ -85,7 +88,9 @@ export class PrismaUserRepository implements IUserRepository {
           nipBps: data.nipBps ?? undefined,
           nip: data.nip === undefined ? undefined : data.nip,
           passwordHash: data.passwordHash,
-          role: data.role,
+          roles: data.roles,
+          mustChangePassword:
+            data.mustChangePassword === undefined ? undefined : data.mustChangePassword,
           inisial: data.inisial ?? undefined,
           unitKerja: data.unitKerja ?? undefined,
           nomorWa: data.nomorWa === undefined ? undefined : data.nomorWa,

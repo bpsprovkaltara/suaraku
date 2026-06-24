@@ -2,12 +2,17 @@ import type { Role } from "@/generated/prisma/client";
 import type { DefaultSession } from "next-auth";
 
 // Augment NextAuth's Session/User/JWT with Suaraku domain fields so server &
-// client code reads `session.user.role`, `.bidangSlug`, etc. with full typing.
+// client code reads `session.user.role`, `.roles`, `.bidangSlug`, etc. with full typing.
 declare module "next-auth" {
   interface Session {
     user: {
       id: string;
+      /** Active role (the currently-selected profile). Default = lowest-privilege role. */
       role: Role;
+      /** Full set of roles the user holds. */
+      roles: Role[];
+      /** True when the user must change their password before accessing the app. */
+      mustChangePassword: boolean;
       bidangId: string | null;
       bidangSlug: string | null;
       inisial: string | null;
@@ -15,7 +20,9 @@ declare module "next-auth" {
   }
 
   interface User {
-    role: Role;
+    /** Full set of roles the user holds (loaded from DB on sign-in). */
+    roles: Role[];
+    mustChangePassword: boolean;
     bidangId: string | null;
     bidangSlug: string | null;
     inisial: string | null;
@@ -25,7 +32,10 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     id: string;
+    /** Active role (may be updated via session.update({ role })). */
     role: Role;
+    roles: Role[];
+    mustChangePassword: boolean;
     bidangId: string | null;
     bidangSlug: string | null;
     inisial: string | null;

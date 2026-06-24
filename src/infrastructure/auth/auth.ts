@@ -43,7 +43,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return {
           id: user.id,
           name: user.nama,
-          role: user.role,
+          roles: user.roles,
+          mustChangePassword: user.mustChangePassword,
           bidangId: user.bidangId,
           bidangSlug: user.bidang?.slug ?? null,
           inisial: user.inisial,

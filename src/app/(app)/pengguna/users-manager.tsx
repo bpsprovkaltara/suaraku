@@ -9,6 +9,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  useToast,
 } from "@bpsprovkaltara/design-system";
 
 import type { Role } from "@/core/entities/enums";
@@ -16,10 +17,11 @@ import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
+import { Modal } from "@/presentation/components/modal";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@/presentation/components/table-pagination";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
-import { useUserList, type UserDTO } from "@/presentation/hooks/use-users";
+import { useBulkResetPasswords, useUserList, type BulkResetSummary, type UserDTO } from "@/presentation/hooks/use-users";
 import { UserFormDrawer } from "./user-form-drawer";
 
 export const ROLE_META: Record<Role, { label: string; hsl: string }> = {
@@ -67,6 +69,10 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
     mode: null,
     selected: null,
   });
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [resetResult, setResetResult] = useState<BulkResetSummary | null>(null);
+  const { toast } = useToast();
+  const bulkReset = useBulkResetPasswords();
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 300);
@@ -101,6 +107,21 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
     setDrawer({ mode: null, selected: null });
   }
 
+  async function handleBulkReset() {
+    try {
+      const summary = await bulkReset.mutateAsync();
+      setResetResult(summary);
+      toast({
+        title: "Reset password selesai",
+        description: `${summary.reset} direset · ${summary.terkirim} WA terkirim · ${summary.gagal} gagal · ${summary.dilewati} dilewati`,
+      });
+    } catch {
+      toast({ title: "Gagal mereset password", description: "Terjadi kesalahan, coba lagi." });
+    } finally {
+      setResetDialogOpen(false);
+    }
+  }
+
   return (
     <div>
       <div
@@ -116,10 +137,79 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
           <h1>Manajemen Pengguna</h1>
           <p>Kelola akun pegawai dan admin beserta peran serta bidangnya.</p>
         </div>
-        <Button onClick={openCreate} style={{ flexShrink: 0 }}>
-          <Icon name="plus" size={15} /> Tambah Pengguna
-        </Button>
+        <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+          <Button
+            variant="outline"
+            onClick={() => { setResetResult(null); setResetDialogOpen(true); }}
+            style={{ color: "hsl(var(--feedback-error))", borderColor: "hsl(var(--feedback-error) / .4)" }}
+          >
+            <Icon name="alert" size={15} /> Reset Password Massal
+          </Button>
+          <Button onClick={openCreate}>
+            <Icon name="plus" size={15} /> Tambah Pengguna
+          </Button>
+        </div>
       </div>
+
+      {/* Dialog konfirmasi reset massal */}
+      <Modal
+        open={resetDialogOpen}
+        onClose={() => !bulkReset.isPending && setResetDialogOpen(false)}
+        title="Reset Password Massal"
+        icon="alert"
+        footer={
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+            <Button
+              variant="outline"
+              onClick={() => setResetDialogOpen(false)}
+              disabled={bulkReset.isPending}
+            >
+              Batal
+            </Button>
+            <Button
+              onClick={handleBulkReset}
+              disabled={bulkReset.isPending}
+              style={{ background: "hsl(var(--feedback-error))", color: "#fff", border: "none" }}
+            >
+              {bulkReset.isPending ? "Memproses…" : "Ya, Reset Semua"}
+            </Button>
+          </div>
+        }
+      >
+        <p style={{ marginBottom: 8 }}>
+          Tindakan ini akan <strong>mereset password semua user aktif</strong> yang memiliki nomor
+          WhatsApp (kecuali akun Anda sendiri) dan mengirimkan password sementara via WA.
+        </p>
+        <ul style={{ paddingLeft: 20, marginBottom: 8, color: "hsl(var(--content-secondary))", fontSize: 13 }}>
+          <li>User yang tidak punya nomor WA akan dilewati (tidak direset).</li>
+          <li>Setiap user wajib mengganti password saat login berikutnya.</li>
+          <li>Tindakan ini <strong>tidak dapat dibatalkan</strong>.</li>
+        </ul>
+        <p style={{ fontSize: 12, color: "hsl(var(--content-tertiary))" }}>
+          Pantau status pengiriman WA di halaman <em>Notifikasi WA</em>.
+        </p>
+
+        {resetResult && (
+          <div
+            style={{
+              marginTop: 12,
+              padding: "10px 14px",
+              background: "hsl(var(--surface-sunken))",
+              borderRadius: 8,
+              fontSize: 13,
+            }}
+          >
+            <strong>Hasil terakhir:</strong>
+            <div style={{ display: "flex", gap: 16, marginTop: 6, flexWrap: "wrap" }}>
+              <span>Total: <strong>{resetResult.total}</strong></span>
+              <span style={{ color: "hsl(var(--feedback-success))" }}>Direset: <strong>{resetResult.reset}</strong></span>
+              <span style={{ color: "hsl(var(--feedback-success))" }}>WA terkirim: <strong>{resetResult.terkirim}</strong></span>
+              <span style={{ color: "hsl(var(--feedback-error))" }}>Gagal: <strong>{resetResult.gagal}</strong></span>
+              <span style={{ color: "hsl(var(--content-tertiary))" }}>Dilewati: <strong>{resetResult.dilewati}</strong></span>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <div className="t-filterbar">
         <div style={{ width: 148, flexShrink: 0 }}>

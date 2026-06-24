@@ -16,7 +16,8 @@ function userFrom(data: CreateUserDTO): User {
     nip: data.nip ?? null,
     username: data.username,
     passwordHash: data.passwordHash,
-    role: data.role,
+    roles: data.roles,
+    mustChangePassword: false,
     inisial: data.inisial ?? null,
     unitKerja: data.unitKerja ?? null,
     nomorWa: data.nomorWa ?? null,
@@ -65,7 +66,7 @@ function baseInput(overrides: Partial<CreateUserInput> = {}): CreateUserDTO & Cr
     nama: "Budi Santoso",
     username: "budi",
     password: "rahasia123",
-    role: "PEGAWAI",
+    roles: ["PEGAWAI"],
     passwordHash: "x",
     ...overrides,
   } as CreateUserDTO & CreateUserInput;
@@ -83,13 +84,13 @@ describe("CreateUser", () => {
   });
 
   it("ADMIN tanpa bidangId → VALIDATION", async () => {
-    const res = await makeUseCase().execute(baseInput({ role: "ADMIN" }));
+    const res = await makeUseCase().execute(baseInput({ roles: ["ADMIN"] }));
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
   });
 
   it("ADMIN dengan bidang tak dikenal → NOT_FOUND", async () => {
     const res = await makeUseCase({ bidangExists: false }).execute(
-      baseInput({ role: "ADMIN", bidangId: "b-x" }),
+      baseInput({ roles: ["ADMIN"], bidangId: "b-x" }),
     );
     expect(isErr(res) && res.error.code).toBe("NOT_FOUND");
   });

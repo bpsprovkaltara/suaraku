@@ -2,11 +2,18 @@
 
 import { useMemo, type ReactNode } from "react";
 
+import type { Role } from "@/generated/prisma/client";
 import { isNavLink, type NavItem } from "@/application/rbac/nav";
 import { useTicketBadges } from "@/presentation/hooks/use-tickets";
 import { AppShell } from "./app-shell";
 
-type ShellUser = { nama: string; role: string; inisial: string };
+type ShellUser = {
+  nama: string;
+  role: string;
+  roles: Role[];
+  activeRole: Role;
+  inisial: string;
+};
 
 export function AppShellWithBadges({
   nav,

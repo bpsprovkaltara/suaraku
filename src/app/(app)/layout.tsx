@@ -1,5 +1,6 @@
 import "@/presentation/styles/chrome.css";
 
+import type { Role } from "@/generated/prisma/client";
 import { requireUser } from "@/application/auth/session";
 import { navFor, ROLE_LABEL, type NavItem } from "@/application/rbac/nav";
 import { AppShellWithBadges } from "@/presentation/components/app-shell-with-badges";
@@ -19,6 +20,8 @@ export default async function AppLayout({
       user={{
         nama: user.name ?? "Pengguna",
         role: ROLE_LABEL[user.role],
+        roles: (user.roles ?? []) as Role[],
+        activeRole: user.role as Role,
         inisial: user.inisial ?? "?",
       }}
     >
