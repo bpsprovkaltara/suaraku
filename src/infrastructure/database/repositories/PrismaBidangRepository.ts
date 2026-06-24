@@ -1,11 +1,12 @@
 import { Bidang } from "@/core/entities/Bidang";
+import { ConflictError } from "@/core/errors";
 import type {
   BidangFilter,
   CreateBidangDTO,
   IBidangRepository,
   UpdateBidangDTO,
 } from "@/core/repositories/IBidangRepository";
-import type { Bidang as PrismaBidang } from "@/generated/prisma/client";
+import { Prisma, type Bidang as PrismaBidang } from "@/generated/prisma/client";
 import { prisma } from "@/infrastructure/database/prisma/client";
 
 export class PrismaBidangRepository implements IBidangRepository {
@@ -55,6 +56,18 @@ export class PrismaBidangRepository implements IBidangRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await prisma.bidang.delete({ where: { id } });
+    try {
+      await prisma.bidang.delete({ where: { id } });
+    } catch (e) {
+      // P2003 = foreign-key constraint: bidang is still referenced by kategori
+      // or admin users (relations are RESTRICT). Surface as a domain conflict
+      // so the HTTP boundary maps it to 409 instead of an opaque 500.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2003") {
+        throw new ConflictError(
+          "Bidang masih dipakai kategori atau admin, tidak dapat dihapus.",
+        );
+      }
+      throw e;
+    }
   }
 }
