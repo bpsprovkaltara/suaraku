@@ -1,7 +1,7 @@
 import type { ForumComment } from "@/core/entities/ForumComment";
 
 export type AddForumCommentDTO = {
-  ticketId: string;
+  aspirasiId: string;
   userId: string;
   teks: string;
 };
@@ -21,7 +21,7 @@ export type ForumCommentDTO = {
 // Minimal context to authorise a comment-targeted operation.
 export type ForumCommentContext = {
   id: string;
-  ticketId: string;
+  aspirasiId: string;
   userId: string;
   solusi: boolean;
 };
@@ -31,8 +31,8 @@ export type VoteResult = { voted: boolean; votes: number };
 export interface IForumRepository {
   addComment(data: AddForumCommentDTO): Promise<ForumComment>;
   findCommentContext(id: string): Promise<ForumCommentContext | null>;
-  listComments(ticketId: string, viewerId: string): Promise<ForumCommentDTO[]>;
+  listComments(aspirasiId: string, viewerId: string): Promise<ForumCommentDTO[]>;
   setSolution(commentId: string, solusi: boolean): Promise<void>;
   toggleCommentVote(userId: string, commentId: string): Promise<VoteResult>;
-  toggleThreadVote(userId: string, ticketId: string): Promise<VoteResult>;
+  toggleThreadVote(userId: string, aspirasiId: string): Promise<VoteResult>;
 }

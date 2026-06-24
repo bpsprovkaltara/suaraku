@@ -34,10 +34,10 @@ function ctx(overrides: Partial<TicketContext> = {}): TicketContext {
     id: "t-1",
     kode: "TKT-2026-0001",
     status: "BARU",
-    visibilitas: "PRIVAT",
     pelaporId: "owner",
     assigneeId: null,
     bidangId: "b-1",
+    createdAt: new Date("2026-01-01T00:00:00.000Z"),
     ...overrides,
   };
 }
@@ -49,8 +49,6 @@ function detail(overrides: Partial<TicketDetailDTO> = {}): TicketDetailDTO {
     judul: "Judul tiket uji",
     status: "BARU",
     prioritas: "SEDANG",
-    visibilitas: "PRIVAT",
-    voteCount: 0,
     updatedAt: "2026-01-01T00:00:00.000Z",
     rating: null,
     kategori: { slug: "ti", label: "TI", icon: null, bidangColor: "0 0% 0%" },
@@ -140,7 +138,10 @@ class FakeTicketRepo implements ITicketRepository {
   async listInbox(): Promise<PaginatedResult<TicketRowDTO>> {
     throw new Error("unused");
   }
-  async listPublic(): Promise<PaginatedResult<TicketRowDTO>> {
+  async update(): Promise<Ticket> {
+    throw new Error("unused");
+  }
+  async delete(): Promise<void> {
     throw new Error("unused");
   }
   async countMyActive(): Promise<number> {

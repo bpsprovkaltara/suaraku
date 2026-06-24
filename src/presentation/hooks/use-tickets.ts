@@ -14,7 +14,7 @@ import type { MonthlyReportView } from "@/core/use-cases/tickets/GetMonthlyRepor
 import type { TicketStatus } from "@/core/entities/enums";
 import type { HandlerOption } from "@/core/use-cases/tickets/ListBidangHandlers";
 import { api, qs } from "@/presentation/lib/api-client";
-import type { CreateTicketInput } from "@/shared/validations/ticket.validation";
+import type { CreateTicketInput, UpdateTicketInput } from "@/shared/validations/ticket.validation";
 
 const KEY = ["tickets"] as const;
 
@@ -59,24 +59,6 @@ export function useInbox(filter: InboxFilter = {}) {
           statusIn: filter.statusIn?.join(","),
           statusNot: filter.statusNot,
           assignee: filter.assignee,
-          kategori: filter.kategori,
-          page: filter.page,
-          pageSize: filter.pageSize,
-        })}`,
-      ),
-  });
-}
-
-export function usePublicTickets(filter: InboxFilter = {}) {
-  return useQuery({
-    queryKey: [...KEY, "public", filter],
-    queryFn: () =>
-      api.get<PaginatedResult<TicketRowDTO>>(
-        `/tickets${qs({
-          scope: "public",
-          status: filter.status,
-          statusIn: filter.statusIn?.join(","),
-          statusNot: filter.statusNot,
           kategori: filter.kategori,
           page: filter.page,
           pageSize: filter.pageSize,
@@ -143,6 +125,21 @@ export function useChangeTicketStatus(kode: string) {
     (k, vars) => api.patch<TicketDetailDTO>(`/tickets/${k}`, vars),
     kode,
   );
+}
+
+export function useUpdateTicket(kode: string) {
+  return useTicketMutation<UpdateTicketInput>(
+    (k, vars) => api.put<TicketDetailDTO>(`/tickets/${k}`, vars),
+    kode,
+  );
+}
+
+export function useDeleteTicket() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (kode: string) => api.delete<void>(`/tickets/${kode}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
 }
 
 export function useBidangHandlers(kode: string | undefined, enabled = true) {

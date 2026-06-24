@@ -108,3 +108,6 @@ ui_kits/                 # Static reference mockups (not application source)
 ## License
 
 Private / internal — BPS Kaltara. `"private": true`; no public license is granted.
+
+
+INITIAL_USER_PASSWORD="suaraku123" node_modules/.bin/tsx prisma/seed-prod.ts

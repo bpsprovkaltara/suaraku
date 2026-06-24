@@ -1,28 +1,55 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button, Input } from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
-import { TCat, TStatus } from "@/presentation/components/ticket-atoms";
 import { TablePagination } from "@/presentation/components/table-pagination";
-import { usePublicTickets } from "@/presentation/hooks/use-tickets";
+import { useAspirasiList } from "@/presentation/hooks/use-aspirasi";
 
 const PAGE_SIZE = 10;
 
 export function PublicBoard() {
+  const router = useRouter();
   const [page, setPage] = useState(1);
-  const { data, isLoading, isError } = usePublicTickets({ page, pageSize: PAGE_SIZE });
+  const [q, setQ] = useState("");
+  const { data, isLoading, isError } = useAspirasiList({ q: q.trim() || undefined, page, pageSize: PAGE_SIZE });
 
   const items = data?.items ?? [];
 
   return (
     <div>
-      <div className="t-pagehead">
-        <h1>Forum Aspirasi</h1>
-        <p>Tiket terbuka dari seluruh pegawai. Beri dukungan dan ikut berdiskusi.</p>
+      <div
+        className="t-pagehead"
+        style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}
+      >
+        <div>
+          <h1>Forum Aspirasi</h1>
+          <p>Aspirasi terbuka dari seluruh pegawai. Beri dukungan dan ikut berdiskusi.</p>
+        </div>
+        <Button onClick={() => router.push("/forum/buat")} style={{ flexShrink: 0 }}>
+          <Icon name="plus" size={15} /> Buat Aspirasi
+        </Button>
+      </div>
+
+      {/* Search bar */}
+      <div className="t-filterbar">
+        <div className="t-search t-search--grow">
+          <Icon name="search" size={14} className="t-search__ico" />
+          <Input
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari aspirasi berdasarkan judul atau isi…"
+            style={{ paddingLeft: 32, height: 36 }}
+          />
+        </div>
       </div>
 
       {isLoading ? (
@@ -51,15 +78,19 @@ export function PublicBoard() {
           <div className="t-empty__ico">
             <Icon name="messageCircle" size={24} />
           </div>
-          <div className="t-empty__title">Belum ada aspirasi publik.</div>
-          <div className="t-empty__sub">Tiket yang ditandai publik akan muncul di sini.</div>
+          <div className="t-empty__title">
+            {q.trim() ? "Tidak ada aspirasi yang cocok." : "Belum ada aspirasi."}
+          </div>
+          <div className="t-empty__sub">
+            {q.trim() ? "Coba kata kunci lain." : "Jadilah yang pertama membuat aspirasi."}
+          </div>
         </div>
       ) : (
         <>
           <StaggerList className="t-tklist">
-            {items.map((t) => (
-              <StaggerItem key={t.id}>
-                <Link href={`/tiket/${t.kode}`} className="t-tkcard">
+            {items.map((a) => (
+              <StaggerItem key={a.id}>
+                <Link href={`/forum/${a.kode}`} className="t-tkcard">
                   <div
                     style={{
                       display: "flex",
@@ -72,18 +103,26 @@ export function PublicBoard() {
                     }}
                   >
                     <Icon name="caretUp" size={18} />
-                    <span style={{ fontWeight: 700, fontSize: 15 }}>{t.voteCount}</span>
+                    <span style={{ fontWeight: 700, fontSize: 15 }}>{a.voteCount}</span>
                   </div>
                   <div className="t-tkcard__main">
-                    <div className="t-tkcard__id">{t.kode}</div>
-                    <div className="t-tkcard__title">{t.judul}</div>
+                    <div className="t-tkcard__id">{a.kode}</div>
+                    <div className="t-tkcard__title">{a.judul}</div>
                     <div className="t-tkcard__meta">
-                      <TStatus status={t.status} size="sm" />
-                      <TCat
-                        label={t.kategori.label}
-                        icon={t.kategori.icon}
-                        bidangColor={t.kategori.bidangColor}
-                      />
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 5,
+                          fontSize: 12.5,
+                          color: "hsl(var(--content-tertiary))",
+                        }}
+                      >
+                        <Icon name="messageCircle" size={14} /> {a.commentCount} komentar
+                      </span>
+                      <span style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}>
+                        oleh {a.pelapor.nama}
+                      </span>
                     </div>
                   </div>
                   <div
@@ -94,7 +133,7 @@ export function PublicBoard() {
                       gap: 8,
                     }}
                   >
-                    <span className="t-tkcard__time">{formatRelative(t.updatedAt)}</span>
+                    <span className="t-tkcard__time">{formatRelative(a.createdAt)}</span>
                     <Icon
                       name="chevronRight"
                       size={16}

@@ -1,4 +1,4 @@
-import type { Priority, Role, TicketStatus, TicketVisibility } from "@/core/entities/enums";
+import type { Priority, Role, TicketStatus } from "@/core/entities/enums";
 import { Ticket } from "@/core/entities/Ticket";
 import type {
   AnalyticsOverview,
@@ -15,7 +15,10 @@ import type {
   TicketInboxFilter,
   PaginatedResult,
   TicketRowDTO,
+  UpdateTicketDTO,
 } from "@/core/repositories/ITicketRepository";
+import { Prisma } from "@/generated/prisma/client";
+import { ConflictError } from "@/core/errors";
 import { prisma } from "@/infrastructure/database/prisma/client";
 import {
   avgDays,
@@ -38,12 +41,10 @@ const ROW_SELECT = {
   judul: true,
   status: true,
   prioritas: true,
-  visibilitas: true,
   updatedAt: true,
   rating: true,
   kategori: KATEGORI_SELECT,
   assignee: ASSIGNEE_SELECT,
-  _count: { select: { forumVotes: true } },
 } as const;
 
 type RawKategori = { slug: string; label: string; icon: string | null; bidang: { color: string } };
@@ -64,12 +65,10 @@ type RawRow = {
   judul: string;
   status: string;
   prioritas: string;
-  visibilitas: string;
   updatedAt: Date;
   rating: number | null;
   kategori: RawKategori;
   assignee: RawAssignee;
-  _count: { forumVotes: number };
 };
 
 function mapRow(t: RawRow): TicketRowDTO {
@@ -79,8 +78,6 @@ function mapRow(t: RawRow): TicketRowDTO {
     judul: t.judul,
     status: t.status as TicketStatus,
     prioritas: t.prioritas as Priority,
-    visibilitas: t.visibilitas as TicketVisibility,
-    voteCount: t._count.forumVotes,
     updatedAt: t.updatedAt.toISOString(),
     rating: t.rating,
     kategori: mapKategori(t.kategori),
@@ -146,7 +143,6 @@ export class PrismaTicketRepository implements ITicketRepository {
         judul: data.judul,
         deskripsi: data.deskripsi,
         prioritas: data.prioritas,
-        visibilitas: data.visibilitas,
         lokasi: data.lokasi,
         kategoriId: data.kategoriId,
         pelaporId: data.pelaporId,
@@ -160,7 +156,6 @@ export class PrismaTicketRepository implements ITicketRepository {
       deskripsi: row.deskripsi,
       prioritas: row.prioritas as Priority,
       status: row.status as TicketStatus,
-      visibilitas: row.visibilitas as TicketVisibility,
       lokasi: row.lokasi,
       rating: row.rating,
       ulasan: row.ulasan,
@@ -177,9 +172,9 @@ export class PrismaTicketRepository implements ITicketRepository {
     id: true,
     kode: true,
     status: true,
-    visibilitas: true,
     pelaporId: true,
     assigneeId: true,
+    createdAt: true,
     kategori: { select: { bidangId: true } },
   } as const;
 
@@ -187,19 +182,19 @@ export class PrismaTicketRepository implements ITicketRepository {
     id: string;
     kode: string;
     status: string;
-    visibilitas: string;
     pelaporId: string;
     assigneeId: string | null;
+    createdAt: Date;
     kategori: { bidangId: string };
   }): TicketContext {
     return {
       id: t.id,
       kode: t.kode,
       status: t.status as TicketStatus,
-      visibilitas: t.visibilitas as TicketVisibility,
       pelaporId: t.pelaporId,
       assigneeId: t.assigneeId,
       bidangId: t.kategori.bidangId,
+      createdAt: t.createdAt,
     };
   }
 
@@ -319,13 +314,12 @@ export class PrismaTicketRepository implements ITicketRepository {
           select: {
             kode: true,
             pelaporId: true,
-            visibilitas: true,
             kategori: { select: { bidangId: true } },
           },
         },
       },
     });
-    if (!row) return null;
+    if (!row || !row.ticketId || !row.ticket) return null;
     return {
       id: row.id,
       namaFile: row.namaFile,
@@ -340,7 +334,6 @@ export class PrismaTicketRepository implements ITicketRepository {
       ticketKode: row.ticket.kode,
       pelaporId: row.ticket.pelaporId,
       bidangId: row.ticket.kategori.bidangId,
-      visibilitas: row.ticket.visibilitas as TicketVisibility,
     };
   }
 
@@ -354,7 +347,6 @@ export class PrismaTicketRepository implements ITicketRepository {
         judul: true,
         status: true,
         prioritas: true,
-        visibilitas: true,
         updatedAt: true,
         createdAt: true,
         rating: true,
@@ -362,7 +354,6 @@ export class PrismaTicketRepository implements ITicketRepository {
         deskripsi: true,
         lokasi: true,
         pelaporId: true,
-        _count: { select: { forumVotes: true } },
         kategori: {
           select: {
             slug: true,
@@ -423,8 +414,6 @@ export class PrismaTicketRepository implements ITicketRepository {
       judul: t.judul,
       status: t.status as TicketStatus,
       prioritas: t.prioritas as Priority,
-      visibilitas: t.visibilitas as TicketVisibility,
-      voteCount: t._count.forumVotes,
       updatedAt: t.updatedAt.toISOString(),
       createdAt: t.createdAt.toISOString(),
       rating: t.rating,
@@ -516,30 +505,44 @@ export class PrismaTicketRepository implements ITicketRepository {
     };
   }
 
-  async listPublic(filter?: TicketInboxFilter): Promise<PaginatedResult<TicketRowDTO>> {
-    const page = Math.max(1, filter?.page ?? 1);
-    const pageSize = Math.min(100, Math.max(1, filter?.pageSize ?? 20));
-    // Open board: all PUBLIK tickets across every bidang, ranked by support.
-    const where = { ...buildInboxWhere(null, filter), visibilitas: "PUBLIK" as const };
+  async update(id: string, data: UpdateTicketDTO): Promise<Ticket> {
+    const row = await prisma.ticket.update({
+      where: { id },
+      data: {
+        judul: data.judul,
+        deskripsi: data.deskripsi,
+        prioritas: data.prioritas,
+        lokasi: data.lokasi,
+      },
+    });
+    return Ticket.create({
+      id: row.id,
+      kode: row.kode,
+      judul: row.judul,
+      deskripsi: row.deskripsi,
+      prioritas: row.prioritas as Priority,
+      status: row.status as TicketStatus,
+      lokasi: row.lokasi,
+      rating: row.rating,
+      ulasan: row.ulasan,
+      views: row.views,
+      kategoriId: row.kategoriId,
+      pelaporId: row.pelaporId,
+      assigneeId: row.assigneeId,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    });
+  }
 
-    const [total, rows] = await Promise.all([
-      prisma.ticket.count({ where }),
-      prisma.ticket.findMany({
-        where,
-        orderBy: [{ forumVotes: { _count: "desc" } }, { updatedAt: "desc" }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        select: ROW_SELECT,
-      }),
-    ]);
-
-    return {
-      items: rows.map(mapRow),
-      total,
-      page,
-      pageSize,
-      totalPages: Math.max(1, Math.ceil(total / pageSize)),
-    };
+  async delete(id: string): Promise<void> {
+    try {
+      await prisma.ticket.delete({ where: { id } });
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2003") {
+        throw new ConflictError("Tiket masih memiliki data terkait dan tidak dapat dihapus.");
+      }
+      throw e;
+    }
   }
 
   async countMyActive(userId: string): Promise<number> {

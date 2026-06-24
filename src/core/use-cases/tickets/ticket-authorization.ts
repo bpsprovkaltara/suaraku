@@ -1,5 +1,5 @@
 import type { Actor } from "@/core/auth/Actor";
-import type { TicketVisibility } from "@/core/entities/enums";
+import { isWithinEditWindow } from "@/core/use-cases/edit-window";
 
 // Handlers = SUPERADMIN, or an ADMIN/PEGAWAI scoped to the bidang that owns the
 // ticket's category. A PEGAWAI is a handler only once assigned a bidang; a
@@ -40,32 +40,38 @@ export function inboxScopeFor(actor: Actor): string | null {
   return actor.bidangId;
 }
 
-// Read visibility for a single ticket. A PUBLIK ticket is readable by any signed-in
-// actor (open board, GitHub-issue style). Otherwise: the reporter, any
-// SUPERADMIN/PIMPINAN, or an ADMIN whose bidang owns the ticket. Single source of
-// truth for detail authz so it lives in the domain rather than a route handler.
+// Read visibility for a single ticket. Tickets are always private: the reporter,
+// any SUPERADMIN/PIMPINAN, or an ADMIN whose bidang owns the ticket. Single source
+// of truth for detail authz so it lives in the domain rather than a route handler.
 export function canViewTicket(
   actor: Actor,
-  ticket: { pelaporId: string; bidangId: string; visibilitas: TicketVisibility },
+  ticket: { pelaporId: string; bidangId: string },
 ): boolean {
   return (
-    ticket.visibilitas === "PUBLIK" ||
     ticket.pelaporId === actor.id ||
     actor.role === "PIMPINAN" ||
     canHandleTicket(actor, ticket)
   );
 }
 
-// Discussion (comment + thread vote) authz. On a PUBLIK ticket anyone signed in may
-// participate; otherwise only the reporter or a handler. Marking a comment as the
-// solution stays gated on canHandleTicket separately.
-export function canDiscussTicket(
+// Edit/delete a ticket: only the reporter, only while still unassigned, and only
+// within the 24h edit window. Once an admin is assigned the report is locked.
+export function canEditTicket(
   actor: Actor,
-  ticket: { pelaporId: string; bidangId: string; visibilitas: TicketVisibility },
+  ticket: { pelaporId: string; assigneeId: string | null; createdAt: Date },
+  now: Date = new Date(),
 ): boolean {
   return (
-    ticket.visibilitas === "PUBLIK" ||
-    ticket.pelaporId === actor.id ||
-    canHandleTicket(actor, ticket)
+    ticket.pelaporId === actor.id &&
+    ticket.assigneeId === null &&
+    isWithinEditWindow(ticket.createdAt, now)
   );
+}
+
+export function canDeleteTicket(
+  actor: Actor,
+  ticket: { pelaporId: string; assigneeId: string | null; createdAt: Date },
+  now: Date = new Date(),
+): boolean {
+  return canEditTicket(actor, ticket, now);
 }

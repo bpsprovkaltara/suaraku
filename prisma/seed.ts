@@ -317,6 +317,7 @@ async function main() {
   await prisma.notification.deleteMany();
   await prisma.attachment.deleteMany();
   await prisma.ticketEvent.deleteMany();
+  await prisma.aspirasi.deleteMany();
   await prisma.ticket.deleteMany();
   await prisma.kbArticle.deleteMany();
   await prisma.anonFeedback.deleteMany();
@@ -431,17 +432,38 @@ async function main() {
     ticketIdByKode.set(t.kode, created.id);
   }
 
+  console.log("→ Aspirasi (forum posts, derived from FORUM_META tickets)");
+  const ticketByKode = new Map(TICKETS.map((t) => [t.kode, t]));
+  // Aspirasi is a separate module now: each forum thread becomes an Aspirasi post.
+  const aspirasiIdByKode = new Map<string, string>();
+  for (const [kode, meta] of Object.entries(FORUM_META)) {
+    const t = ticketByKode.get(kode);
+    if (!t) continue;
+    const created = await prisma.aspirasi.create({
+      data: {
+        kode: kode.replace("TKT-", "ASP-"),
+        judul: t.judul,
+        deskripsi: t.deskripsi,
+        views: meta.views,
+        createdAt: shift(t.dibuat),
+        updatedAt: shift(t.diperbarui),
+        pelaporId: userByKey.get(t.pelapor)!,
+      },
+    });
+    aspirasiIdByKode.set(kode, created.id);
+  }
+
   console.log("→ Forum comments + votes");
   for (const [kode, comments] of Object.entries(DISCUSSIONS)) {
-    const ticketId = ticketIdByKode.get(kode);
-    if (!ticketId) continue;
+    const aspirasiId = aspirasiIdByKode.get(kode);
+    if (!aspirasiId) continue;
     for (const c of comments) {
       const comment = await prisma.forumComment.create({
         data: {
           teks: c.teks,
           solusi: c.solusi,
           createdAt: shift(c.t),
-          ticketId,
+          aspirasiId,
           userId: userByKey.get(c.who)!,
         },
       });
@@ -457,15 +479,15 @@ async function main() {
     }
   }
 
-  console.log("→ Forum thread votes (per ticket from FORUM_META)");
+  console.log("→ Forum thread votes (per aspirasi from FORUM_META)");
   for (const [kode, meta] of Object.entries(FORUM_META)) {
-    const ticketId = ticketIdByKode.get(kode);
-    if (!ticketId) continue;
+    const aspirasiId = aspirasiIdByKode.get(kode);
+    if (!aspirasiId) continue;
     const voterKeys = USERS.map((u) => u.key);
     const n = Math.min(meta.votes, voterKeys.length);
     for (let i = 0; i < n; i++) {
       await prisma.forumVote.create({
-        data: { userId: userByKey.get(voterKeys[i])!, ticketId },
+        data: { userId: userByKey.get(voterKeys[i])!, aspirasiId },
       });
     }
   }
@@ -511,6 +533,7 @@ async function main() {
     webhook: await prisma.webhook.count(),
     ticket: await prisma.ticket.count(),
     ticketEvent: await prisma.ticketEvent.count(),
+    aspirasi: await prisma.aspirasi.count(),
     forumComment: await prisma.forumComment.count(),
     forumVote: await prisma.forumVote.count(),
     anonFeedback: await prisma.anonFeedback.count(),

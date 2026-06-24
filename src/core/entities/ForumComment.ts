@@ -1,13 +1,13 @@
 import { ValidationError } from "@/core/errors";
 
-// ForumComment — a discussion message on a ticket thread; may be flagged as the
-// accepted solution. Votes are managed as part of the forum aggregate (repo).
+// ForumComment — a discussion message on an aspirasi thread; may be flagged as
+// the accepted solution. Votes are managed as part of the forum aggregate (repo).
 
 export type ForumCommentProps = {
   id: string;
   teks: string;
   solusi: boolean;
-  ticketId: string;
+  aspirasiId: string;
   userId: string;
   createdAt: Date;
 };
@@ -29,8 +29,8 @@ export class ForumComment {
   get id(): string {
     return this.props.id;
   }
-  get ticketId(): string {
-    return this.props.ticketId;
+  get aspirasiId(): string {
+    return this.props.aspirasiId;
   }
   get userId(): string {
     return this.props.userId;

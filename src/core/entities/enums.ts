@@ -27,12 +27,6 @@ export const Priority = {
 } as const;
 export type Priority = (typeof Priority)[keyof typeof Priority];
 
-export const TicketVisibility = {
-  PRIVAT: "PRIVAT",
-  PUBLIK: "PUBLIK",
-} as const;
-export type TicketVisibility = (typeof TicketVisibility)[keyof typeof TicketVisibility];
-
 export const TicketEventType = {
   BUAT: "BUAT",
   STATUS: "STATUS",

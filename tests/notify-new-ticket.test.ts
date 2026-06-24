@@ -54,10 +54,10 @@ const CONTEXT: TicketContext = {
   id: "t-1",
   kode: "TKT-2026-0001",
   status: "BARU",
-  visibilitas: "PRIVAT",
   pelaporId: "p-1",
   assigneeId: null,
   bidangId: "b-1",
+  createdAt: new Date("2026-01-01T00:00:00.000Z"),
 };
 
 function makeBidang(): Bidang {

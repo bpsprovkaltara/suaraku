@@ -5,7 +5,13 @@ export const createTicketSchema = z.object({
   deskripsi: z.string().trim().min(15, "Deskripsi minimal 15 karakter.").max(4000),
   kategoriSlug: z.string().trim().min(1, "Pilih kategori."),
   prioritas: z.enum(["RENDAH", "SEDANG", "TINGGI", "KRITIS"]),
-  visibilitas: z.enum(["PRIVAT", "PUBLIK"]).default("PRIVAT"),
+  lokasi: z.string().trim().max(160).nullish(),
+});
+
+export const updateTicketSchema = z.object({
+  judul: z.string().trim().min(5, "Judul minimal 5 karakter.").max(160),
+  deskripsi: z.string().trim().min(15, "Deskripsi minimal 15 karakter.").max(4000),
+  prioritas: z.enum(["RENDAH", "SEDANG", "TINGGI", "KRITIS"]),
   lokasi: z.string().trim().max(160).nullish(),
 });
 
@@ -27,3 +33,4 @@ export const closeTicketSchema = z.object({
 });
 
 export type CreateTicketInput = z.infer<typeof createTicketSchema>;
+export type UpdateTicketInput = z.infer<typeof updateTicketSchema>;

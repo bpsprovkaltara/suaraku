@@ -11,13 +11,13 @@ import { prisma } from "@/infrastructure/database/prisma/client";
 export class PrismaForumRepository implements IForumRepository {
   async addComment(data: AddForumCommentDTO): Promise<ForumComment> {
     const row = await prisma.forumComment.create({
-      data: { ticketId: data.ticketId, userId: data.userId, teks: data.teks },
+      data: { aspirasiId: data.aspirasiId, userId: data.userId, teks: data.teks },
     });
     return ForumComment.create({
       id: row.id,
       teks: row.teks,
       solusi: row.solusi,
-      ticketId: row.ticketId,
+      aspirasiId: row.aspirasiId,
       userId: row.userId,
       createdAt: row.createdAt,
     });
@@ -26,14 +26,14 @@ export class PrismaForumRepository implements IForumRepository {
   async findCommentContext(id: string): Promise<ForumCommentContext | null> {
     const row = await prisma.forumComment.findUnique({
       where: { id },
-      select: { id: true, ticketId: true, userId: true, solusi: true },
+      select: { id: true, aspirasiId: true, userId: true, solusi: true },
     });
     return row;
   }
 
-  async listComments(ticketId: string, viewerId: string): Promise<ForumCommentDTO[]> {
+  async listComments(aspirasiId: string, viewerId: string): Promise<ForumCommentDTO[]> {
     const rows = await prisma.forumComment.findMany({
-      where: { ticketId },
+      where: { aspirasiId },
       orderBy: [{ solusi: "desc" }, { createdAt: "asc" }],
       select: {
         id: true,
@@ -71,14 +71,14 @@ export class PrismaForumRepository implements IForumRepository {
     return { voted: !existing, votes };
   }
 
-  async toggleThreadVote(userId: string, ticketId: string): Promise<VoteResult> {
-    const existing = await prisma.forumVote.findFirst({ where: { userId, ticketId } });
+  async toggleThreadVote(userId: string, aspirasiId: string): Promise<VoteResult> {
+    const existing = await prisma.forumVote.findFirst({ where: { userId, aspirasiId } });
     if (existing) {
       await prisma.forumVote.delete({ where: { id: existing.id } });
     } else {
-      await prisma.forumVote.create({ data: { userId, ticketId } });
+      await prisma.forumVote.create({ data: { userId, aspirasiId } });
     }
-    const votes = await prisma.forumVote.count({ where: { ticketId } });
+    const votes = await prisma.forumVote.count({ where: { aspirasiId } });
     return { voted: !existing, votes };
   }
 }

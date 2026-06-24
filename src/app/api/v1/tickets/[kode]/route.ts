@@ -1,13 +1,15 @@
 import type { NextRequest } from "next/server";
 
-import { ok, parseBody, requireRoles, requireSession, unwrap, withErrorMapping } from "@/interface-adapters/http";
+import { noContent, ok, parseBody, requireRoles, requireSession, unwrap, withErrorMapping } from "@/interface-adapters/http";
 import {
   resolveChangeTicketStatusUseCase,
+  resolveDeleteTicketUseCase,
   resolveGetTicketDetailUseCase,
+  resolveUpdateTicketUseCase,
 } from "@/application/composition/tickets";
 import { resolveNotifyTicketReporterUseCase } from "@/application/composition/notifications";
 import { logError } from "@/infrastructure/logging/logger";
-import { changeStatusSchema } from "@/shared/validations/ticket.validation";
+import { changeStatusSchema, updateTicketSchema } from "@/shared/validations/ticket.validation";
 
 type Ctx = { params: Promise<{ kode: string }> };
 
@@ -41,4 +43,21 @@ export const PATCH = withErrorMapping(async (req: NextRequest, { params }: Ctx) 
   }
 
   return ok(detail);
+});
+
+// PUT = edit ticket content (reporter only, unassigned, within 24h window).
+export const PUT = withErrorMapping(async (req: NextRequest, { params }: Ctx) => {
+  const user = await requireSession();
+  const { kode } = await params;
+  const data = await parseBody(req, updateTicketSchema);
+  unwrap(await resolveUpdateTicketUseCase().execute(user, kode, { ...data, lokasi: data.lokasi ?? null }));
+  return ok(unwrap(await resolveGetTicketDetailUseCase().execute(user, kode)));
+});
+
+// DELETE = remove ticket (reporter only, unassigned, within 24h window).
+export const DELETE = withErrorMapping(async (_req: NextRequest, { params }: Ctx) => {
+  const user = await requireSession();
+  const { kode } = await params;
+  unwrap(await resolveDeleteTicketUseCase().execute(user, kode));
+  return noContent();
 });

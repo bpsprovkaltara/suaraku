@@ -4,7 +4,8 @@ import type { Actor } from "@/core/auth/Actor";
 import {
   canAccessInbox,
   canAssignTicket,
-  canDiscussTicket,
+  canDeleteTicket,
+  canEditTicket,
   canHandleTicket,
   canViewTicket,
   inboxScopeFor,
@@ -66,7 +67,7 @@ describe("ticket authorization rules", () => {
   });
 
   describe("canViewTicket", () => {
-    const t = { pelaporId: "owner", bidangId: "b-1", visibilitas: "PRIVAT" as const };
+    const t = { pelaporId: "owner", bidangId: "b-1" };
 
     it("pelapor selalu boleh melihat tiketnya", () => {
       expect(canViewTicket(actor({ id: "owner" }), t)).toBe(true);
@@ -82,37 +83,38 @@ describe("ticket authorization rules", () => {
       expect(canViewTicket(actor({ role: "ADMIN", bidangId: "b-2" }), t)).toBe(false);
     });
 
-    it("PEGAWAI bidang cocok (handler) boleh melihat tiket PRIVAT", () => {
+    it("PEGAWAI bidang cocok (handler) boleh melihat tiket", () => {
       expect(canViewTicket(actor({ id: "x", role: "PEGAWAI", bidangId: "b-1" }), t)).toBe(true);
       expect(canViewTicket(actor({ id: "x", role: "PEGAWAI", bidangId: "b-2" }), t)).toBe(false);
     });
 
-    it("PEGAWAI bukan pelapor ditolak pada tiket PRIVAT", () => {
+    it("PEGAWAI bukan pelapor ditolak", () => {
       expect(canViewTicket(actor({ id: "intruder" }), t)).toBe(false);
-    });
-
-    it("tiket PUBLIK boleh dilihat siapa pun yang login", () => {
-      const pub = { ...t, visibilitas: "PUBLIK" as const };
-      expect(canViewTicket(actor({ id: "intruder" }), pub)).toBe(true);
-      expect(canViewTicket(actor({ role: "ADMIN", bidangId: "b-2" }), pub)).toBe(true);
     });
   });
 
-  describe("canDiscussTicket", () => {
-    const priv = { pelaporId: "owner", bidangId: "b-1", visibilitas: "PRIVAT" as const };
-    const pub = { ...priv, visibilitas: "PUBLIK" as const };
+  describe("canEditTicket / canDeleteTicket (pelapor, belum di-assign, dalam 24 jam)", () => {
+    const now = new Date("2026-01-02T00:00:00Z");
+    const fresh = { pelaporId: "owner", assigneeId: null, createdAt: new Date("2026-01-01T12:00:00Z") };
+    const stale = { pelaporId: "owner", assigneeId: null, createdAt: new Date("2025-12-30T00:00:00Z") };
+    const assigned = { pelaporId: "owner", assigneeId: "admin-1", createdAt: new Date("2026-01-01T12:00:00Z") };
 
-    it("PRIVAT: hanya pelapor & handler", () => {
-      expect(canDiscussTicket(actor({ id: "owner" }), priv)).toBe(true);
-      expect(canDiscussTicket(actor({ role: "ADMIN", bidangId: "b-1" }), priv)).toBe(true);
-      expect(canDiscussTicket(actor({ role: "SUPERADMIN" }), priv)).toBe(true);
-      expect(canDiscussTicket(actor({ id: "intruder" }), priv)).toBe(false);
-      expect(canDiscussTicket(actor({ role: "ADMIN", bidangId: "b-2" }), priv)).toBe(false);
+    it("pelapor boleh ubah/hapus dalam window & belum di-assign", () => {
+      expect(canEditTicket(actor({ id: "owner" }), fresh, now)).toBe(true);
+      expect(canDeleteTicket(actor({ id: "owner" }), fresh, now)).toBe(true);
     });
 
-    it("PUBLIK: semua pegawai login boleh ikut diskusi", () => {
-      expect(canDiscussTicket(actor({ id: "intruder" }), pub)).toBe(true);
-      expect(canDiscussTicket(actor({ role: "PIMPINAN" }), pub)).toBe(true);
+    it("bukan pelapor ditolak", () => {
+      expect(canEditTicket(actor({ id: "intruder" }), fresh, now)).toBe(false);
+    });
+
+    it("lewat 24 jam ditolak", () => {
+      expect(canEditTicket(actor({ id: "owner" }), stale, now)).toBe(false);
+    });
+
+    it("sudah di-assign ditolak", () => {
+      expect(canEditTicket(actor({ id: "owner" }), assigned, now)).toBe(false);
+      expect(canDeleteTicket(actor({ id: "owner" }), assigned, now)).toBe(false);
     });
   });
 });

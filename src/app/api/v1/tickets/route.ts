@@ -6,7 +6,6 @@ import {
   resolveCreateTicketUseCase,
   resolveListInboxUseCase,
   resolveListMyTicketsUseCase,
-  resolveListPublicTicketsUseCase,
 } from "@/application/composition/tickets";
 import { resolveNotifyNewTicketAdminsUseCase } from "@/application/composition/notifications";
 import { logError } from "@/infrastructure/logging/logger";
@@ -45,24 +44,10 @@ function parsePageSize(value: string | null): number | undefined {
 
 // GET /api/v1/tickets?scope=mine        → reporter's own tickets
 // GET /api/v1/tickets?scope=inbox       → handler inbox (role-scoped to bidang)
-// GET /api/v1/tickets?scope=public      → open board of PUBLIK tickets (any signed-in user)
 export const GET = withErrorMapping(async (req: NextRequest) => {
   const user = await requireSession();
   const sp = req.nextUrl.searchParams;
   const scope = sp.get("scope") ?? "mine";
-
-  if (scope === "public") {
-    const filter: TicketInboxFilter = {
-      status: parseStatus(sp.get("status")),
-      statusIn: parseStatusIn(sp.get("statusIn")),
-      statusNot: parseStatus(sp.get("statusNot")),
-      kategoriSlug: sp.get("kategori") ?? undefined,
-      page: parsePage(sp.get("page")),
-      pageSize: parsePageSize(sp.get("pageSize")),
-    };
-    const result = await resolveListPublicTicketsUseCase().execute(filter);
-    return ok(unwrap(result));
-  }
 
   if (scope === "inbox") {
     // Handler inbox: SUPERADMIN/PIMPINAN (semua bidang) atau ADMIN/PEGAWAI yang

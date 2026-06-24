@@ -1,4 +1,4 @@
-import type { Priority, TicketStatus, TicketVisibility } from "@/core/entities/enums";
+import type { Priority, TicketStatus } from "@/core/entities/enums";
 import { ValidationError } from "@/core/errors";
 
 // Ticket — the central aggregate. Carries the status state-machine as the
@@ -12,7 +12,6 @@ export type TicketProps = {
   deskripsi: string;
   prioritas: Priority;
   status: TicketStatus;
-  visibilitas: TicketVisibility;
   lokasi: string | null;
   rating: number | null;
   ulasan: string | null;

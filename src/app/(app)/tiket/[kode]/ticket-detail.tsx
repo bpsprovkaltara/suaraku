@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense } from "react";
+import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { Button, Input, Label } from "@bpsprovkaltara/design-system";
 
 import { formatDate, formatRelative } from "@/application/format";
-import { STATUS_CONFIG } from "@/application/tickets/status";
-import type { Role, TicketEventType } from "@/generated/prisma/client";
+import { PRIORITY_CONFIG, STATUS_CONFIG } from "@/application/tickets/status";
+import { isWithinEditWindow } from "@/core/use-cases/edit-window";
+import type { Priority, Role, TicketEventType } from "@/generated/prisma/client";
 import { Icon, type IconName } from "@/presentation/components/icon";
 import {
   Avatar,
@@ -22,10 +25,18 @@ import {
 } from "./ticket-actions";
 import { TicketAttachments } from "./ticket-attachments";
 import { TicketCreatedToast } from "./ticket-created-toast";
-import { TicketDiscussion, ThreadVoteButton } from "./ticket-discussion";
+import { Drawer } from "@/presentation/components/drawer";
+import { Modal } from "@/presentation/components/modal";
 import { TicketDetailSkeleton } from "@/presentation/components/skeleton";
-import { useTicket } from "@/presentation/hooks/use-tickets";
+import { useDeleteTicket, useTicket, useUpdateTicket } from "@/presentation/hooks/use-tickets";
 import { ApiClientError } from "@/presentation/lib/api-client";
+
+const PRIORITIES: Priority[] = ["RENDAH", "SEDANG", "TINGGI", "KRITIS"];
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof ApiClientError) return error.message;
+  return error instanceof Error ? error.message : "Terjadi kesalahan. Coba lagi.";
+}
 
 type Viewer = {
   id: string;
@@ -44,7 +55,19 @@ const getTlIcon = (tipe: TicketEventType, teks: string): IconName => {
 };
 
 export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer }) {
+  const router = useRouter();
   const { data: ticket, isLoading, isError, error } = useTicket(kode);
+
+  const updateTicket = useUpdateTicket(kode);
+  const deleteTicket = useDeleteTicket();
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [judul, setJudul] = useState("");
+  const [deskripsi, setDeskripsi] = useState("");
+  const [prioritas, setPrioritas] = useState<Priority>("SEDANG");
+  const [lokasi, setLokasi] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (isLoading) {
     return <TicketDetailSkeleton />;
@@ -100,6 +123,41 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
 
   const backHref = viewer.role === "PEGAWAI" ? "/tiket-saya" : "/kotak-masuk";
 
+  // Edit/delete: reporter only, still unassigned, within the 24h window.
+  const canEdit =
+    isOwner && ticket.assignee === null && isWithinEditWindow(new Date(ticket.createdAt));
+  const editFormValid = judul.trim().length >= 5 && deskripsi.trim().length >= 15;
+
+  function openEdit() {
+    if (!ticket) return;
+    setJudul(ticket.judul);
+    setDeskripsi(ticket.deskripsi);
+    setPrioritas(ticket.prioritas);
+    setLokasi(ticket.lokasi ?? "");
+    setFormError(null);
+    setEditOpen(true);
+  }
+
+  async function handleSaveEdit() {
+    setFormError(null);
+    try {
+      await updateTicket.mutateAsync({ judul, deskripsi, prioritas, lokasi: lokasi.trim() || null });
+      setEditOpen(false);
+    } catch (e) {
+      setFormError(getErrorMessage(e));
+    }
+  }
+
+  async function handleDelete() {
+    setDeleteError(null);
+    try {
+      await deleteTicket.mutateAsync(kode);
+      router.push(backHref);
+    } catch (e) {
+      setDeleteError(getErrorMessage(e));
+    }
+  }
+
   return (
     <div>
       <Suspense>
@@ -120,23 +178,24 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
           {ticket.kode}
         </span>
         <TStatus status={ticket.status} />
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-            fontSize: 11,
-            fontWeight: 700,
-            padding: "2px 8px",
-            borderRadius: 9999,
-            border: "1px solid hsl(var(--border-subtle))",
-            color: "hsl(var(--content-secondary))",
-            background: "hsl(var(--surface-sunken))",
-          }}
-        >
-          <Icon name={ticket.visibilitas === "PUBLIK" ? "eye" : "lock"} size={11} />
-          {ticket.visibilitas === "PUBLIK" ? "Publik" : "Privat"}
-        </span>
+        {canEdit && (
+          <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
+            <Button variant="ghost" size="sm" onClick={openEdit}>
+              <Icon name="edit" size={15} /> Ubah
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setDeleteError(null);
+                setDeleteOpen(true);
+              }}
+              style={{ color: "hsl(var(--feedback-danger))" }}
+            >
+              <Icon name="trash" size={15} /> Hapus
+            </Button>
+          </div>
+        )}
       </div>
       <h1
         style={{
@@ -169,12 +228,6 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
         <span style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}>
           Dibuat {formatDate(ticket.createdAt, true)}
         </span>
-        {ticket.visibilitas === "PUBLIK" && (
-          <>
-            <span style={{ flex: 1 }} />
-            <ThreadVoteButton kode={ticket.kode} initialVotes={ticket.voteCount} />
-          </>
-        )}
       </div>
 
       <div className="t-detail">
@@ -370,22 +423,12 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
             })}
           </div>
 
-          {/* PRIVAT: admin/owner reply into the handling timeline.
+          {/* admin/owner reply into the handling timeline.
               Owner closes via the modal trigger placed left of the submit. */}
-          {canReply && ticket.visibilitas === "PRIVAT" && (
+          {canReply && (
             <ReplyBox
               kode={ticket.kode}
               isAdmin={canHandle}
-              leadingAction={canClose ? <RatingCloseTrigger kode={ticket.kode} /> : undefined}
-            />
-          )}
-
-          {/* PUBLIK: single channel — open discussion + voting for everyone */}
-          {ticket.visibilitas === "PUBLIK" && (
-            <TicketDiscussion
-              kode={ticket.kode}
-              canDiscuss={ticket.status !== "DITUTUP"}
-              canMarkSolution={canHandle || isOwner}
               leadingAction={canClose ? <RatingCloseTrigger kode={ticket.kode} /> : undefined}
             />
           )}
@@ -502,6 +545,117 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
           )}
         </div>
       </div>
+
+      {/* Edit drawer */}
+      <Drawer
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        icon="edit"
+        title="Ubah Tiket"
+        desc="Perbarui laporan Anda. Hanya bisa selama 24 jam & sebelum ditugaskan."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEditOpen(false)} disabled={updateTicket.isPending}>
+              Batal
+            </Button>
+            <Button
+              onClick={handleSaveEdit}
+              loading={updateTicket.isPending}
+              disabled={!editFormValid || updateTicket.isPending}
+            >
+              Simpan
+            </Button>
+          </>
+        }
+      >
+        <div className="t-field">
+          <Label className="label" htmlFor="te-judul">
+            Judul <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+          </Label>
+          <Input id="te-judul" value={judul} onChange={(e) => setJudul(e.target.value)} maxLength={160} />
+          <div className="t-hintsm">Minimal 5 karakter.</div>
+        </div>
+        <div className="t-field">
+          <Label className="label" htmlFor="te-desk">
+            Deskripsi <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+          </Label>
+          <textarea
+            id="te-desk"
+            className="t-textarea"
+            value={deskripsi}
+            onChange={(e) => setDeskripsi(e.target.value)}
+            maxLength={4000}
+          />
+          <div className="t-hintsm">Minimal 15 karakter.</div>
+        </div>
+        <div className="t-field">
+          <Label className="label">Prioritas</Label>
+          <div className="t-priorow">
+            {PRIORITIES.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className={`t-priochip${prioritas === p ? " is-sel" : ""}`}
+                style={
+                  prioritas === p
+                    ? {
+                        borderColor: `hsl(${PRIORITY_CONFIG[p].hsl})`,
+                        color: `hsl(${PRIORITY_CONFIG[p].hsl})`,
+                        boxShadow: `0 0 0 3px hsl(${PRIORITY_CONFIG[p].hsl} / .1)`,
+                      }
+                    : undefined
+                }
+                onClick={() => setPrioritas(p)}
+              >
+                {PRIORITY_CONFIG[p].label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="t-field">
+          <Label className="label" htmlFor="te-lok">
+            Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
+          </Label>
+          <Input id="te-lok" value={lokasi} onChange={(e) => setLokasi(e.target.value)} maxLength={160} />
+        </div>
+        {formError && (
+          <div style={{ fontSize: 13, color: "hsl(var(--feedback-danger))", marginTop: 4 }}>{formError}</div>
+        )}
+      </Drawer>
+
+      {/* Delete confirm */}
+      <Modal
+        className="t-modal--confirm"
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        icon="trash"
+        title="Hapus Tiket"
+        desc={`Yakin ingin menghapus tiket "${ticket.judul}" secara permanen?`}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={deleteTicket.isPending}>
+              Batal
+            </Button>
+            <Button
+              onClick={handleDelete}
+              loading={deleteTicket.isPending}
+              disabled={deleteTicket.isPending}
+              style={{ background: "hsl(var(--feedback-danger))", color: "#fff", border: "none" }}
+            >
+              Hapus
+            </Button>
+          </>
+        }
+      >
+        <p style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", lineHeight: 1.55, margin: 0 }}>
+          Tindakan ini tidak dapat dibatalkan.
+        </p>
+        {deleteError && (
+          <div style={{ marginTop: 14, fontSize: 13, color: "hsl(var(--feedback-danger))", fontWeight: 600 }}>
+            {deleteError}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

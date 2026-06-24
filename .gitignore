@@ -54,6 +54,7 @@ next-env.d.ts
 /var/uploads
 /public/uploads
 
-# debug artifacts
+# debug artifacts (screenshots / a11y dumps dropped at repo root by test agents)
 /.playwright-mcp
-/ticket-detail-*.png
+/*.png
+/*-snapshot.md

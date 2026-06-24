@@ -31,7 +31,6 @@ export class GetTicketAttachment {
       !canViewTicket(actor, {
         pelaporId: record.pelaporId,
         bidangId: record.bidangId,
-        visibilitas: record.visibilitas,
       })
     ) {
       return err(new AuthorizationError("Anda tidak memiliki akses untuk melihat lampiran ini."));

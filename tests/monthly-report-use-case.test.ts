@@ -81,7 +81,8 @@ class FakeMonthlyRepo implements ITicketRepository {
   async getDetailByKode(): Promise<TicketDetailDTO | null> { throw new Error("unused"); }
   async listMine(): Promise<TicketRowDTO[]> { throw new Error("unused"); }
   async listInbox(): Promise<PaginatedResult<TicketRowDTO>> { throw new Error("unused"); }
-  async listPublic(): Promise<PaginatedResult<TicketRowDTO>> { throw new Error("unused"); }
+  async update(): Promise<Ticket> { throw new Error("unused"); }
+  async delete(): Promise<void> { throw new Error("unused"); }
   async countMyActive(): Promise<number> { throw new Error("unused"); }
   async countInboxOpen(): Promise<number> { throw new Error("unused"); }
   async inboxStats(): Promise<InboxStats> { throw new Error("unused"); }

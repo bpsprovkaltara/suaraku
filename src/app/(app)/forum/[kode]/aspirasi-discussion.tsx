@@ -18,7 +18,7 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Terjadi kesalahan. Coba lagi.";
 }
 
-/** Compact "Dukung" button for the ticket header — drives the board ranking. */
+/** Compact "Dukung" button for the aspirasi header — drives the board ranking. */
 export function ThreadVoteButton({ kode, initialVotes }: { kode: string; initialVotes: number }) {
   const mutation = useToggleThreadVote(kode);
   const [votes, setVotes] = useState(initialVotes);
@@ -95,7 +95,7 @@ function CommentComposer({ kode, leadingAction }: { kode: string; leadingAction?
   );
 }
 
-export function TicketDiscussion({
+export function AspirasiDiscussion({
   kode,
   canDiscuss,
   canMarkSolution,

@@ -5,7 +5,7 @@ import { resolveToggleForumVoteUseCase } from "@/application/composition/forum";
 
 type Ctx = { params: Promise<{ kode: string }> };
 
-// POST = toggle the actor's vote on the ticket thread.
+// POST = toggle the actor's vote on the aspirasi thread.
 export const POST = withErrorMapping(async (_req: NextRequest, { params }: Ctx) => {
   const user = await requireSession();
   const { kode } = await params;

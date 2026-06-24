@@ -3,7 +3,6 @@ import type {
   Role,
   TicketEventType,
   TicketStatus,
-  TicketVisibility,
 } from "@/core/entities/enums";
 import type { Ticket } from "@/core/entities/Ticket";
 
@@ -17,8 +16,6 @@ export type TicketRowDTO = {
   judul: string;
   status: TicketStatus;
   prioritas: Priority;
-  visibilitas: TicketVisibility;
-  voteCount: number;
   updatedAt: string;
   rating: number | null;
   kategori: { slug: string; label: string; icon: string | null; bidangColor: string };
@@ -64,7 +61,6 @@ export type AttachmentRecord = TicketAttachmentDTO & {
   ticketId: string;
   pelaporId: string;
   bidangId: string;
-  visibilitas: TicketVisibility;
   ticketKode: string;
 };
 
@@ -73,10 +69,10 @@ export type TicketContext = {
   id: string;
   kode: string;
   status: TicketStatus;
-  visibilitas: TicketVisibility;
   pelaporId: string;
   assigneeId: string | null;
   bidangId: string;
+  createdAt: Date;
 };
 
 export type InboxStats = {
@@ -185,10 +181,16 @@ export type CreateTicketDTO = {
   judul: string;
   deskripsi: string;
   prioritas: Priority;
-  visibilitas: TicketVisibility;
   lokasi: string | null;
   kategoriId: string;
   pelaporId: string;
+};
+
+export type UpdateTicketDTO = {
+  judul: string;
+  deskripsi: string;
+  prioritas: Priority;
+  lokasi: string | null;
 };
 
 export type CreateAttachmentDTO = {
@@ -218,6 +220,8 @@ export interface ITicketRepository {
   addAttachment(ticketId: string, data: CreateAttachmentDTO): Promise<TicketAttachmentDTO>;
   countAttachments(ticketId: string): Promise<number>;
   findAttachmentById(id: string): Promise<AttachmentRecord | null>;
+  update(id: string, data: UpdateTicketDTO): Promise<Ticket>;
+  delete(id: string): Promise<void>;
 
   // reads
   getDetailByKode(kode: string): Promise<TicketDetailDTO | null>;
@@ -226,7 +230,6 @@ export interface ITicketRepository {
     bidangId: string | null,
     filter?: TicketInboxFilter,
   ): Promise<PaginatedResult<TicketRowDTO>>;
-  listPublic(filter?: TicketInboxFilter): Promise<PaginatedResult<TicketRowDTO>>;
   countMyActive(userId: string): Promise<number>;
   countInboxOpen(bidangId: string | null): Promise<number>;
   inboxStats(bidangId: string | null): Promise<InboxStats>;

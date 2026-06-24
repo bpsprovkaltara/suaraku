@@ -1,23 +1,21 @@
 import type { Actor } from "@/core/auth/Actor";
-import { AuthorizationError, NotFoundError, type DomainError } from "@/core/errors";
+import { NotFoundError, type DomainError } from "@/core/errors";
+import type { IAspirasiRepository } from "@/core/repositories/IAspirasiRepository";
 import type { IForumRepository, VoteResult } from "@/core/repositories/IForumRepository";
-import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
-import { canDiscussTicket } from "@/core/use-cases/tickets/ticket-authorization";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
-// Toggles the actor's vote on either a thread (ticket) or a comment.
+// Toggles the actor's vote on either an aspirasi thread or a comment. Aspirasi
+// is public, so any signed-in actor may vote.
 export class ToggleForumVote {
   constructor(
     private readonly repo: IForumRepository,
-    private readonly ticketRepo: ITicketRepository,
+    private readonly aspirasiRepo: IAspirasiRepository,
   ) {}
 
   async onThread(actor: Actor, kode: string): Promise<Result<VoteResult, DomainError>> {
-    const ticket = await this.ticketRepo.findContextByKode(kode);
-    if (!ticket) return err(new NotFoundError("Tiket tidak ditemukan."));
-    if (!canDiscussTicket(actor, ticket))
-      return err(new AuthorizationError("Anda tidak berwenang."));
-    return ok(await this.repo.toggleThreadVote(actor.id, ticket.id));
+    const aspirasi = await this.aspirasiRepo.findContextByKode(kode);
+    if (!aspirasi) return err(new NotFoundError("Aspirasi tidak ditemukan."));
+    return ok(await this.repo.toggleThreadVote(actor.id, aspirasi.id));
   }
 
   async onComment(actor: Actor, commentId: string): Promise<Result<VoteResult, DomainError>> {
