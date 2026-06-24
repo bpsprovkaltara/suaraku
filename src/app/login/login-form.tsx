@@ -64,12 +64,6 @@ export function LoginForm() {
           Masuk
         </Button>
       </form>
-
-      <p className="mt-5 text-xs text-[hsl(var(--content-tertiary))] leading-relaxed">
-        Demo: <code>ahmad</code> (pegawai) · <code>dewi</code> (admin) ·{" "}
-        <code>rizky</code> (super admin) · <code>hardiansyah</code> (pimpinan).
-        Kata sandi semua akun: <code>suaraku123</code>.
-      </p>
     </div>
   );
 }
