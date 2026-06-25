@@ -7,7 +7,10 @@ import {
   resolveGetTicketDetailUseCase,
   resolveUpdateTicketUseCase,
 } from "@/application/composition/tickets";
-import { resolveNotifyTicketReporterUseCase } from "@/application/composition/notifications";
+import {
+  resolveNotifyTicketReporterUseCase,
+  resolveNotifyTicketReporterInternalUseCase,
+} from "@/application/composition/notifications";
 import { logError } from "@/infrastructure/logging/logger";
 import { changeStatusSchema, updateTicketSchema } from "@/shared/validations/ticket.validation";
 
@@ -39,6 +42,16 @@ export const PATCH = withErrorMapping(async (req: NextRequest, { params }: Ctx) 
       });
     } catch (e) {
       logError("Gagal kirim notifikasi WA status ke pelapor", { kode, status }, e);
+    }
+
+    try {
+      await resolveNotifyTicketReporterInternalUseCase().execute({
+        ticketId: detail.id,
+        event: status,
+        judul: detail.judul,
+      });
+    } catch (e) {
+      logError("Gagal buat notifikasi in-app status ke pelapor", { kode, status }, e);
     }
   }
 

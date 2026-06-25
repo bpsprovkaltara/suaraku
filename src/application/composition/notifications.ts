@@ -4,7 +4,10 @@ import { MarkAllNotificationsRead } from "@/core/use-cases/notifications/MarkAll
 import { MarkNotificationRead } from "@/core/use-cases/notifications/MarkNotificationRead";
 import { ListWaNotifications } from "@/core/use-cases/notifications/ListWaNotifications";
 import { NotifyNewTicketAdmins } from "@/core/use-cases/notifications/NotifyNewTicketAdmins";
+import { NotifyNewTicketInternal } from "@/core/use-cases/notifications/NotifyNewTicketInternal";
+import { NotifyTicketAssigneeInternal } from "@/core/use-cases/notifications/NotifyTicketAssigneeInternal";
 import { NotifyTicketReporter } from "@/core/use-cases/notifications/NotifyTicketReporter";
+import { NotifyTicketReporterInternal } from "@/core/use-cases/notifications/NotifyTicketReporterInternal";
 import { RecordWaDeliveryStatus } from "@/core/use-cases/notifications/RecordWaDeliveryStatus";
 import { PrismaBidangRepository } from "@/infrastructure/database/repositories/PrismaBidangRepository";
 import { PrismaNotificationRepository } from "@/infrastructure/database/repositories/PrismaNotificationRepository";
@@ -48,3 +51,17 @@ export const resolveRecordWaDeliveryStatusUseCase = () =>
 
 export const resolveListWaNotificationsUseCase = () =>
   new ListWaNotifications(new PrismaWaNotificationRepository());
+
+const ticketRepo = () => new PrismaTicketRepository();
+const userRepo = () => new PrismaUserRepository();
+const bidangRepo = () => new PrismaBidangRepository();
+const notifRepo = () => new PrismaNotificationRepository();
+
+export const resolveNotifyNewTicketInternalUseCase = () =>
+  new NotifyNewTicketInternal(ticketRepo(), userRepo(), bidangRepo(), notifRepo());
+
+export const resolveNotifyTicketReporterInternalUseCase = () =>
+  new NotifyTicketReporterInternal(ticketRepo(), userRepo(), notifRepo());
+
+export const resolveNotifyTicketAssigneeInternalUseCase = () =>
+  new NotifyTicketAssigneeInternal(ticketRepo(), userRepo(), notifRepo());

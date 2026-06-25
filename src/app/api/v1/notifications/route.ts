@@ -7,5 +7,5 @@ export const GET = withErrorMapping(async (req: NextRequest) => {
   const user = await requireSession();
   const unreadOnly = req.nextUrl.searchParams.get("unread") === "true";
   const result = await resolveListNotificationsUseCase().execute(user.id, { unreadOnly });
-  return ok(unwrap(result).map((n) => n.toJSON()));
+  return ok(unwrap(result));
 });

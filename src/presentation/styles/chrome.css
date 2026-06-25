@@ -221,20 +221,48 @@ button { font-family: inherit; }
 
 /* ---------- Notification bell ---------- */
 .t-notif-btn {
+  position: relative;
   display: flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: var(--radius-md);
   background: none; border: 1px solid transparent; color: hsl(var(--content-secondary));
   cursor: pointer; transition: all 150ms var(--motion-ease-out, ease-out);
 }
 .t-notif-btn:hover { background: hsl(var(--surface-sunken)); border-color: hsl(var(--border-subtle)); color: hsl(var(--content-primary)); }
+.t-notif-btn__badge {
+  position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px; background: hsl(var(--status-danger, 0 84% 60%)); color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+}
 .t-notif-drop {
-  position: absolute; top: calc(100% + 8px); right: 0; width: 280px;
+  position: absolute; top: calc(100% + 8px); right: 0; width: 320px; max-width: calc(100vw - 24px);
   background: hsl(var(--surface-raised)); border: 1px solid hsl(var(--border-default));
   border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: var(--z-dropdown);
   overflow: hidden; animation: t-fade 160ms ease-out;
 }
-.t-notif-drop__head { padding: 12px 16px; font-size: 13px; font-weight: 700; color: hsl(var(--content-primary)); border-bottom: 1px solid hsl(var(--border-subtle)); }
+.t-notif-drop__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 16px; font-size: 13px; font-weight: 700; color: hsl(var(--content-primary));
+  border-bottom: 1px solid hsl(var(--border-subtle));
+}
+.t-notif-drop__mark-all {
+  background: none; border: none; padding: 0; font-size: 11px; font-weight: 600;
+  color: hsl(var(--brand-primary, 214 89% 45%)); cursor: pointer;
+}
+.t-notif-drop__mark-all:hover { text-decoration: underline; }
+.t-notif-drop__mark-all:disabled { opacity: .5; cursor: default; text-decoration: none; }
 .t-notif-drop__empty { padding: 28px 16px; text-align: center; font-size: 13px; color: hsl(var(--content-tertiary)); }
+.t-notif-drop__list { max-height: 360px; overflow-y: auto; }
+.t-notif-item {
+  display: block; width: 100%; text-align: left; background: none; border: none;
+  border-bottom: 1px solid hsl(var(--border-subtle)); padding: 12px 16px; cursor: pointer;
+  text-decoration: none; color: inherit; transition: background 120ms ease-out;
+}
+.t-notif-item:last-child { border-bottom: none; }
+.t-notif-item:hover { background: hsl(var(--surface-sunken)); }
+.t-notif-item.is-unread { background: hsl(var(--brand-primary, 214 89% 45%) / .06); }
+.t-notif-item__judul { font-size: 13px; font-weight: 600; color: hsl(var(--content-primary)); margin-bottom: 2px; }
+.t-notif-item__teks { font-size: 12px; color: hsl(var(--content-secondary)); line-height: 1.45; }
+.t-notif-item__waktu { margin-top: 6px; font-size: 11px; color: hsl(var(--content-tertiary)); }
 
 /* ---------- Standalone filter toolbar card ---------- */
 .t-filterbar {

@@ -7,7 +7,7 @@ import {
   resolveListInboxUseCase,
   resolveListMyTicketsUseCase,
 } from "@/application/composition/tickets";
-import { resolveNotifyNewTicketAdminsUseCase } from "@/application/composition/notifications";
+import { resolveNotifyNewTicketAdminsUseCase, resolveNotifyNewTicketInternalUseCase } from "@/application/composition/notifications";
 import { logError } from "@/infrastructure/logging/logger";
 import { createTicketSchema } from "@/shared/validations/ticket.validation";
 import type { TicketInboxFilter } from "@/core/repositories/ITicketRepository";
@@ -88,6 +88,16 @@ export const POST = withErrorMapping(async (req: NextRequest) => {
     }
   } catch (e) {
     logError("Gagal kirim notifikasi WA tiket", { ticketId: ticket.id }, e);
+  }
+
+  try {
+    await resolveNotifyNewTicketInternalUseCase().execute({
+      ticketId: ticket.id,
+      judul: ticket.judul,
+      prioritas: ticket.prioritas,
+    });
+  } catch (e) {
+    logError("Gagal buat notifikasi in-app tiket baru", { ticketId: ticket.id }, e);
   }
 
   return created(ticket);

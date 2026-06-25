@@ -11,7 +11,13 @@ export type NotificationDTO = {
   dibaca: boolean;
   userId: string;
   ticketId: string | null;
+  ticketKode: string | null;
   createdAt: string;
+};
+
+export type NotificationsResponse = {
+  items: NotificationDTO[];
+  unreadCount: number;
 };
 
 const KEY = ["notifications"] as const;
@@ -19,7 +25,11 @@ const KEY = ["notifications"] as const;
 export function useNotifications(unreadOnly = false) {
   return useQuery({
     queryKey: [...KEY, { unreadOnly }],
-    queryFn: () => api.get<NotificationDTO[]>(`/notifications${qs({ unread: unreadOnly ? "true" : undefined })}`),
+    queryFn: () =>
+      api.get<NotificationsResponse>(
+        `/notifications${qs({ unread: unreadOnly ? "true" : undefined })}`,
+      ),
+    refetchInterval: 30_000,
   });
 }
 

@@ -5,7 +5,11 @@ import {
   resolveAssignTicketUseCase,
   resolveGetTicketDetailUseCase,
 } from "@/application/composition/tickets";
-import { resolveNotifyTicketReporterUseCase } from "@/application/composition/notifications";
+import {
+  resolveNotifyTicketReporterUseCase,
+  resolveNotifyTicketReporterInternalUseCase,
+  resolveNotifyTicketAssigneeInternalUseCase,
+} from "@/application/composition/notifications";
 import { logError } from "@/infrastructure/logging/logger";
 import { assignTicketSchema } from "@/shared/validations/ticket.validation";
 
@@ -31,6 +35,27 @@ export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) =
     });
   } catch (e) {
     logError("Gagal kirim notifikasi WA penugasan ke pelapor", { kode }, e);
+  }
+
+  try {
+    await resolveNotifyTicketReporterInternalUseCase().execute({
+      ticketId: detail.id,
+      event: "ASSIGNED",
+      judul: detail.judul,
+      assigneeName: detail.assignee?.nama,
+    });
+  } catch (e) {
+    logError("Gagal buat notifikasi in-app penugasan ke pelapor", { kode }, e);
+  }
+
+  try {
+    await resolveNotifyTicketAssigneeInternalUseCase().execute({
+      ticketId: detail.id,
+      judul: detail.judul,
+      assigneeId,
+    });
+  } catch (e) {
+    logError("Gagal buat notifikasi in-app penugasan ke PIC", { kode, assigneeId }, e);
   }
 
   return ok(detail);

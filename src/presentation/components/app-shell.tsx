@@ -10,6 +10,7 @@ import { roleHome } from "@/application/rbac/home";
 import { ROLE_LABEL } from "@/application/rbac/nav";
 import { Icon } from "@/presentation/components/icon";
 import { Breadcrumb } from "@/presentation/components/breadcrumb";
+import { NotificationBell } from "@/presentation/components/notification-bell";
 import { isNavLink, type NavItem } from "@/application/rbac/nav";
 
 type ShellUser = {
@@ -33,11 +34,9 @@ export function AppShell({
   const router = useRouter();
   const { update } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
-  const notifRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,18 +53,6 @@ export function AppShell({
     setCollapsed(next);
     localStorage.setItem("sidebar-collapsed", String(next));
   }
-
-  // Close notification dropdown on outside click
-  useEffect(() => {
-    if (!notifOpen) return;
-    function handleClick(e: MouseEvent) {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setNotifOpen(false);
-      }
-    }
-    document.addEventListener("click", handleClick);
-    return () => document.removeEventListener("click", handleClick);
-  }, [notifOpen]);
 
   // Close user menu dropdown on outside click
   useEffect(() => {
@@ -120,23 +107,12 @@ export function AppShell({
       <aside className={`thub-side${mobileOpen ? " is-open" : ""}${collapsed ? " is-collapsed" : ""}`}>
         <div className="thub-side__brand">
           {collapsed ? (
-            <span
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 9,
-                background: "hsl(var(--brand-accent))",
-                color: "hsl(var(--navy-950))",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 800,
-                fontSize: 15,
-                flexShrink: 0,
-              }}
-            >
-              S
-            </span>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/favicon.svg"
+              alt="Suaraku"
+              style={{ width: 34, height: 34, flexShrink: 0 }}
+            />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -324,23 +300,7 @@ export function AppShell({
             <Icon name="inbox" size={20} />
           </button>
           <Breadcrumb nav={nav} />
-          <div ref={notifRef} style={{ position: "relative", marginLeft: "auto" }}>
-            <button
-              type="button"
-              className="t-notif-btn"
-              onClick={(e) => { e.stopPropagation(); setNotifOpen((v) => !v); }}
-              aria-label="Notifikasi"
-              aria-expanded={notifOpen}
-            >
-              <Icon name="bell" size={18} />
-            </button>
-            {notifOpen && (
-              <div className="t-notif-drop">
-                <div className="t-notif-drop__head">Notifikasi</div>
-                <div className="t-notif-drop__empty">Belum ada notifikasi</div>
-              </div>
-            )}
-          </div>
+          <NotificationBell />
         </header>
         <main className="thub-content">{children}</main>
       </div>

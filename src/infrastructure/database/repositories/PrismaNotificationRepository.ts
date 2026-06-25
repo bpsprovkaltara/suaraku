@@ -3,6 +3,7 @@ import type {
   CreateNotificationDTO,
   INotificationRepository,
   NotificationFilter,
+  NotificationListItem,
 } from "@/core/repositories/INotificationRepository";
 import type { Notification as PrismaNotification } from "@/generated/prisma/client";
 import { prisma } from "@/infrastructure/database/prisma/client";
@@ -38,12 +39,17 @@ export class PrismaNotificationRepository implements INotificationRepository {
     return row ? this.toDomain(row) : null;
   }
 
-  async listByUser(userId: string, filter?: NotificationFilter): Promise<Notification[]> {
+  async listByUser(userId: string, filter?: NotificationFilter): Promise<NotificationListItem[]> {
     const rows = await prisma.notification.findMany({
       where: { userId, dibaca: filter?.unreadOnly ? false : undefined },
       orderBy: { createdAt: "desc" },
+      take: filter?.limit ?? 50,
+      include: { ticket: { select: { kode: true } } },
     });
-    return rows.map((r) => this.toDomain(r));
+    return rows.map((r) => ({
+      notification: this.toDomain(r),
+      ticketKode: r.ticket?.kode ?? null,
+    }));
   }
 
   async countUnread(userId: string): Promise<number> {
