@@ -83,7 +83,7 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
   }
 
   return (
-    <div>
+    <div style={{ maxWidth: 760, margin: "0 auto" }}>
       <Link href="/forum" className="t-back">
         <Icon name="arrowLeft" size={16} /> Kembali
       </Link>
@@ -99,38 +99,17 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
           {aspirasi.kode}
         </span>
       </div>
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-        <h1
-          style={{
-            flex: 1,
-            fontSize: 21,
-            fontWeight: 700,
-            color: "hsl(var(--content-primary))",
-            margin: 0,
-            letterSpacing: "-.01em",
-          }}
-        >
-          {aspirasi.judul}
-        </h1>
-        {canEdit && (
-          <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-            <Button variant="ghost" size="sm" onClick={openEdit}>
-              <Icon name="edit" size={15} /> Ubah
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setDeleteError(null);
-                setDeleteOpen(true);
-              }}
-              style={{ color: "hsl(var(--feedback-danger))" }}
-            >
-              <Icon name="trash" size={15} /> Hapus
-            </Button>
-          </div>
-        )}
-      </div>
+      <h1
+        style={{
+          fontSize: 21,
+          fontWeight: 700,
+          color: "hsl(var(--content-primary))",
+          margin: 0,
+          letterSpacing: "-.01em",
+        }}
+      >
+        {aspirasi.judul}
+      </h1>
 
       <div
         style={{
@@ -152,14 +131,26 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
             </span>
           </>
         )}
-        <span style={{ flex: 1 }} />
-        <ThreadVoteButton kode={aspirasi.kode} initialVotes={aspirasi.voteCount} />
+        {canEdit && (
+          <div style={{ marginLeft: "auto", display: "flex", gap: 6, flexShrink: 0 }}>
+            <Button variant="ghost" size="sm" onClick={openEdit}>
+              <Icon name="edit" size={15} /> Ubah
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => { setDeleteError(null); setDeleteOpen(true); }}
+              style={{ color: "hsl(var(--feedback-danger))" }}
+            >
+              <Icon name="trash" size={15} /> Hapus
+            </Button>
+          </div>
+        )}
       </div>
 
-      {/* single column — no sidebar */}
-      <div style={{ maxWidth: 760 }}>
-        {/* original post */}
-        <div className="t-panel" style={{ padding: 0, marginBottom: 22 }}>
+      {/* original post */}
+      <div className="t-aspirasi-post">
+          <div className="t-panel" style={{ padding: 0 }}>
           <div
             style={{
               display: "flex",
@@ -171,14 +162,14 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
             }}
           >
             <Avatar inisial={aspirasi.pelapor.inisial} nama={aspirasi.pelapor.nama} size={28} />
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <span style={{ fontWeight: 700, fontSize: 13 }}>{aspirasi.pelapor.nama}</span>
               <span style={{ fontSize: 12, color: "hsl(var(--content-tertiary))" }}>
                 {" "}
                 membuat aspirasi ini
               </span>
             </div>
-            <span style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))" }}>
+            <span style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))", flexShrink: 0 }}>
               {formatRelative(aspirasi.createdAt)}
             </span>
           </div>
@@ -196,8 +187,31 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
           <AspirasiAttachments kode={aspirasi.kode} attachments={aspirasi.attachments ?? []} embedded />
         </div>
 
+        <div className="t-aspirasi-votebar">
+          {(aspirasi.attachments ?? []).length > 0 ? (
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                fontSize: 12,
+                fontWeight: 600,
+                color: "hsl(var(--content-tertiary))",
+              }}
+            >
+              <Icon name="paperclip" size={13} />
+              {aspirasi.attachments!.length} lampiran
+            </span>
+          ) : (
+            <span />
+          )}
+          <div style={{ marginLeft: "auto" }}>
+            <ThreadVoteButton kode={aspirasi.kode} initialVotes={aspirasi.voteCount} />
+          </div>
+        </div>
+        </div>
+
         <AspirasiDiscussion kode={aspirasi.kode} canDiscuss canMarkSolution={isOwner} />
-      </div>
 
       {/* Edit drawer */}
       <Drawer

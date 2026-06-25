@@ -18,7 +18,7 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Terjadi kesalahan. Coba lagi.";
 }
 
-/** Compact "Dukung" button for the aspirasi header — drives the board ranking. */
+/** Vote control for aspirasi — placed below post body, not in the page header. */
 export function ThreadVoteButton({ kode, initialVotes }: { kode: string; initialVotes: number }) {
   const mutation = useToggleThreadVote(kode);
   const [votes, setVotes] = useState(initialVotes);
@@ -37,23 +37,14 @@ export function ThreadVoteButton({ kode, initialVotes }: { kode: string; initial
   return (
     <button
       type="button"
+      className={`t-aspirasi-vote${voted ? " is-voted" : ""}`}
       onClick={toggle}
       disabled={mutation.isPending}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "5px 11px",
-        borderRadius: 9999,
-        border: `1.5px solid ${voted ? "hsl(var(--brand-primary))" : "hsl(var(--border-strong))"}`,
-        background: voted ? "hsl(var(--brand-primary) / .08)" : "hsl(var(--surface-raised))",
-        color: voted ? "hsl(var(--brand-primary))" : "hsl(var(--content-secondary))",
-        fontWeight: 700,
-        fontSize: 12.5,
-        cursor: "pointer",
-      }}
+      aria-label={`Dukung aspirasi ini (${votes} dukungan)`}
     >
-      <Icon name="caretUp" size={15} /> {votes} Dukung
+      <Icon name="caretUp" size={16} />
+      <span>{votes}</span>
+      <span>Dukung</span>
     </button>
   );
 }
