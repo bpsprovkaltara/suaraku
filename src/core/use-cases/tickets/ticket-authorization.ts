@@ -41,8 +41,8 @@ export function inboxScopeFor(actor: Actor): string | null {
 }
 
 // Read visibility for a single ticket. Tickets are always private: the reporter,
-// any SUPERADMIN/PIMPINAN, or an ADMIN whose bidang owns the ticket. Single source
-// of truth for detail authz so it lives in the domain rather than a route handler.
+// any SUPERADMIN/PIMPINAN, or any ADMIN/PEGAWAI whose bidang owns the ticket.
+// Single source of truth for detail authz so it lives in the domain rather than a route handler.
 export function canViewTicket(
   actor: Actor,
   ticket: { pelaporId: string; bidangId: string },

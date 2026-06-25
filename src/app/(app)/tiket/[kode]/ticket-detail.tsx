@@ -121,7 +121,14 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
       ticket.status === "DIPROSES" ||
       ticket.status === "TERTUNDA");
 
-  const backHref = viewer.role === "PEGAWAI" ? "/tiket-saya" : "/kotak-masuk";
+  // PEGAWAI viewing their own ticket came from /tiket-saya; viewing a bidang
+  // ticket from /kotak-masuk. All other roles always come from /kotak-masuk.
+  const backHref =
+    viewer.role === "PEGAWAI"
+      ? isOwner
+        ? "/tiket-saya"
+        : "/kotak-masuk"
+      : "/kotak-masuk";
 
   // Edit/delete: reporter only, still unassigned, within the 24h window.
   const canEdit =
