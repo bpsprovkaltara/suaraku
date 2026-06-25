@@ -13,6 +13,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const ALL_ROLES: Role[] = ["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"];
 const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
+const NOMOR_WA_REGEX = /^(\+?62|0)\d{7,13}$/;
+
+const ROLE_DESCRIPTIONS: Record<Role, string> = {
+  PEGAWAI: "Menangani tiket di bidangnya & menerima notifikasi",
+  ADMIN: "Mengelola tiket dan pengguna di bidangnya",
+  SUPERADMIN: "Akses penuh ke seluruh sistem",
+  PIMPINAN: "Melihat laporan & ringkasan seluruh bidang",
+};
 
 interface Props {
   open: boolean;
@@ -36,8 +44,6 @@ type FormState = {
   nomorWa: string;
   errorMsg: string | null;
 };
-
-const NOMOR_WA_REGEX = /^(\+?62|0)\d{7,13}$/;
 
 type FormAction =
   | { type: "reset"; payload: Omit<FormState, "errorMsg"> }
@@ -76,11 +82,6 @@ function fieldsFromUser(user: UserDTO): Omit<FormState, "errorMsg"> {
   };
 }
 
-// If any selected role is ADMIN, bidang is required; PEGAWAI is optional; others: no bidang.
-function rolesCanHaveBidang(roles: Role[]): boolean {
-  return roles.includes("ADMIN") || roles.includes("PEGAWAI");
-}
-
 function roleRequiresBidang(roles: Role[]): boolean {
   return roles.includes("ADMIN");
 }
@@ -96,14 +97,7 @@ function reducer(state: FormState, action: FormAction): FormState {
       const next = current.includes(action.value)
         ? current.filter((r) => r !== action.value)
         : [...current, action.value];
-      // If ADMIN is no longer selected, clear bidang unless PEGAWAI still needs it.
-      const clearBidang = !next.includes("ADMIN") && !next.includes("PEGAWAI");
-      return {
-        ...state,
-        roles: next,
-        bidangId: clearBidang ? "" : state.bidangId,
-        errorMsg: null,
-      };
+      return { ...state, roles: next, errorMsg: null };
     }
     case "set_error":
       return { ...state, errorMsg: action.msg };
@@ -159,7 +153,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
           username: state.username.trim(),
           password: state.password,
           roles: state.roles,
-          bidangId: rolesCanHaveBidang(state.roles) ? state.bidangId || null : null,
+          bidangId: state.bidangId || null,
           nipBps: state.nipBps.trim(),
           nip: state.nip.trim(),
           inisial: state.inisial.trim() || null,
@@ -174,7 +168,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         const userRoles = user.roles ?? [];
         if (JSON.stringify([...state.roles].sort()) !== JSON.stringify([...userRoles].sort()))
           patch.roles = state.roles;
-        const newBidangId = rolesCanHaveBidang(state.roles) ? state.bidangId || null : null;
+        const newBidangId = state.bidangId || null;
         if (newBidangId !== user.bidangId) patch.bidangId = newBidangId;
         const newNipBps = state.nipBps.trim() || null;
         if (newNipBps !== user.nipBps) patch.nipBps = newNipBps;
@@ -271,32 +265,89 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         </div>
       </div>
 
+      {/* Role selector — card-style multi-select */}
       <div className="t-field">
         <Label className="label">
           Peran <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
-          {ALL_ROLES.map((r) => (
-            <label
-              key={r}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 13,
-                cursor: "pointer",
-                userSelect: "none",
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={state.roles.includes(r)}
-                onChange={() => dispatch({ type: "toggle_role", value: r })}
-                style={{ width: 15, height: 15 }}
-              />
-              {ROLE_META[r].label}
-            </label>
-          ))}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 4 }}>
+          {ALL_ROLES.map((r) => {
+            const meta = ROLE_META[r];
+            const isSelected = state.roles.includes(r);
+            return (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => dispatch({ type: "toggle_role", value: r })}
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 10,
+                  padding: "10px 12px",
+                  border: `1.5px solid ${isSelected ? `hsl(${meta.hsl})` : "hsl(var(--border-default))"}`,
+                  borderRadius: "var(--radius-md)",
+                  background: isSelected ? `hsl(${meta.hsl} / .08)` : "hsl(var(--surface-raised))",
+                  cursor: "pointer",
+                  textAlign: "left",
+                  transition: "border-color 150ms, background 150ms",
+                  userSelect: "none",
+                  width: "100%",
+                }}
+              >
+                {/* Custom checkbox indicator */}
+                <div
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: 4,
+                    border: `2px solid ${isSelected ? `hsl(${meta.hsl})` : "hsl(var(--border-strong))"}`,
+                    background: isSelected ? `hsl(${meta.hsl})` : "transparent",
+                    flexShrink: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginTop: 2,
+                    transition: "all 150ms",
+                  }}
+                >
+                  {isSelected && (
+                    <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+                      <path
+                        d="M1.5 4.5L3.5 6.5L7.5 2.5"
+                        stroke="white"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: isSelected ? `hsl(${meta.hsl})` : "hsl(var(--content-primary))",
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    {meta.label}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color: "hsl(var(--content-secondary))",
+                      marginTop: 2,
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {ROLE_DESCRIPTIONS[r]}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
         {state.roles.length === 0 && (
           <div className="t-hintsm" style={{ color: "hsl(var(--feedback-danger))" }}>
@@ -305,38 +356,45 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         )}
       </div>
 
-      {rolesCanHaveBidang(state.roles) && (
-        <div className="t-field">
-          <Label className="label" htmlFor="uf-bidang">
-            Bidang{" "}
-            {roleRequiresBidang(state.roles) ? (
-              <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
-            ) : (
-              <span style={{ color: "hsl(var(--content-secondary))" }}>(opsional)</span>
-            )}
-          </Label>
-          <Select
-            value={state.bidangId || undefined}
-            onValueChange={(v) => dispatch({ type: "set_field", field: "bidangId", value: v })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="— Pilih bidang —" />
-            </SelectTrigger>
-            <SelectContent>
-              {bidangList.map((b) => (
-                <SelectItem key={b.id} value={b.id}>
-                  {b.label} — {b.namaLengkap}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {state.roles.includes("PEGAWAI") && !state.roles.includes("ADMIN") && (
-            <div className="t-hintsm">
-              Pegawai bidang ikut menerima notifikasi tiket baru & dapat ditugaskan menangani tiket.
-            </div>
+      {/* Bidang — shown for all users, optional unless ADMIN */}
+      <div className="t-field">
+        <Label className="label" htmlFor="uf-bidang">
+          Bidang{" "}
+          {roleRequiresBidang(state.roles) ? (
+            <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+          ) : (
+            <span style={{ color: "hsl(var(--content-secondary))" }}>(opsional)</span>
           )}
-        </div>
-      )}
+        </Label>
+        <Select
+          value={state.bidangId || "__none__"}
+          onValueChange={(v) =>
+            dispatch({ type: "set_field", field: "bidangId", value: v === "__none__" ? "" : v })
+          }
+        >
+          <SelectTrigger id="uf-bidang">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__none__">— Tanpa bidang —</SelectItem>
+            {bidangList.map((b) => (
+              <SelectItem key={b.id} value={b.id}>
+                {b.label} — {b.namaLengkap}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {state.roles.includes("PEGAWAI") && (
+          <div className="t-hintsm">
+            Pegawai yang terdaftar di bidang ikut menerima notifikasi tiket baru & dapat ditugaskan menangani tiket.
+          </div>
+        )}
+        {roleRequiresBidang(state.roles) && !state.bidangId && (
+          <div className="t-hintsm" style={{ color: "hsl(var(--feedback-danger))" }}>
+            Admin wajib memiliki bidang.
+          </div>
+        )}
+      </div>
 
       <div className="t-field">
         <Label className="label" htmlFor="uf-nip">
@@ -379,7 +437,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
           autoComplete="off"
         />
         <div className="t-hintsm">
-          Untuk admin penerima notifikasi tiket. Harus terdaftar di layanan reminder.
+          Untuk penerima notifikasi tiket. Harus terdaftar di layanan reminder.
         </div>
       </div>
 
