@@ -35,6 +35,18 @@ export function activeNavId(groups: AppSidebarNavGroup[], pathname: string): str
     .sort((left, right) => (right.href?.length ?? 0) - (left.href?.length ?? 0))[0]?.id;
 }
 
+export function shouldShowTablePagination({
+  total,
+  loading,
+  error,
+}: {
+  total: number;
+  loading: boolean;
+  error: boolean;
+}) {
+  return total > 0 && !loading && !error;
+}
+
 export function statusBadge(status: TicketStatus) {
   const { label, hsl: tone } = STATUS_CONFIG[status];
   return { label, tone };
