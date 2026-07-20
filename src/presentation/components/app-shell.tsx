@@ -1,17 +1,31 @@
 "use client";
 
+import {
+  AppShell as DesignSystemAppShell,
+  Avatar as DesignSystemAvatar,
+  AvatarFallback,
+  Badge,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  type AppSidebarNavItem,
+} from "@bpsprovkaltara/design-system";
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
-import type { Role } from "@/core/entities/enums";
 import { roleHome } from "@/application/rbac/home";
-import { ROLE_LABEL } from "@/application/rbac/nav";
-import { Icon, type IconName } from "@/presentation/components/icon";
+import { isNavLink, ROLE_LABEL, type NavItem } from "@/application/rbac/nav";
+import type { Role } from "@/core/entities/enums";
 import { Breadcrumb } from "@/presentation/components/breadcrumb";
+import { Icon, type IconName } from "@/presentation/components/icon";
 import { NotificationBell } from "@/presentation/components/notification-bell";
-import { isNavLink, type NavItem } from "@/application/rbac/nav";
+import { activeNavId, navGroups } from "@/presentation/lib/design-system-adapters";
 
 type ShellUser = {
   nama: string;
@@ -21,289 +35,113 @@ type ShellUser = {
   inisial: string;
 };
 
-export function AppShell({
-  nav,
-  user,
-  children,
-}: {
-  nav: NavItem[];
-  user: ShellUser;
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
+function UserMenu({ user, compact = false }: { user: ShellUser; compact?: boolean }) {
   const router = useRouter();
   const { update } = useSession();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    queueMicrotask(() => {
-      if (localStorage.getItem("sidebar-collapsed") === "true") {
-        setCollapsed(true);
-      }
-      setIsMounted(true);
-    });
-  }, []);
-
-  function toggleCollapse() {
-    const next = !collapsed;
-    setCollapsed(next);
-    localStorage.setItem("sidebar-collapsed", String(next));
-  }
-
-  // Close user menu dropdown on outside click
-  useEffect(() => {
-    if (!userMenuOpen) return;
-    function handleClick(e: MouseEvent) {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
-        setUserMenuOpen(false);
-      }
-    }
-    document.addEventListener("click", handleClick);
-    return () => document.removeEventListener("click", handleClick);
-  }, [userMenuOpen]);
-
-  const activeHref =
-    nav
-      .filter(isNavLink)
-      .map((n) => n.href)
-      .filter((href) => pathname === href || pathname.startsWith(href + "/"))
-      .sort((a, b) => b.length - a.length)[0] ?? null;
-
-  async function handleSwitchRole(role: Role) {
-    setUserMenuOpen(false);
+  async function switchRole(role: Role) {
     await update({ role });
     router.push(roleHome(role));
     router.refresh();
   }
 
-  const hasMultipleRoles = user.roles.length > 1;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="flex w-full min-w-0 items-center gap-2 rounded-md p-2 text-left text-sidebar-foreground hover:bg-sidebar-accent"
+          aria-label="Menu pengguna"
+        >
+          <DesignSystemAvatar className="size-8 shrink-0">
+            <AvatarFallback>{user.inisial}</AvatarFallback>
+          </DesignSystemAvatar>
+          {!compact && (
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{user.nama}</span>
+              <span className="block truncate text-xs opacity-70">{user.role}</span>
+            </span>
+          )}
+          {!compact && <Icon name="chevronUp" size={13} aria-hidden="true" />}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="w-56">
+        {user.roles.length > 1 && (
+          <>
+            <DropdownMenuLabel>Profil</DropdownMenuLabel>
+            {user.roles.map((role) => (
+              <DropdownMenuItem
+                key={role}
+                disabled={role === user.activeRole}
+                onSelect={() => void switchRole(role)}
+              >
+                <span className="w-4">{role === user.activeRole ? "✓" : ""}</span>
+                {ROLE_LABEL[role]}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+          </>
+        )}
+        <DropdownMenuItem asChild>
+          <Link href="/akun"><Icon name="lock" size={13} /> Ganti Password</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void signOut({ redirectTo: "/login" })}>
+          <Icon name="logOut" size={13} /> Keluar
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function AppShell({ nav, user, children }: { nav: NavItem[]; user: ShellUser; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    queueMicrotask(() => setCollapsed(localStorage.getItem("sidebar-collapsed") === "true"));
+  }, []);
+
+  const groups = useMemo(() => {
+    const base = navGroups(nav);
+    const links = new Map(nav.filter(isNavLink).map((item) => [item.id, item]));
+    return base.map((group) => ({
+      ...group,
+      items: group.items.map((item) => {
+        const source = links.get(item.id);
+        return {
+          ...item,
+          icon: source ? <Icon name={source.icon as IconName} size={17} /> : undefined,
+          badge: source?.count != null ? <Badge variant="secondary">{source.count}</Badge> : undefined,
+        };
+      }),
+    }));
+  }, [nav]);
+
+  function updateCollapsed(next: boolean) {
+    setCollapsed(next);
+    localStorage.setItem("sidebar-collapsed", String(next));
+  }
+
+  function renderLink(item: AppSidebarNavItem, content: React.ReactNode) {
+    return <Link href={item.href ?? "#"}>{content}</Link>;
+  }
 
   return (
-    <div className={`thub${collapsed ? " thub--collapsed" : ""}`}>
-      <div
-        className={`thub-scrim${mobileOpen ? " is-open" : ""}`}
-        onClick={() => setMobileOpen(false)}
-      />
-
-      <button
-        type="button"
-        className="thub-float-toggle"
-        style={{
-          left: collapsed ? "51px" : "239px",
-          transition: isMounted
-            ? "left var(--motion-duration-base, 200ms) var(--motion-ease-out, ease-out)"
-            : "none",
-        }}
-        onClick={toggleCollapse}
-        aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
-      >
-        <Icon name={collapsed ? "chevronRight" : "chevronLeft"} size={13} />
-      </button>
-
-      <aside className={`thub-side${mobileOpen ? " is-open" : ""}${collapsed ? " is-collapsed" : ""}`}>
-        <div className="thub-side__brand">
-          {collapsed ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src="/favicon.svg"
-              alt="Suaraku"
-              style={{ width: 34, height: 34, flexShrink: 0 }}
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src="/suaraku.svg"
-              alt="Suaraku"
-              style={{ height: 40, width: "auto", maxWidth: "100%" }}
-            />
-          )}
-        </div>
-
-        <nav className="thub-side__nav">
-          {nav.map((item, i) =>
-            isNavLink(item) ? (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`thub-nav${item.href === activeHref ? " is-active" : ""}`}
-                onClick={() => setMobileOpen(false)}
-                title={collapsed ? item.label : undefined}
-              >
-                <span className="thub-nav__i">
-                  <Icon name={item.icon as IconName} size={17} />
-                </span>
-                <span style={{ flex: 1 }}>{item.label}</span>
-                {item.count != null && (
-                  <span className="thub-nav__count">{item.count}</span>
-                )}
-              </Link>
-            ) : (
-              <div key={`sect-${i}`} className="thub-side__sect">
-                {item.section}
-              </div>
-            ),
-          )}
-        </nav>
-
-        <div className="thub-side__foot">
-          <div ref={userMenuRef} style={{ position: "relative" }}>
-            {/* User block — click opens the menu */}
-            <button
-              type="button"
-              className="thub-user"
-              style={{
-                width: "100%",
-                background: "none",
-                border: "none",
-                padding: 0,
-                cursor: "pointer",
-                textAlign: "left",
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setUserMenuOpen((v) => !v);
-              }}
-              aria-expanded={userMenuOpen}
-              aria-label="Menu pengguna"
-            >
-              <span className="thub-user__av">{user.inisial}</span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="thub-user__nm">{user.nama}</div>
-                <div className="thub-user__rl">{user.role}</div>
-              </div>
-              <Icon
-                name={userMenuOpen ? "chevronUp" : "chevronDown"}
-                size={13}
-                style={{ color: "rgba(255,255,255,.4)", flexShrink: 0 }}
-              />
-            </button>
-
-            {/* Dropdown menu */}
-            {userMenuOpen && (
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "calc(100% + 6px)",
-                  left: 0,
-                  right: 0,
-                  background: "hsl(var(--navy-900, 222 47% 11%))",
-                  border: "1px solid rgba(255,255,255,.1)",
-                  borderRadius: 8,
-                  overflow: "hidden",
-                  boxShadow: "0 4px 20px rgba(0,0,0,.4)",
-                  zIndex: 100,
-                }}
-              >
-                {/* Profile switcher — only when the user has more than one role */}
-                {hasMultipleRoles && (
-                  <>
-                    <div
-                      style={{
-                        padding: "6px 12px 4px",
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: "rgba(255,255,255,.35)",
-                        textTransform: "uppercase",
-                        letterSpacing: ".06em",
-                      }}
-                    >
-                      Profil
-                    </div>
-                    {user.roles.map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        onClick={() => { void handleSwitchRole(r); }}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          width: "100%",
-                          background: "none",
-                          border: "none",
-                          padding: "7px 12px",
-                          fontSize: 13,
-                          color: r === user.activeRole
-                            ? "hsl(var(--brand-accent, 210 100% 66%))"
-                            : "rgba(255,255,255,.75)",
-                          cursor: r === user.activeRole ? "default" : "pointer",
-                          textAlign: "left",
-                        }}
-                      >
-                        <span style={{ width: 14, textAlign: "center" }}>
-                          {r === user.activeRole ? "✓" : ""}
-                        </span>
-                        {ROLE_LABEL[r]}
-                      </button>
-                    ))}
-                    <hr style={{ margin: "4px 0", border: "none", borderTop: "1px solid rgba(255,255,255,.08)" }} />
-                  </>
-                )}
-
-                {/* Ganti Password */}
-                <Link
-                  href="/akun"
-                  onClick={() => setUserMenuOpen(false)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    padding: "7px 12px",
-                    fontSize: 13,
-                    color: "rgba(255,255,255,.75)",
-                    textDecoration: "none",
-                  }}
-                >
-                  <Icon name="lock" size={13} />
-                  Ganti Password
-                </Link>
-
-                {/* Keluar */}
-                <button
-                  type="button"
-                  onClick={() => { void signOut({ redirectTo: "/login" }); }}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    width: "100%",
-                    background: "none",
-                    border: "none",
-                    padding: "7px 12px",
-                    fontSize: 13,
-                    color: "rgba(255,255,255,.75)",
-                    cursor: "pointer",
-                    textAlign: "left",
-                  }}
-                >
-                  <Icon name="logOut" size={13} />
-                  Keluar
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </aside>
-
-      <div className="thub-main">
-        <header className="thub-top">
-          <button
-            type="button"
-            className="thub-burger"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Buka menu"
-          >
-            <Icon name="inbox" size={20} />
-          </button>
-          <Breadcrumb nav={nav} />
-          <NotificationBell />
-        </header>
-        <main className="thub-content">{children}</main>
-      </div>
-    </div>
+    <DesignSystemAppShell
+      groups={groups}
+      activeId={activeNavId(groups, pathname)}
+      collapsed={collapsed}
+      onCollapsedChange={updateCollapsed}
+      renderLink={renderLink}
+      logo={<Image src="/suaraku.svg" alt="Suaraku" width={180} height={40} priority />}
+      collapsedLogo={<Image src="/favicon.svg" alt="Suaraku" width={34} height={34} priority />}
+      sidebarFooter={<UserMenu user={user} compact={collapsed} />}
+      mobileSidebarFooter={<UserMenu user={user} />}
+      topbarStart={<Breadcrumb nav={nav} />}
+      topbarEnd={<NotificationBell />}
+      mainClassName="p-4 sm:p-6 lg:p-8"
+    >
+      <div className="mx-auto w-full max-w-[1180px]">{children}</div>
+    </DesignSystemAppShell>
   );
 }
