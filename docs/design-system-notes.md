@@ -1,4 +1,4 @@
-# Design System Notes — `@bpsprovkaltara/design-system@4.2.0+`
+# Design System Notes — `@bpsprovkaltara/design-system@4.5.1`
 
 Catatan hasil inspeksi package terinstal di `node_modules/@bpsprovkaltara/design-system`.
 Dipakai sebagai referensi saat porting `ui_kits/ticketing/*` ke React/Tailwind.
@@ -14,7 +14,11 @@ Dipakai sebagai referensi saat porting `ui_kits/ticketing/*` ke React/Tailwind.
 | `Skeleton` primitive → DS `Skeleton` | Done |
 | Empty states inbox / tiket saya → `EmptyState` | Done (sebagian) |
 | Form (`Textarea`, `Checkbox` di KB bahan) | Partial |
-| App shell / `t-*` chrome / ticket atoms | Tetap lokal sampai DS AppShell + status presets diadopsi |
+| App shell, sidebar, topbar | Done (`AppShell`, grouped navigation, mobile sheet) |
+| Breadcrumb | Done (DS primitives; ticket detail dan fallback `/buat` dipertahankan) |
+| Pagination | Done (`TablePagination`, delapan call site) |
+| Status/prioritas/role | Done (`StatusBadge tone`; mapping enum tetap di aplikasi) |
+| Ticket-domain UI (`TCat`, `Stars`, avatar tiket) | Tetap lokal |
 
 ## Cara import
 
@@ -24,7 +28,7 @@ Package adalah ESM (`"type": "module"`) dengan barrel export di root + subpath p
 // 1. Barrel import (paling umum) — semua komponen UI diekspor dari root:
 import { Button, Input, Badge, Alert, KpiCard, cn } from "@bpsprovkaltara/design-system";
 
-// 2. Subpath import per komponen (file kebab-case, sesuai nama di components/ui):
+// 2. Subpath canonical per komponen (file kebab-case):
 import { Button } from "@bpsprovkaltara/design-system/button";
 import { KpiCard } from "@bpsprovkaltara/design-system/kpi-card";
 
@@ -87,11 +91,11 @@ Di `src/app/globals.css` (pola menara — sudah diterapkan di repo ini):
 - `NavigationMenu` (+ List/Item/Content/Trigger/Link/Indicator/Viewport, `navigationMenuTriggerStyle`)
 - `Breadcrumb` (+ List/Item/Link/Page/Separator/Ellipsis)
 - `Pagination` (+ Content/Ellipsis/Item/Link/Next/Previous)
-- `AppTopbar`, `PageHeader`
+- `AppShell`, `AppSidebar`, `AppTopbar`, `PageHeader`
 
 ### Data display
 - `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableHead`, `TableRow`, `TableCell`, `TableCaption`
-- `DataTable`, `FilterBar`, `BulkActionBar`
+- `DataTable`, `TablePagination`, `FilterBar`, `BulkActionBar`
 - `Avatar`, `AvatarImage`, `AvatarFallback`, `AvatarGroup`
 - `DescriptionList`, `DescriptionListItem`, `DescriptionTerm`, `DescriptionDetails`
 - `Carousel` (+ Content/Item/Previous/Next, type `CarouselApi`)
@@ -119,11 +123,10 @@ type ButtonProps = VariantProps<typeof buttonVariants> & React.ComponentProps<'b
 // KpiCard — { title, value, helper?, icon? }
 ```
 
-## Catatan porting untuk mockup ticketing
+## Batas domain aplikasi
 
-Mockup (`data.jsx` / `shell.jsx`) memakai status & priority kustom (baru/diproses/tertunda/selesai/ditutup;
-rendah/sedang/tinggi/kritis) dengan warna HSL spesifik. `StatusBadge` DS punya variant terbatas
-(approved/pending/draft/dst.) yang TIDAK 1:1 dengan lifecycle tiket — jadi atom `TStatus`/`TPriority`
-sebaiknya di-port sendiri di `src/presentation/components` memakai `Badge`/`cn` + token warna kustom
-(lihat `ticketing.css`), bukan langsung `StatusBadge`. Komponen `Button`, `Input`, `Alert`, `KpiCard`,
-`Card`, `Table`, `Tabs`, `Dialog`, `Select`, `Avatar` bisa dipakai langsung.
+DS 4.5.1 menyediakan `StatusBadge tone` untuk warna HSL tanpa mengambil alih mapping domain.
+Suaraku tetap memetakan enum status, prioritas, dan role ke label/tone lokal. Komponen khusus
+tiket yang tetap lokal adalah `TCat`, `Stars`, avatar/assignee tiket, baris dan chip pemilih
+prioritas, chart, serta detail hero. Impor package root dipakai untuk komposisi umum; subpath
+canonical tetap tersedia untuk kebutuhan bundle yang spesifik.
