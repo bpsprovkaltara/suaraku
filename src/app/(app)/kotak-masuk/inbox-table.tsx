@@ -27,6 +27,7 @@ import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
+import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import { useKategoriList } from "@/presentation/hooks/use-kategori";
 import {
   useInbox,
@@ -372,7 +373,7 @@ export function InboxTable({
         </table>
       )}
 
-      {!rowsLoading && !rowsError && (
+      {shouldShowTablePagination({ total, loading: rowsLoading, error: rowsError }) && (
         <TablePagination
           page={page}
           pageSize={PAGE_SIZE}

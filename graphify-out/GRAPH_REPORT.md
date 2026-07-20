@@ -1,11 +1,11 @@
 # Graph Report - .  (2026-07-20)
 
 ## Corpus Check
-- 377 files · ~281,956 words
+- 374 files · ~280,824 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1507 nodes · 1429 edges · 376 communities detected
+- 1478 nodes · 1379 edges · 373 communities detected
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.78)
 - Token cost: 0 input · 0 output
 
@@ -383,9 +383,6 @@
 - [[_COMMUNITY_Community 370|Community 370]]
 - [[_COMMUNITY_Community 371|Community 371]]
 - [[_COMMUNITY_Community 372|Community 372]]
-- [[_COMMUNITY_Community 373|Community 373]]
-- [[_COMMUNITY_Community 374|Community 374]]
-- [[_COMMUNITY_Community 375|Community 375]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `PrismaTicketRepository` - 25 edges
@@ -453,208 +450,208 @@ Cohesion: 0.17
 Nodes (1): PrismaAspirasiRepository
 
 ### Community 11 - "Community 11"
-Cohesion: 0.27
-Nodes (11): addSortIndicators(), enableUI(), getNthColumn(), getTable(), getTableBody(), getTableHeader(), loadColumns(), loadData() (+3 more)
-
-### Community 12 - "Community 12"
 Cohesion: 0.16
 Nodes (1): Bidang
 
-### Community 13 - "Community 13"
+### Community 12 - "Community 12"
 Cohesion: 0.23
 Nodes (1): PrismaWaNotificationRepository
 
-### Community 14 - "Community 14"
+### Community 13 - "Community 13"
 Cohesion: 0.18
 Nodes (0):
 
-### Community 15 - "Community 15"
-Cohesion: 0.35
-Nodes (8): a(), B(), D(), g(), i(), k(), Q(), y()
-
-### Community 16 - "Community 16"
+### Community 14 - "Community 14"
 Cohesion: 0.22
 Nodes (1): Aspirasi
+
+### Community 15 - "Community 15"
+Cohesion: 0.25
+Nodes (6): closeModal(), deriveSlug(), emptyForm(), formReducer(), handleDelete(), handleSave()
+
+### Community 16 - "Community 16"
+Cohesion: 0.25
+Nodes (6): closeModal(), deriveSlug(), emptyForm(), formReducer(), handleDelete(), handleSave()
 
 ### Community 17 - "Community 17"
 Cohesion: 0.25
 Nodes (6): closeModal(), deriveSlug(), emptyForm(), formReducer(), handleDelete(), handleSave()
 
 ### Community 18 - "Community 18"
-Cohesion: 0.25
-Nodes (6): closeModal(), deriveSlug(), emptyForm(), formReducer(), handleDelete(), handleSave()
-
-### Community 19 - "Community 19"
-Cohesion: 0.25
-Nodes (6): closeModal(), deriveSlug(), emptyForm(), formReducer(), handleDelete(), handleSave()
-
-### Community 20 - "Community 20"
 Cohesion: 0.42
 Nodes (10): bidangRepo(), hasher(), repo(), resolveBulkResetPasswordsUseCase(), resolveChangePasswordUseCase(), resolveCreateUserUseCase(), resolveDeactivateUserUseCase(), resolveGetUserUseCase() (+2 more)
 
-### Community 21 - "Community 21"
+### Community 19 - "Community 19"
 Cohesion: 0.25
 Nodes (1): PrismaKategoriRepository
 
-### Community 22 - "Community 22"
+### Community 20 - "Community 20"
 Cohesion: 0.24
 Nodes (3): makeAdmin(), makeHandler(), makePegawai()
 
-### Community 23 - "Community 23"
+### Community 21 - "Community 21"
 Cohesion: 0.22
 Nodes (1): ForumComment
 
-### Community 24 - "Community 24"
+### Community 22 - "Community 22"
 Cohesion: 0.22
 Nodes (1): WaNotification
 
-### Community 25 - "Community 25"
+### Community 23 - "Community 23"
 Cohesion: 0.24
 Nodes (1): Notification
 
-### Community 26 - "Community 26"
+### Community 24 - "Community 24"
 Cohesion: 0.27
 Nodes (5): addPendingFiles(), getErrorMessage(), handleAttachmentDrop(), handleAttachmentInputChange(), submit()
 
-### Community 27 - "Community 27"
+### Community 25 - "Community 25"
 Cohesion: 0.4
 Nodes (9): fileStorage(), repo(), resolveCreateAspirasiUseCase(), resolveDeleteAspirasiUseCase(), resolveGetAspirasiAttachmentUseCase(), resolveGetAspirasiDetailUseCase(), resolveListAspirasiUseCase(), resolveUpdateAspirasiUseCase() (+1 more)
 
-### Community 28 - "Community 28"
+### Community 26 - "Community 26"
 Cohesion: 0.31
 Nodes (4): build(), makeBidangRepo(), makeTicketRepo(), makeUserRepo()
 
-### Community 29 - "Community 29"
+### Community 27 - "Community 27"
 Cohesion: 0.33
 Nodes (6): avgDays(), avgDaysFromSpans(), countByMonth(), last6Months(), lastNMonths(), monthKey()
 
-### Community 30 - "Community 30"
+### Community 28 - "Community 28"
 Cohesion: 0.28
 Nodes (1): KbArticle
 
-### Community 31 - "Community 31"
+### Community 29 - "Community 29"
 Cohesion: 0.25
 Nodes (2): emptyForm(), formReducer()
 
-### Community 32 - "Community 32"
+### Community 30 - "Community 30"
 Cohesion: 0.31
 Nodes (5): addPendingFiles(), getErrorMessage(), handleAttachmentDrop(), handleAttachmentInputChange(), submit()
 
-### Community 33 - "Community 33"
+### Community 31 - "Community 31"
 Cohesion: 0.31
 Nodes (1): PrismaNotificationRepository
 
-### Community 34 - "Community 34"
+### Community 32 - "Community 32"
 Cohesion: 0.33
 Nodes (1): PrismaFeedbackKategoriRepository
 
-### Community 35 - "Community 35"
+### Community 33 - "Community 33"
 Cohesion: 0.33
 Nodes (1): PrismaBidangRepository
 
-### Community 36 - "Community 36"
+### Community 34 - "Community 34"
 Cohesion: 0.25
 Nodes (1): FakeRecapRepo
 
-### Community 37 - "Community 37"
+### Community 35 - "Community 35"
 Cohesion: 0.32
 Nodes (4): canDeleteTicket(), canEditTicket(), canHandleTicket(), canViewTicket()
 
-### Community 38 - "Community 38"
+### Community 36 - "Community 36"
 Cohesion: 0.29
 Nodes (1): AnonFeedback
 
-### Community 39 - "Community 39"
+### Community 37 - "Community 37"
 Cohesion: 0.32
 Nodes (1): Webhook
 
-### Community 40 - "Community 40"
+### Community 38 - "Community 38"
 Cohesion: 0.32
 Nodes (3): area(), line(), px()
 
-### Community 41 - "Community 41"
+### Community 39 - "Community 39"
 Cohesion: 0.46
 Nodes (7): kategoriRepo(), repo(), resolveCreateKbArticleUseCase(), resolveDeleteKbArticleUseCase(), resolveGetKbArticleUseCase(), resolveListKbArticlesUseCase(), resolveUpdateKbArticleUseCase()
 
-### Community 42 - "Community 42"
+### Community 40 - "Community 40"
 Cohesion: 0.46
 Nodes (7): repo(), resolveCreateWebhookUseCase(), resolveDeleteWebhookUseCase(), resolveGetWebhookUseCase(), resolveListWebhooksUseCase(), resolveTestWebhookUseCase(), resolveUpdateWebhookUseCase()
 
-### Community 43 - "Community 43"
+### Community 41 - "Community 41"
 Cohesion: 0.5
 Nodes (7): bidangRepo(), repo(), resolveCreateKategoriUseCase(), resolveDeleteKategoriUseCase(), resolveGetKategoriUseCase(), resolveListKategoriUseCase(), resolveUpdateKategoriUseCase()
 
-### Community 44 - "Community 44"
+### Community 42 - "Community 42"
 Cohesion: 0.36
 Nodes (1): PrismaWebhookRepository
 
-### Community 45 - "Community 45"
+### Community 43 - "Community 43"
 Cohesion: 0.25
 Nodes (1): PrismaForumRepository
 
-### Community 46 - "Community 46"
+### Community 44 - "Community 44"
 Cohesion: 0.36
 Nodes (1): PrismaKbArticleRepository
 
-### Community 47 - "Community 47"
+### Community 45 - "Community 45"
 Cohesion: 0.39
 Nodes (1): PrismaUserRepository
 
-### Community 48 - "Community 48"
+### Community 46 - "Community 46"
 Cohesion: 0.43
 Nodes (2): LocalFileStorage, sanitizeFileName()
 
+### Community 47 - "Community 47"
+Cohesion: 0.25
+Nodes (0):
+
+### Community 48 - "Community 48"
+Cohesion: 0.25
+Nodes (0):
+
 ### Community 49 - "Community 49"
-Cohesion: 0.25
-Nodes (0):
-
-### Community 50 - "Community 50"
-Cohesion: 0.25
-Nodes (0):
-
-### Community 51 - "Community 51"
 Cohesion: 0.39
 Nodes (8): Blue Primary Chat Bubble, Brand Palette Gold Blue Cream, Gold Offset Bubble Layer, Ku. Lettermark, Next.js App Favicon Slot, Speech Bubble Brand Mark, Suaraku App Icon, Voice and Feedback Metaphor
 
-### Community 52 - "Community 52"
+### Community 50 - "Community 50"
 Cohesion: 0.29
 Nodes (0):
 
-### Community 53 - "Community 53"
+### Community 51 - "Community 51"
 Cohesion: 0.29
 Nodes (5): AuthenticationError, AuthorizationError, ConflictError, NotFoundError, ValidationError
 
-### Community 54 - "Community 54"
+### Community 52 - "Community 52"
 Cohesion: 0.33
 Nodes (2): completeTopic(), writeDone()
 
-### Community 55 - "Community 55"
+### Community 53 - "Community 53"
 Cohesion: 0.43
 Nodes (4): emptyFormState(), isValid(), roleRequiresBidang(), UserFormDrawer()
 
-### Community 56 - "Community 56"
+### Community 54 - "Community 54"
 Cohesion: 0.43
 Nodes (4): assign(), getErrorMessage(), run(), submit()
 
-### Community 57 - "Community 57"
+### Community 55 - "Community 55"
 Cohesion: 0.52
 Nodes (6): repo(), resolveCreateBidangUseCase(), resolveDeleteBidangUseCase(), resolveGetBidangUseCase(), resolveListBidangUseCase(), resolveUpdateBidangUseCase()
 
-### Community 58 - "Community 58"
+### Community 56 - "Community 56"
 Cohesion: 0.67
 Nodes (6): aspirasiRepo(), repo(), resolveAddForumCommentUseCase(), resolveListForumCommentsUseCase(), resolveMarkCommentSolutionUseCase(), resolveToggleForumVoteUseCase()
 
-### Community 59 - "Community 59"
+### Community 57 - "Community 57"
 Cohesion: 0.52
 Nodes (6): repo(), resolveCreateFeedbackKategoriUseCase(), resolveDeleteFeedbackKategoriUseCase(), resolveGetFeedbackKategoriUseCase(), resolveListFeedbackKategoriUseCase(), resolveUpdateFeedbackKategoriUseCase()
 
-### Community 60 - "Community 60"
+### Community 58 - "Community 58"
 Cohesion: 0.52
 Nodes (6): isLocked(), keyOf(), memoryIsLocked(), memoryRecordFailure(), recordFailure(), recordSuccess()
 
-### Community 61 - "Community 61"
+### Community 59 - "Community 59"
 Cohesion: 0.33
 Nodes (2): KEY(), useForumComments()
+
+### Community 60 - "Community 60"
+Cohesion: 0.29
+Nodes (0):
+
+### Community 61 - "Community 61"
+Cohesion: 0.29
+Nodes (0):
 
 ### Community 62 - "Community 62"
 Cohesion: 0.29
@@ -665,120 +662,120 @@ Cohesion: 0.29
 Nodes (0):
 
 ### Community 64 - "Community 64"
-Cohesion: 0.29
-Nodes (0):
-
-### Community 65 - "Community 65"
 Cohesion: 0.4
 Nodes (2): formatDate(), formatRelative()
 
-### Community 66 - "Community 66"
+### Community 65 - "Community 65"
 Cohesion: 0.4
 Nodes (3): FakeKategoriRepo, FakeTicketRepo, makeKategori()
 
-### Community 67 - "Community 67"
+### Community 66 - "Community 66"
 Cohesion: 0.6
 Nodes (5): makeBidangRepo(), makeSuperAdmin(), makeUseCase(), makeUser(), makeUserRepo()
 
-### Community 68 - "Community 68"
+### Community 67 - "Community 67"
 Cohesion: 0.47
 Nodes (2): coerceStatus(), NotifyNewTicketAdmins
 
-### Community 69 - "Community 69"
+### Community 68 - "Community 68"
 Cohesion: 0.47
 Nodes (2): coerceStatus(), NotifyTicketReporter
 
-### Community 70 - "Community 70"
+### Community 69 - "Community 69"
 Cohesion: 0.33
 Nodes (0):
 
-### Community 71 - "Community 71"
+### Community 70 - "Community 70"
 Cohesion: 0.33
 Nodes (1): parseStatus()
 
-### Community 72 - "Community 72"
+### Community 71 - "Community 71"
 Cohesion: 0.33
 Nodes (0):
 
-### Community 73 - "Community 73"
+### Community 72 - "Community 72"
 Cohesion: 0.4
 Nodes (1): PrismaAnonFeedbackRepository
+
+### Community 73 - "Community 73"
+Cohesion: 0.33
+Nodes (0):
 
 ### Community 74 - "Community 74"
 Cohesion: 0.33
 Nodes (0):
 
 ### Community 75 - "Community 75"
-Cohesion: 0.33
-Nodes (0):
-
-### Community 76 - "Community 76"
-Cohesion: 0.33
-Nodes (0):
-
-### Community 77 - "Community 77"
 Cohesion: 0.5
 Nodes (2): ForumScreen(), metaOf()
 
-### Community 78 - "Community 78"
+### Community 76 - "Community 76"
 Cohesion: 0.7
 Nodes (4): dayOnly(), main(), shift(), usernameOf()
 
-### Community 79 - "Community 79"
-Cohesion: 0.7
-Nodes (4): goToNext(), goToPrevious(), makeCurrent(), toggleClass()
-
-### Community 80 - "Community 80"
+### Community 77 - "Community 77"
 Cohesion: 0.4
 Nodes (1): ToggleForumVote
 
-### Community 81 - "Community 81"
+### Community 78 - "Community 78"
 Cohesion: 0.5
 Nodes (1): NotifyTicketReporterInternal
 
-### Community 82 - "Community 82"
+### Community 79 - "Community 79"
 Cohesion: 0.5
 Nodes (2): emptyForm(), formReducer()
 
+### Community 80 - "Community 80"
+Cohesion: 0.4
+Nodes (0):
+
+### Community 81 - "Community 81"
+Cohesion: 0.4
+Nodes (0):
+
+### Community 82 - "Community 82"
+Cohesion: 0.4
+Nodes (0):
+
 ### Community 83 - "Community 83"
-Cohesion: 0.4
-Nodes (0):
-
-### Community 84 - "Community 84"
-Cohesion: 0.4
-Nodes (0):
-
-### Community 85 - "Community 85"
-Cohesion: 0.4
-Nodes (0):
-
-### Community 86 - "Community 86"
 Cohesion: 0.6
 Nodes (3): getErrorMessage(), handleDelete(), handleSave()
 
-### Community 87 - "Community 87"
+### Community 84 - "Community 84"
 Cohesion: 0.5
 Nodes (2): getErrorMessage(), submit()
 
-### Community 88 - "Community 88"
+### Community 85 - "Community 85"
 Cohesion: 0.8
 Nodes (3): dispositionFor(), encodeRfc5987(), isPreviewable()
 
-### Community 89 - "Community 89"
+### Community 86 - "Community 86"
 Cohesion: 0.4
 Nodes (0):
 
-### Community 90 - "Community 90"
+### Community 87 - "Community 87"
 Cohesion: 0.7
 Nodes (4): repo(), resolveGetFeedbackReportUseCase(), resolveListAnonFeedbackUseCase(), resolveSubmitAnonFeedbackUseCase()
 
-### Community 91 - "Community 91"
+### Community 88 - "Community 88"
 Cohesion: 0.4
 Nodes (1): ApiClientError
 
-### Community 92 - "Community 92"
+### Community 89 - "Community 89"
 Cohesion: 0.5
 Nodes (0):
+
+### Community 90 - "Community 90"
+Cohesion: 0.5
+Nodes (0):
+
+### Community 91 - "Community 91"
+Cohesion: 0.5
+Nodes (0):
+
+### Community 92 - "Community 92"
+Cohesion: 0.5
+Nodes (1): FakeBidangRepo
 
 ### Community 93 - "Community 93"
 Cohesion: 0.5
@@ -790,395 +787,395 @@ Nodes (0):
 
 ### Community 95 - "Community 95"
 Cohesion: 0.5
-Nodes (1): FakeBidangRepo
+Nodes (0):
 
 ### Community 96 - "Community 96"
-Cohesion: 0.5
-Nodes (0):
-
-### Community 97 - "Community 97"
-Cohesion: 0.5
-Nodes (0):
-
-### Community 98 - "Community 98"
-Cohesion: 0.5
-Nodes (0):
-
-### Community 99 - "Community 99"
 Cohesion: 0.67
 Nodes (2): makeKategori(), makeKategoriRepo()
 
-### Community 100 - "Community 100"
+### Community 97 - "Community 97"
 Cohesion: 0.5
 Nodes (1): GetTicketDetail
 
-### Community 101 - "Community 101"
+### Community 98 - "Community 98"
 Cohesion: 0.5
 Nodes (1): AssignTicket
 
-### Community 102 - "Community 102"
+### Community 99 - "Community 99"
 Cohesion: 0.5
 Nodes (1): ListInbox
 
-### Community 103 - "Community 103"
+### Community 100 - "Community 100"
 Cohesion: 0.5
 Nodes (1): UploadTicketAttachment
 
-### Community 104 - "Community 104"
+### Community 101 - "Community 101"
 Cohesion: 0.5
 Nodes (1): ChangeTicketStatus
 
-### Community 105 - "Community 105"
+### Community 102 - "Community 102"
 Cohesion: 0.5
 Nodes (1): GetInboxStats
 
-### Community 106 - "Community 106"
+### Community 103 - "Community 103"
 Cohesion: 0.5
 Nodes (1): CloseTicketWithRating
 
-### Community 107 - "Community 107"
+### Community 104 - "Community 104"
 Cohesion: 0.5
 Nodes (1): UpdateTicket
 
-### Community 108 - "Community 108"
+### Community 105 - "Community 105"
 Cohesion: 0.5
 Nodes (1): GetServiceAnalytics
 
-### Community 109 - "Community 109"
+### Community 106 - "Community 106"
 Cohesion: 0.5
 Nodes (1): GetMonthlyReport
 
-### Community 110 - "Community 110"
+### Community 107 - "Community 107"
 Cohesion: 0.5
 Nodes (1): ListMyTickets
 
-### Community 111 - "Community 111"
+### Community 108 - "Community 108"
 Cohesion: 0.5
 Nodes (1): AddTicketReply
 
-### Community 112 - "Community 112"
+### Community 109 - "Community 109"
 Cohesion: 0.5
 Nodes (1): CountMyActiveTickets
 
-### Community 113 - "Community 113"
+### Community 110 - "Community 110"
 Cohesion: 0.5
 Nodes (1): ListBidangHandlers
 
-### Community 114 - "Community 114"
+### Community 111 - "Community 111"
 Cohesion: 0.5
 Nodes (1): CountOpenInbox
 
-### Community 115 - "Community 115"
+### Community 112 - "Community 112"
 Cohesion: 0.5
 Nodes (1): GetTicketAttachment
 
-### Community 116 - "Community 116"
+### Community 113 - "Community 113"
 Cohesion: 0.5
 Nodes (1): DeleteTicket
 
-### Community 117 - "Community 117"
+### Community 114 - "Community 114"
 Cohesion: 0.5
 Nodes (1): CreateTicket
 
-### Community 118 - "Community 118"
+### Community 115 - "Community 115"
 Cohesion: 0.5
 Nodes (1): UpdateKbArticle
 
-### Community 119 - "Community 119"
+### Community 116 - "Community 116"
 Cohesion: 0.5
 Nodes (1): DeleteKbArticle
 
-### Community 120 - "Community 120"
+### Community 117 - "Community 117"
 Cohesion: 0.5
 Nodes (1): CreateKbArticle
 
-### Community 121 - "Community 121"
+### Community 118 - "Community 118"
 Cohesion: 0.5
 Nodes (1): ListKbArticles
 
-### Community 122 - "Community 122"
+### Community 119 - "Community 119"
 Cohesion: 0.5
 Nodes (1): GetKbArticle
 
-### Community 123 - "Community 123"
+### Community 120 - "Community 120"
 Cohesion: 0.5
 Nodes (1): GetAspirasiDetail
 
-### Community 124 - "Community 124"
+### Community 121 - "Community 121"
 Cohesion: 0.5
 Nodes (1): UpdateAspirasi
 
-### Community 125 - "Community 125"
+### Community 122 - "Community 122"
 Cohesion: 0.5
 Nodes (1): ListAspirasi
 
-### Community 126 - "Community 126"
+### Community 123 - "Community 123"
 Cohesion: 0.5
 Nodes (1): CreateAspirasi
 
-### Community 127 - "Community 127"
+### Community 124 - "Community 124"
 Cohesion: 0.5
 Nodes (1): DeleteAspirasi
 
-### Community 128 - "Community 128"
+### Community 125 - "Community 125"
 Cohesion: 0.5
 Nodes (1): GetAspirasiAttachment
 
-### Community 129 - "Community 129"
+### Community 126 - "Community 126"
 Cohesion: 0.5
 Nodes (1): UploadAspirasiAttachment
 
-### Community 130 - "Community 130"
+### Community 127 - "Community 127"
 Cohesion: 0.5
 Nodes (1): DeleteBidang
 
-### Community 131 - "Community 131"
+### Community 128 - "Community 128"
 Cohesion: 0.5
 Nodes (1): CreateBidang
 
-### Community 132 - "Community 132"
+### Community 129 - "Community 129"
 Cohesion: 0.5
 Nodes (1): UpdateBidang
 
-### Community 133 - "Community 133"
+### Community 130 - "Community 130"
 Cohesion: 0.5
 Nodes (1): GetBidang
 
-### Community 134 - "Community 134"
+### Community 131 - "Community 131"
 Cohesion: 0.5
 Nodes (1): ListBidang
 
-### Community 135 - "Community 135"
+### Community 132 - "Community 132"
 Cohesion: 0.5
 Nodes (1): MarkCommentSolution
 
-### Community 136 - "Community 136"
+### Community 133 - "Community 133"
 Cohesion: 0.5
 Nodes (1): AddForumComment
 
-### Community 137 - "Community 137"
+### Community 134 - "Community 134"
 Cohesion: 0.5
 Nodes (1): ListForumComments
 
-### Community 138 - "Community 138"
+### Community 135 - "Community 135"
 Cohesion: 0.5
 Nodes (1): SubmitAnonFeedback
 
-### Community 139 - "Community 139"
+### Community 136 - "Community 136"
 Cohesion: 0.5
 Nodes (1): GetFeedbackReport
 
-### Community 140 - "Community 140"
+### Community 137 - "Community 137"
 Cohesion: 0.5
 Nodes (1): ListAnonFeedback
 
-### Community 141 - "Community 141"
+### Community 138 - "Community 138"
 Cohesion: 0.5
 Nodes (1): GetUser
 
-### Community 142 - "Community 142"
+### Community 139 - "Community 139"
 Cohesion: 0.5
 Nodes (1): DeactivateUser
 
-### Community 143 - "Community 143"
+### Community 140 - "Community 140"
 Cohesion: 0.5
 Nodes (1): CreateUser
 
-### Community 144 - "Community 144"
+### Community 141 - "Community 141"
 Cohesion: 0.5
 Nodes (1): ListUsers
 
-### Community 145 - "Community 145"
+### Community 142 - "Community 142"
 Cohesion: 0.5
 Nodes (1): UpdateUser
 
-### Community 146 - "Community 146"
+### Community 143 - "Community 143"
 Cohesion: 0.5
 Nodes (1): ListKategori
 
-### Community 147 - "Community 147"
+### Community 144 - "Community 144"
 Cohesion: 0.5
 Nodes (1): UpdateKategori
 
-### Community 148 - "Community 148"
+### Community 145 - "Community 145"
 Cohesion: 0.5
 Nodes (1): DeleteKategori
 
-### Community 149 - "Community 149"
+### Community 146 - "Community 146"
 Cohesion: 0.5
 Nodes (1): CreateKategori
 
-### Community 150 - "Community 150"
+### Community 147 - "Community 147"
 Cohesion: 0.5
 Nodes (1): GetKategori
 
-### Community 151 - "Community 151"
+### Community 148 - "Community 148"
 Cohesion: 0.5
 Nodes (1): ListWebhooks
 
-### Community 152 - "Community 152"
+### Community 149 - "Community 149"
 Cohesion: 0.5
 Nodes (1): DeleteWebhook
 
-### Community 153 - "Community 153"
+### Community 150 - "Community 150"
 Cohesion: 0.5
 Nodes (1): UpdateWebhook
 
-### Community 154 - "Community 154"
+### Community 151 - "Community 151"
 Cohesion: 0.5
 Nodes (1): TestWebhook
 
-### Community 155 - "Community 155"
+### Community 152 - "Community 152"
 Cohesion: 0.5
 Nodes (1): GetWebhook
 
-### Community 156 - "Community 156"
+### Community 153 - "Community 153"
 Cohesion: 0.5
 Nodes (1): CreateWebhook
 
-### Community 157 - "Community 157"
+### Community 154 - "Community 154"
 Cohesion: 0.5
 Nodes (1): ListNotifications
 
-### Community 158 - "Community 158"
+### Community 155 - "Community 155"
 Cohesion: 0.5
 Nodes (1): ListWaNotifications
 
-### Community 159 - "Community 159"
+### Community 156 - "Community 156"
 Cohesion: 0.5
 Nodes (1): RecordWaDeliveryStatus
 
-### Community 160 - "Community 160"
+### Community 157 - "Community 157"
 Cohesion: 0.5
 Nodes (1): NotifyTicketAssigneeInternal
 
-### Community 161 - "Community 161"
+### Community 158 - "Community 158"
 Cohesion: 0.5
 Nodes (1): MarkAllNotificationsRead
 
-### Community 162 - "Community 162"
+### Community 159 - "Community 159"
 Cohesion: 0.5
 Nodes (1): MarkNotificationRead
 
-### Community 163 - "Community 163"
+### Community 160 - "Community 160"
 Cohesion: 0.5
 Nodes (1): NotifyNewTicketInternal
 
-### Community 164 - "Community 164"
+### Community 161 - "Community 161"
 Cohesion: 0.5
 Nodes (1): RetryWaNotification
 
-### Community 165 - "Community 165"
+### Community 162 - "Community 162"
 Cohesion: 0.5
 Nodes (1): UpdateFeedbackKategori
 
-### Community 166 - "Community 166"
+### Community 163 - "Community 163"
 Cohesion: 0.5
 Nodes (1): ListFeedbackKategori
 
-### Community 167 - "Community 167"
+### Community 164 - "Community 164"
 Cohesion: 0.5
 Nodes (1): GetFeedbackKategori
 
-### Community 168 - "Community 168"
+### Community 165 - "Community 165"
 Cohesion: 0.5
 Nodes (1): CreateFeedbackKategori
 
-### Community 169 - "Community 169"
+### Community 166 - "Community 166"
 Cohesion: 0.5
 Nodes (1): DeleteFeedbackKategori
+
+### Community 167 - "Community 167"
+Cohesion: 0.5
+Nodes (0):
+
+### Community 168 - "Community 168"
+Cohesion: 0.67
+Nodes (2): Delta(), fmtDec()
+
+### Community 169 - "Community 169"
+Cohesion: 0.5
+Nodes (0):
 
 ### Community 170 - "Community 170"
 Cohesion: 0.5
 Nodes (0):
 
 ### Community 171 - "Community 171"
-Cohesion: 0.67
-Nodes (2): Delta(), fmtDec()
+Cohesion: 0.5
+Nodes (0):
 
 ### Community 172 - "Community 172"
 Cohesion: 0.5
 Nodes (0):
 
 ### Community 173 - "Community 173"
-Cohesion: 0.5
-Nodes (0):
-
-### Community 174 - "Community 174"
-Cohesion: 0.5
-Nodes (0):
-
-### Community 175 - "Community 175"
-Cohesion: 0.5
-Nodes (0):
-
-### Community 176 - "Community 176"
 Cohesion: 0.83
 Nodes (3): getCurrentUser(), requireRole(), requireUser()
 
-### Community 177 - "Community 177"
+### Community 174 - "Community 174"
 Cohesion: 0.83
 Nodes (3): emit(), logError(), logWarn()
 
-### Community 178 - "Community 178"
+### Community 175 - "Community 175"
 Cohesion: 0.5
 Nodes (1): ReminderNotifier
 
-### Community 179 - "Community 179"
+### Community 176 - "Community 176"
 Cohesion: 0.5
+Nodes (0):
+
+### Community 177 - "Community 177"
+Cohesion: 0.5
+Nodes (0):
+
+### Community 178 - "Community 178"
+Cohesion: 0.5
+Nodes (0):
+
+### Community 179 - "Community 179"
+Cohesion: 0.67
 Nodes (0):
 
 ### Community 180 - "Community 180"
-Cohesion: 0.5
+Cohesion: 0.67
 Nodes (0):
 
 ### Community 181 - "Community 181"
-Cohesion: 0.5
+Cohesion: 0.67
 Nodes (0):
 
 ### Community 182 - "Community 182"
-Cohesion: 0.67
-Nodes (0):
-
-### Community 183 - "Community 183"
-Cohesion: 0.67
-Nodes (0):
-
-### Community 184 - "Community 184"
-Cohesion: 0.67
-Nodes (0):
-
-### Community 185 - "Community 185"
 Cohesion: 1.0
 Nodes (2): detectMimeFromBuffer(), resolveTrustedMime()
 
-### Community 186 - "Community 186"
+### Community 183 - "Community 183"
 Cohesion: 1.0
 Nodes (2): formatBytes(), validateAttachmentInput()
 
-### Community 187 - "Community 187"
+### Community 184 - "Community 184"
 Cohesion: 1.0
 Nodes (2): canDeleteAspirasi(), canEditAspirasi()
 
-### Community 188 - "Community 188"
+### Community 185 - "Community 185"
 Cohesion: 0.67
 Nodes (0):
 
-### Community 189 - "Community 189"
+### Community 186 - "Community 186"
 Cohesion: 0.67
 Nodes (0):
+
+### Community 187 - "Community 187"
+Cohesion: 0.67
+Nodes (0):
+
+### Community 188 - "Community 188"
+Cohesion: 1.0
+Nodes (2): assertSafeWebhookUrl(), isPrivateIp()
+
+### Community 189 - "Community 189"
+Cohesion: 1.0
+Nodes (2): formatDate(), formatRelative()
 
 ### Community 190 - "Community 190"
 Cohesion: 0.67
 Nodes (0):
 
 ### Community 191 - "Community 191"
-Cohesion: 1.0
-Nodes (2): assertSafeWebhookUrl(), isPrivateIp()
+Cohesion: 0.67
+Nodes (0):
 
 ### Community 192 - "Community 192"
 Cohesion: 1.0
-Nodes (2): formatDate(), formatRelative()
+Nodes (2): Breadcrumb(), findNavHref()
 
 ### Community 193 - "Community 193"
 Cohesion: 0.67
@@ -1190,14 +1187,14 @@ Nodes (0):
 
 ### Community 195 - "Community 195"
 Cohesion: 1.0
-Nodes (2): Breadcrumb(), findNavHref()
+Nodes (0):
 
 ### Community 196 - "Community 196"
-Cohesion: 0.67
+Cohesion: 1.0
 Nodes (0):
 
 ### Community 197 - "Community 197"
-Cohesion: 0.67
+Cohesion: 1.0
 Nodes (0):
 
 ### Community 198 - "Community 198"
@@ -1900,18 +1897,6 @@ Nodes (0):
 Cohesion: 1.0
 Nodes (0):
 
-### Community 373 - "Community 373"
-Cohesion: 1.0
-Nodes (0):
-
-### Community 374 - "Community 374"
-Cohesion: 1.0
-Nodes (0):
-
-### Community 375 - "Community 375"
-Cohesion: 1.0
-Nodes (0):
-
 ## Ambiguous Edges - Review These
 - `Suaraku App Icon` → `Ku. Lettermark`  [AMBIGUOUS]
   src/app/icon.svg · relation: conceptually_related_to
@@ -1919,243 +1904,249 @@ Nodes (0):
 ## Knowledge Gaps
 - **6 isolated node(s):** `ValidationError`, `NotFoundError`, `ConflictError`, `AuthenticationError`, `AuthorizationError` (+1 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Community 198`** (2 nodes): `AnonScreen()`, `screens_anon.jsx`
+- **Thin community `Community 195`** (2 nodes): `AnonScreen()`, `screens_anon.jsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 199`** (2 nodes): `WizardScreen()`, `screens_wizard.jsx`
+- **Thin community `Community 196`** (2 nodes): `WizardScreen()`, `screens_wizard.jsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 200`** (2 nodes): `AdminInboxScreen()`, `screens_admin.jsx`
+- **Thin community `Community 197`** (2 nodes): `AdminInboxScreen()`, `screens_admin.jsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 201`** (2 nodes): `KBScreen()`, `screens_kb.jsx`
+- **Thin community `Community 198`** (2 nodes): `KBScreen()`, `screens_kb.jsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 202`** (2 nodes): `seed-prod.ts`, `main()`
+- **Thin community `Community 199`** (2 nodes): `seed-prod.ts`, `main()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 203`** (2 nodes): `user-validation.test.ts`, `baseUserProps()`
+- **Thin community `Community 200`** (2 nodes): `user-validation.test.ts`, `baseUserProps()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 204`** (2 nodes): `actor()`, `aspirasi-authorization.test.ts`
+- **Thin community `Community 201`** (2 nodes): `actor()`, `aspirasi-authorization.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 205`** (2 nodes): `ticket-entity.test.ts`, `baseProps()`
+- **Thin community `Community 202`** (2 nodes): `ticket-entity.test.ts`, `baseProps()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 206`** (2 nodes): `ticket-authorization.test.ts`, `actor()`
+- **Thin community `Community 203`** (2 nodes): `ticket-authorization.test.ts`, `actor()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 207`** (2 nodes): `webhook-signature.test.ts`, `sign()`
+- **Thin community `Community 204`** (2 nodes): `webhook-signature.test.ts`, `sign()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 208`** (2 nodes): `baseKategoriProps()`, `kategori-validation.test.ts`
+- **Thin community `Community 205`** (2 nodes): `baseKategoriProps()`, `kategori-validation.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 209`** (2 nodes): `isWithinEditWindow()`, `edit-window.ts`
+- **Thin community `Community 206`** (2 nodes): `isWithinEditWindow()`, `edit-window.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 210`** (2 nodes): `RootLayout()`, `layout.tsx`
+- **Thin community `Community 207`** (2 nodes): `RootLayout()`, `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 211`** (2 nodes): `Home()`, `page.tsx`
+- **Thin community `Community 208`** (2 nodes): `Home()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 212`** (2 nodes): `Providers()`, `providers.tsx`
+- **Thin community `Community 209`** (2 nodes): `Providers()`, `providers.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 213`** (2 nodes): `AppLayout()`, `layout.tsx`
+- **Thin community `Community 210`** (2 nodes): `AppLayout()`, `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 214`** (2 nodes): `AppError()`, `error.tsx`
+- **Thin community `Community 211`** (2 nodes): `AppError()`, `error.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 215`** (2 nodes): `NotFound()`, `not-found.tsx`
+- **Thin community `Community 212`** (2 nodes): `NotFound()`, `not-found.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 216`** (2 nodes): `WebhookPage()`, `page.tsx`
+- **Thin community `Community 213`** (2 nodes): `WebhookPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 217`** (2 nodes): `KritikSaranPage()`, `page.tsx`
+- **Thin community `Community 214`** (2 nodes): `KritikSaranPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 218`** (2 nodes): `AkunPage()`, `page.tsx`
+- **Thin community `Community 215`** (2 nodes): `AkunPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 219`** (2 nodes): `NotifikasiPage()`, `page.tsx`
+- **Thin community `Community 216`** (2 nodes): `NotifikasiPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 220`** (2 nodes): `TiketSayaPage()`, `page.tsx`
+- **Thin community `Community 217`** (2 nodes): `TiketSayaPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 221`** (2 nodes): `walkthrough-data.ts`, `topicsForRole()`
+- **Thin community `Community 218`** (2 nodes): `walkthrough-data.ts`, `topicsForRole()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 222`** (2 nodes): `KbPage()`, `page.tsx`
+- **Thin community `Community 219`** (2 nodes): `KbPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 223`** (2 nodes): `LaporanPage()`, `page.tsx`
+- **Thin community `Community 220`** (2 nodes): `LaporanPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 224`** (2 nodes): `PenggunaPage()`, `page.tsx`
+- **Thin community `Community 221`** (2 nodes): `PenggunaPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 225`** (2 nodes): `BidangPage()`, `page.tsx`
+- **Thin community `Community 222`** (2 nodes): `BidangPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 226`** (2 nodes): `AnalitikPage()`, `page.tsx`
+- **Thin community `Community 223`** (2 nodes): `AnalitikPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 227`** (2 nodes): `KotakMasukPage()`, `page.tsx`
+- **Thin community `Community 224`** (2 nodes): `KotakMasukPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 228`** (2 nodes): `ForumPage()`, `page.tsx`
+- **Thin community `Community 225`** (2 nodes): `ForumPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 229`** (2 nodes): `AspirasiDetailPage()`, `page.tsx`
+- **Thin community `Community 226`** (2 nodes): `AspirasiDetailPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 230`** (2 nodes): `BuatAspirasiPage()`, `page.tsx`
+- **Thin community `Community 227`** (2 nodes): `BuatAspirasiPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 231`** (2 nodes): `KategoriPage()`, `page.tsx`
+- **Thin community `Community 228`** (2 nodes): `KategoriPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 232`** (2 nodes): `ticket-created-toast.tsx`, `TicketCreatedToast()`
+- **Thin community `Community 229`** (2 nodes): `ticket-created-toast.tsx`, `TicketCreatedToast()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 233`** (2 nodes): `TicketDetailPage()`, `page.tsx`
+- **Thin community `Community 230`** (2 nodes): `TicketDetailPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 234`** (2 nodes): `BuatPage()`, `page.tsx`
+- **Thin community `Community 231`** (2 nodes): `BuatPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 235`** (2 nodes): `POST()`, `route.ts`
+- **Thin community `Community 232`** (2 nodes): `POST()`, `route.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 236`** (2 nodes): `Beranda()`, `page.tsx`
+- **Thin community `Community 233`** (2 nodes): `Beranda()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 237`** (2 nodes): `loginAction()`, `actions.ts`
+- **Thin community `Community 234`** (2 nodes): `loginAction()`, `actions.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 238`** (2 nodes): `unwrap.ts`, `unwrap()`
+- **Thin community `Community 235`** (2 nodes): `unwrap.ts`, `unwrap()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 239`** (2 nodes): `mapErrorToHttp()`, `map-error-to-http.ts`
+- **Thin community `Community 236`** (2 nodes): `mapErrorToHttp()`, `map-error-to-http.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 240`** (2 nodes): `roleHome()`, `home.ts`
+- **Thin community `Community 237`** (2 nodes): `roleHome()`, `home.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 241`** (2 nodes): `notifyAfterTicketStatusChanged()`, `notify-after-status-change.ts`
+- **Thin community `Community 238`** (2 nodes): `notifyAfterTicketStatusChanged()`, `notify-after-status-change.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 242`** (2 nodes): `notifyAfterTicketCreated()`, `notify-after-create.ts`
+- **Thin community `Community 239`** (2 nodes): `notifyAfterTicketCreated()`, `notify-after-create.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 243`** (2 nodes): `ticket-policy.ts`, `assertCanHandleTicket()`
+- **Thin community `Community 240`** (2 nodes): `ticket-policy.ts`, `assertCanHandleTicket()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 244`** (2 nodes): `notifyAfterAnonFeedbackSubmitted()`, `notify-after-submit.ts`
+- **Thin community `Community 241`** (2 nodes): `notifyAfterAnonFeedbackSubmitted()`, `notify-after-submit.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 245`** (2 nodes): `isAppError()`, `index.ts`
+- **Thin community `Community 242`** (2 nodes): `isAppError()`, `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 246`** (2 nodes): `createPrismaClient()`, `client.ts`
+- **Thin community `Community 243`** (2 nodes): `createPrismaClient()`, `client.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 247`** (2 nodes): `refreshClaimsFromDb()`, `auth.ts`
+- **Thin community `Community 244`** (2 nodes): `refreshClaimsFromDb()`, `auth.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 248`** (2 nodes): `dispatchWebhooks()`, `dispatch.ts`
+- **Thin community `Community 245`** (2 nodes): `dispatchWebhooks()`, `dispatch.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 249`** (2 nodes): `verify-webhook-signature.ts`, `verifyWebhookSignature()`
+- **Thin community `Community 246`** (2 nodes): `verify-webhook-signature.ts`, `verifyWebhookSignature()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 250`** (2 nodes): `QueryProvider()`, `query-provider.tsx`
+- **Thin community `Community 247`** (2 nodes): `QueryProvider()`, `query-provider.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 251`** (2 nodes): `handleClick()`, `notification-bell.tsx`
+- **Thin community `Community 248`** (2 nodes): `handleClick()`, `notification-bell.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 252`** (2 nodes): `AppShellWithBadges()`, `app-shell-with-badges.tsx`
+- **Thin community `Community 249`** (2 nodes): `AppShellWithBadges()`, `app-shell-with-badges.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 253`** (2 nodes): `ComingSoon()`, `coming-soon.tsx`
+- **Thin community `Community 250`** (2 nodes): `ComingSoon()`, `coming-soon.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 254`** (2 nodes): `Skeleton()`, `skeleton.tsx`
+- **Thin community `Community 251`** (2 nodes): `Skeleton()`, `skeleton.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 255`** (1 nodes): `prisma.config.ts`
+- **Thin community `Community 252`** (1 nodes): `prisma.config.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 256`** (1 nodes): `next-env.d.ts`
+- **Thin community `Community 253`** (1 nodes): `next-env.d.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 257`** (1 nodes): `vitest.config.ts`
+- **Thin community `Community 254`** (1 nodes): `vitest.config.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 258`** (1 nodes): `next.config.ts`
+- **Thin community `Community 255`** (1 nodes): `next.config.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 259`** (1 nodes): `bidang.ts`
+- **Thin community `Community 256`** (1 nodes): `bidang.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 260`** (1 nodes): `pegawai.ts`
+- **Thin community `Community 257`** (1 nodes): `pegawai.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 261`** (1 nodes): `ticket-attachment-api.test.ts`
+- **Thin community `Community 258`** (1 nodes): `ticket-attachment-api.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 262`** (1 nodes): `ticket-detail-api.test.ts`
+- **Thin community `Community 259`** (1 nodes): `ticket-detail-api.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 263`** (1 nodes): `mime-detect.test.ts`
+- **Thin community `Community 260`** (1 nodes): `mime-detect.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 264`** (1 nodes): `forum-use-cases.test.ts`
+- **Thin community `Community 261`** (1 nodes): `forum-use-cases.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 265`** (1 nodes): `attachment-policy.test.ts`
+- **Thin community `Community 262`** (1 nodes): `attachment-policy.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 266`** (1 nodes): `design-system-adapters.test.ts`
+- **Thin community `Community 263`** (1 nodes): `design-system-adapters.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 267`** (1 nodes): `result.test.ts`
+- **Thin community `Community 264`** (1 nodes): `result.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 268`** (1 nodes): `analytics-math.test.ts`
+- **Thin community `Community 265`** (1 nodes): `analytics-math.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 269`** (1 nodes): `ticket-api.test.ts`
+- **Thin community `Community 266`** (1 nodes): `ticket-api.test.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 270`** (1 nodes): `proxy.ts`
+- **Thin community `Community 267`** (1 nodes): `proxy.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 271`** (1 nodes): `browser.ts`
+- **Thin community `Community 268`** (1 nodes): `browser.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 272`** (1 nodes): `client.ts`
+- **Thin community `Community 269`** (1 nodes): `client.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 273`** (1 nodes): `models.ts`
+- **Thin community `Community 270`** (1 nodes): `models.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 274`** (1 nodes): `commonInputTypes.ts`
+- **Thin community `Community 271`** (1 nodes): `commonInputTypes.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 275`** (1 nodes): `enums.ts`
+- **Thin community `Community 272`** (1 nodes): `enums.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 276`** (1 nodes): `prismaNamespace.ts`
+- **Thin community `Community 273`** (1 nodes): `prismaNamespace.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 277`** (1 nodes): `prismaNamespaceBrowser.ts`
+- **Thin community `Community 274`** (1 nodes): `prismaNamespaceBrowser.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 278`** (1 nodes): `ForumComment.ts`
+- **Thin community `Community 275`** (1 nodes): `ForumComment.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 279`** (1 nodes): `LoginThrottle.ts`
+- **Thin community `Community 276`** (1 nodes): `LoginThrottle.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 280`** (1 nodes): `Bidang.ts`
+- **Thin community `Community 277`** (1 nodes): `Bidang.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 281`** (1 nodes): `AnonFeedback.ts`
+- **Thin community `Community 278`** (1 nodes): `AnonFeedback.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 282`** (1 nodes): `KbArticle.ts`
+- **Thin community `Community 279`** (1 nodes): `KbArticle.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 283`** (1 nodes): `Kategori.ts`
+- **Thin community `Community 280`** (1 nodes): `Kategori.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 284`** (1 nodes): `Attachment.ts`
+- **Thin community `Community 281`** (1 nodes): `Attachment.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 285`** (1 nodes): `WaNotification.ts`
+- **Thin community `Community 282`** (1 nodes): `WaNotification.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 286`** (1 nodes): `TicketEvent.ts`
+- **Thin community `Community 283`** (1 nodes): `TicketEvent.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 287`** (1 nodes): `Aspirasi.ts`
+- **Thin community `Community 284`** (1 nodes): `Aspirasi.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 288`** (1 nodes): `Notification.ts`
+- **Thin community `Community 285`** (1 nodes): `Notification.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 289`** (1 nodes): `ForumVote.ts`
+- **Thin community `Community 286`** (1 nodes): `ForumVote.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 290`** (1 nodes): `Webhook.ts`
+- **Thin community `Community 287`** (1 nodes): `Webhook.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 291`** (1 nodes): `Ticket.ts`
+- **Thin community `Community 288`** (1 nodes): `Ticket.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 292`** (1 nodes): `User.ts`
+- **Thin community `Community 289`** (1 nodes): `User.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 293`** (1 nodes): `FeedbackKategori.ts`
+- **Thin community `Community 290`** (1 nodes): `FeedbackKategori.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 294`** (1 nodes): `next-auth.d.ts`
+- **Thin community `Community 291`** (1 nodes): `next-auth.d.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 295`** (1 nodes): `Actor.ts`
+- **Thin community `Community 292`** (1 nodes): `Actor.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 296`** (1 nodes): `IAnonFeedbackRepository.ts`
+- **Thin community `Community 293`** (1 nodes): `IAnonFeedbackRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 297`** (1 nodes): `ITicketRepository.ts`
+- **Thin community `Community 294`** (1 nodes): `ITicketRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 298`** (1 nodes): `IWebhookRepository.ts`
+- **Thin community `Community 295`** (1 nodes): `IWebhookRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 299`** (1 nodes): `IUserRepository.ts`
+- **Thin community `Community 296`** (1 nodes): `IUserRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 300`** (1 nodes): `IBidangRepository.ts`
+- **Thin community `Community 297`** (1 nodes): `IBidangRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 301`** (1 nodes): `IKategoriRepository.ts`
+- **Thin community `Community 298`** (1 nodes): `IKategoriRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 302`** (1 nodes): `IAspirasiRepository.ts`
+- **Thin community `Community 299`** (1 nodes): `IAspirasiRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 303`** (1 nodes): `IForumRepository.ts`
+- **Thin community `Community 300`** (1 nodes): `IForumRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 304`** (1 nodes): `IFeedbackKategoriRepository.ts`
+- **Thin community `Community 301`** (1 nodes): `IFeedbackKategoriRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 305`** (1 nodes): `IFileStorage.ts`
+- **Thin community `Community 302`** (1 nodes): `IFileStorage.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 306`** (1 nodes): `IWaNotificationRepository.ts`
+- **Thin community `Community 303`** (1 nodes): `IWaNotificationRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 307`** (1 nodes): `IKbArticleRepository.ts`
+- **Thin community `Community 304`** (1 nodes): `IKbArticleRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 308`** (1 nodes): `INotificationRepository.ts`
+- **Thin community `Community 305`** (1 nodes): `INotificationRepository.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 309`** (1 nodes): `index.ts`
+- **Thin community `Community 306`** (1 nodes): `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 310`** (1 nodes): `INotifier.ts`
+- **Thin community `Community 307`** (1 nodes): `INotifier.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 311`** (1 nodes): `enums.ts`
+- **Thin community `Community 308`** (1 nodes): `enums.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 312`** (1 nodes): `global-error.tsx`
+- **Thin community `Community 309`** (1 nodes): `global-error.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 313`** (1 nodes): `kb-view.tsx`
+- **Thin community `Community 310`** (1 nodes): `kb-view.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 314`** (1 nodes): `public-board.tsx`
+- **Thin community `Community 311`** (1 nodes): `public-board.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 315`** (1 nodes): `kategori-tabs.tsx`
+- **Thin community `Community 312`** (1 nodes): `kategori-tabs.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 316`** (1 nodes): `page.tsx`
+- **Thin community `Community 313`** (1 nodes): `page.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 314`** (1 nodes): `route.ts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 315`** (1 nodes): `route.ts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 316`** (1 nodes): `route.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 317`** (1 nodes): `route.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
@@ -2223,57 +2214,51 @@ Nodes (0):
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 349`** (1 nodes): `route.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 350`** (1 nodes): `route.ts`
+- **Thin community `Community 350`** (1 nodes): `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 351`** (1 nodes): `route.ts`
+- **Thin community `Community 351`** (1 nodes): `login-form.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 352`** (1 nodes): `route.ts`
+- **Thin community `Community 352`** (1 nodes): `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 353`** (1 nodes): `page.tsx`
+- **Thin community `Community 353`** (1 nodes): `anon-feedback.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 354`** (1 nodes): `login-form.tsx`
+- **Thin community `Community 354`** (1 nodes): `webhook.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 355`** (1 nodes): `page.tsx`
+- **Thin community `Community 355`** (1 nodes): `kategori.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 356`** (1 nodes): `anon-feedback.validation.ts`
+- **Thin community `Community 356`** (1 nodes): `aspirasi.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 357`** (1 nodes): `webhook.validation.ts`
+- **Thin community `Community 357`** (1 nodes): `ticket.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 358`** (1 nodes): `kategori.validation.ts`
+- **Thin community `Community 358`** (1 nodes): `notification.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 359`** (1 nodes): `aspirasi.validation.ts`
+- **Thin community `Community 359`** (1 nodes): `user.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 360`** (1 nodes): `ticket.validation.ts`
+- **Thin community `Community 360`** (1 nodes): `feedback-kategori.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 361`** (1 nodes): `notification.validation.ts`
+- **Thin community `Community 361`** (1 nodes): `kb.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 362`** (1 nodes): `user.validation.ts`
+- **Thin community `Community 362`** (1 nodes): `bidang.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 363`** (1 nodes): `feedback-kategori.validation.ts`
+- **Thin community `Community 363`** (1 nodes): `forum.validation.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 364`** (1 nodes): `kb.validation.ts`
+- **Thin community `Community 364`** (1 nodes): `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 365`** (1 nodes): `bidang.validation.ts`
+- **Thin community `Community 365`** (1 nodes): `error-code.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 366`** (1 nodes): `forum.validation.ts`
+- **Thin community `Community 366`** (1 nodes): `nav-icons.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 367`** (1 nodes): `index.ts`
+- **Thin community `Community 367`** (1 nodes): `status.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 368`** (1 nodes): `error-code.ts`
+- **Thin community `Community 368`** (1 nodes): `auth.config.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 369`** (1 nodes): `nav-icons.ts`
+- **Thin community `Community 369`** (1 nodes): `icon.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 370`** (1 nodes): `status.ts`
+- **Thin community `Community 370`** (1 nodes): `drawer.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 371`** (1 nodes): `auth.config.ts`
+- **Thin community `Community 371`** (1 nodes): `modal.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 372`** (1 nodes): `icon.tsx`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 373`** (1 nodes): `drawer.tsx`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 374`** (1 nodes): `modal.tsx`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 375`** (1 nodes): `motion.ts`
+- **Thin community `Community 372`** (1 nodes): `motion.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
 ## Suggested Questions

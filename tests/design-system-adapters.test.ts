@@ -6,6 +6,7 @@ import {
   navGroups,
   priorityBadge,
   roleBadge,
+  shouldShowTablePagination,
   statusBadge,
 } from "@/presentation/lib/design-system-adapters";
 import { Priority, Role, TicketStatus } from "@/core/entities/enums";
@@ -45,6 +46,13 @@ describe("design-system adapters", () => {
       { id: "inbox", label: "Inbox", icon: "inbox", href: "/inbox", count: 0 },
     ]);
     expect(groups[0]?.items[0]?.badge).toBe(0);
+  });
+
+  it("menyembunyikan pagination tabel saat hasil kosong", () => {
+    expect(shouldShowTablePagination({ total: 0, loading: false, error: false })).toBe(false);
+    expect(shouldShowTablePagination({ total: 1, loading: false, error: false })).toBe(true);
+    expect(shouldShowTablePagination({ total: 1, loading: true, error: false })).toBe(false);
+    expect(shouldShowTablePagination({ total: 1, loading: false, error: true })).toBe(false);
   });
 
   it("memetakan status dan prioritas ke label serta bare HSL", () => {
