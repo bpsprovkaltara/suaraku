@@ -18,7 +18,7 @@ import { Modal } from "@/presentation/components/modal";
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@/presentation/components/table-pagination";
+import { TablePagination } from "@bpsprovkaltara/design-system";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import {
   useFeedbackKategoriList,
@@ -430,9 +430,8 @@ export function FeedbackKategoriManagement() {
       {!isLoading && !isError && total > 0 && (
         <TablePagination
           page={safePage}
-          totalPages={totalPages}
+          pageSize={PAGE_SIZE}
           total={total}
-          unit="kategori"
           onPageChange={setPage}
         />
       )}

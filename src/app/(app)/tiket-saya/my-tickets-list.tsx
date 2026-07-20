@@ -10,7 +10,7 @@ import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { Stars, TCat, TStatus } from "@/presentation/components/ticket-atoms";
-import { TablePagination } from "@/presentation/components/table-pagination";
+import { TablePagination } from "@bpsprovkaltara/design-system";
 import { useMyTickets } from "@/presentation/hooks/use-tickets";
 
 type FilterId = "semua" | "aktif" | "selesai";
@@ -212,9 +212,8 @@ export function MyTicketsList() {
 
           <TablePagination
             page={safePage}
-            totalPages={totalPages}
+            pageSize={PAGE_SIZE}
             total={total}
-            unit="tiket"
             onPageChange={setPage}
           />
         </>

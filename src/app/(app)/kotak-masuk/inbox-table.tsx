@@ -26,7 +26,7 @@ import {
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@/presentation/components/table-pagination";
+import { TablePagination } from "@bpsprovkaltara/design-system";
 import { useKategoriList } from "@/presentation/hooks/use-kategori";
 import {
   useInbox,
@@ -172,7 +172,6 @@ export function InboxTable({
     setPage(1);
   }
 
-  const totalPages = inbox?.totalPages ?? 1;
   const total = inbox?.total ?? 0;
 
   const openCount = stats?.badges?.inboxOpen ?? 0;
@@ -376,9 +375,8 @@ export function InboxTable({
       {!rowsLoading && !rowsError && (
         <TablePagination
           page={page}
-          totalPages={totalPages}
+          pageSize={PAGE_SIZE}
           total={total}
-          unit="tiket"
           onPageChange={setPage}
         />
       )}

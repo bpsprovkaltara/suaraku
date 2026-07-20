@@ -8,7 +8,7 @@ import { Button, Input } from "@bpsprovkaltara/design-system";
 import { formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
-import { TablePagination } from "@/presentation/components/table-pagination";
+import { TablePagination } from "@bpsprovkaltara/design-system";
 import { useAspirasiList } from "@/presentation/hooks/use-aspirasi";
 
 const PAGE_SIZE = 10;
@@ -147,9 +147,8 @@ export function PublicBoard() {
 
           <TablePagination
             page={data?.page ?? 1}
-            totalPages={data?.totalPages ?? 1}
+            pageSize={PAGE_SIZE}
             total={data?.total ?? 0}
-            unit="aspirasi"
             onPageChange={setPage}
           />
         </>
