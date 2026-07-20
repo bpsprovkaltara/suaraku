@@ -9,17 +9,19 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  StatusBadge,
   useToast,
 } from "@bpsprovkaltara/design-system";
 
 import type { Role } from "@/core/entities/enums";
+import { roleBadge } from "@/presentation/lib/design-system-adapters";
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
 import { Modal } from "@/presentation/components/modal";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@/presentation/components/table-pagination";
+import { TablePagination } from "@bpsprovkaltara/design-system";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
 import { useBulkResetPasswords, useUserList, type BulkResetSummary, type UserDTO } from "@/presentation/hooks/use-users";
 import { UserFormDrawer } from "./user-form-drawer";
@@ -32,23 +34,11 @@ export const ROLE_META: Record<Role, { label: string; hsl: string }> = {
 };
 
 function RolePill({ role }: { role: Role }) {
-  const meta = ROLE_META[role];
+  const meta = roleBadge(role);
   return (
-    <span
-      className="t-status"
-      style={{
-        background: `hsl(${meta.hsl} / .12)`,
-        color: `hsl(${meta.hsl})`,
-        padding: "2px 8px",
-        fontSize: 11,
-      }}
-    >
-      <span
-        className="t-status__dot"
-        style={{ background: `hsl(${meta.hsl})` }}
-      />
+    <StatusBadge tone={meta.tone} className="px-2 py-0.5 text-[11px]">
       {meta.label}
-    </span>
+    </StatusBadge>
   );
 }
 
@@ -448,9 +438,8 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
       {!isLoading && total > 0 && (
         <TablePagination
           page={safePage}
-          totalPages={totalPages}
+          pageSize={PAGE_SIZE}
           total={total}
-          unit="pengguna"
           onPageChange={setPage}
         />
       )}

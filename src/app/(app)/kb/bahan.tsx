@@ -20,7 +20,7 @@ import { Drawer } from "@/presentation/components/drawer";
 import { Modal } from "@/presentation/components/modal";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@/presentation/components/table-pagination";
+import { TablePagination } from "@bpsprovkaltara/design-system";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import {
   useKbList,
@@ -124,7 +124,6 @@ export function Bahan() {
   const deleteMut = useDeleteKbArticle();
   const togglePopuler = useToggleKbPopuler();
 
-  const pageCount = Math.max(1, Math.ceil(articles.length / PAGE_SIZE));
   const pageItems = articles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   function openCreate() {
@@ -319,9 +318,8 @@ export function Bahan() {
       {articles.length > PAGE_SIZE && (
         <TablePagination
           page={page}
-          totalPages={pageCount}
+          pageSize={PAGE_SIZE}
           total={articles.length}
-          unit="artikel"
           onPageChange={setPage}
         />
       )}

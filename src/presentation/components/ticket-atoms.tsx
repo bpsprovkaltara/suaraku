@@ -1,10 +1,11 @@
 import type { Priority, TicketStatus } from "@/core/entities/enums";
-import { PRIORITY_CONFIG, STATUS_CONFIG } from "@/application/tickets/status";
+import { StatusBadge } from "@bpsprovkaltara/design-system";
+import { priorityBadge, statusBadge } from "@/presentation/lib/design-system-adapters";
 import { Icon, type IconName } from "@/presentation/components/icon";
 
 const DEFAULT_AVATAR_COLOR = "214 52% 30%";
 
-/** Status pill (.t-status) — colour driven by ticket lifecycle config. */
+/** Ticket status mapped onto the generic DS status surface. */
 export function TStatus({
   status,
   size = "md",
@@ -12,31 +13,21 @@ export function TStatus({
   status: TicketStatus;
   size?: "sm" | "md";
 }) {
-  const s = STATUS_CONFIG[status];
+  const config = statusBadge(status);
   return (
-    <span
-      className="t-status"
-      style={{
-        background: `hsl(${s.hsl} / .12)`,
-        color: `hsl(${s.hsl})`,
-        padding: size === "sm" ? "2px 8px" : "3px 10px",
-        fontSize: size === "sm" ? 11 : 12,
-      }}
-    >
-      <span className="t-status__dot" style={{ background: `hsl(${s.hsl})` }} />
-      {s.label}
-    </span>
+    <StatusBadge tone={config.tone} className={size === "sm" ? "px-2 py-0.5 text-[11px]" : undefined}>
+      {config.label}
+    </StatusBadge>
   );
 }
 
 /** Priority marker (.t-prio). */
 export function TPriority({ level }: { level: Priority }) {
-  const p = PRIORITY_CONFIG[level];
+  const config = priorityBadge(level);
   return (
-    <span className="t-prio" style={{ color: `hsl(${p.hsl})` }}>
-      <span className="t-prio__bar" style={{ background: `hsl(${p.hsl})` }} />
-      {p.label}
-    </span>
+    <StatusBadge tone={config.tone} className="px-2 py-0.5 text-[11px]">
+      {config.label}
+    </StatusBadge>
   );
 }
 
