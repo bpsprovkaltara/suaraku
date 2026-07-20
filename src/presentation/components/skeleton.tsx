@@ -1,9 +1,12 @@
 "use client";
 
+import {
+  Skeleton as DsSkeleton,
+  cn,
+} from "@bpsprovkaltara/design-system";
+
 // ─── Skeleton primitives ──────────────────────────────────────────────────────
-// Built on the existing .t-skel / .t-skel--kpi / .t-skel--card CSS classes
-// from chrome.css. Shimmer animation and reduced-motion handling are already
-// declared there — no extra CSS needed here.
+// Uses DS `Skeleton` shimmer; composite layouts stay Suaraku-specific.
 
 interface SkeletonProps {
   width?: number | string;
@@ -21,8 +24,8 @@ export function Skeleton({
   style,
 }: SkeletonProps) {
   return (
-    <div
-      className={`t-skel ${className}`.trim()}
+    <DsSkeleton
+      className={cn(className)}
       style={{
         width,
         height,
@@ -32,9 +35,6 @@ export function Skeleton({
     />
   );
 }
-
-// ─── TableRowsSkeleton ────────────────────────────────────────────────────────
-// Mirrors the t-mtable layout used in inbox-table and users-manager.
 
 export function TableRowsSkeleton({ rows = 6, cols = 4 }: { rows?: number; cols?: number }) {
   return (
@@ -63,35 +63,26 @@ export function TableRowsSkeleton({ rows = 6, cols = 4 }: { rows?: number; cols?
   );
 }
 
-// ─── TicketDetailSkeleton ─────────────────────────────────────────────────────
-// Mirrors the t-detail grid layout: main content (left) + meta card (right).
-
 export function TicketDetailSkeleton() {
   return (
     <div aria-hidden>
-      {/* Back link placeholder */}
       <Skeleton height={14} width={80} style={{ marginBottom: 18 }} />
-      {/* Title + status row */}
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
         <Skeleton height={18} width={90} />
         <Skeleton height={22} width={80} radius={9999} />
       </div>
       <Skeleton height={28} width="55%" style={{ marginBottom: 16 }} />
-      {/* Meta tags row */}
       <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>
         <Skeleton height={22} width={100} radius={9999} />
         <Skeleton height={22} width={80} radius={9999} />
         <Skeleton height={22} width={120} radius={9999} />
       </div>
-      {/* Detail grid */}
       <div className="t-detail">
-        {/* Main content */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Skeleton height={120} />
           <Skeleton height={80} />
           <Skeleton height={60} />
         </div>
-        {/* Sidebar meta card */}
         <div className="t-meta-card">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="t-meta-row">
@@ -105,31 +96,24 @@ export function TicketDetailSkeleton() {
   );
 }
 
-// ─── KpiGridSkeleton ──────────────────────────────────────────────────────────
-// Mirrors the t-kpis grid (4 KPI cards) + chart/body blocks below.
-// Mirrors ReviewSkeleton shape from feedback-review.tsx.
-
 export function KpiGridSkeleton({ kpis = 4, cards = 4 }: { kpis?: number; cards?: number }) {
   return (
     <div aria-hidden>
       <div className="t-kpis">
         {Array.from({ length: kpis }).map((_, i) => (
-          <div key={i} className="t-skel t-skel--kpi" />
+          <Skeleton key={i} className="t-skel--kpi" height={96} />
         ))}
       </div>
       {cards > 0 && (
         <div className="t-feed" style={{ marginTop: 20 }}>
           {Array.from({ length: cards }).map((_, i) => (
-            <div key={i} className="t-skel t-skel--card" />
+            <Skeleton key={i} className="t-skel--card" height={120} />
           ))}
         </div>
       )}
     </div>
   );
 }
-
-// ─── ListSkeleton ─────────────────────────────────────────────────────────────
-// Generic list of skeleton rows — used for kategori list, wizard category grid.
 
 export function ListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
@@ -151,16 +135,9 @@ export function ListSkeleton({ rows = 5 }: { rows?: number }) {
   );
 }
 
-// ─── CategoryGridSkeleton ─────────────────────────────────────────────────────
-// Mirrors the t-catgrid layout in wizard.tsx step 1.
-
 export function CategoryGridSkeleton({ items = 6 }: { items?: number }) {
   return (
-    <div
-      className="t-catgrid"
-      aria-hidden
-      style={{ gap: 10 }}
-    >
+    <div className="t-catgrid" aria-hidden style={{ gap: 10 }}>
       {Array.from({ length: items }).map((_, i) => (
         <div
           key={i}

@@ -17,6 +17,7 @@ export default auth((req) => {
   const { nextUrl } = req;
   const path = nextUrl.pathname;
   const isLoggedIn = !!req.auth;
+  const isApi = path.startsWith("/api/");
 
   if (path === "/") {
     const dest = isLoggedIn ? roleHome(req.auth!.user.role) : "/login";
@@ -28,6 +29,13 @@ export default auth((req) => {
   );
 
   if (!isLoggedIn && !isPublic) {
+    // APIs get JSON 401; pages redirect to login.
+    if (isApi) {
+      return NextResponse.json(
+        { error: { code: "AUTHENTICATION", message: "Tidak terautentikasi." } },
+        { status: 401 },
+      );
+    }
     const url = new URL("/login", nextUrl);
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
@@ -44,6 +52,17 @@ export default auth((req) => {
       (p) => path === p || path.startsWith(p + "/"),
     );
     if (!isAllowed) {
+      if (isApi) {
+        return NextResponse.json(
+          {
+            error: {
+              code: "AUTHORIZATION",
+              message: "Anda harus mengganti kata sandi terlebih dahulu.",
+            },
+          },
+          { status: 403 },
+        );
+      }
       return NextResponse.redirect(new URL("/akun", nextUrl));
     }
   }

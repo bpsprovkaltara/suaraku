@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@bpsprovkaltara/design-system";
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { Icon } from "@/presentation/components/icon";
 import { topicsForRole, type WalkthroughTopic } from "./walkthrough-data";

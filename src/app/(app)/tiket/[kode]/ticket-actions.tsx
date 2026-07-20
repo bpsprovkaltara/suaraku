@@ -12,7 +12,7 @@ import {
 } from "@bpsprovkaltara/design-system";
 
 import { STATUS_CONFIG } from "@/application/tickets/status";
-import type { TicketStatus } from "@/generated/prisma/client";
+import type { TicketStatus } from "@/core/entities/enums";
 import { ALLOWED_ATTACHMENT_MIMES, formatBytes } from "@/core/use-cases/tickets/attachment-policy";
 import { Icon } from "@/presentation/components/icon";
 import { Modal } from "@/presentation/components/modal";

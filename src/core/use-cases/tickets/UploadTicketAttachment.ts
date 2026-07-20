@@ -10,8 +10,10 @@ import type { IFileStorage } from "@/core/repositories/IFileStorage";
 import type { ITicketRepository, TicketAttachmentDTO } from "@/core/repositories/ITicketRepository";
 import {
   MAX_ATTACHMENTS_PER_TICKET,
+  ALLOWED_ATTACHMENT_MIMES,
   validateAttachmentInput,
 } from "@/core/use-cases/tickets/attachment-policy";
+import { resolveTrustedMime } from "@/core/use-cases/tickets/mime-detect";
 import { canHandleTicket } from "@/core/use-cases/tickets/ticket-authorization";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
@@ -35,7 +37,22 @@ export class UploadTicketAttachment {
     kode: string,
     file: UploadAttachmentInput,
   ): Promise<Result<TicketAttachmentDTO, DomainError>> {
-    const validationMsg = validateAttachmentInput(file);
+    const trustedMime = resolveTrustedMime({
+      buffer: file.buffer,
+      namaFile: file.namaFile,
+      claimedMime: file.mime,
+      allowed: ALLOWED_ATTACHMENT_MIMES,
+    });
+    if (!trustedMime) {
+      return err(
+        new ValidationError(
+          "Tipe berkas tidak didukung atau tidak cocok dengan isi berkas. Gunakan foto (JPG/PNG) atau dokumen (PDF, Word, Excel).",
+        ),
+      );
+    }
+    const trusted = { ...file, mime: trustedMime };
+
+    const validationMsg = validateAttachmentInput(trusted);
     if (validationMsg) return err(new ValidationError(validationMsg));
 
     const ticket = await this.repo.findContextByKode(kode);
@@ -54,8 +71,8 @@ export class UploadTicketAttachment {
     }
 
     // If linking to a comment, ensure that event belongs to this ticket.
-    if (file.eventId) {
-      const event = await this.repo.findEventById(file.eventId);
+    if (trusted.eventId) {
+      const event = await this.repo.findEventById(trusted.eventId);
       if (!event || event.ticketId !== ticket.id)
         return err(new ValidationError("Komentar tujuan lampiran tidak valid."));
     }
@@ -63,18 +80,18 @@ export class UploadTicketAttachment {
     let storedPath: string | null = null;
     try {
       const stored = await this.storage.save(ticket.id, {
-        buffer: file.buffer,
-        originalName: file.namaFile,
+        buffer: trusted.buffer,
+        originalName: trusted.namaFile,
       });
       storedPath = stored.path;
 
       const attachment = await this.repo.addAttachment(ticket.id, {
-        namaFile: file.namaFile,
+        namaFile: trusted.namaFile,
         path: stored.path,
-        mime: file.mime,
-        size: file.size,
+        mime: trusted.mime,
+        size: trusted.size,
         uploadedById: actor.id,
-        eventId: file.eventId ?? null,
+        eventId: trusted.eventId ?? null,
       });
 
       return ok(attachment);

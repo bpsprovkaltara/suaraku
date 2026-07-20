@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
+  EmptyState,
   Input,
   KpiCard,
   Select,
@@ -67,7 +68,7 @@ const KPI_CARDS: {
   {
     id: "belumDitugaskan",
     title: "Belum Ditugaskan",
-    helper: "Menunggu assignee",
+    helper: "Menunggu penugasan",
     borderColor: "hsl(var(--content-primary))",
     statKey: "belumDitugaskan",
   },
@@ -85,9 +86,11 @@ function buildInboxFilter(
   statusCardFilter: StatusCardFilter,
   cat: string,
   page: number,
+  search: string,
 ): InboxFilter {
   const filter: InboxFilter = {
     kategori: cat === "semua" ? undefined : cat,
+    search: search.trim() || undefined,
     page,
     pageSize: PAGE_SIZE,
   };
@@ -138,8 +141,8 @@ export function InboxTable({
     useState<StatusCardFilter>("semua");
 
   const inboxFilter = useMemo(
-    () => buildInboxFilter(tab, statusCardFilter, cat, page),
-    [tab, statusCardFilter, cat, page],
+    () => buildInboxFilter(tab, statusCardFilter, cat, page, q),
+    [tab, statusCardFilter, cat, page, q],
   );
 
   const {
@@ -175,14 +178,7 @@ export function InboxTable({
   const openCount = stats?.badges?.inboxOpen ?? 0;
   const closedCount = stats?.ditutup ?? 0;
 
-  const shown = useMemo(() => {
-    const list = inbox?.items ?? [];
-    const needle = q.trim().toLowerCase();
-    if (!needle) return list;
-    return list.filter((t) =>
-      (t.judul + t.kode).toLowerCase().includes(needle),
-    );
-  }, [inbox?.items, q]);
+  const shown = inbox?.items ?? [];
 
   return (
     <div>
@@ -254,7 +250,10 @@ export function InboxTable({
           <Input
             placeholder="Cari tiket…"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
             style={{ paddingLeft: 32, height: 36 }}
           />
         </div>
@@ -263,15 +262,22 @@ export function InboxTable({
       {rowsLoading ? (
         <TableRowsSkeleton rows={7} cols={5} />
       ) : rowsError ? (
-        <div className="t-empty" style={{ padding: 40 }}>
-          Kotak masuk tidak dapat dimuat.
-        </div>
+        <EmptyState
+          illustration="error"
+          title="Kotak masuk tidak dapat dimuat"
+          description="Periksa koneksi Anda lalu coba lagi."
+          compact
+        />
       ) : shown.length === 0 ? (
-        <div className="t-empty" style={{ padding: 40 }}>
-          {q.trim()
-            ? "Tidak ada tiket yang cocok dengan pencarian."
-            : "Tidak ada tiket yang cocok."}
-        </div>
+        <EmptyState
+          illustration={q.trim() ? "search" : "empty"}
+          title={
+            q.trim()
+              ? "Tidak ada tiket yang cocok dengan pencarian"
+              : "Tidak ada tiket yang cocok"
+          }
+          compact
+        />
       ) : (
         <table className="t-mtable">
           <thead>

@@ -1,6 +1,6 @@
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 
-/** Landing route for a role right after login. Type-only Role import → edge-safe. */
+/** Landing route for a role right after login. Domain Role — edge-safe. */
 export function roleHome(role: Role): string {
   switch (role) {
     case "PEGAWAI":

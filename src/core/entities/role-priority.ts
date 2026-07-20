@@ -1,7 +1,6 @@
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 
-// Edge-safe: type-only import (no runtime Prisma import). Mirrors the design
-// of src/application/rbac/home.ts.
+// Edge-safe: domain Role only (no Prisma). Mirrors src/application/rbac/home.ts.
 
 export const ROLE_PRIORITY: Record<Role, number> = {
   PEGAWAI: 1,

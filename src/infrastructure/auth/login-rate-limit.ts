@@ -1,53 +1,82 @@
-// In-memory brute-force throttle for credential login. Keyed by normalised
-// username (the client IP is not reliably available inside the NextAuth
-// `authorize` callback).
-//
-// CAVEAT: state is per-process and resets on redeploy. This is sufficient for a
-// single-instance internal deployment. For multi-instance / serverless, move
-// this to a shared store (Redis / Postgres) — tracked in docs/BACKLOG.md.
+import { prisma } from "@/infrastructure/database/prisma/client";
+import { logError } from "@/infrastructure/logging/logger";
 
-const MAX_FAILURES = 5; // failures allowed inside the window before lock-out
-const WINDOW_MS = 15 * 60 * 1000; // rolling window for counting failures
-const LOCK_MS = 15 * 60 * 1000; // lock duration once the threshold is hit
+// Postgres-backed brute-force throttle for credential login. Falls back to an
+// in-memory Map if the DB is unreachable so login is never blocked by the
+// throttle store itself.
+
+const MAX_FAILURES = 5;
+const WINDOW_MS = 15 * 60 * 1000;
+const LOCK_MS = 15 * 60 * 1000;
 
 type Entry = { count: number; firstAt: number; lockedUntil: number };
-
-const attempts = new Map<string, Entry>();
+const memory = new Map<string, Entry>();
 
 function keyOf(username: string): string {
   return username.trim().toLowerCase();
 }
 
-// Drop stale entries so the map can't grow unbounded. Called on every check.
-function prune(now: number): void {
-  for (const [k, e] of attempts) {
-    const expired = e.lockedUntil < now && now - e.firstAt > WINDOW_MS;
-    if (expired) attempts.delete(k);
-  }
-}
-
-export function isLocked(username: string): boolean {
-  const now = Date.now();
-  prune(now);
-  const e = attempts.get(keyOf(username));
+function memoryIsLocked(key: string, now: number): boolean {
+  const e = memory.get(key);
   return !!e && e.lockedUntil > now;
 }
 
-export function recordFailure(username: string): void {
-  const now = Date.now();
-  const key = keyOf(username);
-  const e = attempts.get(key);
-
-  // No entry, or the window has elapsed → start a fresh window.
+function memoryRecordFailure(key: string, now: number): void {
+  const e = memory.get(key);
   if (!e || now - e.firstAt > WINDOW_MS) {
-    attempts.set(key, { count: 1, firstAt: now, lockedUntil: 0 });
+    memory.set(key, { count: 1, firstAt: now, lockedUntil: 0 });
     return;
   }
-
   e.count += 1;
   if (e.count >= MAX_FAILURES) e.lockedUntil = now + LOCK_MS;
 }
 
-export function recordSuccess(username: string): void {
-  attempts.delete(keyOf(username));
+export async function isLocked(username: string): Promise<boolean> {
+  const key = keyOf(username);
+  const now = Date.now();
+  try {
+    const row = await prisma.loginThrottle.findUnique({ where: { username: key } });
+    if (!row) return false;
+    if (row.lockedUntil && row.lockedUntil.getTime() > now) return true;
+    return false;
+  } catch (e) {
+    logError("LoginThrottle isLocked fallback to memory", { username: key }, e);
+    return memoryIsLocked(key, now);
+  }
+}
+
+export async function recordFailure(username: string): Promise<void> {
+  const key = keyOf(username);
+  const now = Date.now();
+  try {
+    const row = await prisma.loginThrottle.findUnique({ where: { username: key } });
+    if (!row || now - row.windowStart.getTime() > WINDOW_MS) {
+      await prisma.loginThrottle.upsert({
+        where: { username: key },
+        create: { username: key, failures: 1, windowStart: new Date(now), lockedUntil: null },
+        update: { failures: 1, windowStart: new Date(now), lockedUntil: null },
+      });
+      return;
+    }
+    const failures = row.failures + 1;
+    const lockedUntil =
+      failures >= MAX_FAILURES ? new Date(now + LOCK_MS) : row.lockedUntil;
+    await prisma.loginThrottle.update({
+      where: { username: key },
+      data: { failures, lockedUntil },
+    });
+  } catch (e) {
+    logError("LoginThrottle recordFailure fallback to memory", { username: key }, e);
+    memoryRecordFailure(key, now);
+  }
+}
+
+export async function recordSuccess(username: string): Promise<void> {
+  const key = keyOf(username);
+  try {
+    await prisma.loginThrottle.deleteMany({ where: { username: key } });
+  } catch (e) {
+    logError("LoginThrottle recordSuccess fallback to memory", { username: key }, e);
+    memory.delete(key);
+  }
 }

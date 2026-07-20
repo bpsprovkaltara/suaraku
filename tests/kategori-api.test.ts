@@ -27,9 +27,6 @@ vi.mock("@/application/composition/kategori", () => ({
   resolveListKategoriUseCase: () => ({ execute: mocks.listKategori }),
   resolveUpdateKategoriUseCase: () => ({ execute: mocks.updateKategori }),
   resolveDeleteKategoriUseCase: () => ({ execute: mocks.deleteKategori }),
-  // options resolvers — not used by main CRUD routes but composition module exports them
-  resolveListKategoriOptionsUseCase: () => ({ execute: vi.fn() }),
-  resolveListKategoriFilterOptionsUseCase: () => ({ execute: vi.fn() }),
 }));
 
 // Import route handlers AFTER mocks

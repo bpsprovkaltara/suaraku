@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 import { Bahan } from "./bahan";
 import { Walkthrough } from "./walkthrough";
 
@@ -13,7 +13,7 @@ export function KbView({ role }: { role: Role }) {
   return (
     <div>
       <div className="t-pagehead">
-        <h1>Knowledge Base</h1>
+        <h1>Basis Pengetahuan</h1>
         <p>Panduan penggunaan Suaraku dan bahan referensi internal BPS Kaltara.</p>
       </div>
 

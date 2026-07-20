@@ -1,4 +1,4 @@
-import type { Priority, TicketStatus } from "@/generated/prisma/client";
+import type { Priority, TicketStatus } from "@/core/entities/enums";
 import { PRIORITY_CONFIG, STATUS_CONFIG } from "@/application/tickets/status";
 import { Icon, type IconName } from "@/presentation/components/icon";
 

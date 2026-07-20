@@ -1,5 +1,5 @@
 import type { IconName } from "@/presentation/components/icon";
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 
 export type WalkthroughStep = {
   title: string;

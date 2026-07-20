@@ -43,10 +43,13 @@ export type WaStatusCounts = {
 
 export interface IWaNotificationRepository {
   create(data: CreateWaNotificationDTO): Promise<WaNotification>;
+  findById(id: string): Promise<WaNotification | null>;
   findByIdempotencyKey(key: string): Promise<WaNotification | null>;
   // Set reminderId + status setelah enqueue ke layanan pengirim berhasil.
   setReminderId(id: string, reminderId: string, status: WaStatus): Promise<void>;
   markFailed(id: string, error: string): Promise<void>;
+  /** Reset a FAILED/EXPIRED row for re-enqueue (clears reminderId + lastError). */
+  resetForRetry(id: string, idempotencyKey: string): Promise<WaNotification>;
   // Idempotent: update status berdasarkan id dari layanan pengirim (callback webhook).
   updateStatusByReminderId(reminderId: string, update: WaDeliveryUpdate): Promise<void>;
   // Dashboard pemantauan (SUPERADMIN).

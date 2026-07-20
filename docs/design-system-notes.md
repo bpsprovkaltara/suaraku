@@ -1,7 +1,20 @@
-# Design System Notes — `@bpsprovkaltara/design-system@4.1.0`
+# Design System Notes — `@bpsprovkaltara/design-system@4.2.0+`
 
 Catatan hasil inspeksi package terinstal di `node_modules/@bpsprovkaltara/design-system`.
 Dipakai sebagai referensi saat porting `ui_kits/ticketing/*` ke React/Tailwind.
+
+## Status migrasi (2026-07)
+
+| Area | Status |
+|------|--------|
+| Providers (`Toaster`, `TooltipProvider`) | Done |
+| Atoms (`Button`, `Input`, `Select`, `Label`, `KpiCard`) | Done |
+| Overlay (`Modal` → DS `Dialog`, `Drawer` → DS `Sheet`) | Done (wrapper API lama dipertahankan) |
+| `ComingSoon` → `PageHeader` + `EmptyState` | Done |
+| `Skeleton` primitive → DS `Skeleton` | Done |
+| Empty states inbox / tiket saya → `EmptyState` | Done (sebagian) |
+| Form (`Textarea`, `Checkbox` di KB bahan) | Partial |
+| App shell / `t-*` chrome / ticket atoms | Tetap lokal sampai DS AppShell + status presets diadopsi |
 
 ## Cara import
 

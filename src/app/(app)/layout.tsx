@@ -1,6 +1,6 @@
 import "@/presentation/styles/chrome.css";
 
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 import { requireUser } from "@/application/auth/session";
 import { navFor, ROLE_LABEL, type NavItem } from "@/application/rbac/nav";
 import { AppShellWithBadges } from "@/presentation/components/app-shell-with-badges";

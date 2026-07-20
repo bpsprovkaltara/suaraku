@@ -48,6 +48,26 @@ export class PrismaWaNotificationRepository implements IWaNotificationRepository
     return row ? this.toDomain(row) : null;
   }
 
+  async findById(id: string): Promise<WaNotification | null> {
+    const row = await prisma.waNotification.findUnique({ where: { id } });
+    return row ? this.toDomain(row) : null;
+  }
+
+  async resetForRetry(id: string, idempotencyKey: string): Promise<WaNotification> {
+    return this.toDomain(
+      await prisma.waNotification.update({
+        where: { id },
+        data: {
+          idempotencyKey,
+          reminderId: null,
+          status: "QUEUED",
+          lastError: null,
+          sentAt: null,
+        },
+      }),
+    );
+  }
+
   async setReminderId(id: string, reminderId: string, status: WaStatus): Promise<void> {
     await prisma.waNotification.update({
       where: { id },

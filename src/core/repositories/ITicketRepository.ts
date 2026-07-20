@@ -166,8 +166,14 @@ export type TicketInboxFilter = {
   statusNot?: TicketStatus;
   assignee?: "none";
   kategoriSlug?: string;
+  /** Case-insensitive match on judul or kode. */
+  search?: string;
   page?: number;
   pageSize?: number;
+};
+
+export type TicketMineFilter = {
+  search?: string;
 };
 
 // An audit-trail event appended atomically with a ticket mutation.
@@ -225,7 +231,7 @@ export interface ITicketRepository {
 
   // reads
   getDetailByKode(kode: string): Promise<TicketDetailDTO | null>;
-  listMine(userId: string): Promise<TicketRowDTO[]>;
+  listMine(userId: string, filter?: TicketMineFilter): Promise<TicketRowDTO[]>;
   listInbox(
     bidangId: string | null,
     filter?: TicketInboxFilter,

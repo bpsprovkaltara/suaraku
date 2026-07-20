@@ -288,6 +288,14 @@ model Webhook {
   updatedAt DateTime     @updatedAt
 }
 
+/// Brute-force throttle for credential login (shared across instances).
+model LoginThrottle {
+  username    String    @id
+  failures    Int       @default(0)
+  windowStart DateTime  @default(now())
+  lockedUntil DateTime?
+}
+
 // Jejak audit notifikasi WhatsApp keluar via layanan new-reminder.
 model WaNotification {
   id             String   @id @default(cuid())

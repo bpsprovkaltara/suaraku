@@ -37,8 +37,9 @@ export function ChangePasswordForm() {
     }
     try {
       await mutation.mutateAsync({ currentPassword, newPassword });
-      // Clear the forced-change flag in the JWT token.
-      await update({ mustChangePassword: false });
+      // Re-read claims from DB (mustChangePassword cleared server-side).
+      // Do not send mustChangePassword — the JWT callback ignores client security flags.
+      await update({});
       toast({ title: "Kata sandi berhasil diubah" });
       const role = (session?.user?.role ?? "PEGAWAI") as Role;
       router.push(roleHome(role));

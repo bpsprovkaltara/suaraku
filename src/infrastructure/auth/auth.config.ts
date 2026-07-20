@@ -1,5 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 import { lowestRole } from "@/core/entities/role-priority";
 
 /**
@@ -7,6 +7,10 @@ import { lowestRole } from "@/core/entities/role-priority";
  * middleware (Edge runtime). The Credentials provider — which needs the DB and
  * bcrypt — is added in `auth.ts` (Node runtime only). This split is the
  * documented NextAuth v5 pattern.
+ *
+ * JWT claim refresh from DB lives in `auth.ts` (Node-only). This edge callback
+ * only applies sign-in population and validated role switches — never trusts
+ * client-writable security flags like `mustChangePassword`.
  */
 export const authConfig = {
   trustHost: true,
@@ -34,14 +38,16 @@ export const authConfig = {
         ) {
           token.role = session.role as Role;
         }
-        // Clear mustChangePassword flag after the user has changed their password.
-        if (session.mustChangePassword === false) {
-          token.mustChangePassword = false;
-        }
+        // Intentionally do NOT accept mustChangePassword (or other security
+        // claims) from the client — auth.ts re-reads them from the database.
       }
       return token;
     },
     session({ session, token }) {
+      if (token.error === "InactiveUser") {
+        // Force unauthenticated session so guards reject the request.
+        return { ...session, user: undefined as unknown as typeof session.user };
+      }
       session.user.id = token.id as string;
       session.user.role = token.role as Role;
       session.user.roles = (token.roles as Role[]) ?? [];

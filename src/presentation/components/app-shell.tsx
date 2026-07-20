@@ -5,10 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 import { roleHome } from "@/application/rbac/home";
 import { ROLE_LABEL } from "@/application/rbac/nav";
-import { Icon } from "@/presentation/components/icon";
+import { Icon, type IconName } from "@/presentation/components/icon";
 import { Breadcrumb } from "@/presentation/components/breadcrumb";
 import { NotificationBell } from "@/presentation/components/notification-bell";
 import { isNavLink, type NavItem } from "@/application/rbac/nav";
@@ -134,7 +134,7 @@ export function AppShell({
                 title={collapsed ? item.label : undefined}
               >
                 <span className="thub-nav__i">
-                  <Icon name={item.icon} size={17} />
+                  <Icon name={item.icon as IconName} size={17} />
                 </span>
                 <span style={{ flex: 1 }}>{item.label}</span>
                 {item.count != null && (

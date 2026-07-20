@@ -204,7 +204,13 @@ export function CategoryChart({ data }: { data: AnalyticsOverview["kategori"] })
 }
 
 // ── Panel 3 – Kinerja Tim Admin ─────────────────────────────────────────────
-export function AdminPerformance({ data }: { data: AnalyticsOverview["admin"] }) {
+export function AdminPerformance({
+  data,
+  label = "Kuartal berjalan",
+}: {
+  data: AnalyticsOverview["admin"];
+  label?: string;
+}) {
   return (
     <div className="t-panel">
       <div className="t-panel__head">
@@ -218,7 +224,7 @@ export function AdminPerformance({ data }: { data: AnalyticsOverview["admin"] })
             fontSize: 11.5,
           }}
         >
-          Kuartal berjalan
+          {label}
         </div>
       </div>
       <table className="t-mtable" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
@@ -359,7 +365,13 @@ export function Satisfaction({
 }
 
 // ── Panel 5 – Komposisi Status ──────────────────────────────────────────────
-export function StatusDonut({ data }: { data: AnalyticsOverview["status"] }) {
+export function StatusDonut({
+  data,
+  label = "Sepanjang waktu",
+}: {
+  data: AnalyticsOverview["status"];
+  label?: string;
+}) {
   const total = data.reduce((s, x) => s + x.n, 0);
   const nonEmpty = data.filter((s) => s.n > 0);
   const stops = nonEmpty
@@ -391,7 +403,7 @@ export function StatusDonut({ data }: { data: AnalyticsOverview["status"] }) {
             fontSize: 11.5,
           }}
         >
-          Sepanjang waktu
+          {label}
         </div>
       </div>
       <div style={{ padding: 18 }}>

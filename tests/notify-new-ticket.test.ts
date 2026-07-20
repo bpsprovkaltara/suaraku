@@ -144,6 +144,22 @@ function makeWaRepo(existing: string[] = []): WaRepoSpy {
             updatedAt: new Date(),
           })
         : null,
+    findById: async () => null,
+    resetForRetry: async (id, idempotencyKey) =>
+      WaNotification.create({
+        id,
+        reminderId: null,
+        phone: "62800",
+        message: "x",
+        status: "QUEUED",
+        idempotencyKey,
+        lastError: null,
+        sentAt: null,
+        ticketId: "t-1",
+        recipientUserId: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }),
     setReminderId: async (id, reminderId) => {
       reminderIds.push(`${id}:${reminderId}`);
     },

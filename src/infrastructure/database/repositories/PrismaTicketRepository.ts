@@ -14,6 +14,7 @@ import type {
   TicketDetailDTO,
   TicketEventInput,
   TicketInboxFilter,
+  TicketMineFilter,
   PaginatedResult,
   TicketRowDTO,
   UpdateTicketDTO,
@@ -101,6 +102,7 @@ function buildInboxWhere(bidangId: string | null, filter?: TicketInboxFilter) {
     kategori?: typeof kategori;
     status?: TicketStatus | { in: TicketStatus[] } | { not: TicketStatus };
     assigneeId?: null;
+    OR?: Array<{ judul?: { contains: string; mode: "insensitive" }; kode?: { contains: string; mode: "insensitive" } }>;
   } = {
     ...(Object.keys(kategori).length ? { kategori } : {}),
   };
@@ -118,6 +120,14 @@ function buildInboxWhere(bidangId: string | null, filter?: TicketInboxFilter) {
     if (!filter.status && !filter.statusIn?.length) {
       where.status = { not: "DITUTUP" };
     }
+  }
+
+  const q = filter?.search?.trim();
+  if (q) {
+    where.OR = [
+      { judul: { contains: q, mode: "insensitive" } },
+      { kode: { contains: q, mode: "insensitive" } },
+    ];
   }
 
   return where;
@@ -469,9 +479,20 @@ export class PrismaTicketRepository implements ITicketRepository {
     };
   }
 
-  async listMine(userId: string): Promise<TicketRowDTO[]> {
+  async listMine(userId: string, filter?: TicketMineFilter): Promise<TicketRowDTO[]> {
+    const q = filter?.search?.trim();
     const rows = await prisma.ticket.findMany({
-      where: { pelaporId: userId },
+      where: {
+        pelaporId: userId,
+        ...(q
+          ? {
+              OR: [
+                { judul: { contains: q, mode: "insensitive" as const } },
+                { kode: { contains: q, mode: "insensitive" as const } },
+              ],
+            }
+          : {}),
+      },
       orderBy: { updatedAt: "desc" },
       select: ROW_SELECT,
     });

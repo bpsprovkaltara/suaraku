@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 import { isNavLink, type NavItem } from "@/application/rbac/nav";
 import { useTicketBadges } from "@/presentation/hooks/use-tickets";
 import { AppShell } from "./app-shell";
