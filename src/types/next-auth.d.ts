@@ -1,4 +1,4 @@
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@/core/entities/enums";
 import type { DefaultSession } from "next-auth";
 
 // Augment NextAuth's Session/User/JWT with Suaraku domain fields so server &
@@ -39,5 +39,9 @@ declare module "next-auth/jwt" {
     bidangId: string | null;
     bidangSlug: string | null;
     inisial: string | null;
+    /** Epoch ms of last DB claim refresh (Node jwt callback). */
+    lastValidatedAt?: number;
+    /** Set when the user is missing or inactive — session becomes unauthenticated. */
+    error?: "InactiveUser";
   }
 }

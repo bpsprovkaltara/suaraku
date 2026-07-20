@@ -5,13 +5,14 @@ import {
   resolveListAnonFeedbackUseCase,
   resolveSubmitAnonFeedbackUseCase,
 } from "@/application/composition/anon-feedback";
+import { notifyAfterAnonFeedbackSubmitted } from "@/application/anon-feedback/notify-after-submit";
 import { createAnonFeedbackSchema } from "@/shared/validations/anon-feedback.validation";
 
 // List is review-only for SUPERADMIN.
 export const GET = withErrorMapping(async () => {
   const user = await requireSession();
   requireRoles(user, "SUPERADMIN");
-  return ok(unwrap(await resolveListAnonFeedbackUseCase().execute()).map((f) => f.toPublicView()));
+  return ok(unwrap(await resolveListAnonFeedbackUseCase().execute()));
 });
 
 // Submission gates on a session (employees only) but persists NOTHING about the
@@ -19,6 +20,11 @@ export const GET = withErrorMapping(async () => {
 export const POST = withErrorMapping(async (req: NextRequest) => {
   await requireSession();
   const data = await parseBody(req, createAnonFeedbackSchema);
-  unwrap(await resolveSubmitAnonFeedbackUseCase().execute(data));
+  const feedback = unwrap(await resolveSubmitAnonFeedbackUseCase().execute(data));
+  const view = feedback.toPublicView();
+  await notifyAfterAnonFeedbackSubmitted({
+    kategoriBebas: view.kategoriBebas,
+    createdAt: view.createdAt,
+  });
   return created({ ok: true });
 });

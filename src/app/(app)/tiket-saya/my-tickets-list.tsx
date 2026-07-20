@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button, Input } from "@bpsprovkaltara/design-system";
+import { Button, EmptyState, Input } from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
 import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
@@ -25,7 +25,9 @@ export function MyTicketsList() {
   const [filter, setFilter] = useState<FilterId>("semua");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const { data: tickets = [], isLoading, isError } = useMyTickets();
+  const { data: tickets = [], isLoading, isError } = useMyTickets({
+    search: q.trim() || undefined,
+  });
 
   const filters = useMemo(
     () => [
@@ -37,15 +39,10 @@ export function MyTicketsList() {
   );
 
   const matched = useMemo(() => {
-    const byTab = tickets.filter((t) =>
+    return tickets.filter((t) =>
       filter === "semua" ? true : filter === "aktif" ? isActive(t.status) : isDone(t.status),
     );
-    const needle = q.trim().toLowerCase();
-    if (!needle) return byTab;
-    return byTab.filter((t) =>
-      (t.judul + " " + t.kode + " " + t.kategori.label).toLowerCase().includes(needle),
-    );
-  }, [tickets, filter, q]);
+  }, [tickets, filter]);
 
   function changeFilter(id: FilterId) {
     setFilter(id);
@@ -127,46 +124,39 @@ export function MyTicketsList() {
           ))}
         </div>
       ) : isError ? (
-        <div className="t-empty">
-          <div className="t-empty__ico">
-            <Icon name="alert" size={24} />
-          </div>
-          <div className="t-empty__title">Tiket tidak dapat dimuat.</div>
-          <div className="t-empty__sub">Periksa koneksi Anda lalu coba lagi.</div>
-        </div>
+        <EmptyState
+          illustration="error"
+          title="Tiket tidak dapat dimuat"
+          description="Periksa koneksi Anda lalu coba lagi."
+          compact
+        />
       ) : total === 0 ? (
         searching || filter !== "semua" ? (
-          <div className="t-empty">
-            <div className="t-empty__ico">
-              <Icon name="search" size={24} />
-            </div>
-            <div className="t-empty__title">Tidak ada tiket yang cocok.</div>
-            <div className="t-empty__sub">Coba ubah kata kunci atau filter.</div>
-            <div style={{ marginTop: 16 }}>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setQ("");
-                  changeFilter("semua");
-                }}
-              >
-                <Icon name="x" size={15} /> Reset filter
-              </Button>
-            </div>
-          </div>
+          <EmptyState
+            illustration="search"
+            title="Tidak ada tiket yang cocok"
+            description="Coba ubah kata kunci atau filter."
+            compact
+            action={{
+              label: "Reset filter",
+              onClick: () => {
+                setQ("");
+                changeFilter("semua");
+              },
+              variant: "ghost",
+            }}
+          />
         ) : (
-          <div className="t-empty">
-            <div className="t-empty__ico">
-              <Icon name="ticket" size={24} />
-            </div>
-            <div className="t-empty__title">Belum ada tiket.</div>
-            <div className="t-empty__sub">Laporan yang Anda buat akan muncul di sini.</div>
-            <div style={{ marginTop: 16 }}>
-              <Button onClick={() => router.push("/buat")}>
-                <Icon name="plus" size={15} /> Buat Tiket
-              </Button>
-            </div>
-          </div>
+          <EmptyState
+            illustration="empty"
+            title="Belum ada tiket"
+            description="Laporan yang Anda buat akan muncul di sini."
+            compact
+            action={{
+              label: "Buat Tiket",
+              onClick: () => router.push("/buat"),
+            }}
+          />
         )
       ) : (
         <>
@@ -185,7 +175,17 @@ export function MyTicketsList() {
                       bidangColor={t.kategori.bidangColor}
                     />
                     {t.status === "SELESAI" && (
-                      <span className="t-nudge">Perlu konfirmasi Anda</span>
+                      <span
+                        className="t-nudge"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontWeight: 600,
+                        }}
+                      >
+                        <Icon name="star" size={12} /> Perlu konfirmasi & penilaian
+                      </span>
                     )}
                     {t.rating != null && <Stars value={t.rating} size={13} />}
                   </div>

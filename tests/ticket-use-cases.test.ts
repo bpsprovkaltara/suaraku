@@ -402,7 +402,9 @@ describe("UploadTicketAttachment", () => {
     repo.context = ctx({ status: "BARU", pelaporId: "owner" });
     const res = await new UploadTicketAttachment(repo, new FakeStorage()).execute(owner, "TKT-2026-0001", {
       ...sampleFile,
+      namaFile: "malware.exe",
       mime: "application/zip",
+      buffer: Buffer.from([0x00, 0x01, 0x02, 0x03]),
     });
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
   });

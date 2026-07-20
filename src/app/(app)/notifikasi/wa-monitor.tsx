@@ -1,12 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Input, KpiCard } from "@bpsprovkaltara/design-system";
+import { Button, Input, KpiCard, useToast } from "@bpsprovkaltara/design-system";
 
 import { Icon } from "@/presentation/components/icon";
 import type { IconName } from "@/presentation/components/icon";
 import type { WaStatus } from "@/core/entities/enums";
-import { useWaNotifications, type WaNotificationDTO } from "@/presentation/hooks/use-wa-notifications";
+import {
+  useRetryWaNotification,
+  useWaNotifications,
+  type WaNotificationDTO,
+} from "@/presentation/hooks/use-wa-notifications";
+import { ApiClientError } from "@/presentation/lib/api-client";
 
 type StatusMeta = { label: string; icon: IconName; tone: string };
 
@@ -75,9 +80,26 @@ function MonitorSkeleton() {
 export function WaMonitor() {
   const [statusFilter, setStatusFilter] = useState<"ALL" | WaStatus>("ALL");
   const [search, setSearch] = useState("");
+  const { toast } = useToast();
   const { data, isLoading, isError, error } = useWaNotifications(
     statusFilter === "ALL" ? {} : { status: statusFilter },
   );
+  const retryMut = useRetryWaNotification();
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+
+  async function handleRetry(id: string) {
+    setRetryingId(id);
+    try {
+      await retryMut.mutateAsync(id);
+      toast({ title: "Notifikasi dikirim ulang" });
+    } catch (e) {
+      toast({
+        title: e instanceof ApiClientError ? e.message : "Gagal mengirim ulang.",
+      });
+    } finally {
+      setRetryingId(null);
+    }
+  }
 
   const counts = data?.counts;
 
@@ -213,6 +235,18 @@ export function WaMonitor() {
                     >
                       {item.lastError}
                     </p>
+                  )}
+                  {(item.status === "FAILED" || item.status === "EXPIRED") && (
+                    <div style={{ marginTop: 8 }}>
+                      <Button
+                        variant="outline"
+                        loading={retryingId === item.id}
+                        disabled={retryMut.isPending}
+                        onClick={() => handleRetry(item.id)}
+                      >
+                        Kirim ulang
+                      </Button>
+                    </div>
                   )}
                 </article>
               ))}

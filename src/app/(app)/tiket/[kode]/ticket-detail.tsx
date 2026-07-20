@@ -8,7 +8,7 @@ import { Button, Input, Label } from "@bpsprovkaltara/design-system";
 import { formatDate, formatRelative } from "@/application/format";
 import { PRIORITY_CONFIG, STATUS_CONFIG } from "@/application/tickets/status";
 import { isWithinEditWindow } from "@/core/use-cases/edit-window";
-import type { Priority, Role, TicketEventType } from "@/generated/prisma/client";
+import type { Priority, Role, TicketEventType } from "@/core/entities/enums";
 import { Icon, type IconName } from "@/presentation/components/icon";
 import {
   Avatar,

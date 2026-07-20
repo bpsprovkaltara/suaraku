@@ -26,11 +26,19 @@ try {
  * Re-run safety: rows that already exist (matched by bidang.slug / user.username)
  * are SKIPPED entirely — nothing is ever updated or overwritten. Re-running only
  * INSERTs rows not yet present (e.g. pegawai baru / mutasi masuk). So edits made
- * later via the UI (role, bidang, password, status) always survive. New accounts
- * get INITIAL_USER_PASSWORD (else "suaraku123"); tell users to change it on login.
+ * later via the UI (role, bidang, password, status) always survive.
+ *
+ * New accounts require INITIAL_USER_PASSWORD (no weak default) and are created
+ * with mustChangePassword=true.
  */
 
-const DEFAULT_PASSWORD = process.env.INITIAL_USER_PASSWORD ?? "suaraku123";
+const INITIAL_PASSWORD = process.env.INITIAL_USER_PASSWORD?.trim();
+if (!INITIAL_PASSWORD || INITIAL_PASSWORD.length < 8) {
+  throw new Error(
+    "INITIAL_USER_PASSWORD wajib di-set (≥ 8 karakter) untuk seed-prod. Tidak ada default lemah.",
+  );
+}
+const seedPassword: string = INITIAL_PASSWORD;
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
@@ -56,7 +64,7 @@ async function main() {
 
   // 2. Users. Insert only when the username is absent; existing rows are SKIPPED
   //    entirely (no update) so nothing is ever overwritten.
-  const passwordHash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
+  const passwordHash = await bcrypt.hash(seedPassword, 10);
   let created = 0;
   let skipped = 0;
 
@@ -88,20 +96,28 @@ async function main() {
         bidangId: scopedBidangId,
         username: p.username,
         passwordHash,
+        mustChangePassword: true,
         aktif: true,
       },
     });
     created++;
   }
 
-  const supers = PEGAWAI.filter((p) => p.role === Role.SUPERADMIN || (Array.isArray((p as { roles?: Role[] }).roles) && ((p as { roles?: Role[] }).roles ?? []).includes(Role.SUPERADMIN))).map((p) => p.username);
+  const supers = PEGAWAI.filter(
+    (p) =>
+      p.role === Role.SUPERADMIN ||
+      (Array.isArray((p as { roles?: Role[] }).roles) &&
+        ((p as { roles?: Role[] }).roles ?? []).includes(Role.SUPERADMIN)),
+  ).map((p) => p.username);
   console.log(
     `Populate selesai: bidang ${bidangCreated} dibuat / ${BIDANG.length - bidangCreated} dilewati; ` +
       `user ${created} dibuat / ${skipped} dilewati (total ${PEGAWAI.length}).`,
   );
   console.log(`SUPERADMIN (di data sumber): ${supers.join(", ")}`);
   if (created > 0) {
-    console.log(`Password awal akun baru: "${DEFAULT_PASSWORD}" — minta user ganti saat login pertama.`);
+    console.log(
+      `${created} akun baru dibuat dengan mustChangePassword=true. Password awal dari INITIAL_USER_PASSWORD (tidak dicetak).`,
+    );
   }
 }
 

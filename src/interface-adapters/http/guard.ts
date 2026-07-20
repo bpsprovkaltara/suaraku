@@ -17,11 +17,23 @@ export type SessionUser = {
   name?: string | null;
 };
 
+export type RequireSessionOptions = {
+  /** Allow access while mustChangePassword is true (password-change endpoint only). */
+  allowForcedPasswordChange?: boolean;
+};
+
 // Step 1 — auth check. Throws 401 when anonymous; AuthError → mapErrorToHttp.
-export async function requireSession(): Promise<SessionUser> {
+// Also blocks APIs when the user must change their password (except allowlisted).
+export async function requireSession(
+  opts: RequireSessionOptions = {},
+): Promise<SessionUser> {
   const session = await auth();
   if (!session?.user) throw new AuthenticationError("Tidak terautentikasi.");
-  return session.user as SessionUser;
+  const user = session.user as SessionUser;
+  if (user.mustChangePassword && !opts.allowForcedPasswordChange) {
+    throw new AuthorizationError("Anda harus mengganti kata sandi terlebih dahulu.");
+  }
+  return user;
 }
 
 // Step 2 — role gate. Throws 403 when the user lacks every allowed role.

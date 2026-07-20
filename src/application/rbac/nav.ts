@@ -1,10 +1,10 @@
-import type { Role } from "@/generated/prisma/client";
-import type { IconName } from "@/presentation/components/icon";
+import type { NavIconName } from "./nav-icons";
+import type { Role } from "@/core/entities/enums";
 
 export type NavLink = {
   id: string;
   label: string;
-  icon: IconName;
+  icon: NavIconName;
   href: string;
   count?: number;
 };
@@ -23,13 +23,13 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { id: "kritik-saran", label: "Ide dan Masukan", icon: "shield", href: "/kritik-saran" },
     { id: "forum", label: "Forum Aspirasi", icon: "messageCircle", href: "/forum" },
     { section: "Bantuan" },
-    { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
+    { id: "kb", label: "Basis Pengetahuan", icon: "book", href: "/kb" },
   ],
   ADMIN: [
     { section: "Bidang" },
     { id: "kotak-masuk", label: "Kotak Masuk", icon: "inbox", href: "/kotak-masuk" },
     { id: "forum", label: "Forum Aspirasi", icon: "messageCircle", href: "/forum" },
-    { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
+    { id: "kb", label: "Basis Pengetahuan", icon: "book", href: "/kb" },
   ],
   SUPERADMIN: [
     { section: "Operasional" },
@@ -43,7 +43,8 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { id: "kategori", label: "Manajemen Kategori", icon: "tag", href: "/kategori" },
     { id: "kritik-saran", label: "Ide dan Masukan", icon: "shield", href: "/kritik-saran" },
     { id: "notifikasi", label: "Notifikasi WhatsApp", icon: "bell", href: "/notifikasi" },
-    { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
+    { id: "webhook", label: "Webhook Keluar", icon: "message", href: "/webhook" },
+    { id: "kb", label: "Basis Pengetahuan", icon: "book", href: "/kb" },
   ],
   PIMPINAN: [
     { section: "Pimpinan" },
@@ -51,7 +52,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { id: "laporan", label: "Laporan Bulanan", icon: "fileText", href: "/laporan" },
     { id: "kotak-masuk", label: "Kotak Masuk", icon: "inbox", href: "/kotak-masuk" },
     { id: "forum", label: "Forum Aspirasi", icon: "messageCircle", href: "/forum" },
-    { id: "kb", label: "Knowledge Base", icon: "book", href: "/kb" },
+    { id: "kb", label: "Basis Pengetahuan", icon: "book", href: "/kb" },
   ],
 };
 

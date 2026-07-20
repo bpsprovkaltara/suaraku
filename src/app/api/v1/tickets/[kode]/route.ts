@@ -11,6 +11,7 @@ import {
   resolveNotifyTicketReporterUseCase,
   resolveNotifyTicketReporterInternalUseCase,
 } from "@/application/composition/notifications";
+import { notifyAfterTicketStatusChanged } from "@/application/tickets/notify-after-status-change";
 import { logError } from "@/infrastructure/logging/logger";
 import { changeStatusSchema, updateTicketSchema } from "@/shared/validations/ticket.validation";
 
@@ -54,6 +55,13 @@ export const PATCH = withErrorMapping(async (req: NextRequest, { params }: Ctx) 
       logError("Gagal buat notifikasi in-app status ke pelapor", { kode, status }, e);
     }
   }
+
+  await notifyAfterTicketStatusChanged({
+    ticketId: detail.id,
+    kode: detail.kode,
+    judul: detail.judul,
+    status,
+  });
 
   return ok(detail);
 });

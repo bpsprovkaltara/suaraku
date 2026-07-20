@@ -13,8 +13,10 @@ import type {
 import { canEditAspirasi } from "@/core/use-cases/aspirasi/aspirasi-authorization";
 import {
   MAX_ATTACHMENTS_PER_TICKET,
+  ALLOWED_ATTACHMENT_MIMES,
   validateAttachmentInput,
 } from "@/core/use-cases/tickets/attachment-policy";
+import { resolveTrustedMime } from "@/core/use-cases/tickets/mime-detect";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export type UploadAspirasiAttachmentInput = {
@@ -35,7 +37,22 @@ export class UploadAspirasiAttachment {
     kode: string,
     file: UploadAspirasiAttachmentInput,
   ): Promise<Result<AspirasiAttachmentDTO, DomainError>> {
-    const validationMsg = validateAttachmentInput(file);
+    const trustedMime = resolveTrustedMime({
+      buffer: file.buffer,
+      namaFile: file.namaFile,
+      claimedMime: file.mime,
+      allowed: ALLOWED_ATTACHMENT_MIMES,
+    });
+    if (!trustedMime) {
+      return err(
+        new ValidationError(
+          "Tipe berkas tidak didukung atau tidak cocok dengan isi berkas. Gunakan foto (JPG/PNG) atau dokumen (PDF, Word, Excel).",
+        ),
+      );
+    }
+    const trusted = { ...file, mime: trustedMime };
+
+    const validationMsg = validateAttachmentInput(trusted);
     if (validationMsg) return err(new ValidationError(validationMsg));
 
     const aspirasi = await this.repo.findContextByKode(kode);
@@ -54,16 +71,16 @@ export class UploadAspirasiAttachment {
     let storedPath: string | null = null;
     try {
       const stored = await this.storage.save(aspirasi.id, {
-        buffer: file.buffer,
-        originalName: file.namaFile,
+        buffer: trusted.buffer,
+        originalName: trusted.namaFile,
       });
       storedPath = stored.path;
 
       const attachment = await this.repo.addAttachment(aspirasi.id, {
-        namaFile: file.namaFile,
+        namaFile: trusted.namaFile,
         path: stored.path,
-        mime: file.mime,
-        size: file.size,
+        mime: trusted.mime,
+        size: trusted.size,
         uploadedById: actor.id,
       });
 

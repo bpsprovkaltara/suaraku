@@ -4,7 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { NotifEvent } from "@/core/entities/enums";
 import { api } from "@/presentation/lib/api-client";
-import type { CreateWebhookInput, UpdateWebhookInput } from "@/shared/validations/webhook.validation";
+import type {
+  CreateWebhookInput,
+  UpdateWebhookInput,
+} from "@/shared/validations/webhook.validation";
 
 export type WebhookDTO = {
   id: string;
@@ -19,14 +22,9 @@ export type WebhookDTO = {
 const KEY = ["webhooks"] as const;
 
 export function useWebhookList() {
-  return useQuery({ queryKey: KEY, queryFn: () => api.get<WebhookDTO[]>("/webhooks") });
-}
-
-export function useWebhook(id: string | undefined) {
   return useQuery({
-    queryKey: [...KEY, id],
-    queryFn: () => api.get<WebhookDTO>(`/webhooks/${id}`),
-    enabled: !!id,
+    queryKey: KEY,
+    queryFn: () => api.get<WebhookDTO[]>("/webhooks"),
   });
 }
 
@@ -50,6 +48,14 @@ export function useDeleteWebhook() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/webhooks/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+export function useTestWebhook() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.post(`/webhooks/${id}/test`),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }

@@ -228,6 +228,45 @@ export function ReportView({ canSeeFeedback = false }: { canSeeFeedback?: boolea
   const { periode, current: c, delta } = data;
   const r = c.ringkasan;
 
+  function exportCsv() {
+    const rows: string[][] = [
+      ["Metrik", "Nilai", "Periode"],
+      ["Tiket Masuk", String(r.masuk), periode.label],
+      ["Tiket Selesai", String(r.selesai), periode.label],
+      ["Rasio Penyelesaian (%)", String(r.selesaiPct), periode.label],
+      ["Rata-rata Penyelesaian (hari)", String(r.avgHari), periode.label],
+      ["Kepuasan", String(r.kepuasan), periode.label],
+      ["Jumlah Penilaian", String(r.jumlahPenilaian), periode.label],
+      [],
+      ["Status", "Jumlah"],
+      ...c.status.map((s) => [s.status, String(s.n)]),
+      [],
+      ["Kategori", "Jumlah"],
+      ...c.kategori.map((k) => [k.label, String(k.count)]),
+      [],
+      ["Admin", "Bidang", "Tiket", "Avg Hari", "Rating"],
+      ...c.admin.map((a) => [
+        a.nama,
+        a.bidangLabel,
+        String(a.tiket),
+        String(a.avgHari),
+        String(a.rating),
+      ]),
+    ];
+    const csv = rows
+      .map((row) =>
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","),
+      )
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `laporan-suaraku-${periode.label.replace(/\s+/g, "-").toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <FadeIn>
       <div className="t-pagehead">
@@ -244,14 +283,16 @@ export function ReportView({ canSeeFeedback = false }: { canSeeFeedback?: boolea
             <h1>Laporan Kinerja Layanan</h1>
             <p>{periode.label}</p>
           </div>
-          <Button
-            className="t-no-print"
-            onClick={() => window.print()}
-            style={{ flexShrink: 0, marginTop: 8 }}
-          >
-            <Icon name="fileText" size={15} />
-            Cetak / PDF
-          </Button>
+          <div style={{ display: "flex", gap: 8, flexShrink: 0, marginTop: 8 }} className="t-no-print">
+            <Button variant="outline" onClick={exportCsv}>
+              <Icon name="fileText" size={15} />
+              Export CSV
+            </Button>
+            <Button onClick={() => window.print()}>
+              <Icon name="fileText" size={15} />
+              Cetak / PDF
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -278,18 +319,13 @@ export function ReportView({ canSeeFeedback = false }: { canSeeFeedback?: boolea
         />
       </div>
 
-      {/* StatusDonut + CategoryChart */}
-      {/* StatusDonut sub-label: hardcoded "Sepanjang waktu" — TODO: accept label prop for periode.label */}
-      {/* CategoryChart shows tickets created in periode.label — label is in the panel title */}
       <div className="t-an-grid t-an-2">
-        <StatusDonut data={c.status} />
+        <StatusDonut data={c.status} label={periode.label} />
         <CategoryChart data={c.kategori} />
       </div>
 
-      {/* Admin performance — cohort = closed-in-month (TUTUP events in range) */}
-      {/* Sub-label: hardcoded "Kuartal berjalan" — TODO: accept label prop for periode.label */}
       <div className="t-an-grid">
-        <AdminPerformance data={c.admin} />
+        <AdminPerformance data={c.admin} label={periode.label} />
       </div>
 
       {/* Satisfaction */}

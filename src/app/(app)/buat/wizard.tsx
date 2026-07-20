@@ -11,7 +11,7 @@ import {
   MAX_ATTACHMENTS_PER_TICKET,
   validateAttachmentInput,
 } from "@/core/use-cases/tickets/attachment-policy";
-import type { Priority } from "@/generated/prisma/client";
+import type { Priority } from "@/core/entities/enums";
 import { Icon, type IconName } from "@/presentation/components/icon";
 import { CategoryGridSkeleton } from "@/presentation/components/skeleton";
 import { useBidangList } from "@/presentation/hooks/use-bidang";

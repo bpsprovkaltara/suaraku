@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@bpsprovkaltara/design-system";
 
 import { Icon, type IconName } from "@/presentation/components/icon";
-import {
-  modalVariants,
-  scrimVariants,
-  transitionFast,
-  transitionMedium,
-} from "@/presentation/lib/motion";
 
 interface ModalProps {
   open: boolean;
@@ -22,59 +23,74 @@ interface ModalProps {
   className?: string;
 }
 
-export function Modal({ open, onClose, title, desc, icon, footer, children, className }: ModalProps) {
-  useEffect(() => {
-    if (!open) return;
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
-
+/**
+ * Suaraku modal — thin wrapper over DS `Dialog` keeping the existing app API.
+ */
+export function Modal({
+  open,
+  onClose,
+  title,
+  desc,
+  icon,
+  footer,
+  children,
+  className,
+}: ModalProps) {
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="t-modal-scrim"
-          variants={scrimVariants}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          transition={transitionFast}
-          onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label={title}
-        >
-          <motion.div
-            className={`t-modal${className ? ` ${className}` : ""}`}
-            variants={modalVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={transitionMedium}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="t-modal__head">
-              {icon && (
-                <div className="ic">
-                  <Icon name={icon} size={20} />
-                </div>
-              )}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <h3>{title}</h3>
-                {desc && <p>{desc}</p>}
-              </div>
-              <button className="t-modal__x" onClick={onClose} aria-label="Tutup">
-                <Icon name="x" size={18} />
-              </button>
-            </div>
-            <div className="t-modal__body">{children}</div>
-            {footer && <div className="t-modal__foot">{footer}</div>}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent className={className}>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            {icon ? (
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted">
+                <Icon name={icon} size={18} />
+              </span>
+            ) : null}
+            {title}
+          </DialogTitle>
+          {desc ? <DialogDescription>{desc}</DialogDescription> : null}
+        </DialogHeader>
+        <div className="space-y-3">{children}</div>
+        {footer ? <DialogFooter>{footer}</DialogFooter> : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Convenience footer buttons for confirm-style modals. */
+export function ModalActions({
+  onCancel,
+  onConfirm,
+  confirmLabel = "Konfirmasi",
+  cancelLabel = "Batal",
+  busy = false,
+  destructive = false,
+}: {
+  onCancel: () => void;
+  onConfirm: () => void;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  busy?: boolean;
+  destructive?: boolean;
+}) {
+  return (
+    <>
+      <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
+        {cancelLabel}
+      </Button>
+      <Button
+        type="button"
+        variant={destructive ? "destructive" : "default"}
+        disabled={busy}
+        onClick={onConfirm}
+      >
+        {busy ? "Memproses…" : confirmLabel}
+      </Button>
+    </>
   );
 }

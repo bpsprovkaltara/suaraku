@@ -1,18 +1,15 @@
 import type { NextRequest } from "next/server";
 
 import { created, ok, parseBody, requireSession, unwrap, withErrorMapping } from "@/interface-adapters/http";
-import { AuthorizationError } from "@/application/errors";
 import {
   resolveCreateTicketUseCase,
   resolveListInboxUseCase,
   resolveListMyTicketsUseCase,
 } from "@/application/composition/tickets";
-import { resolveNotifyNewTicketAdminsUseCase, resolveNotifyNewTicketInternalUseCase } from "@/application/composition/notifications";
-import { logError } from "@/infrastructure/logging/logger";
+import { notifyAfterTicketCreated } from "@/application/tickets/notify-after-create";
 import { createTicketSchema } from "@/shared/validations/ticket.validation";
 import type { TicketInboxFilter } from "@/core/repositories/ITicketRepository";
 import { TicketStatus, type TicketStatus as TicketStatusType } from "@/core/entities/enums";
-import { canAccessInbox, inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
 
 const VALID_STATUSES = new Set<string>(Object.values(TicketStatus));
 
@@ -50,23 +47,23 @@ export const GET = withErrorMapping(async (req: NextRequest) => {
   const scope = sp.get("scope") ?? "mine";
 
   if (scope === "inbox") {
-    // Handler inbox: SUPERADMIN/PIMPINAN (semua bidang) atau ADMIN/PEGAWAI yang
-    // di-scope ke sebuah bidang. Pegawai tanpa bidang ditolak agar tidak bocor.
-    if (!canAccessInbox(user)) throw new AuthorizationError("Anda tidak memiliki akses kotak masuk.");
     const filter: TicketInboxFilter = {
       status: parseStatus(sp.get("status")),
       statusIn: parseStatusIn(sp.get("statusIn")),
       statusNot: parseStatus(sp.get("statusNot")),
       assignee: sp.get("assignee") === "none" ? "none" : undefined,
       kategoriSlug: sp.get("kategori") ?? undefined,
+      search: sp.get("q")?.trim() || undefined,
       page: parsePage(sp.get("page")),
       pageSize: parsePageSize(sp.get("pageSize")),
     };
-    const result = await resolveListInboxUseCase().execute(inboxScopeFor(user), filter);
+    const result = await resolveListInboxUseCase().execute(user, filter);
     return ok(unwrap(result));
   }
 
-  const result = await resolveListMyTicketsUseCase().execute(user.id);
+  const result = await resolveListMyTicketsUseCase().execute(user.id, {
+    search: sp.get("q")?.trim() || undefined,
+  });
   return ok(unwrap(result));
 });
 
@@ -76,29 +73,11 @@ export const POST = withErrorMapping(async (req: NextRequest) => {
   const result = await resolveCreateTicketUseCase().execute({ ...data, pelaporId: user.id });
   const ticket = unwrap(result).toJSON();
 
-  // Best-effort: notifikasi WA ke admin bidang. Tidak boleh menggagalkan tiket.
-  try {
-    const notif = await resolveNotifyNewTicketAdminsUseCase().execute({
-      ticketId: ticket.id,
-      judul: ticket.judul,
-      prioritas: ticket.prioritas,
-    });
-    if (notif.ok && notif.value.recipients === 0) {
-      logError("Notifikasi WA dilewati: tidak ada admin bernomor", { ticketId: ticket.id });
-    }
-  } catch (e) {
-    logError("Gagal kirim notifikasi WA tiket", { ticketId: ticket.id }, e);
-  }
-
-  try {
-    await resolveNotifyNewTicketInternalUseCase().execute({
-      ticketId: ticket.id,
-      judul: ticket.judul,
-      prioritas: ticket.prioritas,
-    });
-  } catch (e) {
-    logError("Gagal buat notifikasi in-app tiket baru", { ticketId: ticket.id }, e);
-  }
+  await notifyAfterTicketCreated({
+    ticketId: ticket.id,
+    judul: ticket.judul,
+    prioritas: ticket.prioritas,
+  });
 
   return created(ticket);
 });

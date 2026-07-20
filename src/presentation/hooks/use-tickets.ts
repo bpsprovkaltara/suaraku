@@ -31,10 +31,13 @@ function fetchTicketStats() {
   return api.get<TicketStats>("/tickets/stats");
 }
 
-export function useMyTickets() {
+export function useMyTickets(filter: { search?: string } = {}) {
   return useQuery({
-    queryKey: [...KEY, "mine"],
-    queryFn: () => api.get<TicketRowDTO[]>(`/tickets${qs({ scope: "mine" })}`),
+    queryKey: [...KEY, "mine", filter],
+    queryFn: () =>
+      api.get<TicketRowDTO[]>(
+        `/tickets${qs({ scope: "mine", q: filter.search || undefined })}`,
+      ),
   });
 }
 
@@ -44,6 +47,7 @@ export type InboxFilter = {
   statusNot?: TicketStatus;
   assignee?: "none";
   kategori?: string;
+  search?: string;
   page?: number;
   pageSize?: number;
 };
@@ -60,6 +64,7 @@ export function useInbox(filter: InboxFilter = {}) {
           statusNot: filter.statusNot,
           assignee: filter.assignee,
           kategori: filter.kategori,
+          q: filter.search,
           page: filter.page,
           pageSize: filter.pageSize,
         })}`,

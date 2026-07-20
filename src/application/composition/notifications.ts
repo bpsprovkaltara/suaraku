@@ -1,4 +1,3 @@
-import { CreateNotification } from "@/core/use-cases/notifications/CreateNotification";
 import { ListNotifications } from "@/core/use-cases/notifications/ListNotifications";
 import { MarkAllNotificationsRead } from "@/core/use-cases/notifications/MarkAllNotificationsRead";
 import { MarkNotificationRead } from "@/core/use-cases/notifications/MarkNotificationRead";
@@ -9,6 +8,7 @@ import { NotifyTicketAssigneeInternal } from "@/core/use-cases/notifications/Not
 import { NotifyTicketReporter } from "@/core/use-cases/notifications/NotifyTicketReporter";
 import { NotifyTicketReporterInternal } from "@/core/use-cases/notifications/NotifyTicketReporterInternal";
 import { RecordWaDeliveryStatus } from "@/core/use-cases/notifications/RecordWaDeliveryStatus";
+import { RetryWaNotification } from "@/core/use-cases/notifications/RetryWaNotification";
 import { PrismaBidangRepository } from "@/infrastructure/database/repositories/PrismaBidangRepository";
 import { PrismaNotificationRepository } from "@/infrastructure/database/repositories/PrismaNotificationRepository";
 import { PrismaTicketRepository } from "@/infrastructure/database/repositories/PrismaTicketRepository";
@@ -21,7 +21,6 @@ const repo = () => new PrismaNotificationRepository();
 export const resolveListNotificationsUseCase = () => new ListNotifications(repo());
 export const resolveMarkNotificationReadUseCase = () => new MarkNotificationRead(repo());
 export const resolveMarkAllNotificationsReadUseCase = () => new MarkAllNotificationsRead(repo());
-export const resolveCreateNotificationUseCase = () => new CreateNotification(repo());
 
 // Base URL suaraku yang dapat dijangkau worker new-reminder untuk callback.
 const appPublicUrl = () => process.env.APP_PUBLIC_URL ?? process.env.NEXTAUTH_URL ?? "";
@@ -51,6 +50,13 @@ export const resolveRecordWaDeliveryStatusUseCase = () =>
 
 export const resolveListWaNotificationsUseCase = () =>
   new ListWaNotifications(new PrismaWaNotificationRepository());
+
+export const resolveRetryWaNotificationUseCase = () =>
+  new RetryWaNotification(
+    new PrismaWaNotificationRepository(),
+    new ReminderNotifier(),
+    appPublicUrl(),
+  );
 
 const ticketRepo = () => new PrismaTicketRepository();
 const userRepo = () => new PrismaUserRepository();

@@ -1,4 +1,4 @@
-import type { Priority, TicketStatus } from "@/generated/prisma/client";
+import type { Priority, TicketStatus } from "@/core/entities/enums";
 
 // Ticket lifecycle colours/labels — ported from ui_kits/ticketing data.jsx,
 // rekeyed to the Prisma enums. HSL strings feed inline styles in the atoms.

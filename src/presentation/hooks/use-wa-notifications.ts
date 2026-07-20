@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { WaStatus } from "@/core/entities/enums";
 import { api, qs } from "@/presentation/lib/api-client";
@@ -40,6 +40,14 @@ export function useWaNotifications(filter: WaNotificationFilter = {}) {
       api.get<WaDashboard>(
         `/wa-notifications${qs({ status: filter.status, search: filter.search })}`,
       ),
-    refetchInterval: 15_000, // status berubah async via worker → poll ringan
+    refetchInterval: 15_000,
+  });
+}
+
+export function useRetryWaNotification() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.post(`/wa-notifications/${id}/retry`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }

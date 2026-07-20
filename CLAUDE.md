@@ -66,3 +66,12 @@ Current modules (each follows the pattern above): `bidang`, `kategori`, `tickets
 - Styling: `@bpsprovkaltara/design-system` components (`Button`, `Label`, `Badge`, `Toaster`, `TooltipProvider`) + hand-written classes in `presentation/styles/chrome.css` (`t-*`) + HSL CSS-var theming (`hsl(var(--content-secondary))`). Icons go through `presentation/components/icon.tsx` (`<Icon name=... />`, typed `IconName`).
 - App-wide providers (`SessionProvider`, react-query `QueryProvider`, tooltip, toaster) are in `src/app/providers.tsx`.
 - `AnonFeedback` is a deliberate **zero-knowledge** channel: no user/IP/device link, `createdAt` rounded to the day. Never add identity to it.
+
+## graphify
+
+This project has a graphify knowledge graph at graphify-out/.
+
+Rules:
+- Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
+- If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
+- After modifying code files in this session, run `python3 -c "from graphify.watch import _rebuild_code; from pathlib import Path; _rebuild_code(Path('.'))"` to keep the graph current

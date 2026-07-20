@@ -3,7 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, qs } from "@/presentation/lib/api-client";
-import type { CreateKbArticleInput, UpdateKbArticleInput } from "@/shared/validations/kb.validation";
+import type {
+  CreateKbArticleInput,
+  UpdateKbArticleInput,
+} from "@/shared/validations/kb.validation";
 
 export type KbArticleDTO = {
   id: string;
@@ -16,7 +19,11 @@ export type KbArticleDTO = {
   updatedAt: string;
 };
 
-export type KbListFilter = { kategoriId?: string; populer?: boolean; search?: string };
+export type KbListFilter = {
+  kategoriId?: string;
+  populer?: boolean;
+  search?: string;
+};
 
 const KEY = ["kb"] as const;
 
@@ -62,6 +69,15 @@ export function useDeleteKbArticle() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/kb/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+export function useToggleKbPopuler() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, populer }: { id: string; populer: boolean }) =>
+      api.patch<KbArticleDTO>(`/kb/${id}`, { populer }),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }

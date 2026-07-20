@@ -58,3 +58,6 @@ next-env.d.ts
 /.playwright-mcp
 /*.png
 /*-snapshot.md
+
+# Rebuildable Graphify cache (reports and wiki remain project knowledge)
+/graphify-out/cache/
