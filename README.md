@@ -1,113 +1,280 @@
-# Suaraku
+# Suaraku — Tiket, Aspirasi, dan Kritik & Saran
 
-> Internal ticketing & anonymous-feedback platform for BPS Kaltara — employees report issues, handlers resolve them, and anyone can submit zero-knowledge kritik & saran.
+Platform internal BPS Provinsi Kalimantan Utara untuk tiket layanan, kanal
+kritik dan saran anonim, forum aspirasi, knowledge base, dan notifikasi
+WhatsApp. Pegawai melaporkan kendala, petugas menindaklanjuti, dan siapa pun
+dapat mengirim masukan tanpa jejak identitas.
 
 ![version](https://img.shields.io/badge/version-0.1.0-blue)
-![Next.js](https://img.shields.io/badge/Next.js-16-black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6)
-![license](https://img.shields.io/badge/license-private-lightgrey)
+![Next.js](https://img.shields.io/badge/Next.js-16.2-black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
+![license](https://img.shields.io/badge/lisensi-privat-lightgrey)
 
-## Features
+## Fitur
 
-- **Ticketing** — employees create tickets through a guided wizard; handlers triage an inbox, assign, reply, change status, and close.
-- **Role-based access** — four roles (`PEGAWAI`, `ADMIN`, `SUPERADMIN`, `PIMPINAN`) with per-role navigation, route protection, and bidang-scoped admins.
-- **Kritik & Saran** — zero-knowledge anonymous feedback channel (no user/IP/device link; timestamps rounded to the day).
-- **Master data** — manage bidang (divisions), kategori (categories), users, and knowledge-base articles.
-- **REST API** — versioned `/api/v1` surface with uniform response envelopes and centralized error mapping.
-- **Clean Architecture** — domain-centric layering with dependency-injected use cases and a `Result`-typed error channel.
+- **Tiket** — pegawai membuat tiket lewat wizard terpandu; petugas melakukan
+  triase di kotak masuk, menugaskan, membalas, mengubah status, dan menutup.
+  Tersedia analitik di `/analitik` serta laporan dan ekspor di `/tickets/laporan`.
+- **Kritik & Saran** — kanal anonim **zero-knowledge**: tidak ada relasi ke user,
+  IP, maupun perangkat, dan `createdAt` dibulatkan ke hari. Rekap bulanan
+  beserta delta antar bulan hanya untuk `SUPERADMIN`.
+- **Forum Aspirasi** — post aspirasi dengan komentar, voting, dan penandaan
+  solusi yang diterima.
+- **Knowledge base** — artikel bantuan yang dapat dirujuk dari tiket.
+- **Notifikasi WhatsApp** — dikirim lewat layanan [new-reminder](../new-reminder);
+  audit pengiriman tersimpan dan tampil di `/notifikasi`.
+- **Manajemen pengguna** — multi-peran, ganti password mandiri, reset massal
+  lewat WhatsApp, aktivasi/nonaktivasi, dan pemaksaan ganti password.
+- **Master data** — bidang, kategori, dan kategori kritik & saran.
+- **REST API berversi** `/api/v1` dengan envelope respons seragam dan pemetaan
+  error terpusat.
 
-## Tech stack
+Istilah domain sengaja berbahasa Indonesia (`bidang`, `kategori`, `tiket`,
+`kritik-saran`, `aspirasi`, `pelapor`). Pertahankan istilah ini saat menambah
+copy.
 
-| Layer | Technology | Version |
-| --- | --- | --- |
-| Framework | Next.js (App Router) | 16.2.4 |
-| UI | React / React DOM | 19.2.4 |
-| Language | TypeScript | 5.9.3 |
-| Auth | NextAuth | 5.0.0-beta.31 |
-| ORM | Prisma + @prisma/client | 7.8.0 |
-| DB driver | @prisma/adapter-pg / pg | 7.8.0 / 8.21.0 |
-| Data fetching | @tanstack/react-query | 5.101.0 |
-| Validation | Zod | 4.4.3 |
-| Forms | react-hook-form | 7.78.0 |
-| Styling | Tailwind CSS | 4.3.0 |
-| Design system | @bpsprovkaltara/design-system | 4.1.0 |
-| Icons | lucide-react | 1.17.0 |
-| Hashing | bcryptjs | 3.0.3 |
+## Teknologi
 
-## Prerequisites
+| Area | Pilihan |
+|---|---|
+| Runtime | Node 24 (`.node-version`; `engines.node >=22.12.0`) |
+| Framework | Next.js 16.2.5 (App Router) + React 19.2.4 |
+| Bahasa | TypeScript 5, `strict: true`, target ES2017 |
+| Basis data | PostgreSQL, Prisma 7.8 + `@prisma/adapter-pg` |
+| Auth | NextAuth v5 (credentials), bcryptjs |
+| Data | REST `/api/v1` + TanStack React Query 5 |
+| Form | React Hook Form + Zod 4 |
+| UI | `@bpsprovkaltara/design-system` 4.5, Tailwind CSS 4, Lucide, Motion |
+| Uji | Vitest 4, environment Node |
+| Paket | pnpm 10.30 |
 
-- **Node.js** ≥ 20 (developed on 22.14)
-- **pnpm** 10.30 (`packageManager` pinned)
-- **PostgreSQL** ≥ 14
-- **GITHUB_TOKEN** with `read:packages` — `@bpsprovkaltara/design-system` is served from GitHub Packages (see `.npmrc`)
+### Arsitektur
 
-## Quick start
+Clean Architecture; dependency mengarah ke dalam:
+
+```text
+app → interface-adapters → presentation → application → infrastructure → core
+```
+
+`src/core/` tidak boleh mengimpor layer luar. Alias `@/*` menunjuk `src/*`.
+
+- **`core/`** — entity, interface repository dan DTO, use case, domain error, dan
+  `Actor`, semuanya bebas framework. Entity memakai private constructor +
+  `create()` statik untuk validasi invariant, bersifat immutable, `update()`
+  mengembalikan instance baru, dan menyediakan `toJSON()`.
+- **`shared-kernel/`** — `Result<T, E>`, `ok`/`err`, dan kode error stabil.
+  Kegagalan bisnis terduga menjadi `err`; invariant yang rusak melempar
+  `DomainError` terketik. Tidak ada error yang ditelan diam-diam.
+- **`infrastructure/`** — implementasi `Prisma*Repository`, mapper baris ke
+  domain, adapter auth/notifikasi/storage. Baris Prisma tidak boleh bocor keluar
+  layer ini.
+- **`application/`** — composition root `resolve*UseCase()`, session, RBAC,
+  policy. Route tidak pernah menginstansiasi repository langsung.
+- **`interface-adapters/http/`** — `withErrorMapping`, `unwrap`, pemetaan error ke
+  status, envelope `{ data }`, guard session/role, dan parser Zod.
+- **`presentation/`** — klien REST, hook React Query, provider, komponen, form,
+  dan styling.
+
+Alur data:
+
+```text
+UI → hook React Query → /api/v1 → guard + validasi HTTP
+   → composition root → use case → interface repository
+   → Prisma repository → PostgreSQL
+
+Suaraku → new-reminder /api/v1/notifications → antrean/worker WhatsApp
+Suaraku ← callback HMAC /api/webhooks/new-reminder ← new-reminder
+```
+
+Server component hanya berperan sebagai shell auth/role dan chrome statis; data
+domain — termasuk tiket — mengalir lewat REST + React Query.
+
+Untuk modul baru, ikuti urutan: entity → interface repository/DTO → use case →
+schema Zod di `shared/validations/` → Prisma repository → composition → route →
+hook. Modul `bidang` adalah contoh paling sederhana; `kategori` menunjukkan
+validasi relasi lewat repository kedua.
+
+## Peran dan akses
+
+| Peran | Cakupan |
+|---|---|
+| `PEGAWAI` | Membuat dan memantau tiket miliknya |
+| `ADMIN` | Penanganan tiket, dibatasi `bidangId` |
+| `SUPERADMIN` | Akses penuh, termasuk laporan kritik & saran |
+| `PIMPINAN` | Pandangan pimpinan |
+
+Seorang pengguna memiliki himpunan `roles` plus satu peran aktif. Peran aktif
+default adalah yang paling rendah privilegenya; pergantian hanya boleh ke peran
+di dalam himpunan pengguna tersebut.
+
+`src/proxy.ts` melindungi seluruh route kecuali `/`, `/login`, `/lacak`, `/faq`,
+`/api/auth`, dan `/api/webhooks`. Gate peran kasar berada di boundary HTTP,
+sedangkan otorisasi tingkat baris berada di use case lewat `Actor` dan policy
+murni seperti `canHandleTicket` / `canViewTicket` — jangan menduplikasi
+pemeriksaan kepemilikan di route.
+
+## Prasyarat
+
+- Node.js 24 (minimum 22.12).
+- pnpm 10.30.
+- PostgreSQL.
+- `GITHUB_TOKEN` dengan scope `read:packages` — `@bpsprovkaltara/design-system`
+  disajikan dari GitHub Packages privat (lihat `.npmrc`).
+
+## Mulai cepat
 
 ```bash
-git clone <repo-url> suaraku && cd suaraku
-export GITHUB_TOKEN=<your-token>   # needed to install the private design-system
+export GITHUB_TOKEN=<token>          # wajib untuk memasang design system privat
 pnpm install
-cp .env.example .env               # then fill DATABASE_URL + AUTH_SECRET
+cp .env.example .env                 # isi DATABASE_URL dan AUTH_SECRET
 pnpm db:generate && pnpm db:push && pnpm db:seed
-pnpm dev                           # http://localhost:3003
+pnpm dev                             # http://localhost:3003
 ```
 
-## Environment variables
+Dev server dan server produksi sama-sama memakai port **3003**, bukan 3000.
 
-| Name | Required | Default | Description |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | yes | — | PostgreSQL connection string |
-| `AUTH_SECRET` | yes | — | NextAuth v5 signing secret (`openssl rand -base64 32`) |
-| `NEXTAUTH_URL` | yes | `http://localhost:3003` | App base URL |
-| `NODE_ENV` | no | `development` | Runtime env; the seed script refuses to run unless non-prod on localhost |
-| `UPLOAD_DIR` | no | `./var/uploads` | Attachment storage directory |
-| `PORT` | no | `3003` | Informational — `dev`/`start` scripts hardcode `-p 3003` |
-| `GITHUB_TOKEN` | install only | — | Auth for the private design-system package (`.npmrc`) |
+## Variabel lingkungan
 
-## Available scripts
+| Nama | Wajib | Default | Keterangan |
+|---|---|---|---|
+| `DATABASE_URL` | ya | — | Koneksi PostgreSQL |
+| `AUTH_SECRET` | ya | — | Secret NextAuth v5 (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | ya | `http://localhost:3003` | Base URL aplikasi |
+| `NODE_ENV` | tidak | `development` | Skrip seder menolak berjalan kecuali non-produksi di localhost |
+| `UPLOAD_DIR` | tidak | `./var/uploads` | Direktori penyimpanan lampiran |
+| `PORT` | tidak | `3003` | Informasional — `dev` dan `start` sudah mengunci `-p 3003` |
+| `REMINDER_API_URL` / `REMINDER_API_KEY` | tidak | — | REST `new-reminder`; format key `nrk_…` |
+| `REMINDER_WEBHOOK_SECRET` | tidak | — | Secret HMAC callback; harus sama dengan `NOTIFY_WEBHOOK_SECRET` di `new-reminder` |
+| `APP_PUBLIC_URL` | tidak | `NEXTAUTH_URL` | Base URL yang bisa dijangkau worker untuk `callbackUrl` |
+| `INITIAL_USER_PASSWORD` | saat seed produksi | — | Minimal 8 karakter, tanpa nilai default lemah |
+| `GITHUB_TOKEN` | saat install | — | Autentikasi paket design system privat |
 
-| Script | Description |
-| --- | --- |
-| `pnpm dev` | Start dev server on port 3003 |
-| `pnpm build` | Production build (also type-checks) |
-| `pnpm start` | Serve the production build on port 3003 |
-| `pnpm lint` | Run ESLint |
+Secret hanya boleh melalui environment atau secret manager. Jangan menulis nilai
+sebenarnya ke source, fixture, log, atau dokumentasi.
+
+## Perintah
+
+| Perintah | Kegunaan |
+|---|---|
+| `pnpm dev` | Dev server pada port 3003 |
+| `pnpm build` | Build produksi, output standalone |
+| `pnpm start` | Jalankan build produksi pada port 3003 |
+| `pnpm lint` | ESLint |
 | `pnpm type-check` | `tsc --noEmit` |
-| `pnpm db:generate` | Generate the Prisma client → `src/generated/prisma` |
-| `pnpm db:push` | Sync schema to the database (no migration) |
-| `pnpm db:migrate` | Create + apply a dev migration |
-| `pnpm db:seed` | Seed data (`tsx prisma/seed.ts`; localhost non-prod only) |
-| `pnpm db:studio` | Open Prisma Studio |
+| `pnpm test` / `pnpm test:watch` | Vitest |
+| `pnpm db:generate` | Generate Prisma client ke `src/generated/prisma` |
+| `pnpm db:push` | Sinkronkan skema tanpa migrasi |
+| `pnpm db:migrate` | Buat dan terapkan migrasi dev |
+| `pnpm db:seed` | Seed non-produksi di localhost |
+| `pnpm db:seed:prod` | Seed produksi — butuh `INITIAL_USER_PASSWORD` |
+| `pnpm db:studio` | Prisma Studio |
 
-Verification = `pnpm type-check` + `pnpm lint` + `pnpm test`.
+Verifikasi standar: `pnpm type-check` → `pnpm lint` → `pnpm test`.
 
-## Folder structure
+## Struktur direktori
 
-```
+```text
 src/
-├── app/                 # Next.js App Router — pages, layouts, /api/v1 routes
-├── core/                # Domain layer: entities, use-cases, repository interfaces, errors
-├── application/         # Composition root (DI), auth/RBAC, policies
-├── infrastructure/      # Prisma repository implementations, NextAuth + password hashing
-├── interface-adapters/  # HTTP plumbing: guards, error mapping, response envelopes
-├── presentation/        # Client hooks (react-query), api-client, components, styles
-├── shared/              # Zod validation schemas
-├── shared-kernel/       # Result type + error codes (cross-layer primitives)
-├── generated/           # Generated Prisma client (gitignored)
-└── types/               # Ambient type augmentation (e.g. next-auth)
-prisma/                  # schema.prisma + seed
-docs/                    # Supplementary docs
-ui_kits/                 # Static reference mockups (not application source)
+├── app/                 # App Router — halaman, layout, route /api/v1, providers
+├── proxy.ts             # Gate route; PUBLIC_PREFIXES dikecualikan
+├── core/                # Entity, use case, interface repository, domain error, Actor
+├── application/         # Composition root (DI), auth/RBAC, policy
+├── infrastructure/      # Repository Prisma, adapter auth/notifikasi/storage
+├── interface-adapters/  # HTTP: guard, pemetaan error, envelope respons
+├── presentation/        # Hook React Query, klien API, komponen, form, styles/chrome.css
+├── shared/              # Schema validasi Zod
+├── shared-kernel/       # Result + kode error
+├── generated/           # Prisma client (gitignored)
+└── types/               # Augmentasi tipe (mis. next-auth)
+prisma/                  # schema.prisma, seed, seed-prod
+tests/                   # Vitest — tests/**/*.test.ts
+docs/                    # Dokumentasi pendukung
+ui_kits/                 # Mockup statis — referensi saja, TIDAK boleh diimpor
 ```
 
-## Documentation
+Modul domain aktif: `bidang`, `kategori`, `tickets`, `aspirasi`, `forum`, `kb`,
+`anon-feedback`, `feedback-kategori`, `notifications`, `users`, `webhooks`.
+Permukaan `/kritik-saran` memetakan ke modul `anon-feedback`; `/forum` memakai
+`aspirasi` untuk post dan `forum` untuk komentar, vote, serta solusi diterima.
 
-- [CLAUDE.md](./CLAUDE.md) — architecture, conventions, and the feature-module pattern
-- [docs/design-system-notes.md](./docs/design-system-notes.md) — design-system usage notes
+## Pengujian
 
-## License
+```bash
+pnpm type-check
+pnpm lint
+pnpm test
+```
 
-Private / internal — BPS Kaltara. `"private": true`; no public license is granted.
+| Perubahan | Verifikasi minimum |
+|---|---|
+| Entity, value object, policy, use case | Unit test happy path, error domain, otorisasi/invariant |
+| Repository atau skema Prisma | Unit/integration repository; `pnpm db:generate`; review migrasi |
+| Route `/api/v1` atau webhook | Guard, validasi, status/envelope, authz, HMAC/SSRF bila relevan |
+| Hook, form, komponen | Uji logika dan state pada alur kritis — jangan hanya snapshot |
+| Auth, upload, anon-feedback, integrasi | Uji negative-path dan regresi wajib |
 
+Target coverage ≥80% untuk kode baru atau berubah. `vitest.config.ts` **belum**
+menetapkan threshold repo-wide, jadi jangan mengklaim ada gate otomatis —
+jalankan coverage yang relevan dan laporkan angka sebenarnya.
 
-INITIAL_USER_PASSWORD="suaraku123" node_modules/.bin/tsx prisma/seed-prod.ts
+## Keamanan
+
+- Validasi seluruh input di boundary dengan schema; otorisasi wajib fail-closed.
+- Kanal kritik & saran bersifat zero-knowledge. Jangan menambahkan relasi user,
+  IP, atau perangkat, dan jangan mengembalikan presisi waktu di luar hari.
+- Unggahan tiket dan aspirasi wajib melewati policy ukuran/jumlah, allowlist
+  MIME, deteksi magic bytes, dan penolakan spoofing. Nama serta storage key
+  disanitasi dan `path.resolve` harus tetap berada di bawah `UPLOAD_DIR`. MIME
+  dan path dari klien tidak dipercaya; SVG inline tidak diizinkan.
+- Webhook keluar yang dapat dikonfigurasi wajib melewati SSRF guard: tolak
+  kredensial di URL serta alamat loopback, link-local, metadata, dan jaringan
+  privat; utamakan HTTPS.
+- Callback masuk `POST /api/webhooks/new-reminder` wajib memverifikasi
+  HMAC-SHA256 terhadap raw body memakai `REMINDER_WEBHOOK_SECRET` dengan
+  perbandingan constant-time, **sebelum** parsing atau pemrosesan bisnis.
+- `mustChangePassword` memaksa ganti password setelah login atau reset. Jangan
+  memberi akses aplikasi sebelum kewajiban itu selesai.
+
+## Deployment
+
+- `next build` menghasilkan bundle standalone; entry produksi
+  `.next/standalone/server.js`.
+- Docker memakai image multi-stage Node 24: pasang paket privat lewat build
+  secret, `prisma generate` dan build, migrator menjalankan
+  `prisma migrate deploy`, runner berjalan non-root. Stack lokal memakai
+  `docker-compose.yml`, `.env.docker.example`, dan `docker-entrypoint.sh`.
+- Nixpacks/Coolify memakai `scripts/build-standalone.sh`. Build memerlukan
+  `GITHUB_TOKEN` dengan `read:packages`, dan **jangan** menyetel
+  `NODE_ENV=production` saat build karena dev dependency masih dibutuhkan.
+
+## Dokumentasi
+
+- [CLAUDE.md](./CLAUDE.md) / [AGENTS.md](./AGENTS.md) — arsitektur, konvensi,
+  invariant domain, matriks pengujian, Definition of Done.
+- [docs/design-system-notes.md](./docs/design-system-notes.md) — catatan
+  pemakaian design system.
+- [docs/BACKLOG.md](./docs/BACKLOG.md) — backlog dan rencana.
+- `graphify-out/GRAPH_REPORT.md` — knowledge graph kode.
+
+## Proyek terkait
+
+- [new-reminder](../new-reminder) — layanan notifikasi WhatsApp.
+- [`@bpsprovkaltara/design-system`](../bpskaltara-design-system) — komponen UI.
+
+## Kontribusi
+
+- Conventional Commits berbahasa Indonesia.
+- Untuk bug dan fitur, mulai dari uji reproduksi yang gagal, lalu implementasi
+  minimal, lalu refactor. Validasi baru wajib punya uji negative-path.
+- Perubahan sekecil mungkin; jangan refactor, rename, atau reformat di luar
+  permintaan.
+- Bangun UI dari design system, kelas `t-*` di
+  `presentation/styles/chrome.css`, dan token HSL. Ikon lewat
+  `presentation/components/icon.tsx`.
+- Jalankan `pnpm db:generate` setelah setiap perubahan skema.
+- Review `git status` dan `git diff` sebelum menyatakan selesai.
+
+## Lisensi
+
+Privat — penggunaan internal BPS Provinsi Kalimantan Utara. Paket ditandai
+`"private": true`; tidak ada lisensi publik yang diberikan.
