@@ -1,77 +1,315 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Panduan mandiri ini berlaku bagi Claude saat bekerja di repository Suaraku.
 
-## Project
+## Identitas proyek
 
-Suaraku — internal staff platform for BPS Kaltara: ticketing (tiket), anonymous feedback (kritik & saran), a public-to-staff aspirations forum (forum aspirasi), a knowledge base (KB), and WhatsApp notifications. Next.js 16 (App Router, React 19), TypeScript strict, PostgreSQL via Prisma (`adapter-pg`), NextAuth v5 credentials. UI and all domain terms are **Indonesian** (bidang, kategori, tiket, kritik-saran, aspirasi, pelapor) — match this when adding text.
+Suaraku adalah platform internal BPS Kaltara untuk tiket, kritik dan saran
+anonim, forum aspirasi publik-ke-pegawai, knowledge base, dan notifikasi
+WhatsApp. UI serta istilah domain memakai bahasa Indonesia (`bidang`,
+`kategori`, `tiket`, `kritik-saran`, `aspirasi`, `pelapor`); pertahankan istilah
+itu saat menambah copy.
 
-## Commands
+## Sumber kebenaran
+
+- Perilaku berjalan dan invariant: `src/`, `prisma/schema.prisma`, dan test di
+  `tests/`.
+- Versi, script, serta package manager: `package.json`, `pnpm-lock.yaml`, dan
+  `.node-version`.
+- Environment/deployment: `.env.example`, `next.config.ts`, `Dockerfile`,
+  `docker-compose.yml`, `nixpacks.toml`, serta script terkait.
+- Dokumen membantu orientasi. Jika bertentangan dengan source, schema, manifest,
+  atau test, ikuti artefak executable lalu perbarui dokumentasi dalam scope.
+
+## Stack terverifikasi
+
+| Concern | Pilihan |
+|---|---|
+| Runtime | Node **24** (`.node-version`; `engines.node >=22.12.0`) |
+| Framework | Next.js **16.2.5** App Router, React **19.2.4** |
+| Bahasa | TypeScript 5, `strict: true`, target ES2017 |
+| Database | PostgreSQL, Prisma **7.8.0**, `@prisma/adapter-pg` |
+| Auth | NextAuth v5 credentials |
+| Data client | REST `/api/v1` + TanStack React Query 5 |
+| Form/validasi | React Hook Form, resolvers, Zod 4 |
+| UI | `@bpsprovkaltara/design-system` 4.5.x, Tailwind CSS 4, Lucide, Motion |
+| Package manager | pnpm yang dipin oleh `packageManager` |
+
+## Command
 
 ```bash
-pnpm dev            # dev server on :3003 (NOT 3000)
-pnpm build          # next build
+pnpm dev            # dev server :3003, bukan :3000
+pnpm build          # next build, output standalone
+pnpm start          # production server :3003
 pnpm lint           # eslint
-pnpm type-check     # tsc --noEmit  (run after edits; build also typechecks)
-pnpm db:generate    # regenerate Prisma client → src/generated/prisma (run after schema edits)
-pnpm db:push        # sync schema to DB (no migration)
-pnpm db:migrate     # create + apply a dev migration
-pnpm db:seed        # tsx prisma/seed.ts — refuses to run outside a non-prod localhost DB
+pnpm type-check     # tsc --noEmit
+pnpm test           # vitest run
+pnpm test:watch     # vitest watch
+pnpm db:generate    # generate Prisma client ke src/generated/prisma
+pnpm db:push        # sinkronisasi schema tanpa migration
+pnpm db:migrate     # buat dan terapkan dev migration
+pnpm db:seed        # seed non-production localhost
+pnpm db:seed:prod   # seed production; butuh INITIAL_USER_PASSWORD
 pnpm db:studio      # Prisma Studio
 ```
 
-- **Package manager is pnpm.** `pnpm install` needs `GITHUB_TOKEN` in env — `@bpsprovkaltara/design-system` is a private package on GitHub Packages (see `.npmrc`).
-- Tests: vitest (`pnpm test`, files in `tests/**/*.test.ts`). "Verify" = `pnpm type-check` + `pnpm lint` + `pnpm test`.
-- Env: copy `.env.example` → `.env` (`DATABASE_URL`, `AUTH_SECRET`, `NEXTAUTH_URL`).
+- Package manager proyek adalah pnpm. `pnpm install` memerlukan `GITHUB_TOKEN`
+  dari environment karena design system berasal dari GitHub Packages privat.
+- Vitest membaca `tests/**/*.test.ts` di environment `node` dengan alias `@` ke
+  `src`.
+- Verifikasi standar adalah `pnpm type-check`, `pnpm lint`, lalu `pnpm test`.
+  Jalankan gate yang proporsional dengan scope dan laporkan kegagalan apa adanya.
 
-## Architecture — Clean Architecture, dependencies point inward
+## Environment
 
-```
+Salin `.env.example` ke `.env`; jangan commit nilai riil.
+
+| Variable | Fungsi |
+|---|---|
+| `DATABASE_URL` | koneksi PostgreSQL |
+| `AUTH_SECRET` | secret NextAuth; buat dengan nilai acak kuat |
+| `NEXTAUTH_URL` | base URL aplikasi, default lokal `http://localhost:3003` |
+| `UPLOAD_DIR` | storage lampiran, default `./var/uploads` |
+| `PORT` | port server, 3003 |
+| `REMINDER_API_URL` / `REMINDER_API_KEY` | REST `new-reminder`; format key `nrk_…` |
+| `REMINDER_WEBHOOK_SECRET` | HMAC callback; sama dengan `NOTIFY_WEBHOOK_SECRET` di `new-reminder` |
+| `APP_PUBLIC_URL` | base URL yang dapat dijangkau worker untuk `callbackUrl`; fallback ke `NEXTAUTH_URL` |
+| `INITIAL_USER_PASSWORD` | password seed production, minimal 8 karakter dan tanpa default lemah |
+
+## Arsitektur
+
+Dependency Clean Architecture mengarah ke dalam:
+
+```text
 app → interface-adapters → presentation → application → infrastructure → core
 ```
 
-`src/core` is the innermost layer and depends on nothing outward. Import alias is `@/*` → `src/*`.
+`src/core` tidak boleh mengimpor layer luar. Alias `@/*` mengarah ke `src/*`.
 
-- **`core/`** — pure domain. `entities/` (classes: private constructor + static `create()` that validates invariants, immutable, `update()` returns a new instance, `toJSON()`). `repositories/` (interfaces + DTOs only). `use-cases/<module>/` (one class per operation, constructor-injected repos, `execute()` returns `Result<T, DomainError>`). `errors/domain-error.ts` (`DomainError` subclasses each carry a stable `.code: ErrorCode`). `auth/Actor.ts` (framework-free identity value object passed to use cases).
-- **`shared-kernel/`** — `result.ts` (`Result<T,E>` = `ok()`/`err()` discriminated union) and `error-code.ts`. Use cases push **expected** business failures as `err(...)`; entities/use cases `throw` a `DomainError` only on broken invariants.
-- **`infrastructure/`** — `database/repositories/Prisma*Repository.ts` implement core interfaces; each has a private `toDomain(row)` mapper (Prisma rows never leak past this layer). `auth/` holds NextAuth config + `BcryptPasswordHasher`.
-- **`application/`** — wiring + delivery glue. `composition/<module>.ts` is the **DI root**: exports `resolve*UseCase()` factories that new up use cases with their Prisma repos. API routes call these resolvers and never instantiate repos directly. Also `auth/session.ts` (server-component guards), `rbac/` (nav + role homes), `policies/`, `errors/` (re-exports core errors as `AppError` + `isAppError`).
-- **`interface-adapters/http/`** — REST plumbing: `withErrorMapping` (HOF wrapping route handlers in try/catch), `unwrap(result)` (turns `err` back into a throw for the HTTP boundary), `map-error-to-http` (`.code` → status), `api-response` (`ok`/`created`/`noContent`, all enveloped as `{ data }`), `guard` (`requireSession`, `requireRoles`, `parseBody`/`parseQuery` with Zod).
-- **`presentation/`** — `lib/api-client.ts` (`api`/`qs`, base `/api/v1`, unwraps `{ data }`, throws `ApiClientError`), `hooks/use-*.ts` (react-query), `providers/`, `components/`, `styles/chrome.css`.
+- `core/`: entity, repository interface/DTO, use case, domain error, dan `Actor`
+  framework-free. Entity memakai private constructor + static `create()` untuk
+  validasi invariant, immutable, `update()` mengembalikan instance baru, serta
+  `toJSON()`.
+- `shared-kernel/`: `Result<T, E>`, `ok`/`err`, dan stable error code. Expected
+  business failure menjadi `err`; invariant yang rusak melempar typed
+  `DomainError`. Jangan swallow error atau memberi fallback diam-diam.
+- `infrastructure/`: implementasi `Prisma*Repository`, mapper row-ke-domain,
+  auth adapter, notification adapter, dan storage. Prisma row tidak boleh bocor
+  keluar layer ini.
+- `application/`: composition root `resolve*UseCase()`, auth/session, RBAC,
+  policy, serta error bridge. Route tidak boleh menginstansiasi repository
+  secara langsung.
+- `interface-adapters/http/`: `withErrorMapping`, `unwrap`, error-to-status
+  mapping, envelope `{ data }`, session/role guard, dan Zod parser.
+- `presentation/`: REST client `/api/v1`, React Query hooks, providers,
+  components, forms, dan styling.
 
-### Delivery mechanism
-**REST API + react-query** — `src/app/api/v1/<module>/route.ts` handlers (`withErrorMapping` → guard → `parseBody` → resolve use case → `unwrap` → `ok/created`), consumed by `presentation/hooks/use-*.ts`. All client data access, including tickets, flows through this surface. Server components act as auth/role shells plus static chrome; they do not fetch ticket data directly.
+Alur data utama:
 
-### Adding a feature module (the established pattern)
-entity → repository interface (+ DTOs) → use cases → Zod schema in `shared/validations/` → Prisma repo impl → `application/composition/<module>.ts` resolvers → `app/api/v1/<module>/route.ts` → `presentation/hooks/use-<module>.ts`. Mirror an existing module end-to-end (`bidang` is the canonical simple example; `kategori` shows a use case injecting a second repo to validate a foreign relation).
+```text
+UI → React Query hook → /api/v1 → HTTP guard/validation
+   → composition root → use case → repository interface
+   → Prisma repository → PostgreSQL
 
-### Domain modules
-Current modules (each follows the pattern above): `bidang`, `kategori`, `tickets`, `aspirasi`, `forum`, `kb`, `anon-feedback`, `feedback-kategori`, `notifications`, `users`, `webhooks`. **Route/UI name ≠ module name in two cases:** the **Kritik & Saran** surface (`/api/v1/kritik-saran/*`, `/kritik-saran` page) is the **`anon-feedback`** module; **Forum Aspirasi** (`/forum`) is the **`aspirasi`** module (posts) plus the **`forum`** module (comments / votes / accepted-solution).
-- **users** — multi-role assignment + account ops: self-service password change (`ChangePassword` → `POST /users/me/password`), bulk WhatsApp password reset (`BulkResetPasswords` → `POST /users/reset-passwords`, mints temp passwords via `generate-password.ts` and sets `mustChangePassword`), plus create / update / deactivate. `mustChangePassword` forces a reset on next login.
-- **anon-feedback → laporan** — `SubmitAnonFeedback`, `ListAnonFeedback`, and `GetFeedbackReport` (monthly recap of kritik & saran with month-over-month delta, **SUPERADMIN only** → `GET /kritik-saran/report`, rendered at `/laporan`). Still zero-knowledge (see gotchas).
-- **WhatsApp** — ticket notifications dispatched via `POST /api/webhooks/new-reminder` (public prefix); delivery rows in `WaNotification`; admin view `/notifikasi` (`wa-notifications` hook). Ticket analytics at `/analitik`, ticket exports via `/tickets/laporan`.
+Suaraku → new-reminder /api/v1/notifications → queue/worker WhatsApp
+Suaraku ← HMAC callback /api/webhooks/new-reminder ← new-reminder
+```
 
-## Auth & RBAC
+Server component adalah shell auth/role dan chrome statis; data domain client,
+termasuk tiket, melewati REST + React Query. Untuk modul baru, ikuti urutan:
+entity → repository interface/DTO → use case → Zod schema di
+`shared/validations/` → Prisma repository → composition → route → hook.
+`bidang` adalah contoh sederhana; `kategori` menunjukkan validasi relasi melalui
+repository kedua.
 
-- Roles: `PEGAWAI`, `ADMIN` (scoped to a `bidangId`), `SUPERADMIN`, `PIMPINAN`. **A user holds a SET of roles** (`User.roles: Role[]`), not one. The session carries both `user.roles` (full set) and `user.role` (the single *active* role). On login the active role defaults to the **lowest-privilege** role in the set (`lowestRole` in `core/entities/role-priority.ts` — security: least privilege by default). A multi-role user switches active role from the profile switcher in `presentation/components/app-shell.tsx`, which calls NextAuth `session.update({ role })`; `infrastructure/auth/auth.config.ts` validates the requested role is in the set before applying. `roleHome` and `NAV_BY_ROLE` key off the active `role`.
-- Route protection lives in **`src/proxy.ts`** (Next 16 middleware): everything requires a session except `PUBLIC_PREFIXES` (`/login`, `/lacak`, `/faq`, `/api/auth`, `/api/webhooks`) and `/`. Logged-in users hitting `/login` are sent to their `roleHome`.
-- Two guard layers, do not mix: **server components** use `requireUser()`/`requireRole()` from `application/auth/session.ts` (redirect on failure). **API routes** use `requireSession()`/`requireRoles()` from `interface-adapters/http` (throw → mapped to 401/403).
-- **Authz placement convention:** coarse **role** gates live at the HTTP boundary (`requireRoles` in the route). Fine-grained **row-level / ownership** rules live in the **use case**, taking an `Actor` and consulting pure predicates (e.g. `canHandleTicket`, `canViewTicket` in `core/use-cases/tickets/ticket-authorization.ts`). Never re-implement ownership checks inline in a route — call the use case.
-- Sidebar nav is role-driven via `NAV_BY_ROLE` in `application/rbac/nav.ts`.
+## Modul dan invariant domain
 
-## Conventions & gotchas
+Modul aktif adalah `bidang`, `kategori`, `tickets`, `aspirasi`, `forum`, `kb`,
+`anon-feedback`, `feedback-kategori`, `notifications`, `users`, dan `webhooks`.
 
-- Prisma client is generated to `src/generated/prisma` (gitignored, eslint-ignored). After any `schema.prisma` change run `pnpm db:generate`, or imports break.
-- `ui_kits/` are static reference mockups (HTML/JSX), **not** application source — eslint-ignored, never imported.
-- Styling: `@bpsprovkaltara/design-system` components (`Button`, `Label`, `Badge`, `Toaster`, `TooltipProvider`) + hand-written classes in `presentation/styles/chrome.css` (`t-*`) + HSL CSS-var theming (`hsl(var(--content-secondary))`). Icons go through `presentation/components/icon.tsx` (`<Icon name=... />`, typed `IconName`).
-- App-wide providers (`SessionProvider`, react-query `QueryProvider`, tooltip, toaster) are in `src/app/providers.tsx`.
-- `AnonFeedback` is a deliberate **zero-knowledge** channel: no user/IP/device link, `createdAt` rounded to the day. Never add identity to it.
+- Surface **Kritik & Saran** (`/kritik-saran`,
+  `/api/v1/kritik-saran/*`) memetakan ke modul `anon-feedback`.
+- Surface **Forum Aspirasi** (`/forum`) memakai `aspirasi` untuk post serta
+  `forum` untuk comment, vote, dan accepted solution.
+- Modul `users` menangani multi-role, ganti password mandiri, bulk reset
+  password WhatsApp, create/update/deactivate, serta `mustChangePassword`.
+  Password sementara dibuat oleh `generate-password.ts`; user wajib mengganti
+  password setelah login/reset.
+- `AnonFeedback` adalah kanal **zero-knowledge**: jangan simpan atau menambahkan
+  relasi user, IP, maupun device; `createdAt` dibulatkan ke hari.
+  `GetFeedbackReport` menyediakan rekap bulanan beserta delta month-over-month
+  hanya untuk `SUPERADMIN` melalui `GET /kritik-saran/report` dan halaman
+  `/laporan`.
+- Notifikasi tiket dikirim lewat `POST /api/webhooks/new-reminder`; audit
+  delivery disimpan dalam `WaNotification` dan ditampilkan di `/notifikasi`.
+  Analytics tiket berada di `/analitik`, sedangkan laporan/export tiket melalui
+  `/tickets/laporan`.
 
-## graphify
+## Auth dan RBAC
 
-This project has a graphify knowledge graph at graphify-out/.
+- Role adalah `PEGAWAI`, `ADMIN` yang scoped ke `bidangId`, `SUPERADMIN`, dan
+  `PIMPINAN`. User memiliki himpunan `roles`; session membawa himpunan itu serta
+  satu active `role`.
+- Active role default adalah role dengan privilege terendah melalui
+  `lowestRole`. Pergantian active role lewat session update hanya boleh ke role
+  dalam himpunan user; `roleHome` dan `NAV_BY_ROLE` memakai active role.
+- `mustChangePassword` memaksa ganti password setelah login/reset. Jangan memberi
+  akses aplikasi sebelum kewajiban selesai.
+- `src/proxy.ts` melindungi semua route kecuali `PUBLIC_PREFIXES` (`/login`,
+  `/lacak`, `/faq`, `/api/auth`, `/api/webhooks`) dan `/`. User terautentikasi
+  yang membuka `/login` diarahkan ke `roleHome`.
+- Server component memakai `requireUser()`/`requireRole()` dan redirect saat
+  gagal. API memakai `requireSession()`/`requireRoles()` yang melempar typed
+  error lalu dipetakan ke 401/403.
+- Coarse role gate berada di HTTP boundary. Ownership/row-level authorization
+  berada di use case dengan `Actor` dan policy murni seperti
+  `canHandleTicket`/`canViewTicket`; jangan duplikasi check kepemilikan di route.
 
-Rules:
-- Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
-- If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
-- After modifying code files in this session, run `python3 -c "from graphify.watch import _rebuild_code; from pathlib import Path; _rebuild_code(Path('.'))"` to keep the graph current
+## Konvensi dan batas keamanan
+
+- Prisma client dihasilkan ke `src/generated/prisma`; jalankan
+  `pnpm db:generate` setelah perubahan schema.
+- `ui_kits/` hanya referensi mockup statis, diabaikan lint, dan tidak boleh
+  diimpor ke aplikasi.
+- Gunakan komponen design system, class `t-*` di
+  `presentation/styles/chrome.css`, dan token HSL. Ikon melewati
+  `presentation/components/icon.tsx`.
+- Provider session, query, tooltip, dan toaster berada di `src/app/providers.tsx`.
+- Validasi seluruh input di boundary dengan schema; authorization wajib
+  fail-closed.
+- Secret (`AUTH_SECRET`, credential database, GitHub token, API key, dan HMAC
+  secret) hanya melalui environment/secret manager. Jangan tulis nilai riil ke
+  source, fixture, log, atau dokumentasi.
+- Upload tiket/aspirasi wajib memakai policy ukuran/jumlah dan allowlist MIME,
+  deteksi magic bytes, serta penolakan spoofing. Sanitasi nama/storage key dan
+  pastikan `path.resolve` tetap di bawah `UPLOAD_DIR`; jangan percaya MIME/path
+  dari klien dan jangan izinkan SVG inline.
+- Webhook keluar yang dapat dikonfigurasi wajib melewati SSRF guard: larang
+  credential di URL serta loopback, link-local, metadata, dan jaringan privat;
+  utamakan HTTPS.
+- Callback masuk `POST /api/webhooks/new-reminder` wajib memverifikasi
+  HMAC-SHA256 terhadap raw body memakai `REMINDER_WEBHOOK_SECRET` dengan
+  constant-time comparison sebelum parsing/proses bisnis.
+
+## Deployment
+
+- `next build` menghasilkan bundle standalone; entry production adalah
+  `.next/standalone/server.js`.
+- Docker memakai multi-stage image Node 24: install private package via build
+  secret, Prisma generate/build, migrator untuk `prisma migrate deploy`, dan
+  runner non-root.
+- Stack lokal memakai `docker-compose.yml`, `.env.docker.example`, dan
+  `docker-entrypoint.sh`.
+- Nixpacks/Coolify memakai `scripts/build-standalone.sh`. Build membutuhkan
+  `GITHUB_TOKEN` dengan `read:packages`; jangan set `NODE_ENV=production` saat
+  build karena dev dependency masih diperlukan.
+
+## Workflow perubahan
+
+- Nyatakan asumsi material dan trade-off sebelum implementasi bila permintaan
+  ambigu; jangan mengarang konteks.
+- Mulai dari working copy saat ini. Buat perubahan sekecil mungkin, jangan
+  refactor/rename/reformat di luar permintaan, dan pertahankan dirty worktree.
+- Untuk bug/fitur, gunakan TDD: test reproduksi yang gagal, implementasi minimal,
+  lalu refactor. Validasi baru harus memiliki negative-path test.
+- Buat object baru dan pertahankan immutability; jangan mutasi entity/state.
+- Validasi input pada system boundary, handle error pada setiap layer, dan
+  perbaiki root cause pada jalur yang dipakai semua caller.
+- Review `git status` serta `git diff` sebelum selesai.
+
+## Matriks pengujian
+
+| Perubahan | Verifikasi minimum |
+|---|---|
+| Entity, value object, policy, use case | Unit test happy path, error domain, authorization/invariant |
+| Prisma repository/schema | Unit/integration repository; `pnpm db:generate`; review migration |
+| Route `/api/v1` atau webhook | Guard, validation, status/envelope, authz, HMAC/SSRF bila relevan |
+| Hook/form/komponen | Test logic/state dan alur kritis; jangan hanya snapshot |
+| Auth, upload, anon-feedback, integrasi | Negative-path dan regression test wajib |
+
+Target coverage adalah **≥80% untuk kode baru/berubah**. Repo memiliki Vitest
+dan package coverage, tetapi `vitest.config.ts` belum menetapkan threshold
+repo-wide; jangan mengklaim gate otomatis yang tidak ada. Jalankan coverage
+relevan bila memungkinkan dan laporkan hasil aktual.
+
+## Definition of Done
+
+- Outcome permintaan bekerja dan perubahan tetap surgical.
+- Invariant domain, dependency direction, authz, upload boundary, SSRF/HMAC,
+  serta zero-knowledge tetap terjaga.
+- Test/regresi relevan ditambahkan; `pnpm type-check`, `pnpm lint`, dan
+  `pnpm test` lulus, atau kegagalan/skipped gate dilaporkan dengan alasan.
+- Coverage kode baru/berubah ditargetkan ≥80%; jangan menyatakan angka tanpa
+  hasil alat.
+- Diff direview; docs, env example, schema/migration, atau deployment
+  diperbarui bila kontrak terkait berubah.
+
+## Batas operasi
+
+- Jangan reset/clean/delete massal, membuang dirty worktree, menimpa
+  migration/data, menjalankan `prisma db push` ke database bersama/produksi,
+  atau seed production tanpa target dan persetujuan eksplisit.
+- Jangan commit, push, merge, publish, deploy, mengubah credential, atau
+  memodifikasi resource pihak ketiga tanpa permintaan eksplisit pengguna.
+
+## Arahan khusus Claude
+
+- Untuk API Next.js, Prisma, NextAuth, React Query, atau library yang mungkin
+  berubah, cek dokumentasi resmi/Context7 sesuai versi manifest sebelum
+  mengusulkan API.
+- Gunakan pola yang sudah ada di repo sebagai rujukan utama; jangan menghasilkan
+  abstraksi baru hanya karena contoh generik framework berbeda.
+- Pertahankan istilah Indonesia dan komponen/design token proyek saat menulis UI.
+
+## Graphify
+
+Knowledge graph tersedia di `graphify-out/`.
+
+- Sebelum menjawab pertanyaan arsitektur/codebase, baca
+  `graphify-out/GRAPH_REPORT.md`; jika ada `graphify-out/wiki/index.md`,
+  navigasikan wiki sebelum membaca raw file secara luas.
+- Setelah mengubah **file kode**, jalankan
+  `python3 -c "from graphify.watch import _rebuild_code; from pathlib import Path; _rebuild_code(Path('.'))"`.
+- Perubahan dokumentasi saja tidak memerlukan rebuild Graphify.
+
+<!-- SKILL-ROUTING:START -->
+## Skill Routing
+
+Katalog lengkap ada di level user dan tidak dipangkas. Blok ini cuma menunjuk
+yang relevan untuk repo ini. Regenerasi: `/skill-routing`.
+Terakhir diperbarui: 2026-07-28
+
+### NOW
+| Skill | Untuk apa di repo ini | Frasa pemicu |
+|---|---|---|
+| agent `everything-claude-code:security-reviewer` | anonimitas kritik dan saran, multi-role, visibilitas tiket per bidang | "cek keamanan", "anonimitas bocor?", "role bidang bisa lihat?" |
+| agent `everything-claude-code:database-reviewer` | Prisma + adapter `pg`, riwayat drift schema dan migrasi aspirasi/forum | "review schema", "migrasi drift", "cek relasi" |
+| `everything-claude-code:postgres-patterns` | query kotak masuk, badge jumlah, dan laporan kritik-saran | "query lambat", "badge salah hitung", "tambah index" |
+| `impeccable` | riwayat padat `feat(ui)`/`fix` layout detail aspirasi, selector role, paginasi | "rapikan layout", "polish halaman", "UI detail aspirasi" |
+| `ui-ux-pro-max` | halaman baru masih sering dirancang dari nol, bukan hanya menyelaraskan DS | "desain halaman", "atur spacing", "state kosong" |
+| `everything-claude-code:api-design` | integrasi notifikasi WhatsApp keluar ke `new-reminder` lewat API key | "kontrak notifikasi", "integrasi WA", "desain endpoint" |
+| agent `everything-claude-code:typescript-reviewer` | TypeScript strict, banyak boundary zod ↔ Prisma ↔ form | "review tipe", "validasi zod" |
+| `everything-claude-code:test-coverage` | vitest + `@vitest/coverage-v8` terpasang, coverage masih tipis | "cek coverage", "test kurang" |
+| `everything-claude-code:build-fix` | Next 16 + `type-check`, riwayat build Nixpacks rewel | "build gagal", "typecheck merah" |
+| `superpowers:systematic-debugging` | bug visibilitas dan notifikasi lintas modul butuh isolasi bertahap | "kenapa nggak muncul", "notifikasi nggak jalan", "bug tiket" |
+| `graphify` | `graphify-out/` ada; empat modul domain (tiket, K&S, aspirasi, KB) | "rebuild graph", "peta kode" |
+| `superpowers:verification-before-completion` | DoD + matriks pengujian ada di `CLAUDE.md` | "sudah selesai?", "cek DoD" |
+| `commit-commands:commit` | Conventional Commits berbahasa Indonesia | "commit", "buat commit" |
+
+### LATER
+- `everything-claude-code:e2e-testing` — aktifkan kalau `@playwright/test` masuk `devDependencies`; alur tiket multi-role layak diuji end-to-end.
+- `dataviz` — aktifkan kalau laporan kritik-saran menambah grafik.
+- `everything-claude-code:docker-patterns` dan `everything-claude-code:deployment-patterns` — aktifkan saat menyentuh Nixpacks, Dockerfile, atau Coolify.
+- `document-skills:xlsx` — aktifkan kalau ekspor laporan tiket ke Excel diminta.
+- `everything-claude-code:accessibility` — aktifkan saat audit form aspirasi publik.
+- `mattpocock-skills:codebase-design` — aktifkan kalau ada `page.tsx` melewati ~500 baris.
+- `vercel-react-view-transitions` — aktifkan kalau `motion` mau diganti transisi rute native.
+
+### NEVER
+Bahasa lain (Go, Rust, Java/Spring, Kotlin, C++, C#, Python, Perl, Dart/Flutter, Swift), mobile native, framework frontend lain (Vue, Svelte, Angular, Laravel, Django), domain bisnis lain (healthcare, logistik, finance, energy, customs, investor/market research, web3/DeFi) — tetap terpasang untuk proyek lain.
+
+### BROKEN
+- `everything-claude-code:docs-lookup` (agent) — frontmatter `tools:` menyebut `mcp__context7__*`, nama nyata di harness `mcp__plugin_everything-claude-code_context7__*`; agent tidak bisa memanggil MCP-nya.
+- `~/.claude/skills/learned/` — direktori kosong tanpa `SKILL.md`, tidak pernah termuat.
+- Sebagian besar command `everything-claude-code:*` (mis. `jira`, `instinct-*`, `pm2`) tidak punya `description`, jadi tidak pernah tersaring otomatis — panggil eksplisit atau abaikan.
+<!-- SKILL-ROUTING:END -->
