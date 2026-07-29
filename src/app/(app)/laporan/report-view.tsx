@@ -1,6 +1,15 @@
 "use client";
 
-import { Button } from "@bpsprovkaltara/design-system";
+import { useMemo, useState } from "react";
+import {
+  Button,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  YearSelect,
+} from "@bpsprovkaltara/design-system";
 
 import { Icon } from "@/presentation/components/icon";
 import { FadeIn } from "@/presentation/components/fade-in";
@@ -13,6 +22,10 @@ import {
   Satisfaction,
   StatusDonut,
 } from "@/app/(app)/analitik/analytics-view";
+import {
+  BULAN_ID_FULL,
+  lastFullMonth,
+} from "@/core/use-cases/tickets/analytics-math";
 
 function fmtDec(n: number): string {
   return String(n).replace(".", ",");
@@ -104,7 +117,30 @@ function fmtTanggal(iso: string): string {
 
 // SUPERADMIN-only recap of the anonymous kritik & saran channel.
 function FeedbackSection() {
-  const { data, isLoading, isError } = useFeedbackReport(true);
+  // Upper bound = last completed month at mount; the picker cannot select the
+  // current (incomplete) or any future month.
+  const maxRange = useMemo(() => lastFullMonth(new Date()), []);
+  const [bulan, setBulan] = useState<number>(maxRange.bulan);
+  const [tahun, setTahun] = useState<number>(maxRange.tahun);
+
+  const { data, isLoading, isError } = useFeedbackReport({ bulan, tahun });
+
+  const isFutureBulan = (i: number) => tahun === maxRange.tahun && i > maxRange.bulan;
+
+  function handleTahunChange(nextTahun: number) {
+    setTahun(nextTahun);
+    if (nextTahun === maxRange.tahun && bulan > maxRange.bulan) {
+      setBulan(maxRange.bulan);
+    }
+  }
+
+  function handleDownloadCsv() {
+    const a = document.createElement("a");
+    a.href = `/api/v1/kritik-saran/report/download?bulan=${bulan}&tahun=${tahun}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
 
   if (isLoading) {
     return (
@@ -129,6 +165,77 @@ function FeedbackSection() {
         <span className="t-eyebrow">Ide dan Masukan</span>
         <h1>Rekap Ide dan Masukan</h1>
         <p>{data.periode.label} — kanal anonim (tanpa identitas)</p>
+      </div>
+
+      <div className="t-panel t-no-print" style={{ padding: 14, marginBottom: 16 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            gap: 16,
+            flexWrap: "wrap",
+          }}
+        >
+          <div
+            style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.07em",
+                  color: "hsl(var(--content-tertiary))",
+                }}
+              >
+                Bulan
+              </span>
+              <Select value={String(bulan)} onValueChange={(v) => setBulan(Number(v))}>
+                <SelectTrigger style={{ width: 150 }}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {BULAN_ID_FULL.map((nama, i) => (
+                    <SelectItem key={i} value={String(i)} disabled={isFutureBulan(i)}>
+                      {nama}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.07em",
+                  color: "hsl(var(--content-tertiary))",
+                }}
+              >
+                Tahun
+              </span>
+              <YearSelect
+                value={tahun}
+                onChange={handleTahunChange}
+                fromYear={maxRange.tahun - 5}
+                toYear={maxRange.tahun}
+              />
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <Button variant="outline" onClick={handleDownloadCsv}>
+              <Icon name="fileText" size={15} />
+              Export CSV
+            </Button>
+            <Button variant="outline" onClick={() => window.print()}>
+              <Icon name="fileText" size={15} />
+              Cetak / PDF
+            </Button>
+          </div>
+        </div>
       </div>
 
       <div className="t-kpis">

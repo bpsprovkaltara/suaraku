@@ -7,6 +7,7 @@ import {
   last6Months,
   lastFullMonth,
   monthKey,
+  monthRange,
   priorMonth,
 } from "@/core/use-cases/tickets/analytics-math";
 
@@ -32,6 +33,38 @@ describe("analytics-math", () => {
         monthKey(2026, 0),
         monthKey(2026, 1),
       ]);
+    });
+  });
+
+  describe("monthRange", () => {
+    it("membangun half-open range untuk bulan/tahun tertentu", () => {
+      const r = monthRange(8, 2026); // Sep 2026
+      expect(r.bulan).toBe(8);
+      expect(r.tahun).toBe(2026);
+      expect(r.start).toEqual(new Date(2026, 8, 1));
+      expect(r.end).toEqual(new Date(2026, 9, 1)); // exclusive
+    });
+
+    it("melintasi batas tahun untuk bulan Desember", () => {
+      const r = monthRange(11, 2026); // Des 2026
+      expect(r.start).toEqual(new Date(2026, 11, 1));
+      expect(r.end).toEqual(new Date(2027, 0, 1)); // exclusive = 1 Jan next year
+    });
+
+    it("setara dengan lastFullMonth untuk bulan yang sama", () => {
+      const now = new Date(2026, 5, 23); // Jun 2026 → last full = Mei
+      const lfm = lastFullMonth(now);
+      const mr = monthRange(lfm.bulan, lfm.tahun);
+      expect(mr.start).toEqual(lfm.start);
+      expect(mr.end).toEqual(lfm.end);
+    });
+
+    it.each([-1, 12, 1.5])("menolak bulan di luar 0–11 (%#)", (bad) => {
+      expect(() => monthRange(bad as number, 2026)).toThrow(RangeError);
+    });
+
+    it("menolak tahun non-integer", () => {
+      expect(() => monthRange(5, 2026.5)).toThrow(RangeError);
     });
   });
 

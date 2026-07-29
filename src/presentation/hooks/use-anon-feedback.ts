@@ -34,10 +34,18 @@ export function useAnonFeedbackList() {
   });
 }
 
-export function useFeedbackReport(enabled = true) {
+export function useFeedbackReport(
+  opts: { bulan?: number; tahun?: number; enabled?: boolean } = {},
+) {
+  const { bulan, tahun, enabled = true } = opts;
+  const hasMonth = bulan !== undefined && tahun !== undefined;
+  const queryKey = hasMonth
+    ? ([...REPORT_KEY, bulan, tahun] as const)
+    : REPORT_KEY;
+  const qs = hasMonth ? `?bulan=${bulan}&tahun=${tahun}` : "";
   return useQuery({
-    queryKey: REPORT_KEY,
-    queryFn: () => api.get<FeedbackReportDTO>("/kritik-saran/report"),
+    queryKey,
+    queryFn: () => api.get<FeedbackReportDTO>(`/kritik-saran/report${qs}`),
     enabled,
   });
 }
