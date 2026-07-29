@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@bpsprovkaltara/design-system':
-        specifier: ^4.5.1
-        version: 4.5.1(@hookform/resolvers@5.4.0(react-hook-form@7.78.0(react@19.2.4)))(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react-hook-form@7.78.0(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.0)(zod@4.4.3)
+        specifier: ^4.6.0
+        version: 4.6.0(@hookform/resolvers@5.4.0(react-hook-form@7.78.0(react@19.2.4)))(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react-hook-form@7.78.0(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.0)(zod@4.4.3)
       '@hookform/resolvers':
         specifier: ^5.2.2
         version: 5.4.0(react-hook-form@7.78.0(react@19.2.4))
@@ -200,8 +200,8 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@bpsprovkaltara/design-system@4.5.1':
-    resolution: {integrity: sha512-F9puq2xHxxvta/2Ic24zLBfE+EQY9/+e9ATkFE7ACpRB0zdDl/3oJyDldEfYnNg3CPwxI1KrEj6e1p0YLeZ9Kw==, tarball: https://npm.pkg.github.com/download/@bpsprovkaltara/design-system/4.5.1/8bbec17321fb6886334a7ea0da02d9ac3f0bd3d7}
+  '@bpsprovkaltara/design-system@4.6.0':
+    resolution: {integrity: sha512-MZda6o9+TRD/aYgqAZ+GUVpDaoq/Ulhq00Jp8UFPYlO711AZE7J9Pn/LDq0wXAVyDUnJ9nwoVk3VpfX9y1O4bw==, tarball: https://npm.pkg.github.com/download/@bpsprovkaltara/design-system/4.6.0/a3c2829910254e624c4a64407ba6ec60bd1929e9}
     engines: {node: '>=20'}
     peerDependencies:
       '@hookform/resolvers': ^5.0.0
@@ -210,13 +210,6 @@ packages:
       react-hook-form: ^7.0.0
       tailwindcss: '>=4'
       zod: ^4.0.0
-    peerDependenciesMeta:
-      '@hookform/resolvers':
-        optional: true
-      react-hook-form:
-        optional: true
-      zod:
-        optional: true
 
   '@date-fns/tz@1.5.0':
     resolution: {integrity: sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg==}
@@ -4048,8 +4041,9 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@bpsprovkaltara/design-system@4.5.1(@hookform/resolvers@5.4.0(react-hook-form@7.78.0(react@19.2.4)))(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react-hook-form@7.78.0(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.0)(zod@4.4.3)':
+  '@bpsprovkaltara/design-system@4.6.0(@hookform/resolvers@5.4.0(react-hook-form@7.78.0(react@19.2.4)))(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react-hook-form@7.78.0(react@19.2.4))(react@19.2.4)(tailwindcss@4.3.0)(zod@4.4.3)':
     dependencies:
+      '@hookform/resolvers': 5.4.0(react-hook-form@7.78.0(react@19.2.4))
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       cmdk: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -4060,13 +4054,11 @@ snapshots:
       react: 19.2.4
       react-day-picker: 9.14.0(react@19.2.4)
       react-dom: 19.2.4(react@19.2.4)
+      react-hook-form: 7.78.0(react@19.2.4)
       tailwind-merge: 3.6.0
       tailwindcss: 4.3.0
       tw-animate-css: 1.4.0
       vaul: 1.1.2(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-    optionalDependencies:
-      '@hookform/resolvers': 5.4.0(react-hook-form@7.78.0(react@19.2.4))
-      react-hook-form: 7.78.0(react@19.2.4)
       zod: 4.4.3
     transitivePeerDependencies:
       - '@types/react'
