@@ -6,7 +6,7 @@ import type {
 } from "@/core/repositories/IAnonFeedbackRepository";
 import type { AnonFeedback } from "@/core/entities/AnonFeedback";
 import { GetFeedbackReport } from "@/core/use-cases/anon-feedback/GetFeedbackReport";
-import { isOk } from "@/shared-kernel/result";
+import { isErr, isOk } from "@/shared-kernel/result";
 
 function makeRecap(masuk: number): AnonFeedbackRecap {
   return { masuk, perKategori: [], entri: [] };
@@ -88,6 +88,70 @@ describe("GetFeedbackReport", () => {
     expect(isOk(result)).toBe(true);
     if (isOk(result)) {
       expect(result.value.delta.masuk).toBe(5);
+    }
+  });
+
+  // --- explicit month selection (opts) ---
+
+  it("menggunakan monthRange(bulan, tahun) saat opts diberikan", async () => {
+    // Request April 2026 explicitly. Prior = Maret 2026.
+    const MAR_START = new Date(2026, 2, 1);
+    const recaps = new Map([
+      [APR_START.toISOString(), makeRecap(7)],
+      [MAR_START.toISOString(), makeRecap(3)],
+    ]);
+    const repo = new FakeRecapRepo(recaps);
+    const result = await new GetFeedbackReport(repo, fixedNow).execute({
+      bulan: 3,
+      tahun: 2026,
+    });
+
+    expect(isOk(result)).toBe(true);
+    const starts = new Set(repo.calls.map((c) => c.start.toISOString()));
+    expect(starts.has(APR_START.toISOString())).toBe(true);
+    expect(starts.has(MAR_START.toISOString())).toBe(true);
+    if (isOk(result)) {
+      expect(result.value.periode.label).toBe("April 2026");
+      expect(result.value.delta.masuk).toBe(4);
+    }
+  });
+
+  it("menolak bulan yang sama dengan current month (belum selesai)", async () => {
+    // fixedNow = 2026-06-23 → current month = Jun 2026 (belum final).
+    const result = await new GetFeedbackReport(
+      new FakeRecapRepo(new Map()),
+      fixedNow,
+    ).execute({ bulan: 5, tahun: 2026 });
+
+    expect(isErr(result)).toBe(true);
+    if (isErr(result)) {
+      expect(result.error.code).toBe("VALIDATION");
+    }
+  });
+
+  it("menolak bulan di masa depan", async () => {
+    const result = await new GetFeedbackReport(
+      new FakeRecapRepo(new Map()),
+      fixedNow,
+    ).execute({ bulan: 7, tahun: 2026 }); // Jul 2026
+
+    expect(isErr(result)).toBe(true);
+  });
+
+  it("menerima bulan tepat di last-full-month", async () => {
+    // fixedNow → last full = Mei 2026. Meminta Mei eksplisit harus diterima.
+    const recaps = new Map([
+      [MEI_START.toISOString(), makeRecap(2)],
+      [APR_START.toISOString(), makeRecap(1)],
+    ]);
+    const result = await new GetFeedbackReport(
+      new FakeRecapRepo(recaps),
+      fixedNow,
+    ).execute({ bulan: 4, tahun: 2026 });
+
+    expect(isOk(result)).toBe(true);
+    if (isOk(result)) {
+      expect(result.value.periode.label).toBe("Mei 2026");
     }
   });
 });

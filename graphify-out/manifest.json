@@ -1,338 +1,1997 @@
 {
-  "src/app/icon.svg": 1782336756.8606327,
-  "src/proxy.ts": 1782336756.8664548,
-  "src/generated/prisma/browser.ts": 1782294083.9593782,
-  "src/generated/prisma/client.ts": 1782294083.9592144,
-  "src/generated/prisma/models.ts": 1782294083.959422,
-  "src/generated/prisma/commonInputTypes.ts": 1782294083.9592144,
-  "src/generated/prisma/enums.ts": 1782294083.959371,
-  "src/generated/prisma/internal/class.ts": 1782294083.9672961,
-  "src/generated/prisma/internal/prismaNamespace.ts": 1782294083.9671175,
-  "src/generated/prisma/internal/prismaNamespaceBrowser.ts": 1782294083.9675384,
-  "src/generated/prisma/models/ForumComment.ts": 1782294083.966742,
-  "src/generated/prisma/models/Bidang.ts": 1782294083.9652958,
-  "src/generated/prisma/models/AnonFeedback.ts": 1782294083.9664779,
-  "src/generated/prisma/models/KbArticle.ts": 1782294083.9661446,
-  "src/generated/prisma/models/Kategori.ts": 1782294083.9652681,
-  "src/generated/prisma/models/Attachment.ts": 1782294083.9661386,
-  "src/generated/prisma/models/WaNotification.ts": 1782294083.9672856,
-  "src/generated/prisma/models/TicketEvent.ts": 1782294083.9657962,
-  "src/generated/prisma/models/Aspirasi.ts": 1782294083.9659488,
-  "src/generated/prisma/models/Notification.ts": 1782294083.966472,
-  "src/generated/prisma/models/ForumVote.ts": 1782294083.9671113,
-  "src/generated/prisma/models/Webhook.ts": 1782294083.9667192,
-  "src/generated/prisma/models/Ticket.ts": 1782294083.9657943,
-  "src/generated/prisma/models/User.ts": 1782294083.965555,
-  "src/generated/prisma/models/FeedbackKategori.ts": 1782294083.967524,
-  "src/types/next-auth.d.ts": 1782336756.8668656,
-  "src/core/auth/Actor.ts": 1782336756.8618402,
-  "src/core/repositories/IAnonFeedbackRepository.ts": 1782336756.8623562,
-  "src/core/repositories/ITicketRepository.ts": 1782275401.3572593,
-  "src/core/repositories/IWebhookRepository.ts": 1781077648.602961,
-  "src/core/repositories/IUserRepository.ts": 1782336756.8625593,
-  "src/core/repositories/IBidangRepository.ts": 1781076555.368207,
-  "src/core/repositories/IKategoriRepository.ts": 1781077241.6555107,
-  "src/core/repositories/IAspirasiRepository.ts": 1782274827.8139439,
-  "src/core/repositories/IForumRepository.ts": 1782275106.9191318,
-  "src/core/repositories/IFeedbackKategoriRepository.ts": 1782205749.204532,
-  "src/core/repositories/IFileStorage.ts": 1782205749.2111526,
-  "src/core/repositories/IWaNotificationRepository.ts": 1782205749.2212937,
-  "src/core/repositories/IKbArticleRepository.ts": 1781077477.2235534,
-  "src/core/repositories/INotificationRepository.ts": 1782347982.9591956,
-  "src/core/use-cases/edit-window.ts": 1782274798.2495527,
-  "src/core/use-cases/tickets/GetTicketDetail.ts": 1782205749.2987833,
-  "src/core/use-cases/tickets/attachment-policy.ts": 1782205749.3205495,
-  "src/core/use-cases/tickets/AssignTicket.ts": 1782205749.281115,
-  "src/core/use-cases/tickets/ListInbox.ts": 1782205749.3025625,
-  "src/core/use-cases/tickets/UploadTicketAttachment.ts": 1782205749.3136444,
-  "src/core/use-cases/tickets/ChangeTicketStatus.ts": 1782205749.2849896,
-  "src/core/use-cases/tickets/GetInboxStats.ts": 1781077365.4801266,
-  "src/core/use-cases/tickets/analytics-math.ts": 1782205749.3182495,
-  "src/core/use-cases/tickets/CloseTicketWithRating.ts": 1781076977.3394027,
-  "src/core/use-cases/tickets/UpdateTicket.ts": 1782276209.2102156,
-  "src/core/use-cases/tickets/GetServiceAnalytics.ts": 1781231186.2051055,
-  "src/core/use-cases/tickets/GetMonthlyReport.ts": 1782205749.29692,
-  "src/core/use-cases/tickets/ListMyTickets.ts": 1781076992.638512,
-  "src/core/use-cases/tickets/AddTicketReply.ts": 1782205749.2752218,
-  "src/core/use-cases/tickets/CountMyActiveTickets.ts": 1781077272.2835271,
-  "src/core/use-cases/tickets/ListBidangHandlers.ts": 1782205749.2999957,
-  "src/core/use-cases/tickets/CountOpenInbox.ts": 1781077274.3095903,
-  "src/core/use-cases/tickets/GetTicketAttachment.ts": 1782276113.9344177,
-  "src/core/use-cases/tickets/ticket-authorization.ts": 1782380521.7115629,
-  "src/core/use-cases/tickets/DeleteTicket.ts": 1782276218.5067263,
-  "src/core/use-cases/tickets/CreateTicket.ts": 1782275555.6339424,
-  "src/core/use-cases/kb/UpdateKbArticle.ts": 1781077488.5626607,
-  "src/core/use-cases/kb/DeleteKbArticle.ts": 1781077490.8497531,
-  "src/core/use-cases/kb/CreateKbArticle.ts": 1781077480.9995208,
-  "src/core/use-cases/kb/ListKbArticles.ts": 1781077485.7240808,
-  "src/core/use-cases/kb/GetKbArticle.ts": 1781077483.3547165,
-  "src/core/use-cases/aspirasi/aspirasi-authorization.ts": 1782274836.7943711,
-  "src/core/use-cases/aspirasi/GetAspirasiDetail.ts": 1782274862.5110953,
-  "src/core/use-cases/aspirasi/UpdateAspirasi.ts": 1782274878.2133405,
-  "src/core/use-cases/aspirasi/ListAspirasi.ts": 1782274869.283683,
-  "src/core/use-cases/aspirasi/CreateAspirasi.ts": 1782274855.6618574,
-  "src/core/use-cases/aspirasi/DeleteAspirasi.ts": 1782274886.616982,
-  "src/core/use-cases/aspirasi/GetAspirasiAttachment.ts": 1782274914.4624345,
-  "src/core/use-cases/aspirasi/UploadAspirasiAttachment.ts": 1782274905.829633,
-  "src/core/use-cases/bidang/DeleteBidang.ts": 1781076573.1111085,
-  "src/core/use-cases/bidang/CreateBidang.ts": 1781076562.8658051,
-  "src/core/use-cases/bidang/UpdateBidang.ts": 1781076571.156398,
-  "src/core/use-cases/bidang/GetBidang.ts": 1781076565.4398942,
-  "src/core/use-cases/bidang/ListBidang.ts": 1781076567.415065,
-  "src/core/use-cases/forum/MarkCommentSolution.ts": 1782275163.879761,
-  "src/core/use-cases/forum/AddForumComment.ts": 1782275137.8333874,
-  "src/core/use-cases/forum/ToggleForumVote.ts": 1782275153.9903316,
-  "src/core/use-cases/forum/ListForumComments.ts": 1782275145.1239822,
-  "src/core/use-cases/anon-feedback/SubmitAnonFeedback.ts": 1781077550.4606998,
-  "src/core/use-cases/anon-feedback/GetFeedbackReport.ts": 1782336756.8627083,
-  "src/core/use-cases/anon-feedback/ListAnonFeedback.ts": 1781077552.7012239,
-  "src/core/use-cases/users/GetUser.ts": 1781076784.4966822,
-  "src/core/use-cases/users/DeactivateUser.ts": 1781229543.8823962,
-  "src/core/use-cases/users/CreateUser.ts": 1782336756.863288,
-  "src/core/use-cases/users/ListUsers.ts": 1781076786.8861637,
-  "src/core/use-cases/users/UpdateUser.ts": 1782336756.8634474,
-  "src/core/use-cases/kategori/ListKategori.ts": 1781076679.557513,
-  "src/core/use-cases/kategori/UpdateKategori.ts": 1781076684.2653584,
-  "src/core/use-cases/kategori/DeleteKategori.ts": 1781076686.1637337,
-  "src/core/use-cases/kategori/CreateKategori.ts": 1781076675.024664,
-  "src/core/use-cases/kategori/ListKategoriOptions.ts": 1781077267.7608318,
-  "src/core/use-cases/kategori/ListKategoriFilterOptions.ts": 1781077270.5352056,
-  "src/core/use-cases/kategori/GetKategori.ts": 1781076677.241151,
-  "src/core/use-cases/webhooks/ListWebhooks.ts": 1781077652.332102,
-  "src/core/use-cases/webhooks/DeleteWebhook.ts": 1781077657.3754568,
-  "src/core/use-cases/webhooks/UpdateWebhook.ts": 1781077655.1418502,
-  "src/core/use-cases/webhooks/GetWebhook.ts": 1781077650.6156473,
-  "src/core/use-cases/webhooks/CreateWebhook.ts": 1781077649.2042,
-  "src/core/use-cases/notifications/ListNotifications.ts": 1782347985.4518461,
-  "src/core/use-cases/notifications/ListWaNotifications.ts": 1782205749.2527986,
-  "src/core/use-cases/notifications/RecordWaDeliveryStatus.ts": 1782205749.2679644,
-  "src/core/use-cases/notifications/NotifyTicketAssigneeInternal.ts": 1782347967.653551,
-  "src/core/use-cases/notifications/MarkAllNotificationsRead.ts": 1781077603.0358021,
-  "src/core/use-cases/notifications/MarkNotificationRead.ts": 1781077601.1353645,
-  "src/core/use-cases/notifications/NotifyNewTicketAdmins.ts": 1782205749.2583144,
-  "src/core/use-cases/notifications/NotifyTicketReporterInternal.ts": 1782347962.8016095,
-  "src/core/use-cases/notifications/NotifyNewTicketInternal.ts": 1782347955.2765121,
-  "src/core/use-cases/notifications/NotifyTicketReporter.ts": 1782205749.2648873,
-  "src/core/use-cases/notifications/CreateNotification.ts": 1781077605.7119198,
-  "src/core/use-cases/feedback-kategori/UpdateFeedbackKategori.ts": 1782205749.2460349,
-  "src/core/use-cases/feedback-kategori/ListFeedbackKategori.ts": 1782205749.2407095,
-  "src/core/use-cases/feedback-kategori/GetFeedbackKategori.ts": 1782205749.23685,
-  "src/core/use-cases/feedback-kategori/CreateFeedbackKategori.ts": 1782205749.2326305,
-  "src/core/use-cases/feedback-kategori/DeleteFeedbackKategori.ts": 1782205749.2340844,
-  "src/core/errors/domain-error.ts": 1781076462.3226986,
-  "src/core/errors/index.ts": 1781076463.4356725,
-  "src/core/services/INotifier.ts": 1782205749.2234921,
-  "src/core/entities/ForumComment.ts": 1782275090.6362731,
-  "src/core/entities/Bidang.ts": 1781076552.8630333,
-  "src/core/entities/AnonFeedback.ts": 1782205749.186292,
-  "src/core/entities/KbArticle.ts": 1781077474.4056442,
-  "src/core/entities/Kategori.ts": 1781076662.7282767,
-  "src/core/entities/WaNotification.ts": 1782205749.196441,
-  "src/core/entities/role-priority.ts": 1782336756.8621564,
-  "src/core/entities/Aspirasi.ts": 1782274809.289859,
-  "src/core/entities/Notification.ts": 1781077593.2224379,
-  "src/core/entities/Webhook.ts": 1781077643.1751444,
-  "src/core/entities/Ticket.ts": 1782275355.164403,
-  "src/core/entities/enums.ts": 1782275342.003744,
-  "src/core/entities/User.ts": 1782336756.8620362,
-  "src/core/entities/FeedbackKategori.ts": 1782205749.1884284,
-  "src/app/layout.tsx": 1782336756.860842,
-  "src/app/page.tsx": 1781053889.6095536,
-  "src/app/global-error.tsx": 1782205749.1303482,
-  "src/app/providers.tsx": 1782205749.163479,
-  "src/app/(app)/layout.tsx": 1782336756.8590856,
-  "src/app/(app)/error.tsx": 1782205748.8778796,
-  "src/app/(app)/not-found.tsx": 1782205748.933284,
-  "src/app/(app)/kritik-saran/feedback-form.tsx": 1782336756.8581681,
-  "src/app/(app)/kritik-saran/page.tsx": 1781083084.8479407,
-  "src/app/(app)/kritik-saran/feedback-review.tsx": 1782336756.8584213,
-  "src/app/(app)/akun/page.tsx": 1782336756.8571868,
-  "src/app/(app)/notifikasi/wa-monitor.tsx": 1782205748.9363985,
-  "src/app/(app)/notifikasi/page.tsx": 1782205748.934449,
-  "src/app/(app)/tiket-saya/page.tsx": 1781350547.2042348,
-  "src/app/(app)/tiket-saya/my-tickets-list.tsx": 1782205748.9522324,
-  "src/app/(app)/kb/walkthrough.tsx": 1782205748.9118865,
-  "src/app/(app)/kb/bahan.tsx": 1782128322.8393404,
-  "src/app/(app)/kb/walkthrough-data.ts": 1782336756.8579159,
-  "src/app/(app)/kb/kb-view.tsx": 1782205748.8990002,
-  "src/app/(app)/kb/page.tsx": 1782205748.9051473,
-  "src/app/(app)/laporan/report-view.tsx": 1782336756.8589094,
-  "src/app/(app)/laporan/page.tsx": 1782336756.8586311,
-  "src/app/(app)/pengguna/user-form-drawer.tsx": 1782347234.2681613,
-  "src/app/(app)/pengguna/users-manager.tsx": 1782336756.8598282,
-  "src/app/(app)/pengguna/page.tsx": 1781229564.6425812,
-  "src/app/(app)/bidang/bidang-management.tsx": 1782261115.2893236,
-  "src/app/(app)/bidang/page.tsx": 1782259297.0308554,
-  "src/app/(app)/analitik/analytics-view.tsx": 1782205748.8758597,
-  "src/app/(app)/analitik/page.tsx": 1781350597.9503014,
-  "src/app/(app)/kotak-masuk/inbox-table.tsx": 1782205748.9128869,
-  "src/app/(app)/kotak-masuk/page.tsx": 1782205748.914924,
-  "src/app/(app)/forum/page.tsx": 1782205748.8786023,
-  "src/app/(app)/forum/public-board.tsx": 1782276404.3969572,
-  "src/app/(app)/forum/[kode]/aspirasi-detail.tsx": 1782379514.7883525,
-  "src/app/(app)/forum/[kode]/aspirasi-attachments.tsx": 1782276526.042476,
-  "src/app/(app)/forum/[kode]/page.tsx": 1782276536.4941313,
-  "src/app/(app)/forum/[kode]/aspirasi-discussion.tsx": 1782374735.08531,
-  "src/app/(app)/forum/buat/aspirasi-wizard.tsx": 1782276460.977885,
-  "src/app/(app)/forum/buat/page.tsx": 1782276414.8565187,
-  "src/app/(app)/kategori/kategori-management.tsx": 1782205748.887059,
-  "src/app/(app)/kategori/feedback-kategori-management.tsx": 1782336756.8574457,
-  "src/app/(app)/kategori/kategori-tabs.tsx": 1782336756.8576698,
-  "src/app/(app)/kategori/page.tsx": 1782205748.8944116,
-  "src/app/(app)/tiket/[kode]/ticket-actions.tsx": 1782205748.9653513,
-  "src/app/(app)/tiket/[kode]/ticket-created-toast.tsx": 1782205748.9860835,
-  "src/app/(app)/tiket/[kode]/ticket-detail.tsx": 1782380519.031186,
-  "src/app/(app)/tiket/[kode]/page.tsx": 1781350413.7253466,
-  "src/app/(app)/tiket/[kode]/ticket-attachments.tsx": 1782205748.9714515,
-  "src/app/(app)/buat/wizard.tsx": 1782276306.0841982,
-  "src/app/(app)/buat/page.tsx": 1781350505.3325381,
-  "src/app/api/v1/kritik-saran/route.ts": 1782205749.035231,
-  "src/app/api/v1/kritik-saran/report/route.ts": 1782336756.8600497,
-  "src/app/api/v1/kritik-saran/kategori/route.ts": 1782205749.0286148,
-  "src/app/api/v1/kritik-saran/kategori/[id]/route.ts": 1782205749.0192153,
-  "src/app/api/v1/tickets/route.ts": 1782347997.3284733,
-  "src/app/api/v1/tickets/laporan/route.ts": 1782205749.0954115,
-  "src/app/api/v1/tickets/[kode]/route.ts": 1782348002.100397,
-  "src/app/api/v1/tickets/[kode]/close/route.ts": 1782205749.067453,
-  "src/app/api/v1/tickets/[kode]/assignees/route.ts": 1782205749.0502026,
-  "src/app/api/v1/tickets/[kode]/replies/route.ts": 1782205749.0782266,
-  "src/app/api/v1/tickets/[kode]/assign/route.ts": 1782348006.4005814,
-  "src/app/api/v1/tickets/[kode]/attachments/route.ts": 1782205749.0581965,
-  "src/app/api/v1/tickets/[kode]/attachments/[id]/route.ts": 1782205749.0541434,
-  "src/app/api/v1/tickets/stats/route.ts": 1782205749.1119878,
-  "src/app/api/v1/tickets/analytics/route.ts": 1781350368.5930207,
-  "src/app/api/v1/kb/route.ts": 1781077517.6187866,
-  "src/app/api/v1/kb/[id]/route.ts": 1781077522.3030214,
-  "src/app/api/v1/wa-notifications/route.ts": 1782205749.120119,
-  "src/app/api/v1/aspirasi/route.ts": 1782274993.6127484,
-  "src/app/api/v1/aspirasi/[kode]/route.ts": 1782275003.1307428,
-  "src/app/api/v1/aspirasi/[kode]/vote/route.ts": 1782275019.8168688,
-  "src/app/api/v1/aspirasi/[kode]/comments/route.ts": 1782275012.7864726,
-  "src/app/api/v1/aspirasi/[kode]/attachments/route.ts": 1782275027.676849,
-  "src/app/api/v1/aspirasi/[kode]/attachments/[id]/route.ts": 1782275039.3689508,
-  "src/app/api/v1/bidang/route.ts": 1782205749.0141425,
-  "src/app/api/v1/bidang/[id]/route.ts": 1781076607.2047935,
-  "src/app/api/v1/forum/comments/[id]/vote/route.ts": 1781077815.730528,
-  "src/app/api/v1/forum/comments/[id]/solution/route.ts": 1781077819.0252552,
-  "src/app/api/v1/users/route.ts": 1781076832.5827546,
-  "src/app/api/v1/users/[id]/route.ts": 1781229552.7247126,
-  "src/app/api/v1/kategori/route.ts": 1781076713.6691623,
-  "src/app/api/v1/kategori/[id]/route.ts": 1781076718.2678058,
-  "src/app/api/v1/webhooks/route.ts": 1781077878.4768686,
-  "src/app/api/v1/webhooks/[id]/route.ts": 1781077685.55328,
-  "src/app/api/v1/notifications/route.ts": 1782347990.5753162,
-  "src/app/api/v1/notifications/read-all/route.ts": 1781077871.2697709,
-  "src/app/api/v1/notifications/[id]/read/route.ts": 1781077628.5751133,
-  "src/app/api/auth/[...nextauth]/route.ts": 1781058943.0560548,
-  "src/app/api/webhooks/new-reminder/route.ts": 1782205749.1270664,
-  "src/app/beranda/page.tsx": 1781058963.972891,
-  "src/app/login/actions.ts": 1781059019.2068393,
-  "src/app/login/login-form.tsx": 1782258138.6359913,
-  "src/app/login/page.tsx": 1782336756.8610554,
-  "src/shared/validations/anon-feedback.validation.ts": 1781077560.2342012,
-  "src/shared/validations/webhook.validation.ts": 1781077670.489803,
-  "src/shared/validations/kategori.validation.ts": 1781076692.6435225,
-  "src/shared/validations/aspirasi.validation.ts": 1782274843.4175446,
-  "src/shared/validations/ticket.validation.ts": 1782276107.7084236,
-  "src/shared/validations/notification.validation.ts": 1782205749.3861208,
-  "src/shared/validations/user.validation.ts": 1782336756.866662,
-  "src/shared/validations/feedback-kategori.validation.ts": 1782205749.3834581,
-  "src/shared/validations/kb.validation.ts": 1781077505.9549522,
-  "src/shared/validations/bidang.validation.ts": 1781076581.921722,
-  "src/shared/validations/forum.validation.ts": 1781077797.3914769,
-  "src/interface-adapters/http/guard.ts": 1782336756.8647578,
-  "src/interface-adapters/http/api-response.ts": 1781076482.8051937,
-  "src/interface-adapters/http/unwrap.ts": 1781076508.0512846,
-  "src/interface-adapters/http/map-error-to-http.ts": 1782205749.3496819,
-  "src/interface-adapters/http/index.ts": 1781076509.7434914,
-  "src/interface-adapters/http/with-error-mapping.ts": 1782205749.350419,
-  "src/shared-kernel/result.ts": 1781076451.8664076,
-  "src/shared-kernel/error-code.ts": 1781076452.745086,
-  "src/application/format.ts": 1781066756.8154993,
-  "src/application/rbac/nav.ts": 1782336756.86167,
-  "src/application/rbac/home.ts": 1781058817.3121538,
-  "src/application/tickets/status.ts": 1781058832.4096305,
-  "src/application/auth/session.ts": 1781058834.9674518,
-  "src/application/composition/kb.ts": 1781077509.9179714,
-  "src/application/composition/bidang.ts": 1781076592.6931927,
-  "src/application/composition/webhooks.ts": 1781077674.1489356,
-  "src/application/composition/notifications.ts": 1782347979.0397606,
-  "src/application/composition/forum.ts": 1782275174.032053,
-  "src/application/composition/kategori.ts": 1781077296.193528,
-  "src/application/composition/feedback-kategori.ts": 1782205749.169989,
-  "src/application/composition/aspirasi.ts": 1782274968.354876,
-  "src/application/composition/anon-feedback.ts": 1782336756.861239,
-  "src/application/composition/users.ts": 1782336756.8614533,
-  "src/application/composition/tickets.ts": 1782276147.859849,
-  "src/application/policies/ticket-policy.ts": 1781077851.49572,
-  "src/application/errors/index.ts": 1781076466.4285684,
-  "src/infrastructure/database/prisma/client.ts": 1782204365.0489383,
-  "src/infrastructure/database/repositories/PrismaWebhookRepository.ts": 1781077667.2123086,
-  "src/infrastructure/database/repositories/PrismaNotificationRepository.ts": 1782347989.5462399,
-  "src/infrastructure/database/repositories/PrismaFeedbackKategoriRepository.ts": 1782205749.3340743,
-  "src/infrastructure/database/repositories/PrismaKategoriRepository.ts": 1781077258.0917473,
-  "src/infrastructure/database/repositories/PrismaAspirasiRepository.ts": 1782274957.8556252,
-  "src/infrastructure/database/repositories/PrismaForumRepository.ts": 1782275125.4222758,
-  "src/infrastructure/database/repositories/PrismaKbArticleRepository.ts": 1781077503.5524616,
-  "src/infrastructure/database/repositories/PrismaUserRepository.ts": 1782336756.8645828,
-  "src/infrastructure/database/repositories/PrismaWaNotificationRepository.ts": 1782205749.337636,
-  "src/infrastructure/database/repositories/PrismaBidangRepository.ts": 1782261081.1755683,
-  "src/infrastructure/database/repositories/PrismaTicketRepository.ts": 1782336756.8643966,
-  "src/infrastructure/database/repositories/PrismaAnonFeedbackRepository.ts": 1782336756.8641636,
-  "src/infrastructure/auth/auth.config.ts": 1782336756.8637438,
-  "src/infrastructure/auth/login-rate-limit.ts": 1782205749.3329673,
-  "src/infrastructure/auth/auth.ts": 1782336756.8639345,
-  "src/infrastructure/storage/LocalFileStorage.ts": 1782205749.3475091,
-  "src/infrastructure/logging/logger.ts": 1782205749.3391805,
-  "src/infrastructure/notifications/ReminderNotifier.ts": 1782205749.3407984,
-  "src/infrastructure/notifications/verify-webhook-signature.ts": 1782205749.34296,
-  "src/presentation/providers/query-provider.tsx": 1781076636.0308683,
-  "src/presentation/components/notification-bell.tsx": 1782348039.413971,
-  "src/presentation/components/app-shell-with-badges.tsx": 1782336756.8649435,
-  "src/presentation/components/icon.tsx": 1782336756.8654387,
-  "src/presentation/components/ticket-atoms.tsx": 1781077409.6472147,
-  "src/presentation/components/coming-soon.tsx": 1781058959.1961753,
-  "src/presentation/components/table-pagination.tsx": 1782205749.3599021,
-  "src/presentation/components/drawer.tsx": 1782205749.3534203,
-  "src/presentation/components/breadcrumb.tsx": 1782205749.3525498,
-  "src/presentation/components/fade-in.tsx": 1782205749.3546283,
-  "src/presentation/components/modal.tsx": 1782205749.3554733,
-  "src/presentation/components/app-shell.tsx": 1782348051.2537801,
-  "src/presentation/components/skeleton.tsx": 1782205749.3579845,
-  "src/presentation/hooks/use-notifications.ts": 1782348015.1498647,
-  "src/presentation/hooks/use-webhooks.ts": 1781077691.4518154,
-  "src/presentation/hooks/use-forum.ts": 1782275183.758784,
-  "src/presentation/hooks/use-kategori.ts": 1781229865.2789195,
-  "src/presentation/hooks/use-tickets.ts": 1782276191.6180675,
-  "src/presentation/hooks/use-feedback-kategori.ts": 1782205749.3615677,
-  "src/presentation/hooks/use-aspirasi.ts": 1782275055.4617398,
-  "src/presentation/hooks/use-anon-feedback.ts": 1782336756.8656178,
-  "src/presentation/hooks/use-wa-notifications.ts": 1782205749.3688424,
-  "src/presentation/hooks/use-bidang.ts": 1781076641.830809,
-  "src/presentation/hooks/use-users.ts": 1782336756.8658485,
-  "src/presentation/hooks/use-kb.ts": 1781077529.4723752,
-  "src/presentation/lib/api-client.ts": 1782275068.8684816,
-  "src/presentation/lib/motion.ts": 1782205749.3720357,
-  "tests/notify-new-ticket.test.ts": 1782336756.86797,
-  "tests/ticket-attachment-api.test.ts": 1782205749.419587,
-  "tests/notify-internal.test.ts": 1782348107.829494,
-  "tests/ticket-detail-api.test.ts": 1782205749.425977,
-  "tests/feedback-report.test.ts": 1782336756.8676875,
-  "tests/monthly-report-use-case.test.ts": 1782277191.3633204,
-  "tests/attachment-policy.test.ts": 1782205749.390056,
-  "tests/kategori-api.test.ts": 1782205749.3934076,
-  "tests/notify-ticket-reporter.test.ts": 1782336756.868246,
-  "tests/user-validation.test.ts": 1782336756.869464,
-  "tests/ticket-use-cases.test.ts": 1782336756.8685062,
-  "tests/ticket-entity.test.ts": 1782276865.196807,
-  "tests/ticket-authorization.test.ts": 1782276895.1229093,
-  "tests/webhook-signature.test.ts": 1782205749.4455657,
-  "tests/result.test.ts": 1781302883.517927,
-  "tests/user-api.test.ts": 1782336756.8689032,
-  "tests/analytics-math.test.ts": 1782205749.3891232,
-  "tests/user-use-cases.test.ts": 1782336756.8692017,
-  "tests/create-user.test.ts": 1782336756.8675544,
-  "tests/ticket-api.test.ts": 1782205749.4169629,
-  "tests/kategori-use-cases.test.ts": 1782205749.3961015,
-  "tests/kategori-validation.test.ts": 1782205749.3982053
+  "src/app/icon.svg": {
+    "mtime": 1782336756.8606327,
+    "ast_hash": "40008be07f9ddad705ffb047f18342ac",
+    "semantic_hash": ""
+  },
+  "src/proxy.ts": {
+    "mtime": 1784400429.3578818,
+    "ast_hash": "50690e64436d2a9c3ed3b98f132e1104",
+    "semantic_hash": ""
+  },
+  "src/types/next-auth.d.ts": {
+    "mtime": 1784400417.4460144,
+    "ast_hash": "5b6a080d457db3b6bf8b7604db1d54ef",
+    "semantic_hash": ""
+  },
+  "src/core/auth/Actor.ts": {
+    "mtime": 1782336756.8618402,
+    "ast_hash": "e45b457bc87e310907dc459142220cdc",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IAnonFeedbackRepository.ts": {
+    "mtime": 1782336756.8623562,
+    "ast_hash": "cc082304ea81496ea5dc19f6a90356f5",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/ITicketRepository.ts": {
+    "mtime": 1784401787.448482,
+    "ast_hash": "d38472d753a86d7fa47f885d73bcf532",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IWebhookRepository.ts": {
+    "mtime": 1781077648.602961,
+    "ast_hash": "85ec9186b398b2c5859a0a61fa7f907a",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IUserRepository.ts": {
+    "mtime": 1782336756.8625593,
+    "ast_hash": "8536044a6e8aff0295dbd865ab365688",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IBidangRepository.ts": {
+    "mtime": 1781076555.368207,
+    "ast_hash": "ebdfdd43c7820dc12e0b0d4258fde7e4",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IKategoriRepository.ts": {
+    "mtime": 1781077241.6555107,
+    "ast_hash": "fcf2a61ff0759bb1ac79ece4491c697e",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IAspirasiRepository.ts": {
+    "mtime": 1782274827.8139439,
+    "ast_hash": "04e35fdb9c1a1288101bcef250090f2f",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IForumRepository.ts": {
+    "mtime": 1782275106.9191318,
+    "ast_hash": "0923840eaab735841e668bab65e74a1c",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IFeedbackKategoriRepository.ts": {
+    "mtime": 1782205749.204532,
+    "ast_hash": "e37ebaf4dae2e9c7b24bf9d399abfccb",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IFileStorage.ts": {
+    "mtime": 1782205749.2111526,
+    "ast_hash": "4d977ebc23ef47a2be624c1c82f7b388",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IWaNotificationRepository.ts": {
+    "mtime": 1784402262.0721622,
+    "ast_hash": "44cbf8f9aa778f681769e98c5e843283",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/IKbArticleRepository.ts": {
+    "mtime": 1781077477.2235534,
+    "ast_hash": "b0964b9475019a653415cb30df9d1ffd",
+    "semantic_hash": ""
+  },
+  "src/core/repositories/INotificationRepository.ts": {
+    "mtime": 1782347982.9591956,
+    "ast_hash": "b3cebc85acff738c86614e993153640c",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/edit-window.ts": {
+    "mtime": 1782274798.2495527,
+    "ast_hash": "f7a855c1ade2862d9eea9bc6dfda1ae2",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/GetTicketDetail.ts": {
+    "mtime": 1782205749.2987833,
+    "ast_hash": "d234d238ceb30159ad172812e010fbee",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/attachment-policy.ts": {
+    "mtime": 1782205749.3205495,
+    "ast_hash": "d3661b5cc0f35424118e977c423d5805",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/AssignTicket.ts": {
+    "mtime": 1782205749.281115,
+    "ast_hash": "13b6ee4c4542aab1cf8b685caf102c2c",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/ListInbox.ts": {
+    "mtime": 1784400489.6560895,
+    "ast_hash": "28ccc6809e73184d1a3b0806f5d7f111",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/UploadTicketAttachment.ts": {
+    "mtime": 1784400487.828549,
+    "ast_hash": "c383967932b32a0d8a741ce2b9131278",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/ChangeTicketStatus.ts": {
+    "mtime": 1782205749.2849896,
+    "ast_hash": "8c833d43dac0e76639199a9f8ac5d619",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/GetInboxStats.ts": {
+    "mtime": 1781077365.4801266,
+    "ast_hash": "9750819c20f6d3fa8357680a46492cda",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/analytics-math.ts": {
+    "mtime": 1785287781.272713,
+    "ast_hash": "f5f740ad845e7032c6d24cbf772c8618",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/CloseTicketWithRating.ts": {
+    "mtime": 1781076977.3394027,
+    "ast_hash": "566482d2cc95cb8e6170bd308789c970",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/UpdateTicket.ts": {
+    "mtime": 1782276209.2102156,
+    "ast_hash": "b0d42be3422e0202c69bbb1642b1799e",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/GetServiceAnalytics.ts": {
+    "mtime": 1781231186.2051055,
+    "ast_hash": "cf5a726f5fb3964198949065b746e5a9",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/GetMonthlyReport.ts": {
+    "mtime": 1782205749.29692,
+    "ast_hash": "6d4a3f257db1e4db860e331c5eade533",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/ListMyTickets.ts": {
+    "mtime": 1784401794.836555,
+    "ast_hash": "3188c932f4dbdab42e17281da2eb1973",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/AddTicketReply.ts": {
+    "mtime": 1782205749.2752218,
+    "ast_hash": "d1c27fb210c4eeff5fe6b9f18ae5256d",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/CountMyActiveTickets.ts": {
+    "mtime": 1781077272.2835271,
+    "ast_hash": "2262ff4467893da14763c6af12431440",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/ListBidangHandlers.ts": {
+    "mtime": 1782205749.2999957,
+    "ast_hash": "f694d842f6d435ea9bfeb4d2e09c2861",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/CountOpenInbox.ts": {
+    "mtime": 1781077274.3095903,
+    "ast_hash": "91a09ccd05f5dff6bcd539880f7415ac",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/GetTicketAttachment.ts": {
+    "mtime": 1782276113.9344177,
+    "ast_hash": "44a4a63c6742ed66153aac9d09bcff9c",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/ticket-authorization.ts": {
+    "mtime": 1782380521.7115629,
+    "ast_hash": "a1a6611ec5c8eeccb5e34fff2c165f30",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/DeleteTicket.ts": {
+    "mtime": 1782276218.5067263,
+    "ast_hash": "df50ec92636d2897cc15f440a4be31e0",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/CreateTicket.ts": {
+    "mtime": 1782275555.6339424,
+    "ast_hash": "b668846f3ac761d01c4011164eb0ee77",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kb/UpdateKbArticle.ts": {
+    "mtime": 1781077488.5626607,
+    "ast_hash": "e20ae9c1cc8c48283c7da17c37e787ae",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kb/DeleteKbArticle.ts": {
+    "mtime": 1781077490.8497531,
+    "ast_hash": "2691d89773aeb60eab46e9fd058f6282",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kb/CreateKbArticle.ts": {
+    "mtime": 1781077480.9995208,
+    "ast_hash": "6a5bed8dcf9c9f940add5ee92eb5d206",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kb/ListKbArticles.ts": {
+    "mtime": 1781077485.7240808,
+    "ast_hash": "2c18ac2e937f734de004ddab5c856a86",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kb/GetKbArticle.ts": {
+    "mtime": 1781077483.3547165,
+    "ast_hash": "f51f2eab01dcb846a7de47e63af2d9fd",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/aspirasi/aspirasi-authorization.ts": {
+    "mtime": 1782274836.7943711,
+    "ast_hash": "265d8f6311fe8bab7d9011312cb39bc3",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/aspirasi/GetAspirasiDetail.ts": {
+    "mtime": 1782274862.5110953,
+    "ast_hash": "e3d0d47e0807119417dc24b506c5deac",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/aspirasi/UpdateAspirasi.ts": {
+    "mtime": 1782274878.2133405,
+    "ast_hash": "5dd0fcb31eff8fcb0448d9c4dab0d173",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/aspirasi/ListAspirasi.ts": {
+    "mtime": 1782274869.283683,
+    "ast_hash": "3849617d26962d73f6ae0fb0fd2e42f7",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/aspirasi/CreateAspirasi.ts": {
+    "mtime": 1782274855.6618574,
+    "ast_hash": "f4d6645738bec08bfe5c214e9d2e34c3",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/aspirasi/DeleteAspirasi.ts": {
+    "mtime": 1782274886.616982,
+    "ast_hash": "4574020f6ee83beaeacd3b8afb9cbf60",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/aspirasi/GetAspirasiAttachment.ts": {
+    "mtime": 1782274914.4624345,
+    "ast_hash": "b0bdc61a96781657e6aa961e0390c73c",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/aspirasi/UploadAspirasiAttachment.ts": {
+    "mtime": 1784400488.5938447,
+    "ast_hash": "f2fad45f31729a436d3fc45ab4f06bd6",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/bidang/DeleteBidang.ts": {
+    "mtime": 1781076573.1111085,
+    "ast_hash": "1d4dba4349ec3ee5bd630d373bad58db",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/bidang/CreateBidang.ts": {
+    "mtime": 1781076562.8658051,
+    "ast_hash": "8f51d7b85389037a0e6790bfd1d10dea",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/bidang/UpdateBidang.ts": {
+    "mtime": 1781076571.156398,
+    "ast_hash": "89f3fc9f79df44abdca02103b0bc7318",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/bidang/GetBidang.ts": {
+    "mtime": 1781076565.4398942,
+    "ast_hash": "2aeaf1bd44ec259828b82c3c7c366b0e",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/bidang/ListBidang.ts": {
+    "mtime": 1781076567.415065,
+    "ast_hash": "da77d7688db84240f4e33c0a70755bac",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/forum/MarkCommentSolution.ts": {
+    "mtime": 1782275163.879761,
+    "ast_hash": "ec3919d1b60b605499bcd4f30ac4a98c",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/forum/AddForumComment.ts": {
+    "mtime": 1782275137.8333874,
+    "ast_hash": "666012cea630668388d80b1139cdaedc",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/forum/ToggleForumVote.ts": {
+    "mtime": 1782275153.9903316,
+    "ast_hash": "c4b0ee8276853ad9e1c7bd7deb329736",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/forum/ListForumComments.ts": {
+    "mtime": 1782275145.1239822,
+    "ast_hash": "f3aa1d70e6d03b744ce2a616f2a66919",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/anon-feedback/SubmitAnonFeedback.ts": {
+    "mtime": 1781077550.4606998,
+    "ast_hash": "05b59e4f101e0f433cc72ca9664b00a9",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/anon-feedback/GetFeedbackReport.ts": {
+    "mtime": 1785287904.3875873,
+    "ast_hash": "83b389a5493a79cd960d50ac88506caf",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/anon-feedback/ListAnonFeedback.ts": {
+    "mtime": 1784400493.936914,
+    "ast_hash": "e3712e6ec0144f18f385f090817e24b7",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/users/GetUser.ts": {
+    "mtime": 1781076784.4966822,
+    "ast_hash": "a8a6abbed0631fc7c335db686a28f7e0",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/users/DeactivateUser.ts": {
+    "mtime": 1781229543.8823962,
+    "ast_hash": "ad91910fd87423a19fa81923f88217fa",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/users/CreateUser.ts": {
+    "mtime": 1782336756.863288,
+    "ast_hash": "f578fea0b53dff7f78dc7b8630113ebd",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/users/ListUsers.ts": {
+    "mtime": 1781076786.8861637,
+    "ast_hash": "eff0ce5929c02a9895afd410035a896d",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/users/UpdateUser.ts": {
+    "mtime": 1782336756.8634474,
+    "ast_hash": "17d567f385062814a2992d78f7f55dfb",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kategori/ListKategori.ts": {
+    "mtime": 1781076679.557513,
+    "ast_hash": "eb5a0f7c02569a9fa3635585bb497260",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kategori/UpdateKategori.ts": {
+    "mtime": 1781076684.2653584,
+    "ast_hash": "3471a05f35d98716b83f0a1fc44f9a9b",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kategori/DeleteKategori.ts": {
+    "mtime": 1781076686.1637337,
+    "ast_hash": "1f7e8b22533b5768973abd03a57ec946",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kategori/CreateKategori.ts": {
+    "mtime": 1781076675.024664,
+    "ast_hash": "4b5a2ad8b7dfde0ce3164af883f499ef",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/kategori/GetKategori.ts": {
+    "mtime": 1781076677.241151,
+    "ast_hash": "62214f5ef702a3c3fabe9210ed95c857",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/webhooks/ListWebhooks.ts": {
+    "mtime": 1781077652.332102,
+    "ast_hash": "9651262952fa954e23aca0421eed70d5",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/webhooks/DeleteWebhook.ts": {
+    "mtime": 1781077657.3754568,
+    "ast_hash": "e950dc8df656666555a5b81e25c71305",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/webhooks/UpdateWebhook.ts": {
+    "mtime": 1784424633.4441319,
+    "ast_hash": "21c48f7b968857ebfb16d4f2da2c045f",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/webhooks/GetWebhook.ts": {
+    "mtime": 1781077650.6156473,
+    "ast_hash": "e66425ecc7148efd3058888bafe8bc01",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/webhooks/CreateWebhook.ts": {
+    "mtime": 1784403080.9921649,
+    "ast_hash": "fd32ac6c0b5ffaef350516f8309ef225",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/ListNotifications.ts": {
+    "mtime": 1782347985.4518461,
+    "ast_hash": "b38c07ca042e794f243330f52dc50a76",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/ListWaNotifications.ts": {
+    "mtime": 1782205749.2527986,
+    "ast_hash": "493b0ba880b1c164cd2efe64af65bbc3",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/RecordWaDeliveryStatus.ts": {
+    "mtime": 1782205749.2679644,
+    "ast_hash": "b2d29dda6fb3d61072499f45b90be295",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/NotifyTicketAssigneeInternal.ts": {
+    "mtime": 1782347967.653551,
+    "ast_hash": "7e9269a3eb8cac88c1ebb2ef59bd8828",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/MarkAllNotificationsRead.ts": {
+    "mtime": 1781077603.0358021,
+    "ast_hash": "f1cac6d170f09f26c2f5a4fab3607db1",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/MarkNotificationRead.ts": {
+    "mtime": 1781077601.1353645,
+    "ast_hash": "c90e0c840d5793fdf67aeefd75478937",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/NotifyNewTicketAdmins.ts": {
+    "mtime": 1782205749.2583144,
+    "ast_hash": "c8c63e9e42de6ce1362f8a7d45f78214",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/NotifyTicketReporterInternal.ts": {
+    "mtime": 1782347962.8016095,
+    "ast_hash": "0ba9ad1a19e447dd99b0a3ac475e6512",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/NotifyNewTicketInternal.ts": {
+    "mtime": 1782347955.2765121,
+    "ast_hash": "56b0a0ac579e2e87370b369dbd26fb73",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/NotifyTicketReporter.ts": {
+    "mtime": 1782205749.2648873,
+    "ast_hash": "cf9f4bda406513d23689d2553f795024",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/feedback-kategori/UpdateFeedbackKategori.ts": {
+    "mtime": 1782205749.2460349,
+    "ast_hash": "28be3ea5bd5a64cdffbfc41937c05b53",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/feedback-kategori/ListFeedbackKategori.ts": {
+    "mtime": 1782205749.2407095,
+    "ast_hash": "ffba492eb12003462f2e545bead96438",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/feedback-kategori/GetFeedbackKategori.ts": {
+    "mtime": 1782205749.23685,
+    "ast_hash": "9050e5e2ccf34415f4646ca6999bf346",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/feedback-kategori/CreateFeedbackKategori.ts": {
+    "mtime": 1782205749.2326305,
+    "ast_hash": "5f5e91a2dbe66ae64eef55bfb9db1362",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/feedback-kategori/DeleteFeedbackKategori.ts": {
+    "mtime": 1782205749.2340844,
+    "ast_hash": "0a018e28f18c9c20cc9633792ad1f6ef",
+    "semantic_hash": ""
+  },
+  "src/core/errors/domain-error.ts": {
+    "mtime": 1781076462.3226986,
+    "ast_hash": "6ae746df9a34481600ea73989fd05178",
+    "semantic_hash": ""
+  },
+  "src/core/errors/index.ts": {
+    "mtime": 1781076463.4356725,
+    "ast_hash": "cb0a6b9f5ad8c603e066b64171853c90",
+    "semantic_hash": ""
+  },
+  "src/core/services/INotifier.ts": {
+    "mtime": 1782205749.2234921,
+    "ast_hash": "5ab664d9fa8f1f2b669a7ca3b7c0a498",
+    "semantic_hash": ""
+  },
+  "src/core/entities/ForumComment.ts": {
+    "mtime": 1782275090.6362731,
+    "ast_hash": "8466733f0c69773822fa2d5fdcb2fb30",
+    "semantic_hash": ""
+  },
+  "src/core/entities/Bidang.ts": {
+    "mtime": 1781076552.8630333,
+    "ast_hash": "50a6a92b5ea78e6d529382ca08f3588c",
+    "semantic_hash": ""
+  },
+  "src/core/entities/AnonFeedback.ts": {
+    "mtime": 1782205749.186292,
+    "ast_hash": "fc6e86fb08b59dca0b707fc1d3c12237",
+    "semantic_hash": ""
+  },
+  "src/core/entities/KbArticle.ts": {
+    "mtime": 1781077474.4056442,
+    "ast_hash": "a7d6576f71d19eee0f02c4596fd595bc",
+    "semantic_hash": ""
+  },
+  "src/core/entities/Kategori.ts": {
+    "mtime": 1781076662.7282767,
+    "ast_hash": "6167a21fa420cfb802d25703ddeecea6",
+    "semantic_hash": ""
+  },
+  "src/core/entities/WaNotification.ts": {
+    "mtime": 1782205749.196441,
+    "ast_hash": "17bff7d9c69bd3eeba212b2912e5f662",
+    "semantic_hash": ""
+  },
+  "src/core/entities/role-priority.ts": {
+    "mtime": 1784400438.7219498,
+    "ast_hash": "33473aadef49b2728317c583821751f0",
+    "semantic_hash": ""
+  },
+  "src/core/entities/Aspirasi.ts": {
+    "mtime": 1782274809.289859,
+    "ast_hash": "910a0145bb3c80b6bf9b7468a148d2da",
+    "semantic_hash": ""
+  },
+  "src/core/entities/Notification.ts": {
+    "mtime": 1781077593.2224379,
+    "ast_hash": "39d843cf27eb7586d79f910a6e1de816",
+    "semantic_hash": ""
+  },
+  "src/core/entities/Webhook.ts": {
+    "mtime": 1781077643.1751444,
+    "ast_hash": "70727738d329b8c4cbbb5860aa2030fc",
+    "semantic_hash": ""
+  },
+  "src/core/entities/Ticket.ts": {
+    "mtime": 1782275355.164403,
+    "ast_hash": "3e20fe4db0482a36a02c223e4da715c5",
+    "semantic_hash": ""
+  },
+  "src/core/entities/enums.ts": {
+    "mtime": 1782275342.003744,
+    "ast_hash": "233db6cdfb5822282dbe1a217a1be2bf",
+    "semantic_hash": ""
+  },
+  "src/core/entities/User.ts": {
+    "mtime": 1782336756.8620362,
+    "ast_hash": "76b6a9fdc63ad45c6aa34e184ce871d4",
+    "semantic_hash": ""
+  },
+  "src/core/entities/FeedbackKategori.ts": {
+    "mtime": 1782205749.1884284,
+    "ast_hash": "f3f04ac7785ab99c8be6dea733bc245d",
+    "semantic_hash": ""
+  },
+  "src/app/layout.tsx": {
+    "mtime": 1782336756.860842,
+    "ast_hash": "2950f2f08ef48c6ccd78d65adc824a4d",
+    "semantic_hash": ""
+  },
+  "src/app/page.tsx": {
+    "mtime": 1781053889.6095536,
+    "ast_hash": "2472ea86cdde693aa1cdaed3fc25797f",
+    "semantic_hash": ""
+  },
+  "src/app/global-error.tsx": {
+    "mtime": 1782205749.1303482,
+    "ast_hash": "75106e59efd464568d1da4eb44a8b8ad",
+    "semantic_hash": ""
+  },
+  "src/app/providers.tsx": {
+    "mtime": 1782205749.163479,
+    "ast_hash": "6ace6fc4196e36d2693eac4d5cedb57c",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/layout.tsx": {
+    "mtime": 1784400502.5165093,
+    "ast_hash": "10575530552c04c32062c2200f241a84",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/error.tsx": {
+    "mtime": 1782205748.8778796,
+    "ast_hash": "dd1055b35bc3b67d5af3af3ccdf8212c",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/not-found.tsx": {
+    "mtime": 1782205748.933284,
+    "ast_hash": "caed140ac9243d4e75c5ccff7b22b98d",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kritik-saran/feedback-form.tsx": {
+    "mtime": 1782336756.8581681,
+    "ast_hash": "45e867059193060f73e8df7ebd5c2853",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kritik-saran/page.tsx": {
+    "mtime": 1781083084.8479407,
+    "ast_hash": "466039bb73be37a4bb41cd5615c30149",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kritik-saran/feedback-review.tsx": {
+    "mtime": 1782336756.8584213,
+    "ast_hash": "8853b015ca37a4acc7a6d72d1cdb6ce3",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/akun/page.tsx": {
+    "mtime": 1782336756.8571868,
+    "ast_hash": "f55789857515f4cde91077e166035387",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/notifikasi/wa-monitor.tsx": {
+    "mtime": 1784403111.342635,
+    "ast_hash": "b727661a936dcdb379f822c8d07ba8ce",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/notifikasi/page.tsx": {
+    "mtime": 1782205748.934449,
+    "ast_hash": "2aeccdf9e9708fe02848e1da93a39c06",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/tiket-saya/page.tsx": {
+    "mtime": 1781350547.2042348,
+    "ast_hash": "d5392e3a072443634b44f02bee1ea756",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/tiket-saya/my-tickets-list.tsx": {
+    "mtime": 1784524361.462475,
+    "ast_hash": "3c493c7a32aa8e174cd230ffb2f47c74",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kb/walkthrough.tsx": {
+    "mtime": 1784400677.7812574,
+    "ast_hash": "e8e8f0bf3db630bcb6017e29aa718d17",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kb/bahan.tsx": {
+    "mtime": 1784524435.2817407,
+    "ast_hash": "3a51f69c1de134fdf97243684673c449",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kb/walkthrough-data.ts": {
+    "mtime": 1784400677.7173815,
+    "ast_hash": "4c8c7e2d14e3797092d881ee553863a2",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kb/kb-view.tsx": {
+    "mtime": 1784400510.4888976,
+    "ast_hash": "2c323fb5cf17973774c93123dabe251a",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kb/page.tsx": {
+    "mtime": 1782205748.9051473,
+    "ast_hash": "f6a7950395c351c80d4261c47fb0cba3",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/laporan/report-view.tsx": {
+    "mtime": 1785289462.2544081,
+    "ast_hash": "6c3fbff0799c9c8f8c56317887826448",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/laporan/page.tsx": {
+    "mtime": 1782336756.8586311,
+    "ast_hash": "6ec4a06f34de4ce88fede4933da58534",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/pengguna/user-form-drawer.tsx": {
+    "mtime": 1782347234.2681613,
+    "ast_hash": "cd8c77c8f204ffb3c060154662349f8b",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/pengguna/users-manager.tsx": {
+    "mtime": 1784524403.3573194,
+    "ast_hash": "7e7da32d1905a776529709c1c01ef265",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/pengguna/page.tsx": {
+    "mtime": 1781229564.6425812,
+    "ast_hash": "a7f5a2b078a2e4c8353fb4e6852d30b5",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/bidang/bidang-management.tsx": {
+    "mtime": 1784524361.1682363,
+    "ast_hash": "7548d1d93867df9730e56e13a72ec2af",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/bidang/page.tsx": {
+    "mtime": 1782259297.0308554,
+    "ast_hash": "6eb838f02f053b4ae4e78e963b5b7bd7",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/analitik/analytics-view.tsx": {
+    "mtime": 1784402815.2813294,
+    "ast_hash": "fb6feaaa0f9366a4e253a5b802815bb2",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/analitik/page.tsx": {
+    "mtime": 1781350597.9503014,
+    "ast_hash": "93d535c815edba13feb2dc283bb7d7ce",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kotak-masuk/inbox-table.tsx": {
+    "mtime": 1784525236.9301524,
+    "ast_hash": "910951614b7f72dd7c16f71bb613132e",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kotak-masuk/page.tsx": {
+    "mtime": 1782205748.914924,
+    "ast_hash": "809e961b33423cb53ca9701e77eeb492",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/forum/page.tsx": {
+    "mtime": 1782205748.8786023,
+    "ast_hash": "3c5b69162a3a88c3510865440ed5b6a8",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/forum/public-board.tsx": {
+    "mtime": 1784524361.9091399,
+    "ast_hash": "0f75bf2b61da265deaf0d0ec152875b0",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/forum/[kode]/aspirasi-detail.tsx": {
+    "mtime": 1782379514.7883525,
+    "ast_hash": "b093dde215ee4ce6210aabeb0adca457",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/forum/[kode]/aspirasi-attachments.tsx": {
+    "mtime": 1782276526.042476,
+    "ast_hash": "d7bea27082f174507b737165d191f07e",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/forum/[kode]/page.tsx": {
+    "mtime": 1782276536.4941313,
+    "ast_hash": "b585b313d9940f07d21e64d2c58ef172",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/forum/[kode]/aspirasi-discussion.tsx": {
+    "mtime": 1782374735.08531,
+    "ast_hash": "173ff4ba471e779c947edede53b4e412",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/forum/buat/aspirasi-wizard.tsx": {
+    "mtime": 1782276460.977885,
+    "ast_hash": "e02035a5a4cde3853106601ff17080d4",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/forum/buat/page.tsx": {
+    "mtime": 1782276414.8565187,
+    "ast_hash": "e32a6c5addd7202d723688a4d4f828bc",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kategori/kategori-management.tsx": {
+    "mtime": 1784524362.204683,
+    "ast_hash": "c03bd6800d46725f5849d8a796febec5",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kategori/feedback-kategori-management.tsx": {
+    "mtime": 1784524362.056715,
+    "ast_hash": "66307ee5102c69e8fb07848848f86bab",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kategori/kategori-tabs.tsx": {
+    "mtime": 1782336756.8576698,
+    "ast_hash": "bd9a920e846e030928859a0aff6a977a",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/kategori/page.tsx": {
+    "mtime": 1782205748.8944116,
+    "ast_hash": "704cf926128b30c40d77fa821dddc0da",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/tiket/[kode]/ticket-actions.tsx": {
+    "mtime": 1784400710.8229148,
+    "ast_hash": "2ecf3827f8f4b7cd7479662ca7605db1",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/tiket/[kode]/ticket-created-toast.tsx": {
+    "mtime": 1782205748.9860835,
+    "ast_hash": "100bec8effe12ce2abc31930e76e8fb4",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/tiket/[kode]/ticket-detail.tsx": {
+    "mtime": 1784400710.8141952,
+    "ast_hash": "6d3b810eea8055172bdca779bb560b1d",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/tiket/[kode]/page.tsx": {
+    "mtime": 1781350413.7253466,
+    "ast_hash": "5d32543c0610e53832eccfb764393151",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/tiket/[kode]/ticket-attachments.tsx": {
+    "mtime": 1782205748.9714515,
+    "ast_hash": "c27e862a296dc099186964c6ea385e6b",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/buat/wizard.tsx": {
+    "mtime": 1784400710.8124352,
+    "ast_hash": "9a0c876c48ad2e0f2b1cd4f86819566b",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/buat/page.tsx": {
+    "mtime": 1781350505.3325381,
+    "ast_hash": "2d2456b30db34d3e641b6d8b516deba8",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kritik-saran/route.ts": {
+    "mtime": 1784424643.778207,
+    "ast_hash": "435f00d2e2dcfb73046dfffedc416be4",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kritik-saran/report/route.ts": {
+    "mtime": 1785288077.263157,
+    "ast_hash": "334f5bf328049249397e1843cf20f7d2",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kritik-saran/kategori/route.ts": {
+    "mtime": 1782205749.0286148,
+    "ast_hash": "913469b32bd00438f25935cc8c43a124",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kritik-saran/kategori/[id]/route.ts": {
+    "mtime": 1782205749.0192153,
+    "ast_hash": "8b43fd74d3958ab14c1f3a9525499a4b",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/route.ts": {
+    "mtime": 1784401816.1587334,
+    "ast_hash": "9e9dbb70ac06ee8668abb739f4caa533",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/laporan/route.ts": {
+    "mtime": 1782205749.0954115,
+    "ast_hash": "d2229f37dbca9b9b3b42bca2387e642c",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/[kode]/route.ts": {
+    "mtime": 1784424643.6509,
+    "ast_hash": "81e424b5897066ff0eefdf0e8c5a43f9",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/[kode]/close/route.ts": {
+    "mtime": 1782205749.067453,
+    "ast_hash": "ffb61e80701fbe0e66c3221e4a5b982f",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/[kode]/assignees/route.ts": {
+    "mtime": 1782205749.0502026,
+    "ast_hash": "0bfa3f586ed00059c1f486a174a65f7c",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/[kode]/replies/route.ts": {
+    "mtime": 1782205749.0782266,
+    "ast_hash": "fe0b7362b45834dbdfd62ba5418a460d",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/[kode]/assign/route.ts": {
+    "mtime": 1782348006.4005814,
+    "ast_hash": "54dd970c114c9b57270a3c10c4998d86",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/[kode]/attachments/route.ts": {
+    "mtime": 1782205749.0581965,
+    "ast_hash": "6b640687d8aaf26293fa6e4884e400ca",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/[kode]/attachments/[id]/route.ts": {
+    "mtime": 1782205749.0541434,
+    "ast_hash": "9eadc0d5f11cb0d18e3fd4d7b0ced3d1",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/stats/route.ts": {
+    "mtime": 1782205749.1119878,
+    "ast_hash": "d6d126da6a4845fd53dd3827a94401bc",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/tickets/analytics/route.ts": {
+    "mtime": 1781350368.5930207,
+    "ast_hash": "147449da67550b553817b7d45b1a0149",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kb/route.ts": {
+    "mtime": 1781077517.6187866,
+    "ast_hash": "8789bb55688c2a6b2011ceabae6912af",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kb/[id]/route.ts": {
+    "mtime": 1781077522.3030214,
+    "ast_hash": "83dc62bb180226eb1d3818b6d5b4a221",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/wa-notifications/route.ts": {
+    "mtime": 1782205749.120119,
+    "ast_hash": "7ee189fd7521342c95af7c144bdd39cf",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/aspirasi/route.ts": {
+    "mtime": 1782274993.6127484,
+    "ast_hash": "1456c7e082e4ec282b11ab8dbfb28c48",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/aspirasi/[kode]/route.ts": {
+    "mtime": 1782275003.1307428,
+    "ast_hash": "0a450df35dd59196f4705d60cb392a8b",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/aspirasi/[kode]/vote/route.ts": {
+    "mtime": 1782275019.8168688,
+    "ast_hash": "899086adb9ef8727e09627bc7659e667",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/aspirasi/[kode]/comments/route.ts": {
+    "mtime": 1782275012.7864726,
+    "ast_hash": "4a9d26da9b3b84e5e2b4d2ccf274902c",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/aspirasi/[kode]/attachments/route.ts": {
+    "mtime": 1782275027.676849,
+    "ast_hash": "56f3641671f78bcb768f784d076990b3",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/aspirasi/[kode]/attachments/[id]/route.ts": {
+    "mtime": 1782275039.3689508,
+    "ast_hash": "ff11aa933ff7e85aeea8144525c2e17f",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/bidang/route.ts": {
+    "mtime": 1782205749.0141425,
+    "ast_hash": "a998277e928bbe41dfa1e627edaf1e4f",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/bidang/[id]/route.ts": {
+    "mtime": 1781076607.2047935,
+    "ast_hash": "916ee2ff0b4929463c7a276ae747c703",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/forum/comments/[id]/vote/route.ts": {
+    "mtime": 1781077815.730528,
+    "ast_hash": "fe978239df539b8058b097c6ede779a0",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/forum/comments/[id]/solution/route.ts": {
+    "mtime": 1781077819.0252552,
+    "ast_hash": "b965fb03dbf8548b915506554b88fbcf",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/users/route.ts": {
+    "mtime": 1781076832.5827546,
+    "ast_hash": "242c3fe8c604b41ed2ff3adb8a9ad62a",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/users/[id]/route.ts": {
+    "mtime": 1781229552.7247126,
+    "ast_hash": "f4ce293f6973dc33908b8e166e8dd9d5",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kategori/route.ts": {
+    "mtime": 1781076713.6691623,
+    "ast_hash": "b03b705a79e1592d8aaef4ab079e9fc2",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kategori/[id]/route.ts": {
+    "mtime": 1781076718.2678058,
+    "ast_hash": "68fabe03b159c38946ddc2b50de9f971",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/webhooks/route.ts": {
+    "mtime": 1781077878.4768686,
+    "ast_hash": "22d208fce207bee58d73f9fc5e2e665e",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/webhooks/[id]/route.ts": {
+    "mtime": 1781077685.55328,
+    "ast_hash": "1dede7f969bd5e962c34a002bd4d122c",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/notifications/route.ts": {
+    "mtime": 1782347990.5753162,
+    "ast_hash": "9bce1de6615326d101376616cf9626de",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/notifications/read-all/route.ts": {
+    "mtime": 1781077871.2697709,
+    "ast_hash": "95e9795ad6a824d390afccb77615817e",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/notifications/[id]/read/route.ts": {
+    "mtime": 1781077628.5751133,
+    "ast_hash": "a454638945978a41739036a481ed2740",
+    "semantic_hash": ""
+  },
+  "src/app/api/auth/[...nextauth]/route.ts": {
+    "mtime": 1781058943.0560548,
+    "ast_hash": "bdf83914ac0a7663754107a9ba60fadc",
+    "semantic_hash": ""
+  },
+  "src/app/api/webhooks/new-reminder/route.ts": {
+    "mtime": 1782205749.1270664,
+    "ast_hash": "aa605e465fe83c4f5ebe71bd825a45cf",
+    "semantic_hash": ""
+  },
+  "src/app/beranda/page.tsx": {
+    "mtime": 1781058963.972891,
+    "ast_hash": "c217a42f1b7d63d795dd72d2a7b6323e",
+    "semantic_hash": ""
+  },
+  "src/app/login/actions.ts": {
+    "mtime": 1781059019.2068393,
+    "ast_hash": "b7f46558cae01530c0b3528fa72b025f",
+    "semantic_hash": ""
+  },
+  "src/app/login/login-form.tsx": {
+    "mtime": 1782258138.6359913,
+    "ast_hash": "692236374d2923afe3236a7f2ad58f0e",
+    "semantic_hash": ""
+  },
+  "src/app/login/page.tsx": {
+    "mtime": 1782336756.8610554,
+    "ast_hash": "01214fa84ac6fc96480fb299b2c7063e",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/anon-feedback.validation.ts": {
+    "mtime": 1781077560.2342012,
+    "ast_hash": "eaa80f89eb0009de2e42d61077f0c81d",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/webhook.validation.ts": {
+    "mtime": 1781077670.489803,
+    "ast_hash": "a46471b900f14a98823134d40b45d219",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/kategori.validation.ts": {
+    "mtime": 1781076692.6435225,
+    "ast_hash": "3a302fa9a3a3726c54092ea963a31b39",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/aspirasi.validation.ts": {
+    "mtime": 1782274843.4175446,
+    "ast_hash": "63d79c3fd746d38f0f9f41bb97292568",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/ticket.validation.ts": {
+    "mtime": 1782276107.7084236,
+    "ast_hash": "68dd7f069af024fcbb1d7acb5c1b829e",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/notification.validation.ts": {
+    "mtime": 1782205749.3861208,
+    "ast_hash": "523cb246962a0a4bf8aaa888b47e8837",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/user.validation.ts": {
+    "mtime": 1782336756.866662,
+    "ast_hash": "dd0308498a045f0933df195321bd4603",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/feedback-kategori.validation.ts": {
+    "mtime": 1782205749.3834581,
+    "ast_hash": "33a92eb80fd9de6d5470191b995097f0",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/kb.validation.ts": {
+    "mtime": 1781077505.9549522,
+    "ast_hash": "9cd87a123553252d10651e6a1abd1bbc",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/bidang.validation.ts": {
+    "mtime": 1781076581.921722,
+    "ast_hash": "fa274ba5b3a9a9e70d8f8ba8c8ddf30a",
+    "semantic_hash": ""
+  },
+  "src/shared/validations/forum.validation.ts": {
+    "mtime": 1781077797.3914769,
+    "ast_hash": "3772fc88ce688a355df6bc7845fa091d",
+    "semantic_hash": ""
+  },
+  "src/interface-adapters/http/guard.ts": {
+    "mtime": 1784400424.551964,
+    "ast_hash": "258f6cfac075867b56eb4fab9944ed36",
+    "semantic_hash": ""
+  },
+  "src/interface-adapters/http/api-response.ts": {
+    "mtime": 1781076482.8051937,
+    "ast_hash": "1141437b73e60d59a6be5088f86ad790",
+    "semantic_hash": ""
+  },
+  "src/interface-adapters/http/unwrap.ts": {
+    "mtime": 1781076508.0512846,
+    "ast_hash": "4fd230c7bc7dda82d020bea1ab534e1a",
+    "semantic_hash": ""
+  },
+  "src/interface-adapters/http/map-error-to-http.ts": {
+    "mtime": 1782205749.3496819,
+    "ast_hash": "c84649a31281fc7413aca3a85be7abd0",
+    "semantic_hash": ""
+  },
+  "src/interface-adapters/http/index.ts": {
+    "mtime": 1781076509.7434914,
+    "ast_hash": "5a216f4f5c67221a2c86ffc8b2eddf67",
+    "semantic_hash": ""
+  },
+  "src/interface-adapters/http/with-error-mapping.ts": {
+    "mtime": 1782205749.350419,
+    "ast_hash": "73504d41174ee6f4e6c9be8f28185b0d",
+    "semantic_hash": ""
+  },
+  "src/shared-kernel/result.ts": {
+    "mtime": 1781076451.8664076,
+    "ast_hash": "9a46f27e9bb47aa34e7bc3cec6fef0ae",
+    "semantic_hash": ""
+  },
+  "src/shared-kernel/error-code.ts": {
+    "mtime": 1781076452.745086,
+    "ast_hash": "490358d277930774ec36c178dfeec61a",
+    "semantic_hash": ""
+  },
+  "src/application/format.ts": {
+    "mtime": 1781066756.8154993,
+    "ast_hash": "caaae99ac6732bdd0c553112e77900d6",
+    "semantic_hash": ""
+  },
+  "src/application/rbac/nav.ts": {
+    "mtime": 1784403041.6959715,
+    "ast_hash": "7aa5768fbc03a198c14426a6bb9bbff7",
+    "semantic_hash": ""
+  },
+  "src/application/rbac/home.ts": {
+    "mtime": 1784400502.516521,
+    "ast_hash": "6b24cfcfb1e4362a13f851aff76bec7b",
+    "semantic_hash": ""
+  },
+  "src/application/tickets/status.ts": {
+    "mtime": 1784400676.7530634,
+    "ast_hash": "385808c39f91113c35267ffb6a54b7d4",
+    "semantic_hash": ""
+  },
+  "src/application/auth/session.ts": {
+    "mtime": 1784400428.1967568,
+    "ast_hash": "bb55de7dc761f713523715ee66495ec1",
+    "semantic_hash": ""
+  },
+  "src/application/composition/kb.ts": {
+    "mtime": 1781077509.9179714,
+    "ast_hash": "96d326049803a22b0d90f3cf8ddf3add",
+    "semantic_hash": ""
+  },
+  "src/application/composition/bidang.ts": {
+    "mtime": 1781076592.6931927,
+    "ast_hash": "7ff4bcaee26868ab11f5b6ad5319100e",
+    "semantic_hash": ""
+  },
+  "src/application/composition/webhooks.ts": {
+    "mtime": 1784403024.3573923,
+    "ast_hash": "8d95f03a50b8cef7e587607c07c88d15",
+    "semantic_hash": ""
+  },
+  "src/application/composition/notifications.ts": {
+    "mtime": 1784403106.9237769,
+    "ast_hash": "0e5379918df792c98729082df23714d6",
+    "semantic_hash": ""
+  },
+  "src/application/composition/forum.ts": {
+    "mtime": 1782275174.032053,
+    "ast_hash": "cf27a6042104efeff7f46b913cf2a3de",
+    "semantic_hash": ""
+  },
+  "src/application/composition/kategori.ts": {
+    "mtime": 1784403111.342686,
+    "ast_hash": "e408e8937ce804fc52b642d7c9bcd25c",
+    "semantic_hash": ""
+  },
+  "src/application/composition/feedback-kategori.ts": {
+    "mtime": 1782205749.169989,
+    "ast_hash": "552d5c5a9895af5243eb0d6dc3039420",
+    "semantic_hash": ""
+  },
+  "src/application/composition/aspirasi.ts": {
+    "mtime": 1782274968.354876,
+    "ast_hash": "7874d3ee7418b98864a5cc4ec5c20b06",
+    "semantic_hash": ""
+  },
+  "src/application/composition/anon-feedback.ts": {
+    "mtime": 1782336756.861239,
+    "ast_hash": "bf318879de393940a14cd4018cef1ac2",
+    "semantic_hash": ""
+  },
+  "src/application/composition/users.ts": {
+    "mtime": 1782336756.8614533,
+    "ast_hash": "6edcbe032c4afb98b445d9c0d3330edc",
+    "semantic_hash": ""
+  },
+  "src/application/composition/tickets.ts": {
+    "mtime": 1782276147.859849,
+    "ast_hash": "b508add86cbc13ddbae2b432b5218c81",
+    "semantic_hash": ""
+  },
+  "src/application/policies/ticket-policy.ts": {
+    "mtime": 1781077851.49572,
+    "ast_hash": "a19ec570166175aa3514db7009512e36",
+    "semantic_hash": ""
+  },
+  "src/application/errors/index.ts": {
+    "mtime": 1781076466.4285684,
+    "ast_hash": "e47e1545c4dee970e9bd3855df16d76c",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/prisma/client.ts": {
+    "mtime": 1782204365.0489383,
+    "ast_hash": "17e94d18b897f72dde74c8bfe027a16c",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaWebhookRepository.ts": {
+    "mtime": 1781077667.2123086,
+    "ast_hash": "d21bfc468ca14f23588be00e791aab73",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaNotificationRepository.ts": {
+    "mtime": 1782347989.5462399,
+    "ast_hash": "81d162ffdd62d5b944c0c41f4a2f89c7",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaFeedbackKategoriRepository.ts": {
+    "mtime": 1782205749.3340743,
+    "ast_hash": "1c8d87ab854435b021703719b679b076",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaKategoriRepository.ts": {
+    "mtime": 1781077258.0917473,
+    "ast_hash": "1764c1eaa93970e821a1b52dfdcbba33",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaAspirasiRepository.ts": {
+    "mtime": 1782274957.8556252,
+    "ast_hash": "7c66450f91f44e9db3e280c6933e2d93",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaForumRepository.ts": {
+    "mtime": 1782275125.4222758,
+    "ast_hash": "4f243089ac2c04a05984366bd4e647e6",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaKbArticleRepository.ts": {
+    "mtime": 1781077503.5524616,
+    "ast_hash": "aef36f0672d25ae1beaa003503004cbd",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaUserRepository.ts": {
+    "mtime": 1782336756.8645828,
+    "ast_hash": "b75ed0b6c8696559d6fe743f7585d452",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaWaNotificationRepository.ts": {
+    "mtime": 1784402269.201683,
+    "ast_hash": "80e13b12d3bed8e154fb94265106e65d",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaBidangRepository.ts": {
+    "mtime": 1782261081.1755683,
+    "ast_hash": "ad144dffea563491f658830b0eff51a5",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaTicketRepository.ts": {
+    "mtime": 1784401809.3558652,
+    "ast_hash": "17fbccec2660b2cf3c15e921173cc0bf",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/database/repositories/PrismaAnonFeedbackRepository.ts": {
+    "mtime": 1782336756.8641636,
+    "ast_hash": "6105c0d9c33dd3963e079853a81c479e",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/auth/auth.config.ts": {
+    "mtime": 1784400413.8252504,
+    "ast_hash": "d21d58951237c65261a704b03df4afc5",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/auth/login-rate-limit.ts": {
+    "mtime": 1784402909.9787905,
+    "ast_hash": "a6b37c368ad7b12659429906c093ece5",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/auth/auth.ts": {
+    "mtime": 1784402914.511937,
+    "ast_hash": "315266982377a24db3020c59c923046a",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/storage/LocalFileStorage.ts": {
+    "mtime": 1782205749.3475091,
+    "ast_hash": "2f0f5b1827522ad6e05289fec7c3d292",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/logging/logger.ts": {
+    "mtime": 1782205749.3391805,
+    "ast_hash": "38cf089cb30d7dc1fc66ad36fb7698ff",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/notifications/ReminderNotifier.ts": {
+    "mtime": 1782205749.3407984,
+    "ast_hash": "6aa752a0cc07e18f51bf986f32819afc",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/notifications/verify-webhook-signature.ts": {
+    "mtime": 1782205749.34296,
+    "ast_hash": "bce20071b9f88e106028a22f529da455",
+    "semantic_hash": ""
+  },
+  "src/presentation/providers/query-provider.tsx": {
+    "mtime": 1781076636.0308683,
+    "ast_hash": "b0ca3e169c9b53887c6e9fd646d5ae3d",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/notification-bell.tsx": {
+    "mtime": 1782348039.413971,
+    "ast_hash": "c2848ad9bd064c6c81b1c5034e861de6",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/app-shell-with-badges.tsx": {
+    "mtime": 1784400505.23721,
+    "ast_hash": "3805e3f3a2a1a06b1c942b3ab176041a",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/icon.tsx": {
+    "mtime": 1782336756.8654387,
+    "ast_hash": "7f25f004e87c8e61b9517d12ce68b775",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/ticket-atoms.tsx": {
+    "mtime": 1784524546.71552,
+    "ast_hash": "623d2d4379bc8e1cd031d9e43073459a",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/coming-soon.tsx": {
+    "mtime": 1784444811.0401297,
+    "ast_hash": "c31a96589fd2b505d962a20fe2255e89",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/drawer.tsx": {
+    "mtime": 1784444801.1330543,
+    "ast_hash": "f9de415576cbcf62c334d60ce3638525",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/breadcrumb.tsx": {
+    "mtime": 1785305395.3686388,
+    "ast_hash": "06e24351bb65a6482d645bea391172b6",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/fade-in.tsx": {
+    "mtime": 1782205749.3546283,
+    "ast_hash": "a653aaef44953341a91ecca87992bb65",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/modal.tsx": {
+    "mtime": 1784444799.9541957,
+    "ast_hash": "ea28ce0fa6bebd13c808f587d69aad35",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/app-shell.tsx": {
+    "mtime": 1785305395.1558497,
+    "ast_hash": "0118e3489d9732cc40b7b895407adf2a",
+    "semantic_hash": ""
+  },
+  "src/presentation/components/skeleton.tsx": {
+    "mtime": 1784444811.491232,
+    "ast_hash": "e817f86c9ad3fd16d544d9d91f8c5065",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-notifications.ts": {
+    "mtime": 1782348015.1498647,
+    "ast_hash": "9f971d94a844d7d9cc618cb6d78dc318",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-webhooks.ts": {
+    "mtime": 1784403041.6734705,
+    "ast_hash": "78224c7a96d0072b4ce469de52f1c6ee",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-forum.ts": {
+    "mtime": 1782275183.758784,
+    "ast_hash": "88e23e7096e6b4dffce8ac83649d43be",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-kategori.ts": {
+    "mtime": 1781229865.2789195,
+    "ast_hash": "f4a895134d1ce0d27b50cc8cf65e8a96",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-tickets.ts": {
+    "mtime": 1784401816.6462634,
+    "ast_hash": "1822581a8adf3dfdf3dffc6a1dcc659b",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-feedback-kategori.ts": {
+    "mtime": 1782205749.3615677,
+    "ast_hash": "8a42ba892a1c1fc90bdd8bc8798c0757",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-aspirasi.ts": {
+    "mtime": 1782275055.4617398,
+    "ast_hash": "5c72dccb6e9220eebff73254191a59e3",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-anon-feedback.ts": {
+    "mtime": 1785288179.2326663,
+    "ast_hash": "49dca25bfa88d41a8b50caba03ca9463",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-wa-notifications.ts": {
+    "mtime": 1784402344.9522269,
+    "ast_hash": "30ddd78b1e397d6765235d5ecbe29783",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-bidang.ts": {
+    "mtime": 1781076641.830809,
+    "ast_hash": "9966da6d10c00661291b00f2861134b2",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-users.ts": {
+    "mtime": 1782336756.8658485,
+    "ast_hash": "2434482e63884ef5b1384a7733dc3661",
+    "semantic_hash": ""
+  },
+  "src/presentation/hooks/use-kb.ts": {
+    "mtime": 1784401592.5332952,
+    "ast_hash": "315dc912f7491f30afec5e95726baecd",
+    "semantic_hash": ""
+  },
+  "src/presentation/lib/api-client.ts": {
+    "mtime": 1782275068.8684816,
+    "ast_hash": "5c5a87c8cc3b9de38c91dc319a644ad3",
+    "semantic_hash": ""
+  },
+  "src/presentation/lib/motion.ts": {
+    "mtime": 1782205749.3720357,
+    "ast_hash": "9097f2fcfce5c074ba79aabe6b1ab649",
+    "semantic_hash": ""
+  },
+  "tests/notify-new-ticket.test.ts": {
+    "mtime": 1784404120.3200958,
+    "ast_hash": "af87bf18e563aa7e733916492c587ce5",
+    "semantic_hash": ""
+  },
+  "tests/ticket-attachment-api.test.ts": {
+    "mtime": 1782205749.419587,
+    "ast_hash": "8d82c5cf9b80a5b31c4987d1a7784bf8",
+    "semantic_hash": ""
+  },
+  "tests/notify-internal.test.ts": {
+    "mtime": 1782348107.829494,
+    "ast_hash": "615696ede8dd05fb361d80f44c811977",
+    "semantic_hash": ""
+  },
+  "tests/ticket-detail-api.test.ts": {
+    "mtime": 1782205749.425977,
+    "ast_hash": "c587d469848164ac4c78c1865e02235e",
+    "semantic_hash": ""
+  },
+  "tests/feedback-report.test.ts": {
+    "mtime": 1785287927.37237,
+    "ast_hash": "439ab76e9fdc7dd75ccbbe3b6d43c55e",
+    "semantic_hash": ""
+  },
+  "tests/monthly-report-use-case.test.ts": {
+    "mtime": 1782277191.3633204,
+    "ast_hash": "d15598df5db263942caf8d0d9783a45c",
+    "semantic_hash": ""
+  },
+  "tests/attachment-policy.test.ts": {
+    "mtime": 1782205749.390056,
+    "ast_hash": "42640906b0ee7d7d94a8e4686ca97b83",
+    "semantic_hash": ""
+  },
+  "tests/kategori-api.test.ts": {
+    "mtime": 1784424645.8670597,
+    "ast_hash": "73f844741889c800d5488bb62902bf02",
+    "semantic_hash": ""
+  },
+  "tests/notify-ticket-reporter.test.ts": {
+    "mtime": 1784404135.415112,
+    "ast_hash": "66af4f0cb30057c1e7dbe0bb2b602646",
+    "semantic_hash": ""
+  },
+  "tests/user-validation.test.ts": {
+    "mtime": 1782336756.869464,
+    "ast_hash": "7a8b11fff7e2213d6111327eb32e04f0",
+    "semantic_hash": ""
+  },
+  "tests/ticket-use-cases.test.ts": {
+    "mtime": 1784400843.7554383,
+    "ast_hash": "83586856b8bbf282e8b06d6609d17dde",
+    "semantic_hash": ""
+  },
+  "tests/ticket-entity.test.ts": {
+    "mtime": 1782276865.196807,
+    "ast_hash": "02b4fa69e1d3c762bad5c7dea5d24f02",
+    "semantic_hash": ""
+  },
+  "tests/ticket-authorization.test.ts": {
+    "mtime": 1782276895.1229093,
+    "ast_hash": "57173f50b28959e7f135ad8895a91642",
+    "semantic_hash": ""
+  },
+  "tests/webhook-signature.test.ts": {
+    "mtime": 1782205749.4455657,
+    "ast_hash": "04c00d789c43be5fa67067e20eb60dde",
+    "semantic_hash": ""
+  },
+  "tests/result.test.ts": {
+    "mtime": 1781302883.517927,
+    "ast_hash": "5a412550af006ebe2b4cf7ee9f065e16",
+    "semantic_hash": ""
+  },
+  "tests/user-api.test.ts": {
+    "mtime": 1782336756.8689032,
+    "ast_hash": "95613a7b8fe7987c3848c63fd30eec94",
+    "semantic_hash": ""
+  },
+  "tests/analytics-math.test.ts": {
+    "mtime": 1785287853.3981993,
+    "ast_hash": "a98cb2a4051e1d8735e839fd6a7f4876",
+    "semantic_hash": ""
+  },
+  "tests/user-use-cases.test.ts": {
+    "mtime": 1782336756.8692017,
+    "ast_hash": "34511c35efc6e52156c10aac3f4f11cc",
+    "semantic_hash": ""
+  },
+  "tests/create-user.test.ts": {
+    "mtime": 1782336756.8675544,
+    "ast_hash": "c3436776feef3a9116fbc5d07a2bf951",
+    "semantic_hash": ""
+  },
+  "tests/ticket-api.test.ts": {
+    "mtime": 1782205749.4169629,
+    "ast_hash": "98cfbbba283d951e663154607abfcb84",
+    "semantic_hash": ""
+  },
+  "tests/kategori-use-cases.test.ts": {
+    "mtime": 1782205749.3961015,
+    "ast_hash": "d54c9acb94b21abf1efd3151558ccbd0",
+    "semantic_hash": ""
+  },
+  "tests/kategori-validation.test.ts": {
+    "mtime": 1782205749.3982053,
+    "ast_hash": "1ba135c909fee855686693411e7e4513",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1784384453.6064727,
+    "ast_hash": "5c511cbdc7fcda005c8112e781c563bd",
+    "semantic_hash": ""
+  },
+  ".claude/settings.local.json": {
+    "mtime": 1784593277.6839519,
+    "ast_hash": "2323be9175ecdf29a2e3e7d300d092a6",
+    "semantic_hash": ""
+  },
+  ".codex/hooks.json": {
+    "mtime": 1784594900.541526,
+    "ast_hash": "b1643d69c38ea633ec815c49798d8da1",
+    "semantic_hash": ""
+  },
+  "docker-entrypoint.sh": {
+    "mtime": 1782229623.6162407,
+    "ast_hash": "4ed31569c35198a879fe218f5e8158b8",
+    "semantic_hash": ""
+  },
+  "eslint.config.mjs": {
+    "mtime": 1781054145.935069,
+    "ast_hash": "55f2b6a3df91cb0d425d24352d2e7f56",
+    "semantic_hash": ""
+  },
+  "next.config.ts": {
+    "mtime": 1785305395.5443165,
+    "ast_hash": "c2e48b52b5a9958d8ed91a48c7c8025e",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1785291593.771828,
+    "ast_hash": "00846c6397c0c0b1d41aad8d8d9c86de",
+    "semantic_hash": ""
+  },
+  "postcss.config.mjs": {
+    "mtime": 1781053748.6596591,
+    "ast_hash": "239f3ebf717465dc636818a1a619398d",
+    "semantic_hash": ""
+  },
+  "prisma.config.ts": {
+    "mtime": 1782232367.2114885,
+    "ast_hash": "17a979a30ae3b6c9dd5bdc9f0baab1b1",
+    "semantic_hash": ""
+  },
+  "prisma/data/bidang.ts": {
+    "mtime": 1782228938.7849464,
+    "ast_hash": "4afbf2ba99a35692078603ac18b737ec",
+    "semantic_hash": ""
+  },
+  "prisma/data/pegawai.ts": {
+    "mtime": 1782228906.4200978,
+    "ast_hash": "411815d9ea349fe5272fe1d4df8310c4",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260610011213_init/migration.sql": {
+    "mtime": 1781053933.6928399,
+    "ast_hash": "2f181143f3f3a4de2ea64d9a0a5b9383",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260623000000_user_nip_fields/migration.sql": {
+    "mtime": 1782229173.8139546,
+    "ast_hash": "b767f73f1747d1e3caa0a57702858c77",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260624000000_sync_schema_drift/migration.sql": {
+    "mtime": 1782232478.538635,
+    "ast_hash": "3ce134297fb244fe05b21572c4edd9df",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260625000000_multi_role_and_must_change_password/migration.sql": {
+    "mtime": 1782336756.8555117,
+    "ast_hash": "bb5018b78cf1dad4db0508db64e4390d",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260625000001_aspirasi_forum/migration.sql": {
+    "mtime": 1782345482.7816598,
+    "ast_hash": "30ac1c114acca3eda40341557ecb6798",
+    "semantic_hash": ""
+  },
+  "prisma/seed-prod.ts": {
+    "mtime": 1784400744.8802195,
+    "ast_hash": "dc0f5dd80bfde4ca6b805311a9db6b0f",
+    "semantic_hash": ""
+  },
+  "prisma/seed.ts": {
+    "mtime": 1782336756.8563213,
+    "ast_hash": "267ae17afc7e4b1e4f4387f95bff7d6f",
+    "semantic_hash": ""
+  },
+  "scripts/build-standalone.sh": {
+    "mtime": 1782210157.9730976,
+    "ast_hash": "44c66d172dbc619a0245eb16bce69c56",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/akun/change-password-form.tsx": {
+    "mtime": 1784400437.9311612,
+    "ast_hash": "04825803df06401cebfc4b229b2aa9e8",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/webhook/page.tsx": {
+    "mtime": 1784403041.6799889,
+    "ast_hash": "421ada7213992052b2f7741400ab4789",
+    "semantic_hash": ""
+  },
+  "src/app/(app)/webhook/webhook-management.tsx": {
+    "mtime": 1784403041.6799273,
+    "ast_hash": "9e5525b57de8056b6bcf6d4d9be46241",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/kritik-saran/report/download/route.ts": {
+    "mtime": 1785288088.3940747,
+    "ast_hash": "4945b1fc93a848a44f8eaec303d3393a",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/users/me/password/route.ts": {
+    "mtime": 1784400430.289068,
+    "ast_hash": "8e4cf64bf03b8c88891e138646a85c52",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/users/reset-passwords/route.ts": {
+    "mtime": 1782336756.8604846,
+    "ast_hash": "05d9b4dbb41fcd71f053aae797628996",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/wa-notifications/[id]/retry/route.ts": {
+    "mtime": 1784402296.4158216,
+    "ast_hash": "0979a7b5f16920fc788d20187d13692f",
+    "semantic_hash": ""
+  },
+  "src/app/api/v1/webhooks/[id]/test/route.ts": {
+    "mtime": 1784403024.3778627,
+    "ast_hash": "30e96eb54b1ced0db19190e682e9576a",
+    "semantic_hash": ""
+  },
+  "src/app/faq/page.tsx": {
+    "mtime": 1784403044.9777212,
+    "ast_hash": "b8d733560352112db8dc6752c105c860",
+    "semantic_hash": ""
+  },
+  "src/app/lacak/page.tsx": {
+    "mtime": 1784403041.8511329,
+    "ast_hash": "717452c406dd6977a2c49445b3130ed4",
+    "semantic_hash": ""
+  },
+  "src/application/anon-feedback/notify-after-submit.ts": {
+    "mtime": 1784424636.1626256,
+    "ast_hash": "cbdb2ec76be5c262b382a6723732d6a2",
+    "semantic_hash": ""
+  },
+  "src/application/rbac/nav-icons.ts": {
+    "mtime": 1784403183.8783956,
+    "ast_hash": "ccc8b7390db74bf921f7878dcf2f5d05",
+    "semantic_hash": ""
+  },
+  "src/application/tickets/notify-after-create.ts": {
+    "mtime": 1784403021.0905294,
+    "ast_hash": "fa2866c0fdc78431a931d6cb2f638b9e",
+    "semantic_hash": ""
+  },
+  "src/application/tickets/notify-after-status-change.ts": {
+    "mtime": 1784424634.9396787,
+    "ast_hash": "f41cfb8844c288c83611ff50e8c5c2e3",
+    "semantic_hash": ""
+  },
+  "src/core/services/IPasswordHasher.ts": {
+    "mtime": 1781076759.3422415,
+    "ast_hash": "38d09ae3a37d2cc7bf71ea9d30b6a57a",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/notifications/RetryWaNotification.ts": {
+    "mtime": 1784402269.2045193,
+    "ast_hash": "0abaab33a425a65fa197d16a402b9703",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/tickets/mime-detect.ts": {
+    "mtime": 1784400467.3502755,
+    "ast_hash": "eb87bed773ad56c938cf8b965bb66c9f",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/users/BulkResetPasswords.ts": {
+    "mtime": 1782336756.8629375,
+    "ast_hash": "cfdcaa429a8bf41554c82b141ec0ec90",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/users/ChangePassword.ts": {
+    "mtime": 1782336756.8630898,
+    "ast_hash": "175847e27cd817e687d9ad064068df92",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/users/generate-password.ts": {
+    "mtime": 1782336756.8635657,
+    "ast_hash": "b738c88ca6b991b07aa0b7c28248f154",
+    "semantic_hash": ""
+  },
+  "src/core/use-cases/webhooks/TestWebhook.ts": {
+    "mtime": 1784403080.9914908,
+    "ast_hash": "41e095727322ac686998260f95085c87",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/auth/BcryptPasswordHasher.ts": {
+    "mtime": 1781076804.555864,
+    "ast_hash": "9a818521a102cca09037cae94767a059",
+    "semantic_hash": ""
+  },
+  "src/infrastructure/webhooks/dispatch.ts": {
+    "mtime": 1784403080.9914577,
+    "ast_hash": "517701ebdbf35ca8925a13d1a9141634",
+    "semantic_hash": ""
+  },
+  "src/interface-adapters/http/feedback-recap-csv.ts": {
+    "mtime": 1785287970.33217,
+    "ast_hash": "9273c08607ca8af7c1250ce2c96ce3f1",
+    "semantic_hash": ""
+  },
+  "src/presentation/lib/design-system-adapters.ts": {
+    "mtime": 1784525236.7761557,
+    "ast_hash": "1c21ab0ab15038b860f7611ba48bab1d",
+    "semantic_hash": ""
+  },
+  "src/shared-kernel/safe-webhook-url.ts": {
+    "mtime": 1784402915.5100422,
+    "ast_hash": "550883b2004653e6c2e2d3613189a2ec",
+    "semantic_hash": ""
+  },
+  "tests/aspirasi-authorization.test.ts": {
+    "mtime": 1784402041.9909666,
+    "ast_hash": "14e2ed471e5326f3ec8cff3353d4a6f7",
+    "semantic_hash": ""
+  },
+  "tests/bidang-use-cases.test.ts": {
+    "mtime": 1784402044.573784,
+    "ast_hash": "3d42b82944c0f9d7c1f5ca2d5e1d75af",
+    "semantic_hash": ""
+  },
+  "tests/bulk-reset-passwords.test.ts": {
+    "mtime": 1784404135.4151363,
+    "ast_hash": "1b2190e8197aa951452fa2935b330465",
+    "semantic_hash": ""
+  },
+  "tests/change-password.test.ts": {
+    "mtime": 1782336756.8673584,
+    "ast_hash": "6c7f0f6b148570e605a136c6eff65d83",
+    "semantic_hash": ""
+  },
+  "tests/create-ticket.test.ts": {
+    "mtime": 1784402236.23711,
+    "ast_hash": "9daa32626e44af2a238b893adae073a9",
+    "semantic_hash": ""
+  },
+  "tests/design-system-adapters.test.ts": {
+    "mtime": 1784525218.7791407,
+    "ast_hash": "aab35b09d07c31abc3ca937581be64dd",
+    "semantic_hash": ""
+  },
+  "tests/feedback-recap-csv.test.ts": {
+    "mtime": 1785288003.1883202,
+    "ast_hash": "907fa0286963fa149286e9ea75c5800c",
+    "semantic_hash": ""
+  },
+  "tests/forum-use-cases.test.ts": {
+    "mtime": 1784402258.8644865,
+    "ast_hash": "e094018a4529747cc421ad8571b7664b",
+    "semantic_hash": ""
+  },
+  "tests/mime-detect.test.ts": {
+    "mtime": 1784400702.4719577,
+    "ast_hash": "c1f06318265bb64c6e1036ddcc9e83ba",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1781053745.9630368,
+    "ast_hash": "ee17fd1c97c735e9f3564e3f5251f125",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/data.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "523efa280935b90e74558c104337fd23",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_admin.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "d185513a75469f1f850ed394ba2645ea",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_analytics.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "279c02eb94aea270fc585e609c1bbb6a",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_anon.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "93c88dae595bf5ea2ac594fe10d01a2b",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_forum.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "e432109c4786530a2f71d14a33d63157",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_kb.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "6238b155a77c8bb328a8dfd49483da96",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_notif.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "e6ffa1e27cbeab73fa4f4bfbd6c1e028",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_public.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "d9fbed9147a76213ab6cdba79c9c68ca",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_superadmin.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "37ecdc8b085084ea6dda4ddf611b7bf9",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_tickets.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "590f1ed1e2101e557984235af94e54c7",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/screens_wizard.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "dbb61ed57f22ad116496a24c71a661f5",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/shell.jsx": {
+    "mtime": 1781047905.0,
+    "ast_hash": "0a83b1ccaa446b11f28fe0ee96bee534",
+    "semantic_hash": ""
+  },
+  "vitest.config.ts": {
+    "mtime": 1781302880.4854498,
+    "ast_hash": "fa326a5a01b6212758c9ae020da54e54",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1784400702.4693818,
+    "ast_hash": "4a4479e31e35de866e3602fc722cd162",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1785219090.8516998,
+    "ast_hash": "9ec346778bd3261c4f3afa8259cb571d",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1785219090.8512607,
+    "ast_hash": "78ec3a71016041521da4ccc86c94a2dd",
+    "semantic_hash": ""
+  },
+  "DEV_ACCOUNTS.md": {
+    "mtime": 1781135033.2415266,
+    "ast_hash": "a7ec1faf78c263577095ed3e5a0d55a9",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1785221250.4878805,
+    "ast_hash": "f40086b18f55380a7f22fd1b26a994d2",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1782229644.2025769,
+    "ast_hash": "ddde76bd28c77540692130713f8a54b9",
+    "semantic_hash": ""
+  },
+  "docs/BACKLOG.md": {
+    "mtime": 1784424652.3368702,
+    "ast_hash": "127f1943c248159e859283990f19ff5b",
+    "semantic_hash": ""
+  },
+  "docs/design-system-notes.md": {
+    "mtime": 1784524546.8664563,
+    "ast_hash": "184174a5060727b4f4aa99f8561ebdb7",
+    "semantic_hash": ""
+  },
+  "docs/plans/UNIFICATION-PLAN.md": {
+    "mtime": 1781322313.315398,
+    "ast_hash": "42cfd0e30e7b1844361af9ce0e419be4",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20260718_142006_what_connects_validationerror__notfounderror__conf.md": {
+    "mtime": 1784384406.6734664,
+    "ast_hash": "0fe8bdd722a6bb154c1461b251d252af",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/README.md": {
+    "mtime": 1781047905.0,
+    "ast_hash": "d3ed4ab24dcf8267eb30a5ef438ef01f",
+    "semantic_hash": ""
+  },
+  "ui_kits/ticketing/index.html": {
+    "mtime": 1781047905.0,
+    "ast_hash": "12e524e62aad5d7d8b68c0c0d929b273",
+    "semantic_hash": ""
+  },
+  "public/562.jpg": {
+    "mtime": 1782205748.8721805,
+    "ast_hash": "9e04f34e9ded52408868a05a9bf936cd",
+    "semantic_hash": ""
+  },
+  "public/favicon.svg": {
+    "mtime": 1782336756.8565044,
+    "ast_hash": "40008be07f9ddad705ffb047f18342ac",
+    "semantic_hash": ""
+  },
+  "public/suaraku.svg": {
+    "mtime": 1782336756.8567522,
+    "ast_hash": "e64d02f10d81b874c862ffa9500f4078",
+    "semantic_hash": ""
+  },
+  ".impeccable/design.json": {
+    "mtime": 1785305510.636043,
+    "ast_hash": "49a3b76b279f400ecc2cc2490dd53662",
+    "semantic_hash": ""
+  },
+  ".impeccable/live/config.json": {
+    "mtime": 1785305510.8646355,
+    "ast_hash": "7cdace06f1017cda9ba30957c8102ef0",
+    "semantic_hash": ""
+  },
+  "tests/breadcrumb.test.ts": {
+    "mtime": 1785305409.328767,
+    "ast_hash": "ee06cc89e4516aca761bde624dd5550c",
+    "semantic_hash": ""
+  },
+  "tests/next-config-csp.test.ts": {
+    "mtime": 1785305611.5957246,
+    "ast_hash": "a2d108b3b26eacabdf8ade52063c5bfd",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-07-29T06-13-02Z__src-presentation-components-app-shell-tsx.md": {
+    "mtime": 1785305582.3905563,
+    "ast_hash": "d525a42b74ed84f76d3379af3332035e",
+    "semantic_hash": ""
+  },
+  "DESIGN.md": {
+    "mtime": 1785305510.4012136,
+    "ast_hash": "286048e5c9e7649cccdbeed265747604",
+    "semantic_hash": ""
+  },
+  "PRODUCT.md": {
+    "mtime": 1785305510.2463608,
+    "ast_hash": "483b3259274b9dbacd917895ed82658a",
+    "semantic_hash": ""
+  }
 }

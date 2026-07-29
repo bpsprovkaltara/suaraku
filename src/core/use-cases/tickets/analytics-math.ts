@@ -31,6 +31,23 @@ export function lastFullMonth(now: Date): MonthRange {
 }
 
 /**
+ * Builds a MonthRange for an arbitrary calendar month (local time).
+ * `bulan` is 0-indexed; values outside 0–11 are rejected to avoid silent wrapping.
+ * Example: monthRange(8, 2026) → Sep 2026 → start=2026-09-01, end=2026-10-01 (exclusive).
+ */
+export function monthRange(bulan: number, tahun: number): MonthRange {
+  if (!Number.isInteger(bulan) || bulan < 0 || bulan > 11) {
+      throw new RangeError(`bulan harus 0–11, dapat ${bulan}`);
+  }
+  if (!Number.isInteger(tahun)) {
+      throw new RangeError(`tahun harus integer, dapat ${tahun}`);
+  }
+  const start = new Date(tahun, bulan, 1);
+  const end = new Date(tahun, bulan + 1, 1); // JS auto-wraps month 11+1 → Jan next year
+  return { start, end, bulan, tahun };
+}
+
+/**
  * Returns the month BEFORE the given MonthRange (local time).
  * Example: May 2026 → April 2026.
  */
