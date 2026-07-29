@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import {
   Button,
   Select,
@@ -24,7 +24,7 @@ import {
 } from "@/app/(app)/analitik/analytics-view";
 import {
   BULAN_ID_FULL,
-  lastFullMonth,
+  currentMonth,
 } from "@/core/use-cases/tickets/analytics-math";
 
 function fmtDec(n: number): string {
@@ -115,24 +115,79 @@ function fmtTanggal(iso: string): string {
   });
 }
 
+const PICKER_LABEL_STYLE: CSSProperties = {
+  fontSize: 11,
+  fontWeight: 700,
+  textTransform: "uppercase",
+  letterSpacing: "0.07em",
+  color: "hsl(var(--content-tertiary))",
+};
+
+// Shared Bulan/Tahun picker for both report sections. `maxBulan`/`maxTahun` is
+// the upper bound (the current, in-progress month): past and current months are
+// selectable, strictly-future months are disabled. Lets a report be exported
+// before month-end instead of waiting for the month to finish.
+function MonthPicker({
+  bulan,
+  tahun,
+  maxBulan,
+  maxTahun,
+  onBulan,
+  onTahun,
+}: {
+  bulan: number;
+  tahun: number;
+  maxBulan: number;
+  maxTahun: number;
+  onBulan: (b: number) => void;
+  onTahun: (t: number) => void;
+}) {
+  const isFutureBulan = (i: number) => tahun === maxTahun && i > maxBulan;
+
+  function handleTahunChange(nextTahun: number) {
+    onTahun(nextTahun);
+    if (nextTahun === maxTahun && bulan > maxBulan) onBulan(maxBulan);
+  }
+
+  return (
+    <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <span style={PICKER_LABEL_STYLE}>Bulan</span>
+        <Select value={String(bulan)} onValueChange={(v) => onBulan(Number(v))}>
+          <SelectTrigger style={{ width: 150 }}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {BULAN_ID_FULL.map((nama, i) => (
+              <SelectItem key={i} value={String(i)} disabled={isFutureBulan(i)}>
+                {nama}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <span style={PICKER_LABEL_STYLE}>Tahun</span>
+        <YearSelect
+          value={tahun}
+          onChange={handleTahunChange}
+          fromYear={maxTahun - 5}
+          toYear={maxTahun}
+        />
+      </div>
+    </div>
+  );
+}
+
 // SUPERADMIN-only recap of the anonymous kritik & saran channel.
 function FeedbackSection() {
-  // Upper bound = last completed month at mount; the picker cannot select the
-  // current (incomplete) or any future month.
-  const maxRange = useMemo(() => lastFullMonth(new Date()), []);
+  // Upper bound = current month at mount; the picker cannot select a future
+  // month, but the in-progress current month IS selectable.
+  const maxRange = useMemo(() => currentMonth(new Date()), []);
   const [bulan, setBulan] = useState<number>(maxRange.bulan);
   const [tahun, setTahun] = useState<number>(maxRange.tahun);
 
   const { data, isLoading, isError } = useFeedbackReport({ bulan, tahun });
-
-  const isFutureBulan = (i: number) => tahun === maxRange.tahun && i > maxRange.bulan;
-
-  function handleTahunChange(nextTahun: number) {
-    setTahun(nextTahun);
-    if (nextTahun === maxRange.tahun && bulan > maxRange.bulan) {
-      setBulan(maxRange.bulan);
-    }
-  }
 
   function handleDownloadCsv() {
     const a = document.createElement("a");
@@ -162,7 +217,7 @@ function FeedbackSection() {
   return (
     <>
       <div className="t-pagehead" style={{ marginTop: 28 }}>
-        <span className="t-eyebrow">Ide dan Masukan</span>
+        <span className="t-eyebrow">Layanan Ide &amp; Masukan</span>
         <h1>Rekap Ide dan Masukan</h1>
         <p>{data.periode.label} — kanal anonim (tanpa identitas)</p>
       </div>
@@ -177,58 +232,18 @@ function FeedbackSection() {
             flexWrap: "wrap",
           }}
         >
-          <div
-            style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}
-          >
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.07em",
-                  color: "hsl(var(--content-tertiary))",
-                }}
-              >
-                Bulan
-              </span>
-              <Select value={String(bulan)} onValueChange={(v) => setBulan(Number(v))}>
-                <SelectTrigger style={{ width: 150 }}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {BULAN_ID_FULL.map((nama, i) => (
-                    <SelectItem key={i} value={String(i)} disabled={isFutureBulan(i)}>
-                      {nama}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.07em",
-                  color: "hsl(var(--content-tertiary))",
-                }}
-              >
-                Tahun
-              </span>
-              <YearSelect
-                value={tahun}
-                onChange={handleTahunChange}
-                fromYear={maxRange.tahun - 5}
-                toYear={maxRange.tahun}
-              />
-            </div>
-          </div>
+          <MonthPicker
+            bulan={bulan}
+            tahun={tahun}
+            maxBulan={maxRange.bulan}
+            maxTahun={maxRange.tahun}
+            onBulan={setBulan}
+            onTahun={setTahun}
+          />
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <Button variant="outline" onClick={handleDownloadCsv}>
               <Icon name="fileText" size={15} />
-              Export CSV
+              Export CSV Masukan
             </Button>
             <Button variant="outline" onClick={() => window.print()}>
               <Icon name="fileText" size={15} />
@@ -318,7 +333,13 @@ function FeedbackSection() {
 }
 
 export function ReportView({ canSeeFeedback = false }: { canSeeFeedback?: boolean }) {
-  const { data, isLoading, isError } = useMonthlyReport();
+  // Upper bound = current month; the in-progress month is selectable so the
+  // report need not wait for month-end.
+  const maxRange = useMemo(() => currentMonth(new Date()), []);
+  const [bulan, setBulan] = useState<number>(maxRange.bulan);
+  const [tahun, setTahun] = useState<number>(maxRange.tahun);
+
+  const { data, isLoading, isError } = useMonthlyReport({ bulan, tahun });
 
   if (isLoading) {
     return <KpiGridSkeleton kpis={5} cards={3} />;
@@ -369,7 +390,7 @@ export function ReportView({ canSeeFeedback = false }: { canSeeFeedback?: boolea
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `laporan-suaraku-${periode.label.replace(/\s+/g, "-").toLowerCase()}.csv`;
+    a.download = `laporan-tiket-${periode.label.replace(/\s+/g, "-").toLowerCase()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -377,23 +398,35 @@ export function ReportView({ canSeeFeedback = false }: { canSeeFeedback?: boolea
   return (
     <FadeIn>
       <div className="t-pagehead">
+        <div>
+          <span className="t-eyebrow">Layanan Ticketing</span>
+          <h1>Laporan Kinerja Tiket</h1>
+          <p>{periode.label}</p>
+        </div>
+      </div>
+
+      <div className="t-panel t-no-print" style={{ padding: 14, marginBottom: 16 }}>
         <div
           style={{
             display: "flex",
-            alignItems: "flex-start",
+            alignItems: "flex-end",
             justifyContent: "space-between",
             gap: 16,
+            flexWrap: "wrap",
           }}
         >
-          <div>
-            <span className="t-eyebrow">Laporan Bulanan</span>
-            <h1>Laporan Kinerja Layanan</h1>
-            <p>{periode.label}</p>
-          </div>
-          <div style={{ display: "flex", gap: 8, flexShrink: 0, marginTop: 8 }} className="t-no-print">
+          <MonthPicker
+            bulan={bulan}
+            tahun={tahun}
+            maxBulan={maxRange.bulan}
+            maxTahun={maxRange.tahun}
+            onBulan={setBulan}
+            onTahun={setTahun}
+          />
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <Button variant="outline" onClick={exportCsv}>
               <Icon name="fileText" size={15} />
-              Export CSV
+              Export CSV Tiket
             </Button>
             <Button onClick={() => window.print()}>
               <Icon name="fileText" size={15} />

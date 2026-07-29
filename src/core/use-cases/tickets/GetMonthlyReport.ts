@@ -1,11 +1,13 @@
-import type { DomainError } from "@/core/errors";
+import { ValidationError, type DomainError } from "@/core/errors";
 import type { MonthlyReport, ITicketRepository } from "@/core/repositories/ITicketRepository";
 import {
   BULAN_ID_FULL,
   lastFullMonth,
+  monthRange,
   priorMonth,
+  type MonthRange,
 } from "@/core/use-cases/tickets/analytics-math";
-import { ok, type Result } from "@/shared-kernel/result";
+import { err, ok, type Result } from "@/shared-kernel/result";
 
 export type MonthlyReportView = {
   periode: { label: string; bulan: number; tahun: number };
@@ -19,6 +21,9 @@ export type MonthlyReportView = {
   };
 };
 
+// Explicit month selection for the ticketing report. 0-indexed bulan (0 = Jan).
+export type MonthlyReportOptions = { bulan: number; tahun: number };
+
 // Scope is resolved by the caller via inboxScopeFor(actor): null = all bidang.
 // `now` is injectable for deterministic tests; defaults to wall clock.
 export class GetMonthlyReport {
@@ -27,8 +32,15 @@ export class GetMonthlyReport {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async execute(bidangId: string | null): Promise<Result<MonthlyReportView, DomainError>> {
-    const cur = lastFullMonth(this.now());
+  async execute(
+    bidangId: string | null,
+    opts?: MonthlyReportOptions,
+  ): Promise<Result<MonthlyReportView, DomainError>> {
+    const resolved = opts
+      ? this.resolveRange(opts)
+      : ok(lastFullMonth(this.now()));
+    if (!resolved.ok) return resolved;
+    const cur = resolved.value;
     const prev = priorMonth(cur);
 
     const [current, previous] = await Promise.all([
@@ -54,5 +66,22 @@ export class GetMonthlyReport {
       current,
       delta,
     });
+  }
+
+  // Explicit month: validate shape, then reject only strictly-future months.
+  // The current (in-progress) month is allowed so a report can be exported
+  // before month-end. Mirrors GetFeedbackReport.resolveRange.
+  private resolveRange(
+    opts: MonthlyReportOptions,
+  ): Result<MonthRange, DomainError> {
+    const range = monthRange(opts.bulan, opts.tahun);
+    const now = this.now();
+    const isFuture =
+      range.tahun > now.getFullYear() ||
+      (range.tahun === now.getFullYear() && range.bulan > now.getMonth());
+    if (isFuture) {
+      return err(new ValidationError("Bulan yang dipilih di masa depan."));
+    }
+    return ok(range);
   }
 }

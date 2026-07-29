@@ -116,16 +116,23 @@ describe("GetFeedbackReport", () => {
     }
   });
 
-  it("menolak bulan yang sama dengan current month (belum selesai)", async () => {
-    // fixedNow = 2026-06-23 → current month = Jun 2026 (belum final).
+  it("menerima bulan berjalan (current month) — tidak perlu tunggu akhir bulan", async () => {
+    // fixedNow = 2026-06-23 → current month = Jun 2026 (bulan 5). Meminta Juni
+    // eksplisit harus diterima; prior = Mei 2026.
+    const JUN_START = new Date(2026, 5, 1);
+    const recaps = new Map([
+      [JUN_START.toISOString(), makeRecap(8)],
+      [MEI_START.toISOString(), makeRecap(4)],
+    ]);
     const result = await new GetFeedbackReport(
-      new FakeRecapRepo(new Map()),
+      new FakeRecapRepo(recaps),
       fixedNow,
     ).execute({ bulan: 5, tahun: 2026 });
 
-    expect(isErr(result)).toBe(true);
-    if (isErr(result)) {
-      expect(result.error.code).toBe("VALIDATION");
+    expect(isOk(result)).toBe(true);
+    if (isOk(result)) {
+      expect(result.value.periode.label).toBe("Juni 2026");
+      expect(result.value.delta.masuk).toBe(4); // 8 - 4
     }
   });
 

@@ -31,6 +31,16 @@ export function lastFullMonth(now: Date): MonthRange {
 }
 
 /**
+ * Returns the CURRENT (in-progress) calendar month relative to `now` (local
+ * time) as a half-open range [start, end). Used as the upper bound for report
+ * pickers so a report can be exported before month-end without waiting.
+ * Example: now = 2026-06-23 → Juni 2026 → start=2026-06-01, end=2026-07-01.
+ */
+export function currentMonth(now: Date): MonthRange {
+  return monthRange(now.getMonth(), now.getFullYear());
+}
+
+/**
  * Builds a MonthRange for an arbitrary calendar month (local time).
  * `bulan` is 0-indexed; values outside 0–11 are rejected to avoid silent wrapping.
  * Example: monthRange(8, 2026) → Sep 2026 → start=2026-09-01, end=2026-10-01 (exclusive).

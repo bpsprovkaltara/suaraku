@@ -12,9 +12,10 @@ import { resolveGetFeedbackReportUseCase } from "@/application/composition/anon-
 import { buildFeedbackRecapCsv } from "@/interface-adapters/http/feedback-recap-csv";
 
 // GET /api/v1/kritik-saran/report/download?bulan=&tahun= → recap CSV attachment.
-// Requires an explicit completed month (current/future rejected by the use
-// case → 400). SUPERADMIN only. Session cookie travels with the browser
-// request, so an anchor/programmatic download stays authenticated.
+// Requires an explicit month; the current (in-progress) month is allowed,
+// strictly-future is rejected by the use case (→ 400). SUPERADMIN only.
+// Session cookie travels with the browser request, so an anchor/programmatic
+// download stays authenticated.
 const downloadQuerySchema = z.object({
   bulan: z.coerce.number().int().min(0).max(11),
   tahun: z.coerce.number().int().min(2020).max(2100),

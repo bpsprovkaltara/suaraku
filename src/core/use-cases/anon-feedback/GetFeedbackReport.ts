@@ -54,23 +54,21 @@ export class GetFeedbackReport {
     });
   }
 
-  // Defaults to last full month when no option is given (back-compat). When an
-  // explicit month is requested, reject the current or any future month — a
-  // recap is only meaningful for a completed month.
+  // Explicit month selection for the recap. 0-indexed bulan (0 = Jan).
+  // The current (in-progress) month is allowed; only strictly-future months
+  // are rejected — a recap must not require waiting for month-end.
   private resolveRange(
     opts?: FeedbackReportOptions,
   ): Result<MonthRange, DomainError> {
     if (!opts) return ok(lastFullMonth(this.now()));
 
-    const max = lastFullMonth(this.now());
     const range = monthRange(opts.bulan, opts.tahun);
-    const isAfterMax =
-      range.tahun > max.tahun ||
-      (range.tahun === max.tahun && range.bulan > max.bulan);
-    if (isAfterMax) {
-      return err(
-        new ValidationError("Bulan yang dipilih belum selesai atau di masa depan."),
-      );
+    const now = this.now();
+    const isFuture =
+      range.tahun > now.getFullYear() ||
+      (range.tahun === now.getFullYear() && range.bulan > now.getMonth());
+    if (isFuture) {
+      return err(new ValidationError("Bulan yang dipilih di masa depan."));
     }
     return ok(range);
   }

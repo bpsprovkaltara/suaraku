@@ -14,7 +14,7 @@ import type {
 } from "@/core/repositories/ITicketRepository";
 import type { Ticket } from "@/core/entities/Ticket";
 import { GetMonthlyReport } from "@/core/use-cases/tickets/GetMonthlyReport";
-import { isOk } from "@/shared-kernel/result";
+import { isErr, isOk } from "@/shared-kernel/result";
 
 // Minimal MonthlyReport stub.
 function makeReport(overrides: Partial<MonthlyReport["ringkasan"]> = {}): MonthlyReport {
@@ -188,5 +188,62 @@ describe("GetMonthlyReport", () => {
     await uc.execute("b-1");
 
     expect(repo.calls.every((c) => c.bidangId === "b-1")).toBe(true);
+  });
+
+  // --- explicit month selection (opts) ---
+
+  it("menggunakan monthRange(bulan, tahun) saat opts diberikan", async () => {
+    // Meminta April 2026 eksplisit; prior = Maret 2026.
+    const MAR_START = new Date(2026, 2, 1);
+    const reports = new Map([
+      [APR_START.toISOString(), makeReport({ masuk: 7 })],
+      [MAR_START.toISOString(), makeReport({ masuk: 3 })],
+    ]);
+    const repo = new FakeMonthlyRepo(reports);
+    const result = await new GetMonthlyReport(repo, fixedNow).execute(null, {
+      bulan: 3,
+      tahun: 2026,
+    });
+
+    expect(isOk(result)).toBe(true);
+    const starts = new Set(repo.calls.map((c) => c.start.toISOString()));
+    expect(starts.has(APR_START.toISOString())).toBe(true);
+    expect(starts.has(MAR_START.toISOString())).toBe(true);
+    if (isOk(result)) {
+      expect(result.value.periode.label).toBe("April 2026");
+      expect(result.value.delta.masuk).toBe(4); // 7 - 3
+    }
+  });
+
+  it("menerima bulan berjalan (current month) — tidak perlu tunggu akhir bulan", async () => {
+    // fixedNow = 2026-06-23 → current month = Jun 2026 (bulan 5). Meminta Juni
+    // eksplisit diterima; prior = Mei 2026.
+    const JUN_START = new Date(2026, 5, 1);
+    const reports = new Map([
+      [JUN_START.toISOString(), makeReport({ masuk: 9 })],
+      [MEI_START.toISOString(), makeReport({ masuk: 4 })],
+    ]);
+    const result = await new GetMonthlyReport(
+      new FakeMonthlyRepo(reports),
+      fixedNow,
+    ).execute(null, { bulan: 5, tahun: 2026 });
+
+    expect(isOk(result)).toBe(true);
+    if (isOk(result)) {
+      expect(result.value.periode.label).toBe("Juni 2026");
+      expect(result.value.delta.masuk).toBe(5); // 9 - 4
+    }
+  });
+
+  it("menolak bulan di masa depan", async () => {
+    const result = await new GetMonthlyReport(
+      new FakeMonthlyRepo(new Map()),
+      fixedNow,
+    ).execute(null, { bulan: 7, tahun: 2026 }); // Jul 2026
+
+    expect(isErr(result)).toBe(true);
+    if (isErr(result)) {
+      expect(result.error.code).toBe("VALIDATION");
+    }
   });
 });

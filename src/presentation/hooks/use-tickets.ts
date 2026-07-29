@@ -94,10 +94,11 @@ export function useServiceAnalytics() {
   });
 }
 
-export function useMonthlyReport() {
+export function useMonthlyReport(opts?: { bulan: number; tahun: number }) {
+  const qs = opts ? `?bulan=${opts.bulan}&tahun=${opts.tahun}` : "";
   return useQuery({
-    queryKey: [...KEY, "laporan"],
-    queryFn: () => api.get<MonthlyReportView>("/tickets/laporan"),
+    queryKey: [...KEY, "laporan", opts?.bulan, opts?.tahun],
+    queryFn: () => api.get<MonthlyReportView>(`/tickets/laporan${qs}`),
   });
 }
 
