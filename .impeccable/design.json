@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "name": "Suaraku",
+  "northStar": "Ruang Kendali Layanan",
+  "source": "@bpsprovkaltara/design-system@4.6.x",
+  "colors": {
+    "canvas": { "token": "--surface-canvas", "hsl": "33 20% 97%", "hex": "#FAF8F5" },
+    "raised": { "token": "--surface-raised", "hsl": "0 0% 100%", "hex": "#FFFFFF" },
+    "contentPrimary": { "token": "--content-primary", "hsl": "215 60% 13%", "hex": "#0D2135" },
+    "contentSecondary": { "token": "--content-secondary", "hsl": "215 19% 35%", "hex": "#48576A" },
+    "brandPrimary": { "token": "--brand-primary", "hsl": "214 52% 20%", "hex": "#18314D" },
+    "brandAccent": { "token": "--brand-accent", "hsl": "35 93% 54%", "hex": "#F59E0B" },
+    "success": { "token": "--feedback-success", "hsl": "161 94% 30%", "hex": "#059669" },
+    "danger": { "token": "--feedback-danger", "hsl": "0 72% 51%", "hex": "#DC2626" }
+  },
+  "typography": {
+    "sans": "Geist Sans",
+    "mono": "Geist Mono",
+    "display": "Fraunces",
+    "uiWeights": [400, 500, 600, 700],
+    "letterSpacing": "0"
+  },
+  "shadows": {
+    "subtle": "0 1px 2px 0 #081c340f",
+    "menu": "0 2px 4px 0 #081c340f, 0 1px 2px 0 #081c340a",
+    "overlay": "0 8px 16px -2px #081c3414, 0 2px 4px 0 #081c340a"
+  },
+  "motion": {
+    "fast": "120ms",
+    "base": "200ms",
+    "slow": "320ms",
+    "easeOut": "cubic-bezier(.16, 1, .3, 1)",
+    "reducedMotion": true
+  },
+  "breakpoints": {
+    "sm": "640px",
+    "md": "768px",
+    "lg": "1024px",
+    "xl": "1280px"
+  },
+  "components": {
+    "appShell": "DS 4.6 geometry: 280px expanded, 64px collapsed, 64px topbar, md desktop breakpoint.",
+    "brand": "Desktop wordmark is 83x40 maximum; collapsed mark is 34x34.",
+    "breadcrumb": "Reset list indentation; ancestors shrink first; current label remains readable.",
+    "navigation": "Use DS groups, active state, badges, tooltips, keyboard focus, and mobile drawer.",
+    "tables": "Dense comparison surface with local horizontal scroll and sticky context where useful.",
+    "cards": "Only individual records, modal content, or genuinely framed tools; never nested.",
+    "status": "Use semantic Badge variants and feedback token pairs; never color alone.",
+    "forms": "Persistent labels, boundary validation feedback, visible focus, and complete disabled/loading states."
+  }
+}

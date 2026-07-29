@@ -17,7 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 
 import { roleHome } from "@/application/rbac/home";
 import { isNavLink, ROLE_LABEL, type NavItem } from "@/application/rbac/nav";
@@ -98,7 +98,7 @@ export function AppShell({ nav, user, children }: { nav: NavItem[]; user: ShellU
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    queueMicrotask(() => setCollapsed(localStorage.getItem("sidebar-collapsed") === "true"));
+    startTransition(() => setCollapsed(localStorage.getItem("sidebar-collapsed") === "true"));
   }, []);
 
   const groups = useMemo(() => {
@@ -133,13 +133,32 @@ export function AppShell({ nav, user, children }: { nav: NavItem[]; user: ShellU
       collapsed={collapsed}
       onCollapsedChange={updateCollapsed}
       renderLink={renderLink}
-      logo={<Image src="/suaraku.svg" alt="Suaraku" width={180} height={40} priority />}
-      collapsedLogo={<Image src="/favicon.svg" alt="Suaraku" width={34} height={34} priority />}
+      logo={(
+        <Image
+          src="/suaraku.svg"
+          alt="Suaraku"
+          width={83}
+          height={40}
+          className="h-10 w-auto max-w-full object-contain"
+          priority
+        />
+      )}
+      collapsedLogo={(
+        <Image
+          src="/favicon.svg"
+          alt="Suaraku"
+          width={34}
+          height={34}
+          className="size-[34px] object-contain"
+          priority
+        />
+      )}
       sidebarFooter={<UserMenu user={user} compact={collapsed} />}
       mobileSidebarFooter={<UserMenu user={user} />}
+      desktopBreakpoint="md"
       topbarStart={<Breadcrumb nav={nav} />}
       topbarEnd={<NotificationBell />}
-      mainClassName="p-4 sm:p-6 lg:p-8"
+      mainClassName="overflow-x-hidden p-4 sm:p-6 lg:p-8"
     >
       <div className="mx-auto w-full max-w-[1180px]">{children}</div>
     </DesignSystemAppShell>

@@ -24,6 +24,14 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Some extensions inject an unlayered `.hidden`; keep DS AppShell desktop nav
+   visible when Tailwind's responsive display class should win. */
+@media (min-width: 48rem) {
+  [data-slot="app-shell"] > .hidden.md\:block {
+    display: block;
+  }
+}
+
 /* Pointer cursor for interactive controls (parity with menara/DS chrome). */
 button,
 select,

@@ -8,6 +8,7 @@ import {
   BreadcrumbSeparator,
 } from "@bpsprovkaltara/design-system";
 import { usePathname } from "next/navigation";
+import { Fragment } from "react";
 
 import { isNavLink, type NavItem } from "@/application/rbac/nav";
 
@@ -41,15 +42,23 @@ export function Breadcrumb({ nav }: { nav: NavItem[] }) {
     .filter((label): label is string => Boolean(label));
 
   return (
-    <DesignSystemBreadcrumb className="min-w-0 whitespace-nowrap">
-      <BreadcrumbList className="min-w-0 flex-nowrap">
+    <DesignSystemBreadcrumb className="min-w-0 overflow-hidden whitespace-nowrap">
+      <BreadcrumbList className="m-0 min-w-0 list-none flex-nowrap gap-1 overflow-hidden p-0 text-xs sm:gap-1.5">
         {labels.map((label, index) => (
-          <span key={`${label}-${index}`} className="contents">
-            {index > 0 && <BreadcrumbSeparator className="shrink-0" />}
-            <BreadcrumbItem className="min-w-0">
-              <BreadcrumbPage className="max-w-48 truncate">{label}</BreadcrumbPage>
+          <Fragment key={`${label}-${index}`}>
+            {index > 0 && <BreadcrumbSeparator className="shrink-0 [&>svg]:size-3" />}
+            <BreadcrumbItem className={index === labels.length - 1 ? "shrink-0" : "min-w-0"}>
+              <BreadcrumbPage
+                className={
+                  index === labels.length - 1
+                    ? "max-w-[160px] truncate text-xs font-semibold text-foreground md:max-w-[280px]"
+                    : "max-w-[120px] truncate text-xs font-medium text-content-secondary md:max-w-[200px]"
+                }
+              >
+                {label}
+              </BreadcrumbPage>
             </BreadcrumbItem>
-          </span>
+          </Fragment>
         ))}
       </BreadcrumbList>
     </DesignSystemBreadcrumb>
