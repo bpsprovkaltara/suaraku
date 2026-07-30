@@ -175,43 +175,44 @@ Knowledge graph tersedia di `graphify-out/`.
 - Perubahan dokumentasi saja tidak memerlukan rebuild Graphify.
 
 <!-- SKILL-ROUTING:START -->
-## Skill Routing
+## Skill Routing — Codex dan Pi
 
-Katalog lengkap ada di level user dan tidak dipangkas. Blok ini cuma menunjuk
-yang relevan untuk repo ini. Regenerasi: `/skill-routing`.
-Terakhir diperbarui: 2026-07-28
+Terakhir diaudit: 2026-07-29
 
-### NOW
-| Skill | Untuk apa di repo ini | Frasa pemicu |
+Repository instructions override skills. Classify effects as `READ_ONLY`, `LOCAL_WRITE`, `EXTERNAL_WRITE`, or `DESTRUCTIVE`; the last two need explicit approval. Lifecycle: standards/context → elaborate-spec/plan-work → develop-tdd or diagnose-root → domain work → audit-code → verify-work.
+
+### Codex Skills
+
+`hexagonal-architecture`, `api-design`, `api-connector-builder`, `database-migrations`, `postgres-patterns`, `documentation-lookup`, `frontend-patterns`, `design-system` untuk audit/preservasi, `vercel-react-best-practices`, `vercel-composition-patterns`, `impeccable`, `accessibility`, `browser-qa`, `nextjs-turbopack`, `docker-patterns`, `deployment-patterns`, dan `graphify`. Review keamanan wajib untuk webhook, feedback anonim, auth, dan RBAC.
+
+### Pemicu repo
+
+| Kelompok | Pemicu repo | Rute dan alasan |
 |---|---|---|
-| agent `everything-claude-code:security-reviewer` | anonimitas kritik dan saran, multi-role, visibilitas tiket per bidang | "cek keamanan", "anonimitas bocor?", "role bidang bisa lihat?" |
-| agent `everything-claude-code:database-reviewer` | Prisma + adapter `pg`, riwayat drift schema dan migrasi aspirasi/forum | "review schema", "migrasi drift", "cek relasi" |
-| `everything-claude-code:postgres-patterns` | query kotak masuk, badge jumlah, dan laporan kritik-saran | "query lambat", "badge salah hitung", "tambah index" |
-| `impeccable` | riwayat padat `feat(ui)`/`fix` layout detail aspirasi, selector role, paginasi | "rapikan layout", "polish halaman", "UI detail aspirasi" |
-| `ui-ux-pro-max` | halaman baru masih sering dirancang dari nol, bukan hanya menyelaraskan DS | "desain halaman", "atur spacing", "state kosong" |
-| `everything-claude-code:api-design` | integrasi notifikasi WhatsApp keluar ke `new-reminder` lewat API key | "kontrak notifikasi", "integrasi WA", "desain endpoint" |
-| agent `everything-claude-code:typescript-reviewer` | TypeScript strict, banyak boundary zod ↔ Prisma ↔ form | "review tipe", "validasi zod" |
-| `everything-claude-code:test-coverage` | vitest + `@vitest/coverage-v8` terpasang, coverage masih tipis | "cek coverage", "test kurang" |
-| `everything-claude-code:build-fix` | Next 16 + `type-check`, riwayat build Nixpacks rewel | "build gagal", "typecheck merah" |
-| `superpowers:systematic-debugging` | bug visibilitas dan notifikasi lintas modul butuh isolasi bertahap | "kenapa nggak muncul", "notifikasi nggak jalan", "bug tiket" |
-| `graphify` | `graphify-out/` ada; empat modul domain (tiket, K&S, aspirasi, KB) | "rebuild graph", "peta kode" |
-| `superpowers:verification-before-completion` | DoD + matriks pengujian ada di `CLAUDE.md` | "sudah selesai?", "cek DoD" |
-| `commit-commands:commit` | Conventional Commits berbahasa Indonesia | "commit", "buat commit" |
+| Arsitektur/backend | “webhook WA”, “kontrak notifikasi”, “use-case tiket” | connector/API dan hexagonal. |
+| Data/security | “anonimitas”, “RBAC”, “migrasi aspirasi” | PostgreSQL dan review keamanan wajib. |
+| Frontend | “form publik”, “DS BPS”, “polish aspirasi” | preservasi DS, UX, dan a11y. |
+| QA/ops | “notifikasi gagal”, “Nixpacks”, “graph” | debugging, deploy, dan peta kode. |
+
+### Codex Agents
+
+Only callable Codex roles: `reviewer`, `explorer`, and `docs_researcher`; use `reviewer` for code, database, and security-sensitive review.
+
+### Codex Commands
+
+Explicit-only: `/prompts:ecc-build-fix`, `/prompts:ecc-test-coverage`, `/prompts:ecc-refactor-clean`, and built-in `/review`.
+
+### Pi Fallback
+
+Use exact names from the active Pi manifest/personal surfaces: `elaborate-spec`, `plan-work`, `develop-tdd`, `diagnose-root`, and `verify-work`. Active project skills: `hexagonal-architecture`, `api-design`, `api-connector-builder`, `database-migrations`, `postgres-patterns`, `frontend-patterns`, `design-system`, `impeccable`, `accessibility`, `browser-qa`, `nextjs-turbopack`, `docker-patterns`, dan `deployment-patterns`. Use `.agents` `documentation-lookup` and `graphify`; delegate only to `pi-subagents` `reviewer`, `researcher`, or `planner`. `/code-review` and `/commit` are explicit-only. Codex-only roles remain `reviewer`, `explorer`, and `docs_researcher`.
 
 ### LATER
-- `everything-claude-code:e2e-testing` — aktifkan kalau `@playwright/test` masuk `devDependencies`; alur tiket multi-role layak diuji end-to-end.
-- `dataviz` — aktifkan kalau laporan kritik-saran menambah grafik.
-- `everything-claude-code:docker-patterns` dan `everything-claude-code:deployment-patterns` — aktifkan saat menyentuh Nixpacks, Dockerfile, atau Coolify.
-- `document-skills:xlsx` — aktifkan kalau ekspor laporan tiket ke Excel diminta.
-- `everything-claude-code:accessibility` — aktifkan saat audit form aspirasi publik.
-- `mattpocock-skills:codebase-design` — aktifkan kalau ada `page.tsx` melewati ~500 baris.
-- `vercel-react-view-transitions` — aktifkan kalau `motion` mau diganti transisi rute native.
 
-### NEVER
-Bahasa lain (Go, Rust, Java/Spring, Kotlin, C++, C#, Python, Perl, Dart/Flutter, Swift), mobile native, framework frontend lain (Vue, Svelte, Angular, Laravel, Django), domain bisnis lain (healthcare, logistik, finance, energy, customs, investor/market research, web3/DeFi) — tetap terpasang untuk proyek lain.
+- `e2e-testing` hanya setelah suite Playwright dipelihara.
+- `shadcn` dan generic `frontend-design` tetap tidak dirutekan.
+- Regenerasi `graphify` hanya atas permintaan `LOCAL_WRITE`.
 
-### BROKEN
-- `everything-claude-code:docs-lookup` (agent) — frontmatter `tools:` menyebut `mcp__context7__*`, nama nyata di harness `mcp__plugin_everything-claude-code_context7__*`; agent tidak bisa memanggil MCP-nya.
-- `~/.claude/skills/learned/` — direktori kosong tanpa `SKILL.md`, tidak pernah termuat.
-- Sebagian besar command `everything-claude-code:*` (mis. `jira`, `instinct-*`, `pm2`) tidak punya `description`, jadi tidak pernah tersaring otomatis — panggil eksplisit atau abaikan.
+### Conditional and anti-routing rules
+
+Frontend order when relevant: `frontend-patterns` → `impeccable` → `vercel-react-best-practices` → `vercel-composition-patterns` for component APIs → `accessibility` → `browser-qa` → maintained-suite `e2e-testing` only → `verify-work`. `impeccable` is for visual/UX work and requires product/design context (initialize it when absent), not nonvisual client API, transforms, state, or types. Do not default-route `tdd-workflow`; use `develop-tdd`. `verification-loop` is broad-QA explicit-only. Graphify reports are read-only; regeneration is explicit `LOCAL_WRITE`. Do not default-route AI/eval/content/media/social/investor skills. `security-scan` audits agent configuration; dashboard skills are not product UI; notification-ops skills operate live services.
 <!-- SKILL-ROUTING:END -->
