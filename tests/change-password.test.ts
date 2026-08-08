@@ -25,6 +25,8 @@ function makeUser(overrides: Partial<Parameters<typeof User.create>[0]> = {}): U
     nomorWa: null,
     aktif: true,
     bidangId: null,
+    foto: null,
+    menaraPegawaiId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,

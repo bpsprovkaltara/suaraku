@@ -23,6 +23,7 @@ export default async function AppLayout({
         roles: (user.roles ?? []) as Role[],
         activeRole: user.role as Role,
         inisial: user.inisial ?? "?",
+        foto: user.foto ?? null,
       }}
     >
       {children}

@@ -4,6 +4,7 @@ import {
 	AppShell as DesignSystemAppShell,
 	Avatar as DesignSystemAvatar,
 	AvatarFallback,
+	AvatarImage,
 	Badge,
 	DropdownMenu,
 	DropdownMenuContent,
@@ -36,6 +37,7 @@ type ShellUser = {
 	roles: Role[];
 	activeRole: Role;
 	inisial: string;
+	foto: string | null;
 };
 
 function UserMenu({
@@ -63,6 +65,7 @@ function UserMenu({
 					aria-label="Menu pengguna"
 				>
 					<DesignSystemAvatar className="size-8 shrink-0">
+						{user.foto && <AvatarImage src={user.foto} alt="" />}
 						<AvatarFallback>{user.inisial}</AvatarFallback>
 					</DesignSystemAvatar>
 					{!compact && (

@@ -61,11 +61,14 @@ export function Avatar({
   nama,
   color,
   size = 26,
+  foto,
 }: {
   inisial?: string | null;
   nama?: string | null;
   color?: string | null;
   size?: number;
+  /** Foto pegawai dari Menara. Inisial tetap fallback saat null atau gagal dimuat. */
+  foto?: string | null;
 }) {
   if (!inisial) {
     return (
@@ -86,10 +89,29 @@ export function Avatar({
         height: size,
         background: `hsl(${color ?? DEFAULT_AVATAR_COLOR})`,
         fontSize: size * 0.38,
+        position: "relative",
+        overflow: "hidden",
       }}
       title={nama ?? undefined}
     >
       {inisial}
+      {foto && (
+        // eslint-disable-next-line @next/next/no-img-element -- host bervariasi (Menara), hindari images.remotePatterns
+        <img
+          src={foto}
+          alt=""
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+          }}
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      )}
     </span>
   );
 }

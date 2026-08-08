@@ -28,6 +28,7 @@ export const authConfig = {
         token.bidangId = user.bidangId;
         token.bidangSlug = user.bidangSlug;
         token.inisial = user.inisial;
+        token.foto = user.foto;
       }
       if (trigger === "update" && session) {
         // Profile switch: validate the requested role is in the user's role set.
@@ -55,6 +56,7 @@ export const authConfig = {
       session.user.bidangId = (token.bidangId as string | null) ?? null;
       session.user.bidangSlug = (token.bidangSlug as string | null) ?? null;
       session.user.inisial = (token.inisial as string | null) ?? null;
+      session.user.foto = (token.foto as string | null) ?? null;
       return session;
     },
   },

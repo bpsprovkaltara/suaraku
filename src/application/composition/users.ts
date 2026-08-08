@@ -10,6 +10,7 @@ import { PrismaBidangRepository } from "@/infrastructure/database/repositories/P
 import { PrismaUserRepository } from "@/infrastructure/database/repositories/PrismaUserRepository";
 import { PrismaWaNotificationRepository } from "@/infrastructure/database/repositories/PrismaWaNotificationRepository";
 import { ReminderNotifier } from "@/infrastructure/notifications/ReminderNotifier";
+import { isMenaraReadOnly } from "@/shared/config/menara-feature";
 
 const repo = () => new PrismaUserRepository();
 const hasher = () => new BcryptPasswordHasher();
@@ -18,7 +19,8 @@ const bidangRepo = () => new PrismaBidangRepository();
 export const resolveCreateUserUseCase = () => new CreateUser(repo(), hasher(), bidangRepo());
 export const resolveGetUserUseCase = () => new GetUser(repo());
 export const resolveListUsersUseCase = () => new ListUsers(repo());
-export const resolveUpdateUserUseCase = () => new UpdateUser(repo(), hasher(), bidangRepo());
+export const resolveUpdateUserUseCase = () =>
+  new UpdateUser(repo(), hasher(), bidangRepo(), isMenaraReadOnly);
 export const resolveDeactivateUserUseCase = () => new DeactivateUser(repo());
 export const resolveChangePasswordUseCase = () => new ChangePassword(repo(), hasher());
 export const resolveBulkResetPasswordsUseCase = () =>

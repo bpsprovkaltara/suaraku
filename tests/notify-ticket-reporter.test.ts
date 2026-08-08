@@ -41,6 +41,8 @@ function makePelapor(nomorWa: string | null): User {
     nomorWa,
     aktif: true,
     bidangId: null,
+    foto: null,
+    menaraPegawaiId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

@@ -38,6 +38,7 @@ async function refreshClaimsFromDb(token: Record<string, unknown>) {
     bidangId: dbUser.bidangId,
     bidangSlug: dbUser.bidang?.slug ?? null,
     inisial: dbUser.inisial,
+    foto: dbUser.foto,
     name: dbUser.nama,
     lastValidatedAt: Date.now(),
   };
@@ -85,6 +86,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           bidangId: user.bidangId,
           bidangSlug: user.bidang?.slug ?? null,
           inisial: user.inisial,
+          foto: user.foto,
         };
       },
     }),

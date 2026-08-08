@@ -46,6 +46,8 @@ function makeHandler(
     nomorWa,
     aktif,
     bidangId: "b-1",
+    foto: null,
+    menaraPegawaiId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

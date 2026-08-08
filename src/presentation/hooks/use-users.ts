@@ -27,6 +27,8 @@ export type UserDTO = {
   nomorWa: string | null;
   aktif: boolean;
   bidangId: string | null;
+  /** Foto pegawai dari Menara; null bila belum tertaut atau Menara tak menyediakannya. */
+  foto: string | null;
   createdAt: string;
   updatedAt: string;
 };
