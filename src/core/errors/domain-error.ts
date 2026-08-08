@@ -35,3 +35,8 @@ export class AuthenticationError extends DomainError {
 export class AuthorizationError extends DomainError {
   readonly code = "AUTHORIZATION" as const;
 }
+
+/** Kegagalan sistem eksternal (mis. Menara). Sengaja opaque ke klien: 500. */
+export class IntegrationError extends DomainError {
+  readonly code = "INTERNAL" as const;
+}

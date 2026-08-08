@@ -16,6 +16,8 @@ declare module "next-auth" {
       bidangId: string | null;
       bidangSlug: string | null;
       inisial: string | null;
+      /** Foto pegawai dari Menara; null bila belum tertaut atau Menara tak menyediakannya. */
+      foto: string | null;
     } & DefaultSession["user"];
   }
 
@@ -26,6 +28,7 @@ declare module "next-auth" {
     bidangId: string | null;
     bidangSlug: string | null;
     inisial: string | null;
+    foto: string | null;
   }
 }
 
@@ -39,6 +42,7 @@ declare module "next-auth/jwt" {
     bidangId: string | null;
     bidangSlug: string | null;
     inisial: string | null;
+    foto: string | null;
     /** Epoch ms of last DB claim refresh (Node jwt callback). */
     lastValidatedAt?: number;
     /** Set when the user is missing or inactive — session becomes unauthenticated. */

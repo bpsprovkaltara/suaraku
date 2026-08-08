@@ -40,6 +40,8 @@ function makeHandler(id: string): User {
     nomorWa: null,
     aktif: true,
     bidangId: "b-1",
+    foto: null,
+    menaraPegawaiId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
@@ -60,6 +62,8 @@ function makePelapor(): User {
     nomorWa: null,
     aktif: true,
     bidangId: null,
+    foto: null,
+    menaraPegawaiId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

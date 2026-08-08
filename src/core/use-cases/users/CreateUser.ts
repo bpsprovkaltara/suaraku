@@ -17,6 +17,10 @@ export type CreateUserInput = {
   unitKerja?: string | null;
   nomorWa?: string | null;
   bidangId?: string | null;
+  mustChangePassword?: boolean;
+  foto?: string | null;
+  menaraPegawaiId?: string | null;
+  menaraUpdatedAt?: Date | null;
 };
 
 export class CreateUser {
@@ -54,6 +58,10 @@ export class CreateUser {
       unitKerja: input.unitKerja ?? null,
       nomorWa: input.nomorWa ?? null,
       bidangId: input.bidangId ?? null,
+      mustChangePassword: input.mustChangePassword ?? false,
+      foto: input.foto ?? null,
+      menaraPegawaiId: input.menaraPegawaiId ?? null,
+      menaraUpdatedAt: input.menaraUpdatedAt ?? null,
     });
     return ok(user);
   }

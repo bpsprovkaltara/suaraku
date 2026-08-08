@@ -17,18 +17,36 @@ export type UpdateUserInput = {
   nomorWa?: string | null;
   bidangId?: string | null;
   aktif?: boolean;
+  foto?: string | null;
 };
+
+/** Field milik Menara — hanya boleh berubah lewat sync saat MENARA_READ_ONLY aktif. */
+const FIELD_MENARA = ["nama", "nip", "nipBps", "unitKerja", "nomorWa", "foto"] as const;
 
 export class UpdateUser {
   constructor(
     private readonly repo: IUserRepository,
     private readonly hasher: IPasswordHasher,
     private readonly bidangRepo: IBidangRepository,
+    /** Injeksi flag; core tak boleh membaca process.env sendiri. */
+    private readonly menaraReadOnly: () => boolean = () => false,
   ) {}
 
   async execute(id: string, input: UpdateUserInput, actorId?: string): Promise<Result<User, DomainError>> {
     const current = await this.repo.findById(id);
     if (!current) return err(new NotFoundError("Pengguna tidak ditemukan."));
+
+    // Saat Menara memiliki profil, kolom kepegawaian hanya boleh berubah lewat sync.
+    if (this.menaraReadOnly() && current.menaraPegawaiId !== null) {
+      const disentuh = FIELD_MENARA.filter((field) => input[field] !== undefined);
+      if (disentuh.length > 0) {
+        return err(
+          new ValidationError(
+            `Data ${disentuh.join(", ")} dikelola melalui Menara dan tidak dapat diubah di sini.`,
+          ),
+        );
+      }
+    }
 
     // Anti self-demotion: actor cannot remove SUPERADMIN from their own roles.
     if (
@@ -73,6 +91,7 @@ export class UpdateUser {
       nomorWa: input.nomorWa,
       bidangId: input.bidangId,
       aktif: input.aktif,
+      foto: input.foto,
     };
 
     if (input.password !== undefined) {

@@ -18,6 +18,8 @@ export type UserProps = {
   nomorWa: string | null;
   aktif: boolean;
   bidangId: string | null;
+  foto: string | null;
+  menaraPegawaiId: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -76,6 +78,13 @@ export class User {
   }
   get aktif(): boolean {
     return this.props.aktif;
+  }
+  get foto(): string | null {
+    return this.props.foto;
+  }
+  /** Non-null berarti profil dimiliki Menara saat MENARA_READ_ONLY aktif. */
+  get menaraPegawaiId(): string | null {
+    return this.props.menaraPegawaiId;
   }
   get passwordHash(): string {
     return this.props.passwordHash;

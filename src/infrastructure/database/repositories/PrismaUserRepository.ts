@@ -25,6 +25,8 @@ export class PrismaUserRepository implements IUserRepository {
       nomorWa: row.nomorWa,
       aktif: row.aktif,
       bidangId: row.bidangId,
+      foto: row.foto,
+      menaraPegawaiId: row.menaraPegawaiId,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
@@ -45,6 +47,9 @@ export class PrismaUserRepository implements IUserRepository {
           unitKerja: data.unitKerja ?? null,
           nomorWa: data.nomorWa ?? null,
           bidangId: data.bidangId ?? null,
+          foto: data.foto ?? null,
+          menaraPegawaiId: data.menaraPegawaiId ?? null,
+          menaraUpdatedAt: data.menaraUpdatedAt ?? null,
         },
       }),
     );
@@ -94,6 +99,9 @@ export class PrismaUserRepository implements IUserRepository {
           inisial: data.inisial ?? undefined,
           unitKerja: data.unitKerja ?? undefined,
           nomorWa: data.nomorWa === undefined ? undefined : data.nomorWa,
+          // `menaraPegawaiId`/`menaraUpdatedAt` sengaja tak dipetakan di sini:
+          // tautan Menara hanya boleh ditulis jalur sync, tak pernah lewat UpdateUser.
+          foto: data.foto === undefined ? undefined : data.foto,
           bidangId: data.bidangId ?? undefined,
           aktif: data.aktif,
         },

@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-async function contentSecurityPolicy(nodeEnv: string) {
+async function contentSecurityPolicy(nodeEnv: string, menaraBaseUrl?: string) {
   vi.resetModules();
   vi.stubEnv("NODE_ENV", nodeEnv);
+  vi.stubEnv("MENARA_BASE_URL", menaraBaseUrl ?? "");
 
   const { default: config } = await import("../next.config");
   const entries = await config.headers?.();
@@ -31,5 +32,24 @@ describe("Next.js Content-Security-Policy", () => {
     );
     expect(production).not.toContain("http://localhost:8400");
     expect(test).not.toContain("http://localhost:8400");
+  });
+
+  it("mengizinkan img-src ke origin Menara saja, bukan path-nya", async () => {
+    const csp = await contentSecurityPolicy(
+      "production",
+      "https://menara.example.go.id/api/sync/v1",
+    );
+    expect(csp).toContain("img-src 'self' data: blob: https://menara.example.go.id");
+    // Path tidak boleh ikut: CSP mencocokkan origin, dan membawa path hanya
+    // menghasilkan direktif yang membingungkan.
+    expect(csp).not.toContain("/api/sync/v1");
+  });
+
+  it("tidak menambah origin apa pun saat MENARA_BASE_URL kosong atau rusak", async () => {
+    const kosong = await contentSecurityPolicy("production");
+    const rusak = await contentSecurityPolicy("production", "bukan-url");
+
+    expect(kosong).toContain("img-src 'self' data: blob:;");
+    expect(rusak).toContain("img-src 'self' data: blob:;");
   });
 });

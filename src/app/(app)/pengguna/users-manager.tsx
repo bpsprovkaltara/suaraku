@@ -24,6 +24,7 @@ import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
 import { useBulkResetPasswords, useUserList, type BulkResetSummary, type UserDTO } from "@/presentation/hooks/use-users";
+import { MenaraSyncPanel } from "./menara-sync-panel";
 import { UserFormDrawer } from "./user-form-drawer";
 
 export const ROLE_META: Record<Role, { label: string; hsl: string }> = {
@@ -201,6 +202,8 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
         )}
       </Modal>
 
+      <MenaraSyncPanel />
+
       <div className="t-filterbar">
         <div style={{ width: 148, flexShrink: 0 }}>
           <Select
@@ -329,6 +332,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
                         nama={u.nama}
                         color={avatarColor}
                         size={32}
+                        foto={u.foto}
                       />
                       <div>
                         <div style={{ fontWeight: 600 }}>{u.nama}</div>

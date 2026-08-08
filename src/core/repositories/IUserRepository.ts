@@ -13,6 +13,9 @@ export type CreateUserDTO = {
   unitKerja?: string | null;
   nomorWa?: string | null;
   bidangId?: string | null;
+  foto?: string | null;
+  menaraPegawaiId?: string | null;
+  menaraUpdatedAt?: Date | null;
 };
 
 export type UpdateUserDTO = Partial<Omit<CreateUserDTO, "username">> & {

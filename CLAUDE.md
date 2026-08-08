@@ -75,6 +75,9 @@ Salin `.env.example` ke `.env`; jangan commit nilai riil.
 | `REMINDER_WEBHOOK_SECRET` | HMAC callback; sama dengan `NOTIFY_WEBHOOK_SECRET` di `new-reminder` |
 | `APP_PUBLIC_URL` | base URL yang dapat dijangkau worker untuk `callbackUrl`; fallback ke `NEXTAUTH_URL` |
 | `INITIAL_USER_PASSWORD` | password seed production, minimal 8 karakter dan tanpa default lemah |
+| `MENARA_BASE_URL` | base URL direktori kepegawaian Menara |
+| `MENARA_API_KEY` | API key client `suaraku` scope `pegawai:read`, diterbitkan di Menara |
+| `MENARA_READ_ONLY` | `"true"` mengunci profil user tertaut Menara agar hanya diubah lewat sync |
 
 ## Arsitektur
 
@@ -125,7 +128,8 @@ repository kedua.
 ## Modul dan invariant domain
 
 Modul aktif adalah `bidang`, `kategori`, `tickets`, `aspirasi`, `forum`, `kb`,
-`anon-feedback`, `feedback-kategori`, `notifications`, `users`, dan `webhooks`.
+`anon-feedback`, `feedback-kategori`, `notifications`, `users`, `menara`, dan
+`webhooks`.
 
 - Surface **Kritik & Saran** (`/kritik-saran`,
   `/api/v1/kritik-saran/*`) memetakan ke modul `anon-feedback`.
@@ -135,6 +139,15 @@ Modul aktif adalah `bidang`, `kategori`, `tickets`, `aspirasi`, `forum`, `kb`,
   password WhatsApp, create/update/deactivate, serta `mustChangePassword`.
   Password sementara dibuat oleh `generate-password.ts`; user wajib mengganti
   password setelah login/reset.
+- Modul `menara` menyinkronkan profil pegawai dari direktori Menara. Untuk user
+  tertaut (`menaraPegawaiId` terisi), Menara memiliki
+  `nama`/`nip`/`nipBps`/`unitKerja`/`username`/`nomorWa`/`foto`. Sync dapat
+  **membuat** akun baru dengan peran `PEGAWAI` dan `mustChangePassword`, tak
+  pernah mengaktifkan kembali akun yang nonaktif, tak pernah menonaktifkan
+  SUPERADMIN, dan tak pernah menulis `roles`/`passwordHash`/`bidangId`/
+  `inisial`. Panel `/pengguna` (SUPERADMIN saja) menjalankan pratinjau,
+  sinkronisasi incremental, dan snapshot penuh lewat
+  `GET`/`POST /api/v1/integrations/menara/sync`.
 - `AnonFeedback` adalah kanal **zero-knowledge**: jangan simpan atau menambahkan
   relasi user, IP, maupun device; `createdAt` dibulatkan ke hari.
   `GetFeedbackReport` menyediakan rekap bulanan beserta delta month-over-month

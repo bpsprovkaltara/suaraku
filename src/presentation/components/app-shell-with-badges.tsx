@@ -13,6 +13,7 @@ type ShellUser = {
   roles: Role[];
   activeRole: Role;
   inisial: string;
+  foto: string | null;
 };
 
 export function AppShellWithBadges({

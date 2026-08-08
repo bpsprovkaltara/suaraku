@@ -5,4 +5,5 @@ export {
   ConflictError,
   AuthenticationError,
   AuthorizationError,
+  IntegrationError,
 } from "./domain-error";

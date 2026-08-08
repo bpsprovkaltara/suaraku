@@ -4,6 +4,19 @@ const isProd = process.env.NODE_ENV === "production";
 const impeccableLiveDev =
   process.env.NODE_ENV === "development" ? " http://localhost:8400" : "";
 
+// Foto pegawai Menara dirender via <img src> langsung dari origin Menara (bukan
+// next/image, lihat presentation/components/app-shell.tsx). CSP img-src harus
+// mengizinkan origin itu secara eksplisit atau foto akan diblokir browser.
+function menaraImgSrc(): string {
+  const base = process.env.MENARA_BASE_URL;
+  if (!base) return "";
+  try {
+    return ` ${new URL(base).origin}`;
+  } catch {
+    return "";
+  }
+}
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -18,7 +31,7 @@ const securityHeaders = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline' 'unsafe-eval'${impeccableLiveDev}`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob:",
+      `img-src 'self' data: blob:${menaraImgSrc()}`,
       "font-src 'self' data:",
       `connect-src 'self'${impeccableLiveDev}`,
       "frame-ancestors 'none'",

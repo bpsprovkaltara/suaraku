@@ -107,6 +107,11 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  foto         String? // URL HTTPS foto pegawai; dimiliki Menara
+  // Tautan ke direktori kepegawaian Menara. Null = user lokal murni.
+  menaraPegawaiId String?   @unique
+  menaraUpdatedAt DateTime?
+
   // Admins are scoped to a bidang.
   bidangId String?
   bidang   Bidang? @relation(fields: [bidangId], references: [id])
@@ -122,6 +127,7 @@ model User {
   waNotifications  WaNotification[]
 
   @@index([bidangId])
+  @@index([nip])
 }
 
 model Ticket {
@@ -355,4 +361,28 @@ model ForumVote {
   @@unique([userId, commentId])
   @@index([aspirasiId])
   @@index([commentId])
+}
+
+enum MenaraSyncStatus {
+  IDLE
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+// Baris tunggal (id = "menara"): cursor change-log + guard konkurensi.
+model MenaraSyncState {
+  id             String           @id @default("menara")
+  cursor         BigInt?
+  status         MenaraSyncStatus @default(IDLE)
+  mode           String?
+  runToken       String?
+  leaseExpiresAt DateTime?
+  lastAttemptAt  DateTime?
+  lastSuccessAt  DateTime?
+  lastFailureAt  DateTime?
+  lastError      String?
+  summary        Json?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 }

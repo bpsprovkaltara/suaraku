@@ -23,6 +23,8 @@ function userFrom(data: CreateUserDTO): User {
     nomorWa: data.nomorWa ?? null,
     aktif: true,
     bidangId: data.bidangId ?? null,
+    foto: data.foto ?? null,
+    menaraPegawaiId: data.menaraPegawaiId ?? null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

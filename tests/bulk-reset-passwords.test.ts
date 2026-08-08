@@ -36,6 +36,8 @@ function makeUser(
     nomorWa,
     aktif,
     bidangId: null,
+    foto: null,
+    menaraPegawaiId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

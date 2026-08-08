@@ -12,6 +12,7 @@ export {
   ConflictError,
   AuthenticationError,
   AuthorizationError,
+  IntegrationError,
 } from "@/core/errors";
 
 export function isAppError(error: unknown): error is DomainError {
