@@ -240,6 +240,9 @@ export type KandidatDTO = {
   nama: string;
   foto: string | null;
   unitKerja: string | null;
+  /** Akun pegawai masih aktif. Murni penanda UI (keputusan 4) — kandidat
+   *  nonaktif tetap bisa dipilih dan tetap bisa menang. */
+  aktif: boolean;
 };
 
 export type HasilKandidat = KandidatDTO & { suara: number; pemenang: boolean };
@@ -519,6 +522,7 @@ PIMPINAN, "Manajemen" pada SUPERADMIN. Perlu menambah `"award"` ke union
 | File | Cakupan |
 |---|---|
 | `tests/voting-status.test.ts` | `votingStatus()` di ketiga rentang, termasuk tepat pada detik `mulaiPada` (BERLANGSUNG) dan detik `berakhirPada` (SELESAI). |
+| `tests/voting-entity.test.ts` | Invariant `Voting` (judul kosong, `berakhirPada <= mulaiPada`, `update()` tidak memutasi) dan `VotingKategori` (label kosong, `minPilih < 1`, `maxPilih < minPilih`). |
 | `tests/voting-use-cases.test.ts` | `CastBallot`: belum dibuka, sudah ditutup, kandidat bukan milik kategori, di bawah `minPilih`, di atas `maxPilih`, **array kosong ditolak** (keputusan 2), duplikat, jalur sukses, dan ganti pilihan memanggil `replaceSuara` dengan daftar baru. `UpdateVoting` (keputusan 1): tolak ubah `mulaiPada` saat `BERLANGSUNG`, tolak mundurkan `berakhirPada`, izinkan memperpanjangnya, tolak ubah kategori saat `BERLANGSUNG`, tolak semua kecuali judul/deskripsi saat `SELESAI`, dan **tolak upaya melewati kunci dengan mengirim tanggal yang membuat status tampak `TERJADWAL`**. `DeleteVoting` (keputusan 5): tolak saat `BERLANGSUNG` dan saat `SELESAI`. `CreateVoting`: tolak kategori berkandidat < 2 (keputusan 6), tolak `maxPilih` melebihi jumlah kandidat. `GetVoting`: `hasil` `undefined` saat `BERLANGSUNG`, terisi saat `SELESAI`. |
 | `tests/voting-validation.test.ts` | Skema Zod, termasuk negative path `berakhirPada <= mulaiPada`, `maxPilih < minPilih`, `kandidatIds` duplikat, `kandidatIds` kurang dari 2, `kategori` kosong, dan `castBallotSchema` menolak array kosong. |
 | `tests/voting-api.test.ts` | `POST /voting` sebagai PEGAWAI → 403; `GET …/partisipasi` sebagai PEGAWAI → 403; `PUT …/suara` tanpa sesi → 401; amplop `{ data }` pada jalur sukses. |
