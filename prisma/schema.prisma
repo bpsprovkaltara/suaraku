@@ -125,6 +125,8 @@ model User {
   forumVotes       ForumVote[]
   attachmentsUploaded Attachment[]
   waNotifications  WaNotification[]
+  votingKandidat   VotingKandidat[] @relation("VotingKandidat")
+  votingSuara      VotingSuara[]    @relation("VotingPemilih")
 
   @@index([bidangId])
   @@index([nip])
@@ -385,4 +387,76 @@ model MenaraSyncState {
   summary        Json?
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
+}
+
+// ─── Voting ───────────────────────────────────────────────────────────────
+
+// Event voting pegawai. Dibuat on-demand oleh SUPERADMIN; status (TERJADWAL /
+// BERLANGSUNG / SELESAI) adalah turunan waktu, bukan kolom.
+model Voting {
+  id           String   @id @default(cuid())
+  judul        String
+  deskripsi    String?
+  mulaiPada    DateTime
+  berakhirPada DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  kategori VotingKategori[]
+
+  @@index([mulaiPada])
+}
+
+// Kategori penghargaan, milik satu event. minPilih..maxPilih membatasi ukuran
+// surat suara pemilih di kategori ini. Minimal 2 kandidat — kategori
+// berkandidat tunggal membocorkan isi suara lewat panel partisipasi.
+model VotingKategori {
+  id        String  @id @default(cuid())
+  label     String
+  deskripsi String?
+  minPilih  Int     @default(1)
+  maxPilih  Int     @default(1)
+  urutan    Int     @default(0)
+
+  votingId String
+  voting   Voting @relation(fields: [votingId], references: [id], onDelete: Cascade)
+
+  kandidat VotingKandidat[]
+
+  @@index([votingId])
+}
+
+// Kandidat dimaterialisasi saat event disiapkan — "seluruh pegawai" pun
+// disimpan sebagai baris, sehingga daftar kandidat beku dan adil meski ada
+// pegawai baru atau nonaktif di tengah periode.
+model VotingKandidat {
+  id String @id @default(cuid())
+
+  kategoriId String
+  kategori   VotingKategori @relation(fields: [kategoriId], references: [id], onDelete: Cascade)
+
+  pegawaiId String
+  pegawai   User   @relation("VotingKandidat", fields: [pegawaiId], references: [id])
+
+  suara VotingSuara[]
+
+  @@unique([kategoriId, pegawaiId])
+  @@index([kategoriId])
+  @@index([pegawaiId])
+}
+
+// Satu baris = satu pilihan. Kategori tidak disimpan ulang di sini; kandidat
+// sudah unik per (kategori, pegawai) sehingga kategorinya tersirat.
+model VotingSuara {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  pemilihId String
+  pemilih   User   @relation("VotingPemilih", fields: [pemilihId], references: [id], onDelete: Cascade)
+
+  kandidatId String
+  kandidat   VotingKandidat @relation(fields: [kandidatId], references: [id], onDelete: Cascade)
+
+  @@unique([pemilihId, kandidatId])
+  @@index([kandidatId])
 }
