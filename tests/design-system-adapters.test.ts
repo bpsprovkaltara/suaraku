@@ -25,7 +25,8 @@ describe("design-system adapters", () => {
 			"kotak-masuk",
 			"forum",
 			"analitik",
-			"laporan",
+			"kritik-saran",
+			"voting",
 		]);
 	});
 
