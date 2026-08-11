@@ -48,6 +48,8 @@ export type AspirasiListFilter = {
   q?: string;
   page?: number;
   pageSize?: number;
+  sort?: "terpopuler" | "terbaru";
+  range?: "7" | "30" | "90";
 };
 
 export type CreateAspirasiDTO = {

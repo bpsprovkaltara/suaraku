@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useState } from "react";
-import { Button, Input, Label } from "@bpsprovkaltara/design-system";
+import { useEffect, useReducer, useState } from "react";
+import { Button, Input, Label, PageHeader } from "@bpsprovkaltara/design-system";
 
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
@@ -11,6 +11,8 @@ import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
 import { ApiClientError } from "@/presentation/lib/api-client";
+import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
+import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import {
   useBidangList,
   useCreateBidang,
@@ -106,7 +108,7 @@ function formReducer(state: FormState, action: FormAction): FormState {
 
 const SLUG_RE = /^[a-z0-9-]+$/;
 const HSL_RE = /^\d{1,3}\s+\d{1,3}%\s+\d{1,3}%$/;
-const PAGE_SIZE = 12;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 function isFormValid(s: FormState): boolean {
   const label = s.label.trim();
@@ -141,8 +143,6 @@ export function BidangManagement() {
   // Form
   const [form, dispatch] = useReducer(formReducer, emptyForm());
 
-  // Filter state
-  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
   // Reset form when create/edit drawer opens
@@ -157,19 +157,7 @@ export function BidangManagement() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modalMode, selectedForEdit?.id]);
 
-  // Client-side filtering
-  const shown = useMemo(() => {
-    if (!allBidang) return [];
-    const needle = search.trim().toLowerCase();
-    if (!needle) return allBidang;
-    return allBidang.filter(
-      (b) =>
-        b.label.toLowerCase().includes(needle) ||
-        b.slug.toLowerCase().includes(needle) ||
-        b.namaLengkap.toLowerCase().includes(needle),
-    );
-  }, [allBidang, search]);
-
+  const shown = allBidang ?? [];
   const total = shown.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -290,136 +278,106 @@ export function BidangManagement() {
   return (
     <div>
       {/* Page header */}
-      <div
-        className="t-pagehead"
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          gap: 12,
-        }}
-      >
-        <div>
-          <h1>Manajemen Bidang</h1>
-          <p>
-            Kelola bidang (unit kerja) yang menaungi kategori tiket dan admin.
-            {allBidang && (
-              <>
-                {" "}
-                &mdash; <strong>{allBidang.length}</strong> bidang terdaftar.
-              </>
-            )}
-          </p>
-        </div>
-        <Button onClick={openCreate} style={{ flexShrink: 0 }}>
-          <Icon name="plus" size={15} /> Tambah Bidang
-        </Button>
-      </div>
-
-      {/* Filter bar */}
-      <div className="t-filterbar">
-        <div className="t-search t-search--grow">
-          <Icon name="search" size={14} className="t-search__ico" />
-          <Input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Cari label, nama lengkap, atau slug…"
-            style={{ paddingLeft: 32, height: 36 }}
-          />
-        </div>
+      <div className="mb-[22px]">
+        <PageHeader
+          title="Manajemen Bidang"
+          description={
+            allBidang
+              ? `Kelola bidang (unit kerja) yang menaungi kategori tiket dan admin. — ${allBidang.length} bidang terdaftar.`
+              : "Kelola bidang (unit kerja) yang menaungi kategori tiket dan admin."
+          }
+          action={
+            <Button onClick={openCreate}>
+              <Icon name="plus" size={15} /> Tambah Bidang
+            </Button>
+          }
+        />
       </div>
 
       {/* Table */}
-      <div className="t-isstable">
-        {isLoading ? (
-          <ListSkeleton rows={6} />
-        ) : isError ? (
-          <div className="t-empty">
-            {error instanceof Error ? error.message : "Gagal memuat data."}
-          </div>
-        ) : !allBidang || allBidang.length === 0 ? (
-          <div className="t-empty">Belum ada bidang.</div>
-        ) : shown.length === 0 ? (
-          <div className="t-empty">Tidak ada bidang yang cocok.</div>
-        ) : (
-          <table className="t-mtable" style={{ border: "none", borderRadius: 0 }}>
-            <thead>
-              <tr>
-                <th style={{ width: 64 }}>Warna</th>
-                <th>Label</th>
-                <th>Nama Lengkap</th>
-                <th>Slug</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
-              {paged.map((row) => (
-                <motion.tr key={row.id} variants={fadeInUp} transition={transitionMedium}>
-                  {/* WARNA */}
-                  <td>
-                    <span
-                      aria-hidden
-                      style={{
-                        display: "inline-block",
-                        width: 18,
-                        height: 18,
-                        borderRadius: 9999,
-                        background: `hsl(${row.color})`,
-                        border: "1px solid hsl(var(--border-subtle))",
-                      }}
-                    />
-                  </td>
-
-                  {/* LABEL */}
-                  <td style={{ fontWeight: 600 }}>{row.label}</td>
-
-                  {/* NAMA LENGKAP */}
-                  <td>{row.namaLengkap}</td>
-
-                  {/* SLUG */}
-                  <td
+      {isLoading ? (
+        <ListSkeleton rows={6} />
+      ) : isError ? (
+        <div className="t-empty">
+          {error instanceof Error ? error.message : "Gagal memuat data."}
+        </div>
+      ) : !allBidang || allBidang.length === 0 ? (
+        <div className="t-empty">Belum ada bidang.</div>
+      ) : (
+        <table className="t-mtable">
+          <thead>
+            <tr>
+              <th style={{ width: 64 }}>Warna</th>
+              <th>Label</th>
+              <th>Nama Lengkap</th>
+              <th>Slug</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
+            {paged.map((row) => (
+              <motion.tr key={row.id} variants={fadeInUp} transition={transitionMedium}>
+                {/* WARNA */}
+                <td>
+                  <span
+                    aria-hidden
                     style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 12,
-                      color: "hsl(var(--content-tertiary))",
+                      display: "inline-block",
+                      width: 18,
+                      height: 18,
+                      borderRadius: 9999,
+                      background: `hsl(${row.color})`,
+                      border: "1px solid hsl(var(--border-subtle))",
                     }}
-                  >
-                    {row.slug}
-                  </td>
+                  />
+                </td>
 
-                  {/* AKSI */}
-                  <td>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(row)}
-                        aria-label={`Edit ${row.label}`}
-                      >
-                        <Icon name="edit" size={15} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openDelete(row)}
-                        aria-label={`Hapus ${row.label}`}
-                        style={{ color: "hsl(var(--feedback-danger))" }}
-                      >
-                        <Icon name="trash" size={15} />
-                      </Button>
-                    </div>
-                  </td>
-                </motion.tr>
-              ))}
-            </motion.tbody>
-          </table>
-        )}
-      </div>
+                {/* LABEL */}
+                <td style={{ fontWeight: 600 }}>{row.label}</td>
 
-      {!isLoading && !isError && total > 0 && (
+                {/* NAMA LENGKAP */}
+                <td>{row.namaLengkap}</td>
+
+                {/* SLUG */}
+                <td
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 12,
+                    color: "hsl(var(--content-tertiary))",
+                  }}
+                >
+                  {row.slug}
+                </td>
+
+                {/* AKSI */}
+                <td>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openEdit(row)}
+                      aria-label={`Edit ${row.label}`}
+                    >
+                      <Icon name="edit" size={15} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openDelete(row)}
+                      aria-label={`Hapus ${row.label}`}
+                      style={{ color: "hsl(var(--feedback-danger))" }}
+                    >
+                      <Icon name="trash" size={15} />
+                    </Button>
+                  </div>
+                </td>
+              </motion.tr>
+            ))}
+          </motion.tbody>
+        </table>
+      )}
+
+      {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
         <TablePagination
           page={safePage}
           pageSize={PAGE_SIZE}

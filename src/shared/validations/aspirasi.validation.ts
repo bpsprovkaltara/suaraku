@@ -12,6 +12,8 @@ export const listAspirasiQuerySchema = z.object({
   q: z.string().trim().max(160).optional(),
   page: z.coerce.number().int().min(1).optional(),
   pageSize: z.coerce.number().int().min(1).max(100).optional(),
+  sort: z.enum(["terpopuler", "terbaru"]).optional(),
+  range: z.enum(["7", "30", "90"]).optional(),
 });
 
 export type CreateAspirasiInput = z.infer<typeof createAspirasiSchema>;

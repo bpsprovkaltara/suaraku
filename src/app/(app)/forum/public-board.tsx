@@ -1,44 +1,113 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Button, Input } from "@bpsprovkaltara/design-system";
+import {
+  Button,
+  Input,
+  PageHeader,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { TablePagination } from "@bpsprovkaltara/design-system";
+import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
+import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import { useAspirasiList } from "@/presentation/hooks/use-aspirasi";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
+
+type Sort = "terpopuler" | "terbaru";
+type Range = "7" | "30" | "90";
 
 export function PublicBoard() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [page, setPage] = useState(1);
-  const [q, setQ] = useState("");
-  const { data, isLoading, isError } = useAspirasiList({ q: q.trim() || undefined, page, pageSize: PAGE_SIZE });
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
+  const [sort, setSort] = useState<Sort>("terpopuler");
+  const [range, setRange] = useState<Range | undefined>(undefined);
+  const [lastKnownTotal, setLastKnownTotal] = useState<number | null>(null);
+  const { data, isLoading, isError } = useAspirasiList({
+    q: q.trim() || undefined,
+    page,
+    pageSize: PAGE_SIZE,
+    sort,
+    range,
+  });
 
   const items = data?.items ?? [];
+  const total = data?.total ?? 0;
+
+  // Kalau page lama jadi di luar rentang (mis. PAGE_SIZE berubah), balik ke halaman 1
+  // alih-alih render halaman kosong. Adjust-during-render, bukan effect.
+  if (!isLoading && !isError && total !== lastKnownTotal) {
+    setLastKnownTotal(total);
+    if (page > 1 && total > 0 && items.length === 0) {
+      setPage(1);
+    }
+  }
 
   return (
     <div>
-      <div
-        className="t-pagehead"
-        style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}
-      >
-        <div>
-          <h1>Forum Aspirasi</h1>
-          <p>Aspirasi terbuka dari seluruh pegawai. Beri dukungan dan ikut berdiskusi.</p>
-        </div>
-        <Button onClick={() => router.push("/forum/buat")} style={{ flexShrink: 0 }}>
-          <Icon name="plus" size={15} /> Buat Aspirasi
-        </Button>
+      <div className="mb-[22px]">
+        <PageHeader
+          title="Forum Aspirasi"
+          description="Aspirasi terbuka dari seluruh pegawai. Beri dukungan dan ikut berdiskusi."
+          action={
+            <Button onClick={() => router.push("/forum/buat")}>
+              <Icon name="plus" size={15} /> Buat Aspirasi
+            </Button>
+          }
+        />
       </div>
 
-      {/* Search bar */}
+      {/* Filter toolbar */}
       <div className="t-filterbar">
-        <div className="t-search t-search--grow">
+        <div style={{ width: 150, flexShrink: 0 }}>
+          <Select
+            value={sort}
+            onValueChange={(v) => {
+              setSort(v as Sort);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger size="sm" aria-label="Urutkan">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="terpopuler">Terpopuler</SelectItem>
+              <SelectItem value="terbaru">Terbaru</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div style={{ width: 150, flexShrink: 0 }}>
+          <Select
+            value={range ?? "semua"}
+            onValueChange={(v) => {
+              setRange(v === "semua" ? undefined : (v as Range));
+              setPage(1);
+            }}
+          >
+            <SelectTrigger size="sm" aria-label="Rentang waktu">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="semua">Semua waktu</SelectItem>
+              <SelectItem value="7">7 hari terakhir</SelectItem>
+              <SelectItem value="30">30 hari terakhir</SelectItem>
+              <SelectItem value="90">90 hari terakhir</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="t-search" style={{ flex: 1, minWidth: 200 }}>
           <Icon name="search" size={14} className="t-search__ico" />
           <Input
             value={q}
@@ -47,8 +116,18 @@ export function PublicBoard() {
               setPage(1);
             }}
             placeholder="Cari aspirasi berdasarkan judul atau isi…"
-            style={{ paddingLeft: 32, height: 36 }}
+            style={{ paddingLeft: 32, paddingRight: q.trim() ? 32 : undefined, height: 36 }}
           />
+          {q.trim() && (
+            <button
+              type="button"
+              aria-label="Hapus pencarian"
+              onClick={() => setQ("")}
+              className="t-search__clear"
+            >
+              <Icon name="x" size={14} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -145,12 +224,14 @@ export function PublicBoard() {
             ))}
           </StaggerList>
 
-          <TablePagination
-            page={data?.page ?? 1}
-            pageSize={PAGE_SIZE}
-            total={data?.total ?? 0}
-            onPageChange={setPage}
-          />
+          {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
+            <TablePagination
+              page={data?.page ?? 1}
+              pageSize={PAGE_SIZE}
+              total={total}
+              onPageChange={setPage}
+            />
+          )}
         </>
       )}
     </div>

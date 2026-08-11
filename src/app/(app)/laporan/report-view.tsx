@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import {
 	Button,
 	Label,
+	PageHeader,
 	Select,
 	SelectContent,
 	SelectItem,
@@ -266,11 +267,9 @@ function FeedbackSection() {
 
 	return (
 		<>
-			<div className="t-pagehead" style={{ marginTop: 28 }}>
-				<span className="t-eyebrow">Layanan Ide &amp; Masukan</span>
-				<h1>Rekap Ide dan Masukan</h1>
-				<p>{data.periode.label} — kanal anonim (tanpa identitas)</p>
-			</div>
+			<p style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", margin: "0 0 12px" }}>
+				{data.periode.label} — kanal anonim (tanpa identitas)
+			</p>
 
 			<div
 				className="t-panel t-no-print"
@@ -424,11 +423,7 @@ function FeedbackSection() {
 	);
 }
 
-export function ReportView({
-	canSeeFeedback = false,
-}: {
-	canSeeFeedback?: boolean;
-}) {
+function TicketReportSection() {
 	// Upper bound = current month; the in-progress month is selectable so the
 	// report need not wait for month-end.
 	const maxRange = useMemo(() => currentMonth(new Date()), []);
@@ -492,14 +487,10 @@ export function ReportView({
 	}
 
 	return (
-		<FadeIn>
-			<div className="t-pagehead">
-				<div>
-					<span className="t-eyebrow">Layanan Ticketing</span>
-					<h1>Laporan Kinerja Tiket</h1>
-					<p>{periode.label}</p>
-				</div>
-			</div>
+		<>
+			<p style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", margin: "0 0 12px" }}>
+				{periode.label}
+			</p>
 
 			<div
 				className="t-panel t-no-print"
@@ -597,8 +588,56 @@ export function ReportView({
 					jumlahPenilaian={r.jumlahPenilaian}
 				/>
 			</div>
+		</>
+	);
+}
 
-			{canSeeFeedback && <FeedbackSection />}
+type ReportTab = "tiket" | "masukan";
+
+export function ReportView({
+	canSeeFeedback = false,
+}: {
+	canSeeFeedback?: boolean;
+}) {
+	const [activeTab, setActiveTab] = useState<ReportTab>("tiket");
+
+	return (
+		<FadeIn>
+			<div className="mb-[22px]">
+				<PageHeader
+					title="Laporan"
+					description={
+						canSeeFeedback
+							? "Laporan kinerja tiket dan rekap ide & masukan bulanan."
+							: "Laporan kinerja tiket bulanan."
+					}
+				/>
+			</div>
+
+			{canSeeFeedback && (
+				<div className="t-tabs" style={{ marginBottom: 22 }}>
+					<button
+						type="button"
+						className={`t-tab${activeTab === "tiket" ? " is-active" : ""}`}
+						onClick={() => setActiveTab("tiket")}
+					>
+						Kinerja Tiket
+					</button>
+					<button
+						type="button"
+						className={`t-tab${activeTab === "masukan" ? " is-active" : ""}`}
+						onClick={() => setActiveTab("masukan")}
+					>
+						Ide &amp; Masukan
+					</button>
+				</div>
+			)}
+
+			{activeTab === "tiket" || !canSeeFeedback ? (
+				<TicketReportSection />
+			) : (
+				<FeedbackSection />
+			)}
 		</FadeIn>
 	);
 }

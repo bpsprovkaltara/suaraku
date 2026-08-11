@@ -4,6 +4,7 @@ import { DeleteVoting } from "@/core/use-cases/voting/DeleteVoting";
 import { GetVoting } from "@/core/use-cases/voting/GetVoting";
 import { GetVotingParticipation } from "@/core/use-cases/voting/GetVotingParticipation";
 import { ListVoting } from "@/core/use-cases/voting/ListVoting";
+import { ResolveShareToken } from "@/core/use-cases/voting/ResolveShareToken";
 import { UpdateVoting } from "@/core/use-cases/voting/UpdateVoting";
 import { PrismaVotingRepository } from "@/infrastructure/database/repositories/PrismaVotingRepository";
 
@@ -16,3 +17,4 @@ export const resolveListVotingUseCase = () => new ListVoting(repo());
 export const resolveGetVotingUseCase = () => new GetVoting(repo());
 export const resolveCastBallotUseCase = () => new CastBallot(repo());
 export const resolveGetVotingParticipationUseCase = () => new GetVotingParticipation(repo());
+export const resolveResolveShareTokenUseCase = () => new ResolveShareToken(repo());

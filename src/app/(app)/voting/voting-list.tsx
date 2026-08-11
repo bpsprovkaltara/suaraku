@@ -3,10 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { Button } from "@bpsprovkaltara/design-system";
+import {
+	Button,
+	PageHeader,
+	StatusBadge,
+	useToast,
+} from "@bpsprovkaltara/design-system";
 
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
+import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import {
 	useVotingList,
 	type VotingRingkasDTO,
@@ -48,19 +54,32 @@ function rentang(mulai: string, berakhir: string): string {
 export function VotingList({ isSuperadmin }: { isSuperadmin: boolean }) {
 	const { data, isLoading } = useVotingList();
 	const [drawerOpen, setDrawerOpen] = useState(false);
+	const { toast } = useToast();
+
+	async function onShare(v: VotingRingkasDTO) {
+		const url = `${window.location.origin}/v/s/${v.shareToken}`;
+		try {
+			await navigator.clipboard.writeText(url);
+			toast({ title: "Tautan voting disalin" });
+		} catch {
+			toast({ title: "Gagal menyalin tautan", description: url });
+		}
+	}
 
 	return (
 		<div>
-			<div className="t-pagehead">
-				<div>
-					<h1>Voting Pegawai</h1>
-					<p>Pemilihan penghargaan pegawai per kategori.</p>
-				</div>
-				{isSuperadmin && (
-					<Button onClick={() => setDrawerOpen(true)}>
-						<Icon name="plus" size={16} /> Buat Voting
-					</Button>
-				)}
+			<div className="mb-[22px]">
+				<PageHeader
+					title="Voting Pegawai"
+					description="Pemilihan penghargaan pegawai per kategori."
+					action={
+						isSuperadmin ? (
+							<Button onClick={() => setDrawerOpen(true)}>
+								<Icon name="plus" size={16} /> Buat Voting
+							</Button>
+						) : undefined
+					}
+				/>
 			</div>
 
 			{isLoading ? (
@@ -78,78 +97,72 @@ export function VotingList({ isSuperadmin }: { isSuperadmin: boolean }) {
 					</div>
 				</div>
 			) : (
-				<ul
-					className="t-isstable"
-					style={{ listStyle: "none", margin: 0, padding: 0 }}
-				>
+				<StaggerList className="t-tklist">
 					{data.map((v) => {
 						const meta = STATUS_META[v.status];
 						return (
-							<li key={v.id}>
-								<Link
-									href={`/voting/${v.id}`}
-									className="t-issrow"
-									style={{ textDecoration: "none", color: "inherit" }}
-								>
-									<span
+							<StaggerItem key={v.id}>
+								<div className="t-tkcard" style={{ position: "relative" }}>
+									<div className="t-tkcard__main">
+										<div className="t-tkcard__title" style={{ margin: "0 0 7px" }}>
+											{v.judul}
+										</div>
+										<div className="t-tkcard__meta">
+											<StatusBadge
+												tone={meta.tone}
+												className="gap-1.5 px-2 py-0.5 text-[11px]"
+											>
+												{v.status === "BERLANGSUNG" && (
+													<span
+														style={{
+															width: 6,
+															height: 6,
+															borderRadius: "50%",
+															background: meta.dot,
+														}}
+													/>
+												)}
+												{meta.label}
+											</StatusBadge>
+											<span style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}>
+												{rentang(v.mulaiPada, v.berakhirPada)} · {v.jumlahKategori} kategori
+											</span>
+										</div>
+									</div>
+									<div
 										style={{
-											width: 40,
-											height: 40,
-											borderRadius: "var(--radius-md)",
-											background: "hsl(var(--surface-sunken))",
 											display: "flex",
-											alignItems: "center",
-											justifyContent: "center",
-											color: "hsl(var(--content-secondary))",
-											flexShrink: 0,
+											flexDirection: "column",
+											alignItems: "flex-end",
+											gap: 8,
 										}}
 									>
-										<Icon name="award" size={20} />
-									</span>
-									<span className="t-issrow__main">
-										<span className="t-issrow__title">{v.judul}</span>
-										<span className="t-issrow__sub">
-											{rentang(v.mulaiPada, v.berakhirPada)} ·{" "}
-											{v.jumlahKategori} kategori
-										</span>
-									</span>
-									<span className="t-issrow__right">
-										<span
-											style={{
-												display: "inline-flex",
-												alignItems: "center",
-												gap: 6,
-												fontSize: 11.5,
-												fontWeight: 600,
-												padding: "4px 10px",
-												borderRadius: 9999,
-												background: `hsl(${meta.tone} / .12)`,
-												color: `hsl(${meta.tone})`,
-											}}
+										<button
+											type="button"
+											onClick={() => onShare(v)}
+											aria-label={`Bagikan tautan ${v.judul}`}
+											className="t-issrow__share"
 										>
-											{v.status === "BERLANGSUNG" && (
-												<span
-													style={{
-														width: 6,
-														height: 6,
-														borderRadius: "50%",
-														background: meta.dot,
-													}}
-												/>
-											)}
-											{meta.label}
-										</span>
+											<Icon name="share" size={16} />
+										</button>
 										<Icon
 											name="chevronRight"
 											size={16}
 											style={{ color: "hsl(var(--content-tertiary))" }}
 										/>
-									</span>
-								</Link>
-							</li>
+									</div>
+									{/* Overlay link — seluruh card dapat diklik untuk membuka detail,
+										sementara tombol share (z-index lebih tinggi) tetap aktif di atasnya. */}
+									<Link
+										href={`/voting/${v.id}`}
+										aria-label={`Buka ${v.judul}`}
+										style={{ position: "absolute", inset: 0 }}
+									/>
+								</div>
+							</StaggerItem>
 						);
 					})}
-				</ul>
+				</StaggerList>
 			)}
 
 			{drawerOpen && <VotingFormDrawer onClose={() => setDrawerOpen(false)} />}

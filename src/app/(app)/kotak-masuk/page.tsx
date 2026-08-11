@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { requireRole } from "@/application/auth/session";
 import { roleHome } from "@/application/rbac/home";
@@ -16,5 +17,9 @@ export default async function KotakMasukPage() {
     ? "Tiket untuk bidang penanganan Anda."
     : "Seluruh tiket lintas bidang.";
 
-  return <InboxTable bidangId={bidangId} subtitle={subtitle} />;
+  return (
+    <Suspense fallback={null}>
+      <InboxTable bidangId={bidangId} subtitle={subtitle} />
+    </Suspense>
+  );
 }

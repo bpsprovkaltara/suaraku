@@ -5,6 +5,7 @@ import {
   Button,
   Input,
   Label,
+  PageHeader,
   useToast,
 } from "@bpsprovkaltara/design-system";
 
@@ -140,20 +141,22 @@ export function WebhookManagement() {
 
   return (
     <div>
-      <div className="t-pagehead" style={{ display: "flex", justifyContent: "space-between" }}>
-        <div>
-          <h1>Webhook Keluar</h1>
-          <p>Endpoint HTTPS untuk menerima event Suaraku (SSRF-dilindungi).</p>
-        </div>
-        <Button
-          onClick={() => {
-            setSelected(null);
-            dispatch({ type: "reset_create" });
-            setMode("create");
-          }}
-        >
-          <Icon name="plus" size={15} /> Tambah
-        </Button>
+      <div className="mb-[22px]">
+        <PageHeader
+          title="Webhook Keluar"
+          description="Endpoint HTTPS untuk menerima event Suaraku (SSRF-dilindungi)."
+          action={
+            <Button
+              onClick={() => {
+                setSelected(null);
+                dispatch({ type: "reset_create" });
+                setMode("create");
+              }}
+            >
+              <Icon name="plus" size={15} /> Tambah
+            </Button>
+          }
+        />
       </div>
 
       {isLoading && <ListSkeleton rows={3} />}

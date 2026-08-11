@@ -26,6 +26,7 @@ import type { Role } from "@/core/entities/enums";
 import { Breadcrumb } from "@/presentation/components/breadcrumb";
 import { Icon, type IconName } from "@/presentation/components/icon";
 import { NotificationBell } from "@/presentation/components/notification-bell";
+import { TopbarSearch } from "@/presentation/components/topbar-search";
 import {
 	activeNavId,
 	navGroups,
@@ -193,11 +194,16 @@ export function AppShell({
 			sidebarFooter={<UserMenu user={user} compact={collapsed} />}
 			mobileSidebarFooter={<UserMenu user={user} />}
 			desktopBreakpoint="md"
-			topbarStart={<Breadcrumb nav={nav} />}
+			topbarStart={<TopbarSearch />}
 			topbarEnd={<NotificationBell />}
 			mainClassName="overflow-x-hidden p-4 sm:p-6 lg:p-8"
 		>
-			<div className="mx-auto w-full max-w-[1180px]">{children}</div>
+			<div className="mx-auto w-full max-w-[1180px]">
+				<div className="mb-3">
+					<Breadcrumb nav={nav} />
+				</div>
+				{children}
+			</div>
 		</DesignSystemAppShell>
 	);
 }

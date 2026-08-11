@@ -1,3 +1,5 @@
+import { Prisma } from "@/generated/prisma/client";
+
 import { Aspirasi } from "@/core/entities/Aspirasi";
 import type {
   AspirasiAttachmentDTO,
@@ -257,20 +259,30 @@ export class PrismaAspirasiRepository implements IAspirasiRepository {
     const page = Math.max(1, filter?.page ?? 1);
     const pageSize = Math.min(100, Math.max(1, filter?.pageSize ?? 10));
     const q = filter?.q?.trim();
-    const where = q
-      ? {
-          OR: [
-            { judul: { contains: q, mode: "insensitive" as const } },
-            { deskripsi: { contains: q, mode: "insensitive" as const } },
-          ],
-        }
-      : {};
+
+    const where: Prisma.AspirasiWhereInput = {};
+    if (q) {
+      where.OR = [
+        { judul: { contains: q, mode: "insensitive" as const } },
+        { deskripsi: { contains: q, mode: "insensitive" as const } },
+      ];
+    }
+    if (filter?.range) {
+      where.createdAt = {
+        gte: new Date(Date.now() - Number(filter.range) * 86_400_000),
+      };
+    }
+
+    const orderBy: Prisma.AspirasiOrderByWithRelationInput[] =
+      filter?.sort === "terbaru"
+        ? [{ createdAt: "desc" }]
+        : [{ votes: { _count: "desc" } }, { createdAt: "desc" }];
 
     const [total, rows] = await Promise.all([
       prisma.aspirasi.count({ where }),
       prisma.aspirasi.findMany({
         where,
-        orderBy: [{ votes: { _count: "desc" } }, { createdAt: "desc" }],
+        orderBy,
         skip: (page - 1) * pageSize,
         take: pageSize,
         select: ROW_SELECT,

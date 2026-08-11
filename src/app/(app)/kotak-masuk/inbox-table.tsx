@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   EmptyState,
   Input,
   KpiCard,
+  PageHeader,
   Select,
   SelectContent,
   SelectItem,
@@ -28,6 +29,7 @@ import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
 import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
+import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { useKategoriList } from "@/presentation/hooks/use-kategori";
 import {
   useInbox,
@@ -43,7 +45,7 @@ type StatusCardFilter =
   | "belumDitugaskan"
   | "selesai";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 const KPI_CARDS: {
   id: StatusCardFilter;
@@ -134,12 +136,14 @@ export function InboxTable({
   subtitle: string;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [tab, setTab] = useState<TabId>("terbuka");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [cat, setCat] = useState("semua");
   const [page, setPage] = useState(1);
   const [statusCardFilter, setStatusCardFilter] =
     useState<StatusCardFilter>("semua");
+  const [lastKnownTotal, setLastKnownTotal] = useState<number | null>(null);
 
   const inboxFilter = useMemo(
     () => buildInboxFilter(tab, statusCardFilter, cat, page, q),
@@ -180,11 +184,20 @@ export function InboxTable({
 
   const shown = inbox?.items ?? [];
 
+  // Kalau page lama jadi di luar rentang (mis. PAGE_SIZE berubah), balik ke halaman 1
+  // alih-alih render halaman kosong. Adjust-during-render, bukan effect, supaya tidak
+  // ada cascading render ekstra.
+  if (!rowsLoading && !rowsError && total !== lastKnownTotal) {
+    setLastKnownTotal(total);
+    if (page > 1 && total > 0 && shown.length === 0) {
+      setPage(1);
+    }
+  }
+
   return (
     <div>
-      <div className="t-pagehead">
-        <h1>Kotak Masuk Tiket</h1>
-        <p>{subtitle}</p>
+      <div className="mb-[22px]">
+        <PageHeader title="Kotak Masuk Tiket" description={subtitle} />
       </div>
 
       <div className="t-kpis">
@@ -215,6 +228,7 @@ export function InboxTable({
       <div className="t-filterbar">
         <div className="t-tabs">
           <button
+            type="button"
             className={`t-tab${tab === "terbuka" ? " is-active" : ""}`}
             onClick={() => handleTabChange("terbuka")}
           >
@@ -222,6 +236,7 @@ export function InboxTable({
             <span className="t-tab__c">{openCount}</span>
           </button>
           <button
+            type="button"
             className={`t-tab${tab === "ditutup" ? " is-active" : ""}`}
             onClick={() => handleTabChange("ditutup")}
           >
@@ -373,7 +388,7 @@ export function InboxTable({
         </table>
       )}
 
-      {shouldShowTablePagination({ total, loading: rowsLoading, error: rowsError }) && (
+      {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: rowsLoading, error: rowsError }) && (
         <TablePagination
           page={page}
           pageSize={PAGE_SIZE}
