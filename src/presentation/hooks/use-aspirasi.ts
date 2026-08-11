@@ -20,6 +20,8 @@ export type AspirasiListFilter = {
   q?: string;
   page?: number;
   pageSize?: number;
+  sort?: "terpopuler" | "terbaru";
+  range?: "7" | "30" | "90";
 };
 
 export function useAspirasiList(filter: AspirasiListFilter = {}) {
@@ -27,7 +29,13 @@ export function useAspirasiList(filter: AspirasiListFilter = {}) {
     queryKey: [...KEY, "list", filter],
     queryFn: () =>
       api.get<PaginatedResult<AspirasiRowDTO>>(
-        `/aspirasi${qs({ q: filter.q, page: filter.page, pageSize: filter.pageSize })}`,
+        `/aspirasi${qs({
+          q: filter.q,
+          page: filter.page,
+          pageSize: filter.pageSize,
+          sort: filter.sort,
+          range: filter.range,
+        })}`,
       ),
   });
 }

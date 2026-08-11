@@ -5,6 +5,7 @@ import {
   Button,
   Input,
   KpiCard,
+  PageHeader,
   Select,
   SelectContent,
   SelectItem,
@@ -145,9 +146,11 @@ export function FeedbackReview() {
 
   return (
     <div>
-      <div className="t-pagehead">
-        <h1>Tinjau Ide dan Masukan</h1>
-        <p>Masukan anonim dari seluruh pegawai — tanpa identitas, tanpa jejak.</p>
+      <div className="mb-[22px]">
+        <PageHeader
+          title="Tinjau Ide dan Masukan"
+          description="Masukan anonim dari seluruh pegawai — tanpa identitas, tanpa jejak."
+        />
       </div>
 
       {isLoading && <ReviewSkeleton />}

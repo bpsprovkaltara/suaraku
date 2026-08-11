@@ -9,13 +9,14 @@ export type VotingProps = {
 	deskripsi: string | null;
 	mulaiPada: Date;
 	berakhirPada: Date;
+	shareToken: string;
 	createdAt: Date;
 	updatedAt: Date;
 };
 
 export type VotingMutableProps = Omit<
 	VotingProps,
-	"id" | "createdAt" | "updatedAt"
+	"id" | "shareToken" | "createdAt" | "updatedAt"
 >;
 
 export class Voting {
@@ -30,6 +31,8 @@ export class Voting {
 	private validate(): void {
 		if (!this.props.judul.trim())
 			throw new ValidationError("Judul voting wajib diisi.");
+		if (!this.props.shareToken.trim())
+			throw new ValidationError("Share token voting wajib diisi.");
 		if (this.props.berakhirPada.getTime() <= this.props.mulaiPada.getTime()) {
 			throw new ValidationError("Waktu berakhir harus setelah waktu mulai.");
 		}
@@ -49,6 +52,9 @@ export class Voting {
 	}
 	get berakhirPada(): Date {
 		return this.props.berakhirPada;
+	}
+	get shareToken(): string {
+		return this.props.shareToken;
 	}
 	get createdAt(): Date {
 		return this.props.createdAt;

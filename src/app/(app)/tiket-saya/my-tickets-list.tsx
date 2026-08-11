@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button, EmptyState, Input } from "@bpsprovkaltara/design-system";
+import { Button, EmptyState, Input, PageHeader } from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
 import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
@@ -11,19 +11,21 @@ import { Icon } from "@/presentation/components/icon";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { Stars, TCat, TStatus } from "@/presentation/components/ticket-atoms";
 import { TablePagination } from "@bpsprovkaltara/design-system";
+import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { useMyTickets } from "@/presentation/hooks/use-tickets";
 
 type FilterId = "semua" | "aktif" | "selesai";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 const isActive = (s: TicketRowDTO["status"]) => s !== "DITUTUP";
 const isDone = (s: TicketRowDTO["status"]) => s === "SELESAI" || s === "DITUTUP";
 
 export function MyTicketsList() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [filter, setFilter] = useState<FilterId>("semua");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [page, setPage] = useState(1);
   const { data: tickets = [], isLoading, isError } = useMyTickets({
     search: q.trim() || undefined,
@@ -63,17 +65,16 @@ export function MyTicketsList() {
 
   return (
     <div>
-      <div
-        className="t-pagehead"
-        style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}
-      >
-        <div>
-          <h1>Tiket Saya</h1>
-          <p>Pantau laporan yang Anda buat dan berikan konfirmasi penutupan.</p>
-        </div>
-        <Button onClick={() => router.push("/buat")}>
-          <Icon name="plus" size={16} /> Buat Tiket
-        </Button>
+      <div className="mb-[22px]">
+        <PageHeader
+          title="Tiket Saya"
+          description="Pantau laporan yang Anda buat dan berikan konfirmasi penutupan."
+          action={
+            <Button onClick={() => router.push("/buat")}>
+              <Icon name="plus" size={16} /> Buat Tiket
+            </Button>
+          }
+        />
       </div>
 
       <div className="t-filterbar">
@@ -210,12 +211,14 @@ export function MyTicketsList() {
             ))}
           </StaggerList>
 
-          <TablePagination
-            page={safePage}
-            pageSize={PAGE_SIZE}
-            total={total}
-            onPageChange={setPage}
-          />
+          {totalPages > 1 && (
+            <TablePagination
+              page={safePage}
+              pageSize={PAGE_SIZE}
+              total={total}
+              onPageChange={setPage}
+            />
+          )}
         </>
       )}
     </div>

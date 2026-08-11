@@ -37,14 +37,21 @@ export function activeNavId(groups: AppSidebarNavGroup[], pathname: string): str
 
 export function shouldShowTablePagination({
   total,
+  pageSize,
   loading,
   error,
 }: {
   total: number;
+  pageSize: number;
   loading: boolean;
   error: boolean;
 }) {
-  return total > 0 && !loading && !error;
+  return total > pageSize && !loading && !error;
+}
+
+export function safePage(page: number, total: number, pageSize: number): number {
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  return Math.min(Math.max(1, page), totalPages);
 }
 
 export function statusBadge(status: TicketStatus) {

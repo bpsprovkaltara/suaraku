@@ -1,4 +1,4 @@
-import type { Voting as PrismaVoting } from "@/generated/prisma/client";
+import { Prisma, type Voting as PrismaVoting } from "@/generated/prisma/client";
 
 import { Voting } from "@/core/entities/Voting";
 import type {
@@ -13,6 +13,7 @@ import type {
 	VotingRingkasDTO,
 } from "@/core/repositories/IVotingRepository";
 import { votingStatus } from "@/core/use-cases/voting/voting-status";
+import { generateShareToken } from "@/infrastructure/database/share-token";
 import { prisma } from "@/infrastructure/database/prisma/client";
 
 const kategoriCreateInput = (k: CreateVotingKategoriDTO) => ({
@@ -32,27 +33,55 @@ export class PrismaVotingRepository implements IVotingRepository {
 			deskripsi: row.deskripsi,
 			mulaiPada: row.mulaiPada,
 			berakhirPada: row.berakhirPada,
+			shareToken: row.shareToken,
 			createdAt: row.createdAt,
 			updatedAt: row.updatedAt,
 		});
 	}
 
 	async create(data: CreateVotingDTO): Promise<Voting> {
-		const row = await prisma.voting.create({
-			data: {
-				judul: data.judul,
-				deskripsi: data.deskripsi,
-				mulaiPada: data.mulaiPada,
-				berakhirPada: data.berakhirPada,
-				kategori: { create: data.kategori.map(kategoriCreateInput) },
-			},
-		});
-		return this.toDomain(row);
+		// Token acak pendek berpeluang tabrakan nyaris nol; tetap di-retry bila
+		// unique constraint menolak (P2002) agar create tidak gagal permanen.
+		const MAX_ATTEMPTS = 5;
+		for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+			try {
+				const row = await prisma.voting.create({
+					data: {
+						judul: data.judul,
+						deskripsi: data.deskripsi,
+						mulaiPada: data.mulaiPada,
+						berakhirPada: data.berakhirPada,
+						shareToken: generateShareToken(),
+						kategori: { create: data.kategori.map(kategoriCreateInput) },
+					},
+				});
+				return this.toDomain(row);
+			} catch (e) {
+				if (
+					e instanceof Prisma.PrismaClientKnownRequestError &&
+					e.code === "P2002" &&
+					attempt < MAX_ATTEMPTS - 1
+				) {
+					continue;
+				}
+				throw e;
+			}
+		}
+		// Tidak tercapai secara praktis; memenuhi analisis alur kontrol.
+		throw new Error("Gagal membuat shareToken unik setelah beberapa percobaan.");
 	}
 
 	async findById(id: string): Promise<Voting | null> {
 		const row = await prisma.voting.findUnique({ where: { id } });
 		return row ? this.toDomain(row) : null;
+	}
+
+	async findByShareToken(token: string): Promise<{ id: string } | null> {
+		const row = await prisma.voting.findUnique({
+			where: { shareToken: token },
+			select: { id: true },
+		});
+		return row;
 	}
 
 	async list(): Promise<VotingRingkasDTO[]> {
@@ -67,6 +96,7 @@ export class PrismaVotingRepository implements IVotingRepository {
 			deskripsi: r.deskripsi,
 			mulaiPada: r.mulaiPada.toISOString(),
 			berakhirPada: r.berakhirPada.toISOString(),
+			shareToken: r.shareToken,
 			status: votingStatus(r.mulaiPada, r.berakhirPada, now),
 			jumlahKategori: r._count.kategori,
 		}));
@@ -199,6 +229,7 @@ export class PrismaVotingRepository implements IVotingRepository {
 			deskripsi: row.deskripsi,
 			mulaiPada: row.mulaiPada.toISOString(),
 			berakhirPada: row.berakhirPada.toISOString(),
+			shareToken: row.shareToken,
 			status: votingStatus(row.mulaiPada, row.berakhirPada, new Date()),
 			kategori: row.kategori.map((k) => {
 				const kandidat: KandidatDTO[] = k.kandidat.map((c) => ({

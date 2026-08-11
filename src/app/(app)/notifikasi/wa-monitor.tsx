@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Input, KpiCard, useToast } from "@bpsprovkaltara/design-system";
+import { Button, Input, KpiCard, PageHeader, useToast } from "@bpsprovkaltara/design-system";
 
 import { Icon } from "@/presentation/components/icon";
 import type { IconName } from "@/presentation/components/icon";
@@ -117,9 +117,11 @@ export function WaMonitor() {
 
   return (
     <div>
-      <div className="t-pagehead">
-        <h1>Notifikasi WhatsApp</h1>
-        <p>Pantau kiriman notifikasi tiket ke admin bidang via layanan reminder.</p>
+      <div className="mb-[22px]">
+        <PageHeader
+          title="Notifikasi WhatsApp"
+          description="Pantau kiriman notifikasi tiket ke admin bidang via layanan reminder."
+        />
       </div>
 
       {isLoading && <MonitorSkeleton />}

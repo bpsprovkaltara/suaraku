@@ -27,6 +27,7 @@ function makeVoting(
 		deskripsi: null,
 		mulaiPada: new Date("2026-08-01T00:00:00.000Z"),
 		berakhirPada: new Date("2026-08-31T00:00:00.000Z"),
+		shareToken: "tok123abc",
 		createdAt: NOW,
 		updatedAt: NOW,
 		...over,
@@ -397,6 +398,7 @@ function detail(status: VotingDetailDTO["status"]): VotingDetailDTO {
 		deskripsi: null,
 		mulaiPada: "2026-08-01T00:00:00.000Z",
 		berakhirPada: "2026-08-31T00:00:00.000Z",
+		shareToken: "tok123abc",
 		status,
 		kategori: [
 			{

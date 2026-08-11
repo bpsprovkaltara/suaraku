@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useReducer, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
   Button,
@@ -22,8 +23,10 @@ import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
 import { ApiClientError } from "@/presentation/lib/api-client";
+import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import {
   useKbList,
+  useKbArticle,
   useCreateKbArticle,
   useUpdateKbArticle,
   useDeleteKbArticle,
@@ -33,7 +36,7 @@ import {
 import { useKategoriList } from "@/presentation/hooks/use-kategori";
 import type { Role } from "@/core/entities/enums";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 type FormState = {
   pertanyaan: string;
@@ -92,12 +95,22 @@ export function Bahan() {
   const role = session?.user?.role as Role | undefined;
   const manage = canManage(role);
   const { toast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const highlightId = searchParams.get("highlight");
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParams.get("q") ?? "");
   const [kategoriFilter, setKategoriFilter] = useState<string>("");
   const [populerOnly, setPopulerOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const { data: highlightArticle, isLoading: highlightLoading, isError: highlightError } =
+    useKbArticle(highlightId ?? undefined);
+
+  function closeHighlight() {
+    router.replace("/kb?tab=bahan");
+  }
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | "delete" | null>(null);
   const [selected, setSelected] = useState<KbArticleDTO | null>(null);
@@ -124,7 +137,9 @@ export function Bahan() {
   const deleteMut = useDeleteKbArticle();
   const togglePopuler = useToggleKbPopuler();
 
-  const pageItems = articles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(articles.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageItems = articles.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   function openCreate() {
     setSelected(null);
@@ -197,47 +212,102 @@ export function Bahan() {
 
   return (
     <div>
-      <div className="t-toolbar" style={{ marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
-        <Input
-          placeholder="Cari pertanyaan atau jawaban…"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          style={{ maxWidth: 280 }}
-        />
-        <Select
-          value={kategoriFilter || "__all"}
-          onValueChange={(v) => {
-            setKategoriFilter(v === "__all" ? "" : v);
-            setPage(1);
-          }}
-        >
-          <SelectTrigger style={{ width: 200 }}>
-            <SelectValue placeholder="Semua kategori" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all">Semua kategori</SelectItem>
-            {kategori.map((k) => (
-              <SelectItem key={k.id} value={k.id}>
-                {k.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={populerOnly}
-            onCheckedChange={(checked) => {
-              setPopulerOnly(checked === true);
-              setPage(1);
-            }}
-          />
-          <span className="t-hintsm">Hanya populer</span>
-        </label>
+      {highlightId && (
+        <div className="t-card" style={{ padding: "12px 14px", marginBottom: 14 }}>
+          {highlightLoading ? (
+            <div className="t-hintsm">Memuat artikel…</div>
+          ) : highlightError || !highlightArticle ? (
+            <div className="t-kbnote">
+              <Icon name="alert" size={15} />
+              <span>Artikel tidak ditemukan. Mungkin sudah dihapus.</span>
+            </div>
+          ) : (
+            <div>
+              <div className="t-row" style={{ alignItems: "flex-start", gap: 10 }}>
+                <Icon name="chevronDown" size={16} style={{ marginTop: 2 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 600 }}>{highlightArticle.pertanyaan}</div>
+                  <div className="t-hintsm" style={{ marginTop: 4 }}>
+                    {kategoriById[highlightArticle.kategoriId] ?? "Kategori"}
+                    {highlightArticle.tag ? ` · ${highlightArticle.tag}` : ""}
+                    {highlightArticle.populer ? " · Populer" : ""}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Tutup artikel"
+                  onClick={closeHighlight}
+                  className="t-search__clear"
+                >
+                  <Icon name="x" size={14} />
+                </button>
+              </div>
+              <div style={{ marginTop: 10, paddingLeft: 26, whiteSpace: "pre-wrap" }}>
+                {highlightArticle.jawaban}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="mb-[14px] flex items-start gap-3">
+        <div className="t-filterbar" style={{ flex: 1, marginBottom: 0 }}>
+          <div className="t-search" style={{ flex: 1, minWidth: 200 }}>
+            <Icon name="search" size={14} className="t-search__ico" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari pertanyaan atau jawaban…"
+              style={{ paddingLeft: 32, paddingRight: search.trim() ? 32 : undefined, height: 36 }}
+            />
+            {search.trim() && (
+              <button
+                type="button"
+                aria-label="Hapus pencarian"
+                onClick={() => setSearch("")}
+                className="t-search__clear"
+              >
+                <Icon name="x" size={14} />
+              </button>
+            )}
+          </div>
+          <div style={{ width: 180, flexShrink: 0 }}>
+            <Select
+              value={kategoriFilter || "__all"}
+              onValueChange={(value) => {
+                setKategoriFilter(value === "__all" ? "" : value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger size="sm" aria-label="Filter kategori">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all">Semua kategori</SelectItem>
+                {kategori.map((k) => (
+                  <SelectItem key={k.id} value={k.id}>
+                    {k.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <label className="flex items-center gap-2 text-sm" style={{ flexShrink: 0 }}>
+            <Checkbox
+              checked={populerOnly}
+              onCheckedChange={(checked) => {
+                setPopulerOnly(checked === true);
+                setPage(1);
+              }}
+            />
+            <span className="t-hintsm">Hanya populer</span>
+          </label>
+        </div>
         {manage && (
-          <Button onClick={openCreate} style={{ marginLeft: "auto" }}>
+          <Button onClick={openCreate}>
             <Icon name="plus" size={15} /> Tambah artikel
           </Button>
         )}
@@ -317,7 +387,7 @@ export function Bahan() {
 
       {articles.length > PAGE_SIZE && (
         <TablePagination
-          page={page}
+          page={safePage}
           pageSize={PAGE_SIZE}
           total={articles.length}
           onPageChange={setPage}

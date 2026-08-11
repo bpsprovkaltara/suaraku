@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   Button,
   Input,
+  PageHeader,
   Select,
   SelectContent,
   SelectItem,
@@ -14,7 +15,7 @@ import {
 } from "@bpsprovkaltara/design-system";
 
 import type { Role } from "@/core/entities/enums";
-import { roleBadge } from "@/presentation/lib/design-system-adapters";
+import { roleBadge, shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Avatar } from "@/presentation/components/ticket-atoms";
@@ -23,6 +24,7 @@ import { Modal } from "@/presentation/components/modal";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
+import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { useBulkResetPasswords, useUserList, type BulkResetSummary, type UserDTO } from "@/presentation/hooks/use-users";
 import { MenaraSyncPanel } from "./menara-sync-panel";
 import { UserFormDrawer } from "./user-form-drawer";
@@ -47,7 +49,7 @@ type DrawerState =
   | { mode: "create" | "edit"; selected: UserDTO | null }
   | { mode: null; selected: null };
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 export function UsersManager({ currentUserId }: { currentUserId: string }) {
   const [role, setRole] = useState<Role | "">("");
@@ -71,7 +73,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
   }, [search]);
 
   const { data: bidangList = [] } = useBidangList();
-  const { data: users, isLoading } = useUserList({
+  const { data: users, isLoading, isError } = useUserList({
     role: role === "" ? undefined : role,
     bidangId: bidangId || undefined,
     aktif: status === "semua" ? undefined : status === "aktif",
@@ -115,31 +117,25 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
 
   return (
     <div>
-      <div
-        className="t-pagehead"
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          gap: 12,
-        }}
-      >
-        <div>
-          <h1>Manajemen Pengguna</h1>
-          <p>Kelola akun pegawai dan admin beserta peran serta bidangnya.</p>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-          <Button
-            variant="outline"
-            onClick={() => { setResetResult(null); setResetDialogOpen(true); }}
-            style={{ color: "hsl(var(--feedback-error))", borderColor: "hsl(var(--feedback-error) / .4)" }}
-          >
-            <Icon name="alert" size={15} /> Reset Password Massal
-          </Button>
-          <Button onClick={openCreate}>
-            <Icon name="plus" size={15} /> Tambah Pengguna
-          </Button>
-        </div>
+      <div className="mb-[22px]">
+        <PageHeader
+          title="Manajemen Pengguna"
+          description="Kelola akun pegawai dan admin beserta peran serta bidangnya."
+          action={
+            <div style={{ display: "flex", gap: 8 }}>
+              <Button
+                variant="outline"
+                onClick={() => { setResetResult(null); setResetDialogOpen(true); }}
+                style={{ color: "hsl(var(--feedback-error))", borderColor: "hsl(var(--feedback-error) / .4)" }}
+              >
+                <Icon name="alert" size={15} /> Reset Password Massal
+              </Button>
+              <Button onClick={openCreate}>
+                <Icon name="plus" size={15} /> Tambah Pengguna
+              </Button>
+            </div>
+          }
+        />
       </div>
 
       {/* Dialog konfirmasi reset massal */}
@@ -205,15 +201,15 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
       <MenaraSyncPanel />
 
       <div className="t-filterbar">
-        <div style={{ width: 148, flexShrink: 0 }}>
+        <div style={{ width: 150, flexShrink: 0 }}>
           <Select
             value={role === "" ? "__all__" : role}
-            onValueChange={(v) => {
-              setRole(v === "__all__" ? "" : (v as Role));
+            onValueChange={(value) => {
+              setRole(value === "__all__" ? "" : (value as Role));
               setPage(1);
             }}
           >
-            <SelectTrigger size="sm">
+            <SelectTrigger size="sm" aria-label="Filter peran">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -226,16 +222,15 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
             </SelectContent>
           </Select>
         </div>
-
         <div style={{ width: 160, flexShrink: 0 }}>
           <Select
             value={bidangId === "" ? "__all__" : bidangId}
-            onValueChange={(v) => {
-              setBidangId(v === "__all__" ? "" : v);
+            onValueChange={(value) => {
+              setBidangId(value === "__all__" ? "" : value);
               setPage(1);
             }}
           >
-            <SelectTrigger size="sm">
+            <SelectTrigger size="sm" aria-label="Filter bidang">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -248,16 +243,15 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
             </SelectContent>
           </Select>
         </div>
-
-        <div style={{ width: 150, flexShrink: 0 }}>
+        <div style={{ width: 140, flexShrink: 0 }}>
           <Select
             value={status}
-            onValueChange={(v) => {
-              setStatus(v as "semua" | "aktif" | "nonaktif");
+            onValueChange={(value) => {
+              setStatus(value as "semua" | "aktif" | "nonaktif");
               setPage(1);
             }}
           >
-            <SelectTrigger size="sm">
+            <SelectTrigger size="sm" aria-label="Filter status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -267,9 +261,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
             </SelectContent>
           </Select>
         </div>
-
-        <div style={{ flex: 1 }} />
-        <div className="t-search">
+        <div className="t-search" style={{ flex: 1, minWidth: 200 }}>
           <Icon name="search" size={14} className="t-search__ico" />
           <Input
             value={search}
@@ -278,8 +270,18 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
               setPage(1);
             }}
             placeholder="Cari nama atau username…"
-            style={{ paddingLeft: 32, height: 36 }}
+            style={{ paddingLeft: 32, paddingRight: search.trim() ? 32 : undefined, height: 36 }}
           />
+          {search.trim() && (
+            <button
+              type="button"
+              aria-label="Hapus pencarian"
+              onClick={() => setSearch("")}
+              className="t-search__clear"
+            >
+              <Icon name="x" size={14} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -439,7 +441,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
         </table>
       )}
 
-      {!isLoading && total > 0 && (
+      {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
         <TablePagination
           page={safePage}
           pageSize={PAGE_SIZE}

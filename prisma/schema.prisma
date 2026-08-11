@@ -399,6 +399,9 @@ model Voting {
   deskripsi    String?
   mulaiPada    DateTime
   berakhirPada DateTime
+  // Handle pendek untuk link shareable (mis. /v/s/<token>). Dibuat saat create,
+  // immutable. Dipakai route redirect → /voting/<id>.
+  shareToken   String   @unique
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

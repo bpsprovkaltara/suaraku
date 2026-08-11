@@ -6,6 +6,7 @@ import {
 	navGroups,
 	priorityBadge,
 	roleBadge,
+	safePage,
 	shouldShowTablePagination,
 	statusBadge,
 } from "@/presentation/lib/design-system-adapters";
@@ -55,19 +56,30 @@ describe("design-system adapters", () => {
 		expect(groups[0]?.items[0]?.badge).toBe(0);
 	});
 
-	it("menyembunyikan pagination tabel saat hasil kosong", () => {
+	it("menyembunyikan pagination tabel saat hasil kosong atau muat dalam satu halaman", () => {
 		expect(
-			shouldShowTablePagination({ total: 0, loading: false, error: false }),
+			shouldShowTablePagination({ total: 0, pageSize: 12, loading: false, error: false }),
 		).toBe(false);
 		expect(
-			shouldShowTablePagination({ total: 1, loading: false, error: false }),
+			shouldShowTablePagination({ total: 12, pageSize: 12, loading: false, error: false }),
+		).toBe(false);
+		expect(
+			shouldShowTablePagination({ total: 13, pageSize: 12, loading: false, error: false }),
 		).toBe(true);
 		expect(
-			shouldShowTablePagination({ total: 1, loading: true, error: false }),
+			shouldShowTablePagination({ total: 13, pageSize: 12, loading: true, error: false }),
 		).toBe(false);
 		expect(
-			shouldShowTablePagination({ total: 1, loading: false, error: true }),
+			shouldShowTablePagination({ total: 13, pageSize: 12, loading: false, error: true }),
 		).toBe(false);
+	});
+
+	it("meng-clamp page ke rentang valid setelah total berubah", () => {
+		expect(safePage(3, 45, 20)).toBe(3);
+		expect(safePage(3, 20, 12)).toBe(2);
+		expect(safePage(1, 0, 12)).toBe(1);
+		expect(safePage(0, 12, 12)).toBe(1);
+		expect(safePage(-5, 12, 12)).toBe(1);
 	});
 
 	it("memetakan status dan prioritas ke label serta bare HSL", () => {

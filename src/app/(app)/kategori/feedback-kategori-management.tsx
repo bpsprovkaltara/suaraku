@@ -1,15 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import {
   Button,
   Input,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  PageHeader,
 } from "@bpsprovkaltara/design-system";
 
 import { motion } from "motion/react";
@@ -20,6 +16,8 @@ import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
 import { ApiClientError } from "@/presentation/lib/api-client";
+import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
+import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import {
   useFeedbackKategoriList,
   useCreateFeedbackKategori,
@@ -104,7 +102,7 @@ function formReducer(state: FormState, action: FormAction): FormState {
 }
 
 const SLUG_RE = /^[a-z0-9-]+$/;
-const PAGE_SIZE = 12;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 function isFormValid(s: FormState): boolean {
   if (!s.label.trim() || s.label.trim().length > 80) return false;
@@ -131,8 +129,6 @@ export function FeedbackKategoriManagement() {
 
   const [form, dispatch] = useReducer(formReducer, emptyForm());
 
-  const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"semua" | "aktif" | "nonaktif">("semua");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -146,25 +142,7 @@ export function FeedbackKategoriManagement() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modalMode, selectedForEdit?.id]);
 
-  const shown = useMemo(() => {
-    if (!allKategori) return [];
-    let rows = allKategori;
-    const needle = search.trim().toLowerCase();
-    if (needle) {
-      rows = rows.filter(
-        (k) =>
-          k.label.toLowerCase().includes(needle) ||
-          k.slug.toLowerCase().includes(needle),
-      );
-    }
-    if (filterStatus === "aktif") {
-      rows = rows.filter((k) => k.aktif);
-    } else if (filterStatus === "nonaktif") {
-      rows = rows.filter((k) => !k.aktif);
-    }
-    return rows;
-  }, [allKategori, search, filterStatus]);
-
+  const shown = allKategori ?? [];
   const total = shown.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -275,159 +253,112 @@ export function FeedbackKategoriManagement() {
 
   return (
     <div>
-      <div
-        className="t-pagehead"
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          gap: 12,
-        }}
-      >
-        <div>
-          <h1>Manajemen Kategori Ide dan Masukan</h1>
-          <p>
-            Kelola kategori pilihan untuk masukan anonim.
-            {allKategori && (
-              <>
-                {" "}
-                &mdash; <strong>{allKategori.length}</strong> kategori terdaftar.
-              </>
-            )}
-          </p>
-        </div>
-        <Button onClick={openCreate} style={{ flexShrink: 0 }}>
-          <Icon name="plus" size={15} /> Tambah Kategori
-        </Button>
+      <div className="mb-[22px]">
+        <PageHeader
+          title="Manajemen Kategori Ide dan Masukan"
+          description={
+            allKategori
+              ? `Kelola kategori pilihan untuk masukan anonim. — ${allKategori.length} kategori terdaftar.`
+              : "Kelola kategori pilihan untuk masukan anonim."
+          }
+          action={
+            <Button onClick={openCreate}>
+              <Icon name="plus" size={15} /> Tambah Kategori
+            </Button>
+          }
+        />
       </div>
 
-      <div className="t-filterbar">
-        <div className="t-search t-search--grow">
-          <Icon name="search" size={14} className="t-search__ico" />
-          <Input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Cari label atau slug…"
-            style={{ paddingLeft: 32, height: 36 }}
-          />
+      {isLoading ? (
+        <ListSkeleton rows={6} />
+      ) : isError ? (
+        <div className="t-empty">
+          {error instanceof Error ? error.message : "Gagal memuat data."}
         </div>
-        <div style={{ width: 150, flexShrink: 0 }}>
-          <Select
-            value={filterStatus}
-            onValueChange={(v) => {
-              setFilterStatus(v as "semua" | "aktif" | "nonaktif");
-              setPage(1);
-            }}
-          >
-            <SelectTrigger size="sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="semua">Semua Status</SelectItem>
-              <SelectItem value="aktif">Aktif</SelectItem>
-              <SelectItem value="nonaktif">Nonaktif</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      ) : !allKategori || allKategori.length === 0 ? (
+        <div className="t-empty">Belum ada kategori.</div>
+      ) : (
+        <table className="t-mtable">
+          <thead>
+            <tr>
+              <th>Label</th>
+              <th>Slug</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
+            {paged.map((row) => {
+              const isTogglePending =
+                toggleMutation.isPending && toggleMutation.variables?.id === row.id;
 
-      <div className="t-isstable">
-        {isLoading ? (
-          <ListSkeleton rows={6} />
-        ) : isError ? (
-          <div className="t-empty">
-            {error instanceof Error ? error.message : "Gagal memuat data."}
-          </div>
-        ) : !allKategori || allKategori.length === 0 ? (
-          <div className="t-empty">Belum ada kategori.</div>
-        ) : shown.length === 0 ? (
-          <div className="t-empty">Tidak ada kategori yang cocok.</div>
-        ) : (
-          <table className="t-mtable" style={{ border: "none", borderRadius: 0 }}>
-            <thead>
-              <tr>
-                <th>Label</th>
-                <th>Slug</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
-              {paged.map((row) => {
-                const isTogglePending =
-                  toggleMutation.isPending && toggleMutation.variables?.id === row.id;
-
-                return (
-                  <motion.tr key={row.id} variants={fadeInUp} transition={transitionMedium}>
-                    <td style={{ fontWeight: 600 }}>{row.label}</td>
-                    <td
+              return (
+                <motion.tr key={row.id} variants={fadeInUp} transition={transitionMedium}>
+                  <td style={{ fontWeight: 600 }}>{row.label}</td>
+                  <td
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: 12,
+                      color: "hsl(var(--content-tertiary))",
+                    }}
+                  >
+                    {row.slug}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="t-rolebadge"
+                      onClick={() =>
+                        !isTogglePending &&
+                        toggleMutation.mutate({ id: row.id, aktif: !row.aktif })
+                      }
+                      disabled={isTogglePending}
+                      aria-label={row.aktif ? "Nonaktifkan kategori" : "Aktifkan kategori"}
                       style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 12,
-                        color: "hsl(var(--content-tertiary))",
+                        cursor: isTogglePending ? "wait" : "pointer",
+                        background: row.aktif
+                          ? "hsl(var(--feedback-success) / .12)"
+                          : "hsl(var(--surface-sunken))",
+                        color: row.aktif
+                          ? "hsl(var(--feedback-success))"
+                          : "hsl(var(--content-tertiary))",
+                        border: "none",
+                        opacity: isTogglePending ? 0.6 : 1,
+                        transition: "all 150ms",
                       }}
                     >
-                      {row.slug}
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="t-rolebadge"
-                        onClick={() =>
-                          !isTogglePending &&
-                          toggleMutation.mutate({ id: row.id, aktif: !row.aktif })
-                        }
-                        disabled={isTogglePending}
-                        aria-label={row.aktif ? "Nonaktifkan kategori" : "Aktifkan kategori"}
-                        style={{
-                          cursor: isTogglePending ? "wait" : "pointer",
-                          background: row.aktif
-                            ? "hsl(var(--feedback-success) / .12)"
-                            : "hsl(var(--surface-sunken))",
-                          color: row.aktif
-                            ? "hsl(var(--feedback-success))"
-                            : "hsl(var(--content-tertiary))",
-                          border: "none",
-                          opacity: isTogglePending ? 0.6 : 1,
-                          transition: "all 150ms",
-                        }}
+                      {row.aktif ? "Aktif" : "Nonaktif"}
+                    </button>
+                  </td>
+                  <td>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEdit(row)}
+                        aria-label={`Edit ${row.label}`}
                       >
-                        {row.aktif ? "Aktif" : "Nonaktif"}
-                      </button>
-                    </td>
-                    <td>
-                      <div style={{ display: "flex", gap: 6 }}>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openEdit(row)}
-                          aria-label={`Edit ${row.label}`}
-                        >
-                          <Icon name="edit" size={15} />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openDelete(row)}
-                          aria-label={`Hapus ${row.label}`}
-                          style={{ color: "hsl(var(--feedback-danger))" }}
-                        >
-                          <Icon name="trash" size={15} />
-                        </Button>
-                      </div>
-                    </td>
-                  </motion.tr>
-                );
-              })}
-            </motion.tbody>
-          </table>
-        )}
-      </div>
+                        <Icon name="edit" size={15} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openDelete(row)}
+                        aria-label={`Hapus ${row.label}`}
+                        style={{ color: "hsl(var(--feedback-danger))" }}
+                      >
+                        <Icon name="trash" size={15} />
+                      </Button>
+                    </div>
+                  </td>
+                </motion.tr>
+              );
+            })}
+          </motion.tbody>
+        </table>
+      )}
 
-      {!isLoading && !isError && total > 0 && (
+      {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
         <TablePagination
           page={safePage}
           pageSize={PAGE_SIZE}
