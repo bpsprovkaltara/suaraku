@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Checkbox } from "@bpsprovkaltara/design-system";
 
 import { useVotingPartisipasi } from "@/presentation/hooks/use-voting";
 
@@ -94,26 +95,20 @@ export function PartisipasiPanel({ votingId }: { votingId: string }) {
 
 					{/* Filter toggle */}
 					<label
+						className="text-sm"
 						style={{
 							display: "inline-flex",
 							alignItems: "center",
 							gap: 8,
-							fontSize: 13,
 							color: "hsl(var(--content-secondary))",
 							cursor: "pointer",
 							userSelect: "none",
 							marginBottom: 12,
 						}}
 					>
-						<input
-							type="checkbox"
+						<Checkbox
 							checked={hanyaBelum}
-							onChange={(e) => setHanyaBelum(e.target.checked)}
-							style={{
-								width: 15,
-								height: 15,
-								accentColor: "hsl(var(--brand-primary))",
-							}}
+							onCheckedChange={(checked) => setHanyaBelum(checked === true)}
 						/>
 						Tampilkan yang belum lengkap saja
 					</label>

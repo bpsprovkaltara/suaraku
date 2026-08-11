@@ -36,7 +36,7 @@ export function LoginForm() {
         <input type="hidden" name="next" value={next} />
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="username">Username</Label>
+          <Label className="text-sm" htmlFor="username">Username</Label>
           <Input
             id="username"
             name="username"
@@ -49,7 +49,7 @@ export function LoginForm() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">Kata sandi</Label>
+          <Label className="text-sm" htmlFor="password">Kata sandi</Label>
           <Input
             id="password"
             name="password"

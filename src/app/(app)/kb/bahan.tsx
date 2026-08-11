@@ -412,22 +412,23 @@ export function Bahan() {
         }
       >
         <div className="t-field">
-          <Label>Pertanyaan</Label>
+          <Label className="text-sm">Pertanyaan</Label>
           <Input
             value={form.pertanyaan}
             onChange={(e) => dispatch({ type: "set", field: "pertanyaan", value: e.target.value })}
           />
         </div>
         <div className="t-field">
-          <Label>Jawaban</Label>
+          <Label className="text-sm">Jawaban</Label>
           <Textarea
+            className="text-sm"
             rows={8}
             value={form.jawaban}
             onChange={(e) => dispatch({ type: "set", field: "jawaban", value: e.target.value })}
           />
         </div>
         <div className="t-field">
-          <Label>Kategori</Label>
+          <Label className="text-sm">Kategori</Label>
           <Select
             value={form.kategoriId || undefined}
             onValueChange={(v) => dispatch({ type: "set", field: "kategoriId", value: v })}
@@ -445,7 +446,7 @@ export function Bahan() {
           </Select>
         </div>
         <div className="t-field">
-          <Label>Tag (opsional)</Label>
+          <Label className="text-sm">Tag (opsional)</Label>
           <Input
             value={form.tag}
             onChange={(e) => dispatch({ type: "set", field: "tag", value: e.target.value })}

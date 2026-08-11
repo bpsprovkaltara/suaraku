@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Label, useToast } from "@bpsprovkaltara/design-system";
+import { Button, Label, Textarea, useToast } from "@bpsprovkaltara/design-system";
 
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useSubmitAnonFeedback } from "@/presentation/hooks/use-anon-feedback";
@@ -115,7 +115,7 @@ export function FeedbackForm() {
       {/* Category chips */}
       {kategoriList.length > 0 && (
         <div className="t-field">
-          <Label className="label">Kategori (opsional)</Label>
+          <Label className="text-sm">Kategori (opsional)</Label>
           <div className="t-priorow t-priorow--wrap">
             {kategoriList.map((kat) => (
               <button
@@ -134,12 +134,12 @@ export function FeedbackForm() {
 
       {/* Feedback textarea */}
       <div className="t-field">
-        <Label className="label" htmlFor="ks-isi">
+        <Label className="text-sm" htmlFor="ks-isi">
           Masukan Anda
         </Label>
-        <textarea
+        <Textarea
+          className="text-sm"
           id="ks-isi"
-          className="t-textarea"
           value={isi}
           onChange={(e) => setIsi(e.target.value)}
           placeholder="Tuliskan kritik, saran, atau masukan Anda di sini…"

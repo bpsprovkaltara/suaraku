@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Input, Label } from "@bpsprovkaltara/design-system";
+import { Button, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
 
 import { formatDate, formatRelative } from "@/application/format";
 import { isWithinEditWindow } from "@/core/use-cases/edit-window";
@@ -232,19 +232,19 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
         }
       >
         <div className="t-field">
-          <Label className="label" htmlFor="ae-judul">
+          <Label className="text-sm" htmlFor="ae-judul">
             Judul <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <Input id="ae-judul" value={judul} onChange={(e) => setJudul(e.target.value)} maxLength={160} />
           <div className="t-hintsm">Minimal 5 karakter.</div>
         </div>
         <div className="t-field">
-          <Label className="label" htmlFor="ae-desk">
+          <Label className="text-sm" htmlFor="ae-desk">
             Deskripsi <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
-          <textarea
+          <Textarea
+            className="text-sm"
             id="ae-desk"
-            className="t-textarea"
             value={deskripsi}
             onChange={(e) => setDeskripsi(e.target.value)}
             maxLength={4000}
@@ -252,7 +252,7 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
           <div className="t-hintsm">Minimal 15 karakter.</div>
         </div>
         <div className="t-field">
-          <Label className="label" htmlFor="ae-lok">
+          <Label className="text-sm" htmlFor="ae-lok">
             Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
           </Label>
           <Input id="ae-lok" value={lokasi} onChange={(e) => setLokasi(e.target.value)} maxLength={160} />

@@ -57,7 +57,7 @@ export function ChangePasswordForm() {
   return (
     <div>
       <div className="t-field">
-        <Label className="label" htmlFor="cp-current">
+        <Label className="text-sm" htmlFor="cp-current">
           Kata sandi saat ini
         </Label>
         <Input
@@ -74,7 +74,7 @@ export function ChangePasswordForm() {
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="cp-new">
+        <Label className="text-sm" htmlFor="cp-new">
           Kata sandi baru
         </Label>
         <Input
@@ -99,7 +99,7 @@ export function ChangePasswordForm() {
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="cp-confirm">
+        <Label className="text-sm" htmlFor="cp-confirm">
           Konfirmasi kata sandi baru
         </Label>
         <Input

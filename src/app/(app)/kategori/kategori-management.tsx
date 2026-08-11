@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import {
   Button,
+  Checkbox,
   Input,
   Label,
   PageHeader,
@@ -11,6 +12,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Textarea,
 } from "@bpsprovkaltara/design-system";
 
 import { motion } from "motion/react";
@@ -455,7 +457,7 @@ export function KategoriManagement() {
       >
         {/* Label */}
         <div className="t-field">
-          <Label className="label" htmlFor="kf-label">
+          <Label className="text-sm" htmlFor="kf-label">
             Label{" "}
             <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
@@ -473,7 +475,7 @@ export function KategoriManagement() {
 
         {/* Slug */}
         <div className="t-field">
-          <Label className="label" htmlFor="kf-slug">
+          <Label className="text-sm" htmlFor="kf-slug">
             Slug <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <Input
@@ -493,7 +495,7 @@ export function KategoriManagement() {
 
         {/* Bidang */}
         <div className="t-field">
-          <Label className="label" htmlFor="kf-bidang">
+          <Label className="text-sm" htmlFor="kf-bidang">
             Bidang Penanggung Jawab{" "}
             <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
@@ -516,12 +518,12 @@ export function KategoriManagement() {
 
         {/* Deskripsi */}
         <div className="t-field">
-          <Label className="label" htmlFor="kf-deskripsi">
+          <Label className="text-sm" htmlFor="kf-deskripsi">
             Deskripsi (opsional)
           </Label>
-          <textarea
+          <Textarea
+            className="text-sm"
             id="kf-deskripsi"
-            className="t-textarea"
             value={form.deskripsi}
             onChange={(e) =>
               dispatch({ type: "set_deskripsi", value: e.target.value })
@@ -533,7 +535,7 @@ export function KategoriManagement() {
 
         {/* Icon */}
         <div className="t-field">
-          <Label className="label" htmlFor="kf-icon">
+          <Label className="text-sm" htmlFor="kf-icon">
             Ikon (opsional)
           </Label>
           <Input
@@ -557,25 +559,14 @@ export function KategoriManagement() {
             marginBottom: 18,
           }}
         >
-          <input
+          <Checkbox
             id="kf-aktif"
-            type="checkbox"
             checked={form.aktif}
-            onChange={(e) =>
-              dispatch({ type: "set_aktif", value: e.target.checked })
+            onCheckedChange={(checked) =>
+              dispatch({ type: "set_aktif", value: checked === true })
             }
-            style={{
-              width: 16,
-              height: 16,
-              accentColor: "hsl(var(--brand-primary))",
-              cursor: "pointer",
-            }}
           />
-          <Label
-            className="label"
-            htmlFor="kf-aktif"
-            style={{ margin: 0, cursor: "pointer" }}
-          >
+          <Label className="text-sm" htmlFor="kf-aktif" style={{ margin: 0, cursor: "pointer" }}>
             Kategori aktif
           </Label>
         </div>

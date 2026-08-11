@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-import { Button } from "@bpsprovkaltara/design-system";
+import { Button, useToast } from "@bpsprovkaltara/design-system";
 
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
+import { Modal, ModalActions } from "@/presentation/components/modal";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useCastBallot, useVoting } from "@/presentation/hooks/use-voting";
+import { useSetBreadcrumbDetail } from "@/presentation/providers/breadcrumb-detail-provider";
 
 import { PartisipasiPanel } from "./partisipasi-panel";
 
@@ -31,9 +33,20 @@ export function VotingDetail({
 }) {
 	const { data, isLoading } = useVoting(votingId);
 	const castBallot = useCastBallot(votingId);
+	const { toast } = useToast();
+	useSetBreadcrumbDetail(data?.judul ?? null);
 
 	const [pilihan, setPilihan] = useState<Record<string, string[]>>({});
 	const [errorMsg, setErrorMsg] = useState<Record<string, string>>({});
+	const [pendingVote, setPendingVote] = useState<{
+		kategoriId: string;
+		kategoriLabel: string;
+		kandidatId: string;
+		kandidatNama: string;
+		kandidatFoto: string | null;
+		previousNama: string | null;
+		maxPilih: number;
+	} | null>(null);
 
 	useEffect(() => {
 		if (!data) return;
@@ -60,7 +73,7 @@ export function VotingDetail({
 				? "Berlangsung"
 				: "Selesai";
 
-	function toggle(kategoriId: string, kandidatId: string, maxPilih: number) {
+	function commitToggle(kategoriId: string, kandidatId: string, maxPilih: number) {
 		setPilihan((prev) => {
 			const kini = prev[kategoriId] ?? [];
 			if (kini.includes(kandidatId)) {
@@ -76,6 +89,32 @@ export function VotingDetail({
 		});
 	}
 
+	function requestToggle(
+		k: { id: string; label: string; maxPilih: number; kandidat: { id: string; nama: string; foto: string | null }[] },
+		c: { id: string; nama: string; foto: string | null },
+	) {
+		const kini = pilihan[k.id] ?? [];
+		if (kini.includes(c.id)) {
+			// Batalin pilihan sendiri — bukan "ganti/pilih baru", gak perlu konfirmasi.
+			commitToggle(k.id, c.id, k.maxPilih);
+			return;
+		}
+		if (k.maxPilih > 1 && kini.length >= k.maxPilih) return;
+		const previousNama =
+			k.maxPilih === 1 && kini.length > 0
+				? (k.kandidat.find((x) => x.id === kini[0])?.nama ?? null)
+				: null;
+		setPendingVote({
+			kategoriId: k.id,
+			kategoriLabel: k.label,
+			kandidatId: c.id,
+			kandidatNama: c.nama,
+			kandidatFoto: c.foto,
+			previousNama,
+			maxPilih: k.maxPilih,
+		});
+	}
+
 	async function simpan(kategoriId: string) {
 		setErrorMsg((prev) => ({ ...prev, [kategoriId]: "" }));
 		try {
@@ -83,6 +122,7 @@ export function VotingDetail({
 				kategoriId,
 				kandidatIds: pilihan[kategoriId] ?? [],
 			});
+			toast({ title: "Pilihan disimpan" });
 		} catch (e) {
 			setErrorMsg((prev) => ({
 				...prev,
@@ -359,7 +399,7 @@ export function VotingDetail({
 											type="button"
 											disabled={!bisaMemilih}
 											aria-pressed={isSelected}
-											onClick={() => toggle(k.id, c.id, k.maxPilih)}
+											onClick={() => requestToggle(k, c)}
 											style={{
 												display: "flex",
 												alignItems: "center",
@@ -494,6 +534,46 @@ export function VotingDetail({
 			})}
 
 			{isSuperadmin && <PartisipasiPanel votingId={votingId} />}
+
+			<Modal
+				open={pendingVote !== null}
+				onClose={() => setPendingVote(null)}
+				icon="check"
+				title={pendingVote?.previousNama ? "Ganti Pilihan" : "Konfirmasi Pilihan"}
+				desc={
+					pendingVote
+						? pendingVote.previousNama
+							? `Ganti pilihan kategori "${pendingVote.kategoriLabel}" dari "${pendingVote.previousNama}" ke "${pendingVote.kandidatNama}"?`
+							: `Yakin memilih "${pendingVote.kandidatNama}" untuk kategori "${pendingVote.kategoriLabel}"?`
+						: ""
+				}
+				footer={
+					<ModalActions
+						cancelLabel="Batal"
+						confirmLabel={pendingVote?.previousNama ? "Ya, Ganti" : "Ya, Pilih"}
+						onCancel={() => setPendingVote(null)}
+						onConfirm={() => {
+							if (!pendingVote) return;
+							commitToggle(pendingVote.kategoriId, pendingVote.kandidatId, pendingVote.maxPilih);
+							setPendingVote(null);
+						}}
+					/>
+				}
+			>
+				{pendingVote && (
+					<div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+						<Avatar
+							inisial={inisialDari(pendingVote.kandidatNama)}
+							nama={pendingVote.kandidatNama}
+							foto={pendingVote.kandidatFoto}
+							size={32}
+						/>
+						<span style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))" }}>
+							{pendingVote.kandidatNama}
+						</span>
+					</div>
+				)}
+			</Modal>
 		</div>
 	);
 }

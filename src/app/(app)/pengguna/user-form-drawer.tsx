@@ -217,7 +217,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
   return (
     <Drawer open={open} onClose={onClose} icon="users" title={title} desc={desc} footer={footer}>
       <div className="t-field">
-        <Label className="label" htmlFor="uf-nama">
+        <Label className="text-sm" htmlFor="uf-nama">
           Nama Lengkap
         </Label>
         <Input
@@ -231,7 +231,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-username">
+        <Label className="text-sm" htmlFor="uf-username">
           Username
         </Label>
         <Input
@@ -249,7 +249,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-password">
+        <Label className="text-sm" htmlFor="uf-password">
           Kata Sandi
         </Label>
         <Input
@@ -267,7 +267,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
 
       {/* Role selector — card-style multi-select */}
       <div className="t-field">
-        <Label className="label">
+        <Label className="text-sm">
           Peran <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 4 }}>
@@ -358,7 +358,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
 
       {/* Bidang — shown for all users, optional unless ADMIN */}
       <div className="t-field">
-        <Label className="label" htmlFor="uf-bidang">
+        <Label className="text-sm" htmlFor="uf-bidang">
           Bidang{" "}
           {roleRequiresBidang(state.roles) ? (
             <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
@@ -397,7 +397,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-nip">
+        <Label className="text-sm" htmlFor="uf-nip">
           NIP <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
         <Input
@@ -411,7 +411,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-nipbps">
+        <Label className="text-sm" htmlFor="uf-nipbps">
           NIP BPS <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
         <Input
@@ -425,7 +425,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-nomorwa">
+        <Label className="text-sm" htmlFor="uf-nomorwa">
           Nomor WhatsApp <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
         </Label>
         <Input
@@ -442,7 +442,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-inisial">
+        <Label className="text-sm" htmlFor="uf-inisial">
           Inisial (opsional)
         </Label>
         <Input
@@ -457,7 +457,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
       </div>
 
       <div className="t-field">
-        <Label className="label" htmlFor="uf-unitkerja">
+        <Label className="text-sm" htmlFor="uf-unitkerja">
           Unit Kerja (opsional)
         </Label>
         <Input

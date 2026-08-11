@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Button, Input, Label } from "@bpsprovkaltara/design-system";
+import { Button, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
 
 import { formatDate, formatRelative } from "@/application/format";
 import { PRIORITY_CONFIG, STATUS_CONFIG } from "@/application/tickets/status";
@@ -576,19 +576,19 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
         }
       >
         <div className="t-field">
-          <Label className="label" htmlFor="te-judul">
+          <Label className="text-sm" htmlFor="te-judul">
             Judul <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <Input id="te-judul" value={judul} onChange={(e) => setJudul(e.target.value)} maxLength={160} />
           <div className="t-hintsm">Minimal 5 karakter.</div>
         </div>
         <div className="t-field">
-          <Label className="label" htmlFor="te-desk">
+          <Label className="text-sm" htmlFor="te-desk">
             Deskripsi <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
-          <textarea
+          <Textarea
+            className="text-sm"
             id="te-desk"
-            className="t-textarea"
             value={deskripsi}
             onChange={(e) => setDeskripsi(e.target.value)}
             maxLength={4000}
@@ -596,7 +596,7 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
           <div className="t-hintsm">Minimal 15 karakter.</div>
         </div>
         <div className="t-field">
-          <Label className="label">Prioritas</Label>
+          <Label className="text-sm">Prioritas</Label>
           <div className="t-priorow">
             {PRIORITIES.map((p) => (
               <button
@@ -620,7 +620,7 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
           </div>
         </div>
         <div className="t-field">
-          <Label className="label" htmlFor="te-lok">
+          <Label className="text-sm" htmlFor="te-lok">
             Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
           </Label>
           <Input id="te-lok" value={lokasi} onChange={(e) => setLokasi(e.target.value)} maxLength={160} />

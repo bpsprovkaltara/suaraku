@@ -445,7 +445,6 @@ export function AnalyticsView() {
   return (
     <FadeIn>
       <div className="t-pagehead">
-        <span className="t-eyebrow">Dashboard Pimpinan</span>
         <h1>Analitik Layanan</h1>
         <p>Ikhtisar kinerja penanganan tiket dan kepuasan pegawai — Provinsi Kalimantan Utara.</p>
       </div>

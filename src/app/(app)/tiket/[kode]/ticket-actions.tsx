@@ -4,11 +4,13 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Button,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Textarea,
 } from "@bpsprovkaltara/design-system";
 
 import { STATUS_CONFIG } from "@/application/tickets/status";
@@ -197,8 +199,8 @@ export function ReplyBox({
 
   return (
     <form ref={formRef} onSubmit={submit} className="t-replybox">
-      <textarea
-        className="t-textarea"
+      <Textarea
+        className="text-sm"
         style={{ minHeight: 80 }}
         placeholder={
           isAdmin ? "Tulis jawaban untuk pelapor…" : "Tambahkan komentar atau informasi…"
@@ -337,15 +339,16 @@ export function RatingCloseTrigger({ kode }: { kode: string }) {
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ fontSize: 13, fontWeight: 600 }}>Penilaian:</span>
+            <Label className="text-sm">Penilaian:</Label>
             <StarInput value={rating} onChange={setRating} />
           </div>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 7 }}>
+            <Label className="text-sm" htmlFor="tr-ulasan" style={{ marginBottom: 7 }}>
               Ulasan <span style={{ color: "hsl(var(--content-tertiary))", fontWeight: 400 }}>(opsional)</span>
-            </div>
-            <textarea
-              className="t-textarea"
+            </Label>
+            <Textarea
+              className="text-sm"
+              id="tr-ulasan"
               style={{ minHeight: 90 }}
               placeholder="Ceritakan singkat pengalaman penanganan tiket ini…"
               value={ulasan}

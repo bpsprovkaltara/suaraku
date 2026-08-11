@@ -129,7 +129,7 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 		>
 			{/* Detail event */}
 			<div className="t-field">
-				<Label className="label" htmlFor="vf-judul">
+				<Label className="text-sm" htmlFor="vf-judul">
 					Judul <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 				</Label>
 				<Input
@@ -144,10 +144,11 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 			</div>
 
 			<div className="t-field">
-				<Label className="label" htmlFor="vf-deskripsi">
+				<Label className="text-sm" htmlFor="vf-deskripsi">
 					Deskripsi
 				</Label>
 				<Textarea
+					className="text-sm"
 					id="vf-deskripsi"
 					value={deskripsi}
 					onChange={(e) => setDeskripsi(e.target.value)}
@@ -162,7 +163,7 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 				style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}
 			>
 				<div>
-					<Label className="label" htmlFor="vf-mulai">
+					<Label className="text-sm" htmlFor="vf-mulai">
 						Waktu Mulai{" "}
 						<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 					</Label>
@@ -174,7 +175,7 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 					/>
 				</div>
 				<div>
-					<Label className="label" htmlFor="vf-berakhir">
+					<Label className="text-sm" htmlFor="vf-berakhir">
 						Waktu Berakhir{" "}
 						<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 					</Label>
@@ -264,7 +265,7 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 					</div>
 
 					<div className="t-field" style={{ marginBottom: 10 }}>
-						<Label className="label" htmlFor={`vf-klabel-${i}`}>
+						<Label className="text-sm" htmlFor={`vf-klabel-${i}`}>
 							Nama Kategori{" "}
 							<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 						</Label>
@@ -288,7 +289,7 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 						}}
 					>
 						<div>
-							<Label className="label" htmlFor={`vf-min-${i}`}>
+							<Label className="text-sm" htmlFor={`vf-min-${i}`}>
 								Pilih Minimal
 							</Label>
 							<Input
@@ -304,7 +305,7 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 							/>
 						</div>
 						<div>
-							<Label className="label" htmlFor={`vf-max-${i}`}>
+							<Label className="text-sm" htmlFor={`vf-max-${i}`}>
 								Pilih Maksimal
 							</Label>
 							<Input
@@ -331,7 +332,7 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 								gap: 8,
 							}}
 						>
-							<Label className="label">
+							<Label className="text-sm">
 								Kandidat{" "}
 								<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 							</Label>

@@ -5,6 +5,7 @@ import { Toaster, TooltipProvider } from "@bpsprovkaltara/design-system";
 import { MotionConfig } from "motion/react";
 
 import { QueryProvider } from "@/presentation/providers/query-provider";
+import { BreadcrumbDetailProvider } from "@/presentation/providers/breadcrumb-detail-provider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -12,8 +13,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryProvider>
         <TooltipProvider>
           <MotionConfig reducedMotion="user">
-            {children}
-            <Toaster />
+            <BreadcrumbDetailProvider>
+              {children}
+              <Toaster />
+            </BreadcrumbDetailProvider>
           </MotionConfig>
         </TooltipProvider>
       </QueryProvider>

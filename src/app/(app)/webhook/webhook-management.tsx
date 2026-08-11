@@ -3,6 +3,7 @@
 import { useReducer, useState } from "react";
 import {
   Button,
+  Checkbox,
   Input,
   Label,
   PageHeader,
@@ -226,14 +227,14 @@ export function WebhookManagement() {
         }
       >
         <div className="t-field">
-          <Label>Nama</Label>
+          <Label className="text-sm">Nama</Label>
           <Input
             value={form.nama}
             onChange={(e) => dispatch({ type: "set_nama", value: e.target.value })}
           />
         </div>
         <div className="t-field">
-          <Label>URL (HTTPS)</Label>
+          <Label className="text-sm">URL (HTTPS)</Label>
           <Input
             value={form.url}
             onChange={(e) => dispatch({ type: "set_url", value: e.target.value })}
@@ -241,25 +242,23 @@ export function WebhookManagement() {
           />
         </div>
         <div className="t-field">
-          <Label>Event</Label>
+          <Label className="text-sm">Event</Label>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {ALL_EVENTS.map((ev) => (
-              <label key={ev.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <input
-                  type="checkbox"
+              <label key={ev.id} className="flex items-center gap-2 text-sm">
+                <Checkbox
                   checked={form.events.includes(ev.id)}
-                  onChange={() => dispatch({ type: "toggle_event", event: ev.id })}
+                  onCheckedChange={() => dispatch({ type: "toggle_event", event: ev.id })}
                 />
                 {ev.label}
               </label>
             ))}
           </div>
         </div>
-        <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <input
-            type="checkbox"
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
             checked={form.aktif}
-            onChange={(e) => dispatch({ type: "set_aktif", value: e.target.checked })}
+            onCheckedChange={(checked) => dispatch({ type: "set_aktif", value: checked === true })}
           />
           Aktif
         </label>

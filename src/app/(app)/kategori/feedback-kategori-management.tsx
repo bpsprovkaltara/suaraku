@@ -3,9 +3,11 @@
 import { useEffect, useReducer, useState } from "react";
 import {
   Button,
+  Checkbox,
   Input,
   Label,
   PageHeader,
+  Textarea,
 } from "@bpsprovkaltara/design-system";
 
 import { motion } from "motion/react";
@@ -380,7 +382,7 @@ export function FeedbackKategoriManagement() {
         footer={formFooter}
       >
         <div className="t-field">
-          <Label className="label" htmlFor="fk-label">
+          <Label className="text-sm" htmlFor="fk-label">
             Label <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <Input
@@ -394,7 +396,7 @@ export function FeedbackKategoriManagement() {
         </div>
 
         <div className="t-field">
-          <Label className="label" htmlFor="fk-slug">
+          <Label className="text-sm" htmlFor="fk-slug">
             Slug <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <Input
@@ -411,12 +413,12 @@ export function FeedbackKategoriManagement() {
         </div>
 
         <div className="t-field">
-          <Label className="label" htmlFor="fk-deskripsi">
+          <Label className="text-sm" htmlFor="fk-deskripsi">
             Deskripsi (opsional)
           </Label>
-          <textarea
+          <Textarea
+            className="text-sm"
             id="fk-deskripsi"
-            className="t-textarea"
             value={form.deskripsi}
             onChange={(e) => dispatch({ type: "set_deskripsi", value: e.target.value })}
             placeholder="Keterangan singkat tentang kategori ini…"
@@ -425,7 +427,7 @@ export function FeedbackKategoriManagement() {
         </div>
 
         <div className="t-field">
-          <Label className="label" htmlFor="fk-icon">
+          <Label className="text-sm" htmlFor="fk-icon">
             Ikon (opsional)
           </Label>
           <Input
@@ -446,19 +448,12 @@ export function FeedbackKategoriManagement() {
             marginBottom: 18,
           }}
         >
-          <input
+          <Checkbox
             id="fk-aktif"
-            type="checkbox"
             checked={form.aktif}
-            onChange={(e) => dispatch({ type: "set_aktif", value: e.target.checked })}
-            style={{
-              width: 16,
-              height: 16,
-              accentColor: "hsl(var(--brand-primary))",
-              cursor: "pointer",
-            }}
+            onCheckedChange={(checked) => dispatch({ type: "set_aktif", value: checked === true })}
           />
-          <Label className="label" htmlFor="fk-aktif" style={{ margin: 0, cursor: "pointer" }}>
+          <Label className="text-sm" htmlFor="fk-aktif" style={{ margin: 0, cursor: "pointer" }}>
             Kategori aktif
           </Label>
         </div>
