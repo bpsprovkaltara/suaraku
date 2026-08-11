@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Button } from "@bpsprovkaltara/design-system";
+import { Button, Textarea } from "@bpsprovkaltara/design-system";
 
 import { formatDate, formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";
@@ -67,8 +67,8 @@ function CommentComposer({ kode, leadingAction }: { kode: string; leadingAction?
 
   return (
     <form onSubmit={submit} className="t-replybox">
-      <textarea
-        className="t-textarea"
+      <Textarea
+        className="text-sm"
         style={{ minHeight: 80 }}
         placeholder="Tulis komentar…"
         value={teks}

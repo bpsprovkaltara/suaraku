@@ -153,7 +153,7 @@ function MonthSelect({
 	const selectId = id ?? autoId;
 	return (
 		<div className={`space-y-2.5 ${className ?? ""}`}>
-			<Label htmlFor={selectId}>{label}</Label>
+			<Label className="text-sm" htmlFor={selectId}>{label}</Label>
 			<Select
 				value={value == null ? undefined : String(value)}
 				onValueChange={(v) => onChange?.(Number(v))}

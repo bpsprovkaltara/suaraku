@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type DragEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Label } from "@bpsprovkaltara/design-system";
+import { Button, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
 
 import {
   formatBytes,
@@ -213,13 +213,11 @@ export function AspirasiWizard() {
       {step === 0 && (
         <>
           <div className="t-field">
-            <Label className="label" htmlFor="a-judul">
+            <Label className="text-sm" htmlFor="a-judul">
               Judul ringkas
             </Label>
-            <input
+            <Input
               id="a-judul"
-              className="t-textarea"
-              style={{ minHeight: 0, height: 44 }}
               value={judul}
               onChange={(e) => setJudul(e.target.value)}
               placeholder="mis. Tambah dispenser air di lantai 2"
@@ -228,12 +226,12 @@ export function AspirasiWizard() {
           </div>
 
           <div className="t-field">
-            <Label className="label" htmlFor="a-desk">
+            <Label className="text-sm" htmlFor="a-desk">
               Deskripsi
             </Label>
-            <textarea
+            <Textarea
+              className="text-sm"
               id="a-desk"
-              className="t-textarea"
               value={deskripsi}
               onChange={(e) => setDeskripsi(e.target.value)}
               placeholder="Jelaskan aspirasi Anda selengkap mungkin…"
@@ -242,13 +240,11 @@ export function AspirasiWizard() {
           </div>
 
           <div className="t-field">
-            <Label className="label" htmlFor="a-lok">
+            <Label className="text-sm" htmlFor="a-lok">
               Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
             </Label>
-            <input
+            <Input
               id="a-lok"
-              className="t-textarea"
-              style={{ minHeight: 0, height: 44 }}
               value={lokasi}
               onChange={(e) => setLokasi(e.target.value)}
               placeholder="mis. Lantai 2, area pantry"
@@ -256,7 +252,7 @@ export function AspirasiWizard() {
           </div>
 
           <div className="t-field">
-            <Label className="label">
+            <Label className="text-sm">
               Lampiran <span style={{ fontWeight: 400 }}>(opsional)</span>
             </Label>
             <label

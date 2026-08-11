@@ -401,7 +401,7 @@ export function BidangManagement() {
       >
         {/* Label */}
         <div className="t-field">
-          <Label className="label" htmlFor="bf-label">
+          <Label className="text-sm" htmlFor="bf-label">
             Label <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <Input
@@ -416,7 +416,7 @@ export function BidangManagement() {
 
         {/* Slug */}
         <div className="t-field">
-          <Label className="label" htmlFor="bf-slug">
+          <Label className="text-sm" htmlFor="bf-slug">
             Slug <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <Input
@@ -434,7 +434,7 @@ export function BidangManagement() {
 
         {/* Nama Lengkap */}
         <div className="t-field">
-          <Label className="label" htmlFor="bf-nama">
+          <Label className="text-sm" htmlFor="bf-nama">
             Nama Lengkap{" "}
             <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
@@ -452,7 +452,7 @@ export function BidangManagement() {
 
         {/* Warna */}
         <div className="t-field">
-          <Label className="label" htmlFor="bf-color">
+          <Label className="text-sm" htmlFor="bf-color">
             Warna <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
           </Label>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

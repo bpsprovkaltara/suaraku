@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type DragEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Label } from "@bpsprovkaltara/design-system";
+import { Button, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
 
 import { PRIORITY_CONFIG } from "@/application/tickets/status";
 import {
@@ -298,13 +298,11 @@ export function Wizard() {
       {step === 1 && (
         <>
           <div className="t-field">
-            <Label className="label" htmlFor="w-judul">
+            <Label className="text-sm" htmlFor="w-judul">
               Judul ringkas
             </Label>
-            <input
+            <Input
               id="w-judul"
-              className="t-textarea"
-              style={{ minHeight: 0, height: 44 }}
               value={judul}
               onChange={(e) => setJudul(e.target.value)}
               placeholder="mis. Tidak bisa akses VPN dari rumah"
@@ -313,12 +311,12 @@ export function Wizard() {
           </div>
 
           <div className="t-field">
-            <Label className="label" htmlFor="w-desk">
+            <Label className="text-sm" htmlFor="w-desk">
               Deskripsi
             </Label>
-            <textarea
+            <Textarea
+              className="text-sm"
               id="w-desk"
-              className="t-textarea"
               value={deskripsi}
               onChange={(e) => setDeskripsi(e.target.value)}
               placeholder="Jelaskan kendala atau permintaan Anda selengkap mungkin…"
@@ -327,7 +325,7 @@ export function Wizard() {
           </div>
 
           <div className="t-field">
-            <Label className="label">Prioritas</Label>
+            <Label className="text-sm">Prioritas</Label>
             <div className="t-priorow">
               {PRIORITIES.map((p) => (
                 <button
@@ -352,13 +350,11 @@ export function Wizard() {
           </div>
 
           <div className="t-field">
-            <Label className="label" htmlFor="w-lok">
+            <Label className="text-sm" htmlFor="w-lok">
               Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
             </Label>
-            <input
+            <Input
               id="w-lok"
-              className="t-textarea"
-              style={{ minHeight: 0, height: 44 }}
               value={lokasi}
               onChange={(e) => setLokasi(e.target.value)}
               placeholder="mis. Lantai 3, ruang pengolahan"
@@ -366,7 +362,7 @@ export function Wizard() {
           </div>
 
           <div className="t-field">
-            <Label className="label">
+            <Label className="text-sm">
               Lampiran <span style={{ fontWeight: 400 }}>(opsional)</span>
             </Label>
             <label
