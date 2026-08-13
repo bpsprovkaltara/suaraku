@@ -7,7 +7,7 @@ import { roleHome } from "@/application/rbac/home";
 const { auth } = NextAuth(authConfig);
 
 // Routes reachable without a session. Everything else requires login.
-const PUBLIC_PREFIXES = ["/login", "/lacak", "/faq", "/api/auth", "/api/webhooks"];
+const PUBLIC_PREFIXES = ["/login", "/daftar", "/lacak", "/faq", "/api/auth", "/api/webhooks"];
 
 // Paths exempt from the mustChangePassword redirect. The user must be able to
 // reach their account page, change-password API, auth endpoints, and sign-out.
@@ -27,6 +27,14 @@ export default auth((req) => {
   const isPublic = PUBLIC_PREFIXES.some(
     (p) => path === p || path.startsWith(p + "/"),
   );
+
+  // Share-link voting: pengunjung yang belum login diarahkan ke pendaftaran
+  // mandiri, bukan ke /login — mereka mungkin belum pernah punya akun BPS.
+  if (!isLoggedIn && path.startsWith("/v/s/")) {
+    const url = new URL("/daftar", nextUrl);
+    url.searchParams.set("next", path);
+    return NextResponse.redirect(url);
+  }
 
   if (!isLoggedIn && !isPublic) {
     // APIs get JSON 401; pages redirect to login.
