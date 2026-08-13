@@ -16,6 +16,9 @@ const eslintConfig = defineConfig([
     "src/generated/**",
     // Reference UI mockups (HTML+JSX), not application source — kept verbatim.
     "ui_kits/**",
+    // Git worktrees yang dibuat agent di .claude/worktrees/ adalah working copy
+    // lain, bukan sumber aplikasi — jangan di-lint (menjaring ui_kits dsb.).
+    ".claude/worktrees/**",
   ]),
 ]);
 
