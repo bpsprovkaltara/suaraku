@@ -100,6 +100,7 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
         aktif: true,
         roles: true,
         menaraUpdatedAt: true,
+        email: true,
       },
     });
     return rows.map(({ roles, ...rest }) => ({

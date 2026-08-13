@@ -19,6 +19,7 @@ export type MenaraLinkCandidate = {
   /** SUPERADMIN tak boleh dinonaktifkan sync — invariant "minimal satu superadmin aktif". */
   isSuperAdmin: boolean;
   menaraUpdatedAt: Date | null;
+  email: string | null;
 };
 
 /** Hanya field milik Menara. Field lokal sengaja tak punya slot di tipe ini. */
@@ -32,6 +33,7 @@ export type MenaraProfilePatch = {
   username?: string;
   nomorWa?: string | null;
   foto?: string | null;
+  email?: string;
   /** Hanya boleh `false`. Sync tidak pernah mengaktifkan kembali. */
   aktif?: false;
 };
@@ -47,6 +49,7 @@ export type MenaraCreateDraft = {
   username: string;
   nomorWa: string | null;
   foto: string | null;
+  email: string;
 };
 
 type Terapan = {
@@ -134,6 +137,7 @@ export function resolveMenaraAction(
         username,
         nomorWa: record.nomorWa,
         foto: record.foto,
+        email: record.email,
       },
     };
   }
@@ -164,6 +168,7 @@ export function resolveMenaraAction(
   if (username !== target.username) patch.username = username;
   if (record.nomorWa !== target.nomorWa) patch.nomorWa = record.nomorWa;
   if (record.foto !== target.foto) patch.foto = record.foto;
+  if (record.email !== target.email) patch.email = record.email;
   if (deactivates) patch.aktif = false;
 
   const hanyaMetadata = Object.keys(patch).length === 2;

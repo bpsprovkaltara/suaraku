@@ -39,6 +39,7 @@ function candidate(overrides: Partial<MenaraLinkCandidate> = {}): MenaraLinkCand
     aktif: true,
     isSuperAdmin: false,
     menaraUpdatedAt: null,
+    email: null,
     ...overrides,
   };
 }
@@ -249,6 +250,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
       nomorWa: "081234567890",
       foto: "https://menara.test/foto/m-1.jpg",
       menaraUpdatedAt: new Date("2026-08-01T00:00:00.000Z"),
+      email: "fachri.lazuardi@bps.go.id",
     });
     const repo = makeRepo({ findLinkCandidates: vi.fn().mockResolvedValue([sudahSegar]) });
     const directory = makeDirectory({

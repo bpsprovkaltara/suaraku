@@ -251,6 +251,7 @@ export class SyncPegawaiFromMenara {
         mustChangePassword: true,
         menaraPegawaiId: draft.menaraPegawaiId,
         menaraUpdatedAt: draft.menaraUpdatedAt,
+        email: draft.email,
       });
 
       if (isErr(hasil)) {
