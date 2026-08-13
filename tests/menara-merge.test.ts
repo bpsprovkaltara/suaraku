@@ -38,6 +38,7 @@ function makeCandidate(overrides: Partial<MenaraLinkCandidate> = {}): MenaraLink
     aktif: true,
     isSuperAdmin: false,
     menaraUpdatedAt: null,
+    email: null,
     ...overrides,
   };
 }
@@ -78,6 +79,7 @@ describe("resolveMenaraAction — pembuatan akun", () => {
       username: "fachri.lazuardi",
       nomorWa: "081234567890",
       foto: "https://menara.example.go.id/foto/m-1.jpg",
+      email: "fachri.lazuardi@bps.go.id",
     });
   });
 
@@ -124,6 +126,7 @@ describe("resolveMenaraAction — penautan dan pembaruan", () => {
       username: "fachri.lazuardi",
       nomorWa: "081234567890",
       foto: "https://menara.example.go.id/foto/m-1.jpg",
+      email: "fachri.lazuardi@bps.go.id",
     });
     expect(action.usernameChanged).toBe(true);
   });
@@ -147,6 +150,7 @@ describe("resolveMenaraAction — penautan dan pembaruan", () => {
       nomorWa: "081234567890",
       foto: "https://menara.example.go.id/foto/m-1.jpg",
       menaraUpdatedAt: new Date("2026-08-01T00:00:00.000Z"),
+      email: "fachri.lazuardi@bps.go.id",
     });
     expect(resolveMenaraAction(makeRecord(), [candidate]).kind).toBe("unchanged");
   });
