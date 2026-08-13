@@ -83,6 +83,13 @@ describe("resolveMenaraAction — pembuatan akun", () => {
     });
   });
 
+  it("menormalkan email Menara berhuruf campuran saat membuat draft akun", () => {
+    const action = resolveMenaraAction(makeRecord({ email: "Fachri.Lazuardi@BPS.GO.ID" }), []);
+    expect(action.kind).toBe("create");
+    if (action.kind !== "create") return;
+    expect(action.draft.email).toBe("fachri.lazuardi@bps.go.id");
+  });
+
   it("tidak membuat akun untuk pegawai yang sudah dihapus", () => {
     expect(resolveMenaraAction(makeRecord({ deleted: true }), []).kind).toBe("skipped");
   });
@@ -153,6 +160,22 @@ describe("resolveMenaraAction — penautan dan pembaruan", () => {
       email: "fachri.lazuardi@bps.go.id",
     });
     expect(resolveMenaraAction(makeRecord(), [candidate]).kind).toBe("unchanged");
+  });
+
+  it("tidak menandai berubah bila email Menara hanya beda huruf besar/kecil dari email tersimpan", () => {
+    const candidate = makeCandidate({
+      menaraPegawaiId: "m-1",
+      nama: "Fachri Lazuardi",
+      nipBps: "3401",
+      unitKerja: "BPS Provinsi Kalimantan Utara",
+      username: "fachri.lazuardi",
+      nomorWa: "081234567890",
+      foto: "https://menara.example.go.id/foto/m-1.jpg",
+      menaraUpdatedAt: new Date("2026-08-01T00:00:00.000Z"),
+      email: "fachri.lazuardi@bps.go.id",
+    });
+    const action = resolveMenaraAction(makeRecord({ email: "Fachri.Lazuardi@BPS.GO.ID" }), [candidate]);
+    expect(action.kind).toBe("unchanged");
   });
 
   it("menolak mengganti username bila bentrok dengan pengguna lain", () => {

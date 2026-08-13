@@ -137,7 +137,7 @@ export function resolveMenaraAction(
         username,
         nomorWa: record.nomorWa,
         foto: record.foto,
-        email: record.email,
+        email: record.email.trim().toLowerCase(),
       },
     };
   }
@@ -168,7 +168,8 @@ export function resolveMenaraAction(
   if (username !== target.username) patch.username = username;
   if (record.nomorWa !== target.nomorWa) patch.nomorWa = record.nomorWa;
   if (record.foto !== target.foto) patch.foto = record.foto;
-  if (record.email !== target.email) patch.email = record.email;
+  const normalizedEmail = record.email.trim().toLowerCase();
+  if (normalizedEmail !== target.email) patch.email = normalizedEmail;
   if (deactivates) patch.aktif = false;
 
   const hanyaMetadata = Object.keys(patch).length === 2;
