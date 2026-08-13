@@ -4,6 +4,7 @@ import { CreateUser } from "@/core/use-cases/users/CreateUser";
 import { DeactivateUser } from "@/core/use-cases/users/DeactivateUser";
 import { GetUser } from "@/core/use-cases/users/GetUser";
 import { ListUsers } from "@/core/use-cases/users/ListUsers";
+import { RegisterVoter } from "@/core/use-cases/users/RegisterVoter";
 import { UpdateUser } from "@/core/use-cases/users/UpdateUser";
 import { BcryptPasswordHasher } from "@/infrastructure/auth/BcryptPasswordHasher";
 import { PrismaBidangRepository } from "@/infrastructure/database/repositories/PrismaBidangRepository";
@@ -17,6 +18,7 @@ const hasher = () => new BcryptPasswordHasher();
 const bidangRepo = () => new PrismaBidangRepository();
 
 export const resolveCreateUserUseCase = () => new CreateUser(repo(), hasher(), bidangRepo());
+export const resolveRegisterVoterUseCase = () => new RegisterVoter(repo(), hasher());
 export const resolveGetUserUseCase = () => new GetUser(repo());
 export const resolveListUsersUseCase = () => new ListUsers(repo());
 export const resolveUpdateUserUseCase = () =>
