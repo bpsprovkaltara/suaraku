@@ -62,6 +62,7 @@ function makeUserRepo(opts: UserRepoOpts = {}): IUserRepository {
     },
     findById: async () => found ?? null,
     findByUsername: async () => null,
+    findByEmail: async () => null,
     list: async () => opts.listReturn ?? [],
     update: async (_id: string, data: UpdateUserDTO) => {
       if (!found) throw new Error("not found in mock");

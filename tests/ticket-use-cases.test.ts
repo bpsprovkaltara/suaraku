@@ -198,6 +198,9 @@ class FakeUserRepo implements IUserRepository {
   async findByUsername(): Promise<User | null> {
     return null;
   }
+  async findByEmail(): Promise<User | null> {
+    return null;
+  }
   async list(): Promise<User[]> {
     return this.users;
   }

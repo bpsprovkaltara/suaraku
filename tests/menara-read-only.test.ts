@@ -38,6 +38,7 @@ function makeUseCase(current: User, readOnly: boolean) {
     create: async () => current,
     findById: async () => current,
     findByUsername: async () => null,
+    findByEmail: async () => null,
     list: async () => [current],
     update: async (_id, data) => {
       tersimpan = data;

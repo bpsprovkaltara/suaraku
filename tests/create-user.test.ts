@@ -38,6 +38,7 @@ function makeUseCase(opts: Opts = {}) {
     create: async (data) => userFrom(data),
     findById: async () => null,
     findByUsername: async () => (opts.existingUsername ? userFrom(baseInput()) : null),
+    findByEmail: async () => null,
     list: async () => [],
     update: async () => {
       throw new Error("unused");

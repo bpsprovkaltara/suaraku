@@ -53,6 +53,7 @@ function makeRepo(opts: UserRepoOpts = {}): IUserRepository {
     },
     findById: async () => found ?? null,
     findByUsername: async () => null,
+    findByEmail: async () => null,
     list: async () => [],
     update: async (id, data) => {
       opts.onUpdate?.(id, data);

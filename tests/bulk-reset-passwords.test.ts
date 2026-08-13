@@ -59,6 +59,7 @@ function makeUserRepo(users: User[]): UserRepoSpy {
     },
     findById: async () => null,
     findByUsername: async () => null,
+    findByEmail: async () => null,
     create: async () => { throw new Error("not implemented"); },
     update: async (id, data) => {
       updates.push({ id, data });

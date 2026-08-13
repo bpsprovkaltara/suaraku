@@ -16,6 +16,8 @@ export type CreateUserDTO = {
   foto?: string | null;
   menaraPegawaiId?: string | null;
   menaraUpdatedAt?: Date | null;
+  /** Email untuk login mandiri & pencocokan identitas Menara. */
+  email?: string | null;
 };
 
 export type UpdateUserDTO = Partial<Omit<CreateUserDTO, "username">> & {
@@ -33,6 +35,7 @@ export interface IUserRepository {
   create(data: CreateUserDTO): Promise<User>;
   findById(id: string): Promise<User | null>;
   findByUsername(username: string): Promise<User | null>;
+  findByEmail(email: string): Promise<User | null>;
   list(filter?: UserFilter): Promise<User[]>;
   update(id: string, data: UpdateUserDTO): Promise<User>;
 }

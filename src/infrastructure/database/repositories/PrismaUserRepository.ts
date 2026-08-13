@@ -66,6 +66,11 @@ export class PrismaUserRepository implements IUserRepository {
     return row ? this.toDomain(row) : null;
   }
 
+  async findByEmail(email: string): Promise<User | null> {
+    const row = await prisma.user.findUnique({ where: { email } });
+    return row ? this.toDomain(row) : null;
+  }
+
   async list(filter?: UserFilter): Promise<User[]> {
     const rows = await prisma.user.findMany({
       where: {
