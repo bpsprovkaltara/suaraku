@@ -51,6 +51,7 @@ export class PrismaUserRepository implements IUserRepository {
           foto: data.foto ?? null,
           menaraPegawaiId: data.menaraPegawaiId ?? null,
           menaraUpdatedAt: data.menaraUpdatedAt ?? null,
+          email: data.email ?? null,
         },
       }),
     );
@@ -110,6 +111,7 @@ export class PrismaUserRepository implements IUserRepository {
           foto: data.foto === undefined ? undefined : data.foto,
           bidangId: data.bidangId ?? undefined,
           aktif: data.aktif,
+          email: data.email === undefined ? undefined : data.email,
         },
       }),
     );
