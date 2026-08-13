@@ -11,6 +11,11 @@ html {
 :root {
 	/* Override: popovers/dropdowns must be above modal/drawer z-index (400) */
 	--z-dropdown: 450;
+	/* App light-only: memaksa kontrol native (kalender date, picker datetime,
+	   checkbox) merender konsisten terang, terlepas dari mode sistem. Tanpa ini,
+	   macOS dengan appearance gelap menggambar kontrol native gelap dan bentrok
+	   dengan app yang terang. */
+	color-scheme: light;
 }
 body {
 	margin: 0;
@@ -343,6 +348,28 @@ button {
 	font-size: 12px;
 	color: hsl(var(--content-tertiary));
 	margin-top: 6px;
+}
+
+/* Kontrol native yang tidak ikut token DS: indikator kalender date/datetime
+   dan tombol spin input number. color-scheme di :root sudah mewarnainya sesuai
+   tema terang; di sini hanya menjaga kursor & menyembunyikan spin yang jenuh. */
+input[type="date" i]::-webkit-calendar-picker-indicator,
+input[type="datetime-local" i]::-webkit-calendar-picker-indicator {
+	cursor: pointer;
+	opacity: 0.7;
+	transition: opacity 150ms;
+}
+input[type="date" i]::-webkit-calendar-picker-indicator:hover,
+input[type="datetime-local" i]::-webkit-calendar-picker-indicator:hover {
+	opacity: 1;
+}
+input[type="number" i]::-webkit-inner-spin-button,
+input[type="number" i]::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+input[type="number" i] {
+	-moz-appearance: textfield;
 }
 .t-catgrid {
 	display: grid;

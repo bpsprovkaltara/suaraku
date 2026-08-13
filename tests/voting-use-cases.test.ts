@@ -400,6 +400,8 @@ function detail(status: VotingDetailDTO["status"]): VotingDetailDTO {
 		berakhirPada: "2026-08-31T00:00:00.000Z",
 		shareToken: "tok123abc",
 		status,
+		jumlahPemilih: 18,
+		totalPemilih: 42,
 		kategori: [
 			{
 				id: "k-1",
@@ -442,6 +444,9 @@ describe("GetVoting", () => {
 		} as unknown as IVotingRepository;
 		const res = await new GetVoting(repo).execute(actor, "v-1");
 		expect(isOk(res) && res.value.kategori[0].hasil).toBeUndefined();
+		// Partisipasi live juga disembunyikan selama BERLANGSUNG.
+		expect(isOk(res) && res.value.jumlahPemilih).toBeUndefined();
+		expect(isOk(res) && res.value.totalPemilih).toBeUndefined();
 	});
 
 	it("TERJADWAL: hasil dibuang", async () => {
@@ -450,6 +455,7 @@ describe("GetVoting", () => {
 		} as unknown as IVotingRepository;
 		const res = await new GetVoting(repo).execute(actor, "v-1");
 		expect(isOk(res) && res.value.kategori[0].hasil).toBeUndefined();
+		expect(isOk(res) && res.value.jumlahPemilih).toBeUndefined();
 	});
 
 	it("SELESAI: hasil diteruskan", async () => {
@@ -458,5 +464,8 @@ describe("GetVoting", () => {
 		} as unknown as IVotingRepository;
 		const res = await new GetVoting(repo).execute(actor, "v-1");
 		expect(isOk(res) && res.value.kategori[0].hasil?.[0].pemenang).toBe(true);
+		// Ringkasan partisipasi keluar hanya setelah tutup.
+		expect(isOk(res) && res.value.jumlahPemilih).toBe(18);
+		expect(isOk(res) && res.value.totalPemilih).toBe(42);
 	});
 });

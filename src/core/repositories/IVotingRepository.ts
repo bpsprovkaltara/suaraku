@@ -49,6 +49,9 @@ export type VotingRingkasDTO = {
 	shareToken: string;
 	status: VotingStatus;
 	jumlahKategori: number;
+	/** Hanya terisi saat status SELESAI: nama pemenang per kategori, untuk
+	 * pratinjau ringkas di daftar voting tanpa harus membuka detail. */
+	pemenang?: Array<{ kategori: string; nama: string }>;
 };
 
 export type KandidatDTO = {
@@ -86,6 +89,11 @@ export type VotingDetailDTO = {
 	shareToken: string;
 	status: VotingStatus;
 	kategori: VotingKategoriDetailDTO[];
+	/** Hanya terisi saat status SELESAI — disaring oleh GetVoting. Memberi konteks
+	 * kredibilitas hasil tanpa membocorkan siapa memilih siapa. */
+	jumlahPemilih?: number;
+	/** Total pegawai aktif yang eligible memilih. */
+	totalPemilih?: number;
 };
 
 // Pantauan partisipasi untuk SUPERADMIN. Hanya membawa sudah/belum per

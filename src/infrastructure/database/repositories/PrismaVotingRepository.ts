@@ -90,16 +90,73 @@ export class PrismaVotingRepository implements IVotingRepository {
 			orderBy: { mulaiPada: "desc" },
 			include: { _count: { select: { kategori: true } } },
 		});
-		return rows.map((r) => ({
-			id: r.id,
-			judul: r.judul,
-			deskripsi: r.deskripsi,
-			mulaiPada: r.mulaiPada.toISOString(),
-			berakhirPada: r.berakhirPada.toISOString(),
-			shareToken: r.shareToken,
-			status: votingStatus(r.mulaiPada, r.berakhirPada, now),
-			jumlahKategori: r._count.kategori,
-		}));
+
+		// Pratinjau pemenang hanya dihitung untuk voting SELESAI; voting aktif
+		// tetap ringan seperti sebelumnya tanpa join kandidat/suara.
+		const selesaiIds = rows
+			.filter(
+				(r) => votingStatus(r.mulaiPada, r.berakhirPada, now) === "SELESAI",
+			)
+			.map((r) => r.id);
+
+		const pemenangMap = new Map<
+			string,
+			Array<{ kategori: string; nama: string }>
+		>();
+		if (selesaiIds.length > 0) {
+			const [kategoriRows, tally] = await Promise.all([
+				prisma.votingKategori.findMany({
+					where: { votingId: { in: selesaiIds } },
+					orderBy: { urutan: "asc" },
+					select: {
+						id: true,
+						label: true,
+						votingId: true,
+						kandidat: {
+							select: { id: true, pegawai: { select: { nama: true } } },
+						},
+					},
+				}),
+				prisma.votingSuara.groupBy({
+					by: ["kandidatId"],
+					where: { kandidat: { kategori: { votingId: { in: selesaiIds } } } },
+					_count: { _all: true },
+				}),
+			]);
+			const suaraPer = new Map(tally.map((t) => [t.kandidatId, t._count._all]));
+
+			for (const kat of kategoriRows) {
+				const skor = kat.kandidat.map((c) => ({
+					nama: c.pegawai.nama,
+					suara: suaraPer.get(c.id) ?? 0,
+				}));
+				const tertinggi = Math.max(0, ...skor.map((s) => s.suara));
+				// Lewati kategori tanpa suara — tidak ada pemenang yang ditampilkan.
+				if (tertinggi <= 0) continue;
+				const juara = skor.filter((s) => s.suara === tertinggi);
+				const list = pemenangMap.get(kat.votingId) ?? [];
+				list.push({
+					kategori: kat.label,
+					nama: juara.map((j) => j.nama).join(", "),
+				});
+				pemenangMap.set(kat.votingId, list);
+			}
+		}
+
+		return rows.map((r) => {
+			const status = votingStatus(r.mulaiPada, r.berakhirPada, now);
+			return {
+				id: r.id,
+				judul: r.judul,
+				deskripsi: r.deskripsi,
+				mulaiPada: r.mulaiPada.toISOString(),
+				berakhirPada: r.berakhirPada.toISOString(),
+				shareToken: r.shareToken,
+				status,
+				jumlahKategori: r._count.kategori,
+				pemenang: status === "SELESAI" ? pemenangMap.get(r.id) : undefined,
+			};
+		});
 	}
 
 	async update(
@@ -208,7 +265,7 @@ export class PrismaVotingRepository implements IVotingRepository {
 		});
 		if (!row) return null;
 
-		const [tally, pilihanSaya] = await Promise.all([
+		const [tally, pilihanSaya, pemilih, totalEligible] = await Promise.all([
 			prisma.votingSuara.groupBy({
 				by: ["kandidatId"],
 				where: { kandidat: { kategori: { votingId: id } } },
@@ -218,6 +275,13 @@ export class PrismaVotingRepository implements IVotingRepository {
 				where: { pemilihId, kandidat: { kategori: { votingId: id } } },
 				select: { kandidatId: true },
 			}),
+			// Pegawai berbeda yang sudah memberi suara di voting ini (lintas kategori).
+			prisma.votingSuara.findMany({
+				where: { kandidat: { kategori: { votingId: id } } },
+				select: { pemilihId: true },
+				distinct: ["pemilihId"],
+			}),
+			prisma.user.count({ where: { aktif: true } }),
 		]);
 
 		const suaraPer = new Map(tally.map((t) => [t.kandidatId, t._count._all]));
@@ -231,6 +295,8 @@ export class PrismaVotingRepository implements IVotingRepository {
 			berakhirPada: row.berakhirPada.toISOString(),
 			shareToken: row.shareToken,
 			status: votingStatus(row.mulaiPada, row.berakhirPada, new Date()),
+			jumlahPemilih: pemilih.length,
+			totalPemilih: totalEligible,
 			kategori: row.kategori.map((k) => {
 				const kandidat: KandidatDTO[] = k.kandidat.map((c) => ({
 					id: c.id,

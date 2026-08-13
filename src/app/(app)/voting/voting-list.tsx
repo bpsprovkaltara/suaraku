@@ -107,28 +107,90 @@ export function VotingList({ isSuperadmin }: { isSuperadmin: boolean }) {
 										<div className="t-tkcard__title" style={{ margin: "0 0 7px" }}>
 											{v.judul}
 										</div>
-										<div className="t-tkcard__meta">
-											<StatusBadge
-												tone={meta.tone}
-												className="gap-1.5 px-2 py-0.5 text-[11px]"
+									<div className="t-tkcard__meta">
+										<StatusBadge
+											tone={meta.tone}
+											className="gap-1.5 px-2 py-0.5 text-[11px]"
+										>
+											{v.status === "BERLANGSUNG" && (
+												<span
+													style={{
+														width: 6,
+														height: 6,
+														borderRadius: "50%",
+														background: meta.dot,
+													}}
+												/>
+											)}
+											{meta.label}
+										</StatusBadge>
+										<span style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}>
+											{rentang(v.mulaiPada, v.berakhirPada)} · {v.jumlahKategori} kategori
+										</span>
+									</div>
+									{v.status === "SELESAI" &&
+										v.pemenang !== undefined &&
+										(v.pemenang.length > 0 ? (
+											<div
+												style={{
+													display: "flex",
+													flexWrap: "wrap",
+													gap: 6,
+													marginTop: 9,
+												}}
 											>
-												{v.status === "BERLANGSUNG" && (
+												{v.pemenang.slice(0, 2).map((p, idx) => (
+													<span
+														key={idx}
+														style={{
+															display: "inline-flex",
+															alignItems: "center",
+															gap: 5,
+															fontSize: 11.5,
+															fontWeight: 600,
+															padding: "3px 9px",
+															borderRadius: 9999,
+															background: "hsl(var(--feedback-success) / .1)",
+															color: "hsl(var(--feedback-success))",
+															maxWidth: 220,
+														}}
+													>
+														<Icon name="award" size={12} style={{ flexShrink: 0 }} />
+														<span
+															style={{
+																overflow: "hidden",
+																textOverflow: "ellipsis",
+																whiteSpace: "nowrap",
+															}}
+														>
+															{p.nama}
+														</span>
+													</span>
+												))}
+												{v.pemenang.length > 2 && (
 													<span
 														style={{
-															width: 6,
-															height: 6,
-															borderRadius: "50%",
-															background: meta.dot,
+															fontSize: 11.5,
+															color: "hsl(var(--content-tertiary))",
+															alignSelf: "center",
 														}}
-													/>
+													>
+														+{v.pemenang.length - 2}
+													</span>
 												)}
-												{meta.label}
-											</StatusBadge>
-											<span style={{ fontSize: 12.5, color: "hsl(var(--content-tertiary))" }}>
-												{rentang(v.mulaiPada, v.berakhirPada)} · {v.jumlahKategori} kategori
-											</span>
-										</div>
-									</div>
+											</div>
+										) : (
+											<div
+												style={{
+													marginTop: 9,
+													fontSize: 11.5,
+													color: "hsl(var(--content-tertiary))",
+												}}
+											>
+												Tidak ada suara masuk
+											</div>
+										))}
+								</div>
 									<div
 										style={{
 											display: "flex",

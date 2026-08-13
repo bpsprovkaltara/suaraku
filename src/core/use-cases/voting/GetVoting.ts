@@ -21,9 +21,17 @@ export class GetVoting {
 
 		if (detail.status === "SELESAI") return ok(detail);
 
+		// Hasil dan ringkasan partisipasi hanya boleh keluar setelah tutup. Hide
+		// partisipasi live selama BERLANGSUNG agar tidak memicu efek ikut-ikutan
+		// (bandwagon). Pola yang sama dengan pengelupasan `hasil` di bawah.
+		const {
+			jumlahPemilih: _jp,
+			totalPemilih: _tp,
+			...sisa
+		} = detail;
 		return ok({
-			...detail,
-			kategori: detail.kategori.map(({ hasil: _hasil, ...sisa }) => sisa),
+			...sisa,
+			kategori: sisa.kategori.map(({ hasil: _hasil, ...k }) => k),
 		});
 	}
 }

@@ -10,6 +10,8 @@ import { ApiClientError } from "@/presentation/lib/api-client";
 import { useUserList } from "@/presentation/hooks/use-users";
 import { useCreateVoting } from "@/presentation/hooks/use-voting";
 
+import { KandidatPicker } from "./kandidat-picker";
+
 type KategoriForm = {
 	label: string;
 	deskripsi: string;
@@ -84,8 +86,11 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 			await mutation.mutateAsync({
 				judul: judul.trim(),
 				deskripsi: deskripsi.trim() || null,
-				mulaiPada: new Date(mulaiPada),
-				berakhirPada: new Date(berakhirPada),
+				// Input type="date" hanya membawa YYYY-MM-DD. Tanpa suffix Z, Date
+				// diparse sebagai waktu lokal: mulai di awal hari, berakhir di akhir
+				// hari — jadi "voting tanggal X" mencakup sepanjang hari tersebut.
+				mulaiPada: new Date(`${mulaiPada}T00:00:00`),
+				berakhirPada: new Date(`${berakhirPada}T23:59:59`),
 				kategori: kategori.map((k, urutan) => ({
 					label: k.label.trim(),
 					deskripsi: k.deskripsi.trim() || null,
@@ -164,32 +169,33 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 			>
 				<div>
 					<Label className="text-sm" htmlFor="vf-mulai">
-						Waktu Mulai{" "}
+						Tanggal Mulai{" "}
 						<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 					</Label>
 					<Input
 						id="vf-mulai"
-						type="datetime-local"
+						type="date"
 						value={mulaiPada}
 						onChange={(e) => setMulaiPada(e.target.value)}
 					/>
 				</div>
 				<div>
 					<Label className="text-sm" htmlFor="vf-berakhir">
-						Waktu Berakhir{" "}
+						Tanggal Berakhir{" "}
 						<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 					</Label>
 					<Input
 						id="vf-berakhir"
-						type="datetime-local"
+						type="date"
 						value={berakhirPada}
 						onChange={(e) => setBerakhirPada(e.target.value)}
 					/>
 				</div>
 			</div>
 			<div className="t-hintsm">
-				Waktu berakhir harus setelah waktu mulai. Status (Terjadwal /
-				Berlangsung / Selesai) diturunkan dari rentang ini.
+				Tanggal berakhir harus setelah tanggal mulai. Voting dibuka sejak
+				awal hari tanggal mulai dan ditutup di akhir hari tanggal berakhir.
+				Status (Terjadwal / Berlangsung / Selesai) diturunkan dari rentang ini.
 			</div>
 
 			<hr
@@ -322,134 +328,14 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 						</div>
 					</div>
 
-					{/* Kandidat — card-style multi-select, meniru role selector user-form-drawer */}
-					<div className="t-field" style={{ marginBottom: 4 }}>
-						<div
-							style={{
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "space-between",
-								gap: 8,
-							}}
-						>
-							<Label className="text-sm">
-								Kandidat{" "}
-								<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
-							</Label>
-							<Button
-								variant="ghost"
-								size="sm"
-								type="button"
-								onClick={() =>
-									patchKategori(i, {
-										kandidatIds: (pegawai ?? []).map((p) => p.id),
-									})
-								}
-								disabled={!pegawai || pegawai.length === 0}
-							>
-								Pilih semua
-							</Button>
-						</div>
-						<div className="t-hintsm" style={{ marginBottom: 8 }}>
-							Minimal 2 kandidat. Terpilih: {k.kandidatIds.length}.
-							{k.maxPilih > k.kandidatIds.length && (
-								<span style={{ color: "hsl(var(--feedback-danger))" }}>
-									{" "}
-									Maksimal pilih melebihi jumlah kandidat.
-								</span>
-							)}
-						</div>
-						<div
-							style={{
-								display: "grid",
-								gridTemplateColumns: "1fr 1fr",
-								gap: 8,
-								maxHeight: 240,
-								overflowY: "auto",
-							}}
-						>
-							{(pegawai ?? []).map((p) => {
-								const isSelected = k.kandidatIds.includes(p.id);
-								return (
-									<button
-										key={p.id}
-										type="button"
-										aria-pressed={isSelected}
-										onClick={() => toggleKandidat(i, p.id)}
-										style={{
-											display: "flex",
-											alignItems: "center",
-											gap: 10,
-											padding: "9px 11px",
-											border: `1.5px solid ${
-												isSelected
-													? "hsl(var(--brand-primary))"
-													: "hsl(var(--border-default))"
-											}`,
-											borderRadius: "var(--radius-md)",
-											background: isSelected
-												? "hsl(var(--brand-primary) / .08)"
-												: "hsl(var(--surface-raised))",
-											cursor: "pointer",
-											textAlign: "left",
-											transition: "border-color 150ms, background 150ms",
-											userSelect: "none",
-											width: "100%",
-											fontFamily: "inherit",
-										}}
-									>
-										<div
-											style={{
-												width: 16,
-												height: 16,
-												borderRadius: 4,
-												border: `2px solid ${
-													isSelected
-														? "hsl(var(--brand-primary))"
-														: "hsl(var(--border-strong))"
-												}`,
-												background: isSelected
-													? "hsl(var(--brand-primary))"
-													: "transparent",
-												flexShrink: 0,
-												display: "flex",
-												alignItems: "center",
-												justifyContent: "center",
-												transition: "all 150ms",
-											}}
-										>
-											{isSelected && (
-												<svg width="9" height="9" viewBox="0 0 9 9" fill="none">
-													<path
-														d="M1.5 4.5L3.5 6.5L7.5 2.5"
-														stroke="white"
-														strokeWidth="1.5"
-														strokeLinecap="round"
-														strokeLinejoin="round"
-													/>
-												</svg>
-											)}
-										</div>
-										<span
-											style={{
-												fontSize: 13,
-												fontWeight: 500,
-												color: isSelected
-													? "hsl(var(--brand-primary))"
-													: "hsl(var(--content-primary))",
-												minWidth: 0,
-												overflow: "hidden",
-												textOverflow: "ellipsis",
-												whiteSpace: "nowrap",
-											}}
-										>
-											{p.nama}
-										</span>
-									</button>
-								);
-							})}
-						</div>
-					</div>
+					{/* Kandidat — multi-select dengan pencarian; state diisolasi per-kategori. */}
+					<KandidatPicker
+						pegawai={pegawai ?? []}
+						selectedIds={k.kandidatIds}
+						onToggle={(pegawaiId) => toggleKandidat(i, pegawaiId)}
+						onSelectAll={(ids) => patchKategori(i, { kandidatIds: ids })}
+						terlaluSedikit={k.maxPilih > k.kandidatIds.length}
+					/>
 				</div>
 			))}
 

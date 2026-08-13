@@ -183,6 +183,21 @@ export function VotingDetail({
 				</div>
 				<h1>{data.judul}</h1>
 				{data.deskripsi && <p>{data.deskripsi}</p>}
+				{data.status === "SELESAI" &&
+					data.jumlahPemilih !== undefined &&
+					data.totalPemilih !== undefined && (
+						<div
+							style={{
+								marginTop: 10,
+								fontSize: 12.5,
+								color: "hsl(var(--content-secondary))",
+							}}
+						>
+							{data.totalPemilih > 0
+								? `${data.jumlahPemilih} dari ${data.totalPemilih} pegawai memberikan suara`
+								: "Belum ada pegawai yang bisa memberikan suara"}
+						</div>
+					)}
 			</div>
 
 			{data.kategori.map((k) => {
@@ -247,6 +262,9 @@ export function VotingDetail({
 
 						{/* Hasil saat SELESAI */}
 						{data.status === "SELESAI" && k.hasil ? (
+							(() => {
+							const totalSuara = k.hasil!.reduce((s, h) => s + h.suara, 0);
+							return (
 							<ol
 								style={{
 									listStyle: "none",
@@ -259,6 +277,8 @@ export function VotingDetail({
 							>
 								{k.hasil.map((h, idx) => {
 									const maksSuara = k.hasil?.[0]?.suara ?? 0;
+									const persen = totalSuara > 0 ? (h.suara / totalSuara) * 100 : 0;
+									const pilihanSaya = k.pilihanSaya.includes(h.id);
 									return (
 										<li
 											key={h.id}
@@ -329,7 +349,21 @@ export function VotingDetail({
 																color: SUCCESS,
 															}}
 														>
-															<Icon name="award" size={12} /> Pemenang
+														<Icon name="award" size={12} /> Pemenang
+													</span>
+													)}
+													{pilihanSaya && (
+														<span
+															style={{
+																display: "inline-flex",
+																alignItems: "center",
+																gap: 3,
+																fontSize: 10.5,
+																fontWeight: 600,
+																color: BRAND,
+															}}
+														>
+															<Icon name="check" size={12} /> Pilihan Anda
 														</span>
 													)}
 													{!h.aktif && (
@@ -365,22 +399,40 @@ export function VotingDetail({
 													/>
 												</div>
 											</div>
-											<span
+										<div
+											style={{
+												flexShrink: 0,
+												minWidth: 56,
+												textAlign: "right",
+											}}
+										>
+											<div
 												style={{
 													fontSize: 13,
 													fontWeight: 600,
 													color: "hsl(var(--content-primary))",
-													flexShrink: 0,
-													minWidth: 44,
-													textAlign: "right",
+													lineHeight: 1.2,
 												}}
 											>
 												{h.suara} suara
-											</span>
-										</li>
-									);
+											</div>
+											<div
+												style={{
+													fontSize: 11,
+													color: "hsl(var(--content-tertiary))",
+													marginTop: 2,
+													fontVariantNumeric: "tabular-nums",
+												}}
+											>
+												{persen > 0 ? `${persen.toFixed(0)}%` : "—"}
+											</div>
+										</div>
+									</li>
+								);
 								})}
 							</ol>
+							);
+							})()
 						) : (
 							/* Kandidat saat TERJADWAL / BERLANGSUNG */
 							<div
