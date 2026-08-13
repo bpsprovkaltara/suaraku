@@ -27,6 +27,7 @@ export class PrismaUserRepository implements IUserRepository {
       bidangId: row.bidangId,
       foto: row.foto,
       menaraPegawaiId: row.menaraPegawaiId,
+      email: row.email,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });

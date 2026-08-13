@@ -25,6 +25,7 @@ function baseUserProps(overrides: Partial<Parameters<typeof User.create>[0]> = {
     bidangId: null,
     foto: null,
     menaraPegawaiId: null,
+    email: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,

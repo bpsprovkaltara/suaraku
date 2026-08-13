@@ -48,6 +48,7 @@ function makeHandler(
     bidangId: "b-1",
     foto: null,
     menaraPegawaiId: null,
+    email: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
