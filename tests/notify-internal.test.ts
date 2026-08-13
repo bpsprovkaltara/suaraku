@@ -42,6 +42,7 @@ function makeHandler(id: string): User {
     bidangId: "b-1",
     foto: null,
     menaraPegawaiId: null,
+    email: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
@@ -64,6 +65,7 @@ function makePelapor(): User {
     bidangId: null,
     foto: null,
     menaraPegawaiId: null,
+    email: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

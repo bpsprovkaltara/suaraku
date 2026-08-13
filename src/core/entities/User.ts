@@ -20,6 +20,8 @@ export type UserProps = {
   bidangId: string | null;
   foto: string | null;
   menaraPegawaiId: string | null;
+  /** Email untuk login mandiri & pencocokan identitas Menara. Null = akun lama tanpa email. */
+  email: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -85,6 +87,9 @@ export class User {
   /** Non-null berarti profil dimiliki Menara saat MENARA_READ_ONLY aktif. */
   get menaraPegawaiId(): string | null {
     return this.props.menaraPegawaiId;
+  }
+  get email(): string | null {
+    return this.props.email;
   }
   get passwordHash(): string {
     return this.props.passwordHash;

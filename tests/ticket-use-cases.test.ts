@@ -181,6 +181,7 @@ function makeUser(id: string, role: Role, bidangId: string | null, aktif = true)
     bidangId,
     foto: null,
     menaraPegawaiId: null,
+    email: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
