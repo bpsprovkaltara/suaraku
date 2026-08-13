@@ -88,9 +88,12 @@ describe("RegisterVoter", () => {
       menaraPegawaiId: null,
       mustChangePassword: false,
     });
+    // Regresi Finding 1: nip/nipBps tak pernah diteruskan dari input pendaftar.
+    expect(createCalls[0].nip).toBeUndefined();
+    expect(createCalls[0].nipBps).toBeUndefined();
   });
 
-  it("email cocok akun hasil pendaftaran mandiri (menaraPegawaiId null) → update profil & password baru, tanpa akun baru", async () => {
+  it("email cocok akun hasil pendaftaran mandiri (menaraPegawaiId null) → hanya rotasi password, profil tidak disentuh, tanpa akun baru", async () => {
     const existing = userFrom({
       id: "u-old",
       username: "budi.lama",
@@ -105,8 +108,24 @@ describe("RegisterVoter", () => {
     expect(createCalls).toHaveLength(0);
     expect(updateCalls).toHaveLength(1);
     expect(updateCalls[0].id).toBe("u-old");
-    expect(updateCalls[0].data.nama).toBe("Budi Santoso Updated");
+    // Regresi Finding 3: update HANYA berisi passwordHash, tidak ada nama/nomorWa/nip.
+    expect(updateCalls[0].data).toEqual({ passwordHash: expect.any(String) });
     expect(updateCalls[0].data.passwordHash).toBeTruthy();
+  });
+
+  it("email cocok akun dinonaktifkan → CONFLICT, tidak menyentuh data (Finding 4)", async () => {
+    const existing = userFrom({
+      id: "u-nonaktif",
+      username: "budi.nonaktif",
+      email: "budi.santoso@gmail.com",
+      menaraPegawaiId: null,
+      aktif: false,
+    });
+    const { useCase, createCalls, updateCalls } = makeUseCase({ byEmail: existing });
+    const res = await useCase.execute(baseInput());
+    expect(isErr(res) && res.error.code).toBe("CONFLICT");
+    expect(createCalls).toHaveLength(0);
+    expect(updateCalls).toHaveLength(0);
   });
 
   it("email cocok akun pegawai tetap (menaraPegawaiId terisi) → CONFLICT, tidak menyentuh data", async () => {

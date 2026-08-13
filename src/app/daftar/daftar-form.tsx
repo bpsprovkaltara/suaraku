@@ -72,16 +72,6 @@ export function DaftarForm() {
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="nip">NIP (opsional)</Label>
-          <Input id="nip" name="nip" placeholder="Jika ada" />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="nipBps">NIP BPS (opsional)</Label>
-          <Input id="nipBps" name="nipBps" placeholder="Jika ada" />
-        </div>
-
         <Button type="submit" loading={pending} className="mt-1 w-full">
           Daftar &amp; Masuk
         </Button>

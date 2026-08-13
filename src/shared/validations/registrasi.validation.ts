@@ -11,8 +11,6 @@ export const registrasiSchema = z.object({
   nama: z.string().trim().min(1, "Nama wajib diisi.").max(120),
   email: z.string().trim().pipe(z.email("Format email tidak valid.")),
   nomorWa: nomorWaSchema,
-  nip: z.string().trim().max(40).nullish(),
-  nipBps: z.string().trim().max(40).nullish(),
 });
 
 export type RegistrasiInput = z.infer<typeof registrasiSchema>;
