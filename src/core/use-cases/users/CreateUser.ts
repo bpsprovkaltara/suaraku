@@ -21,6 +21,7 @@ export type CreateUserInput = {
   foto?: string | null;
   menaraPegawaiId?: string | null;
   menaraUpdatedAt?: Date | null;
+  email?: string | null;
 };
 
 export class CreateUser {
@@ -62,6 +63,7 @@ export class CreateUser {
       foto: input.foto ?? null,
       menaraPegawaiId: input.menaraPegawaiId ?? null,
       menaraUpdatedAt: input.menaraUpdatedAt ?? null,
+      email: input.email ?? null,
     });
     return ok(user);
   }
