@@ -6,8 +6,6 @@ const valid = {
   nama: "Budi Santoso",
   email: "budi.santoso@gmail.com",
   nomorWa: "081234567890",
-  nip: undefined,
-  nipBps: undefined,
 };
 
 describe("registrasiSchema", () => {
@@ -15,9 +13,17 @@ describe("registrasiSchema", () => {
     expect(registrasiSchema.safeParse(valid).success).toBe(true);
   });
 
-  it("nip dan nipBps opsional, boleh diisi", () => {
-    const res = registrasiSchema.safeParse({ ...valid, nip: "199001012015011001", nipBps: "3401" });
+  it("nip dan nipBps bukan bagian schema — diabaikan walau dikirim (Finding 1)", () => {
+    const res = registrasiSchema.safeParse({
+      ...valid,
+      nip: "199001012015011001",
+      nipBps: "3401",
+    });
     expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data).not.toHaveProperty("nip");
+      expect(res.data).not.toHaveProperty("nipBps");
+    }
   });
 
   it("nama kosong ditolak", () => {

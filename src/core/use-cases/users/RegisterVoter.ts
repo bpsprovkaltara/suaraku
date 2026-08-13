@@ -9,8 +9,6 @@ export type RegisterVoterInput = {
   nama: string;
   email: string;
   nomorWa: string;
-  nip?: string | null;
-  nipBps?: string | null;
 };
 
 export type RegisterVoterResult = { username: string; password: string };
@@ -41,17 +39,21 @@ export class RegisterVoter {
         );
       }
 
-      // Akun hasil pendaftaran mandiri sebelumnya: perbarui profil, generate
-      // password baru, langsung reauth ke akun yang sama — bukan akun baru.
+      // Akun dinonaktifkan admin: tolak fail-closed, jangan sentuh datanya —
+      // siapa pun yang sekadar tahu emailnya tidak boleh membangkitkan akun ini.
+      if (!existing.aktif) {
+        return err(
+          new ConflictError("Akun dengan email ini dinonaktifkan. Hubungi admin Suaraku."),
+        );
+      }
+
+      // Akun hasil pendaftaran mandiri sebelumnya: rotasi password saja,
+      // langsung reauth ke akun yang sama — bukan akun baru. Profil (nama,
+      // nomorWa, dll.) tidak disentuh: siapa pun yang tahu email tidak boleh
+      // menimpa data pemilik akun asli.
       const password = generateTempPassword(PANJANG_PASSWORD);
       const passwordHash = await this.hasher.hash(password);
-      await this.repo.update(existing.id, {
-        nama: input.nama,
-        nip: input.nip ?? null,
-        nipBps: input.nipBps ?? null,
-        nomorWa: input.nomorWa,
-        passwordHash,
-      });
+      await this.repo.update(existing.id, { passwordHash });
       return ok({ username: existing.username, password });
     }
 
@@ -76,8 +78,6 @@ export class RegisterVoter {
     const user = await this.repo.create({
       nama: input.nama,
       email,
-      nip: input.nip ?? null,
-      nipBps: input.nipBps ?? null,
       username,
       passwordHash,
       roles: ["PEGAWAI"],
