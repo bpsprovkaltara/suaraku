@@ -11,6 +11,7 @@ import type {
 } from "@/core/repositories/IVotingRepository";
 import { CreateVoting } from "@/core/use-cases/voting/CreateVoting";
 import { DeleteVoting } from "@/core/use-cases/voting/DeleteVoting";
+import { ForceCloseVoting } from "@/core/use-cases/voting/ForceCloseVoting";
 import { GetVoting } from "@/core/use-cases/voting/GetVoting";
 import { UpdateVoting } from "@/core/use-cases/voting/UpdateVoting";
 import { isErr, isOk } from "@/shared-kernel/result";
@@ -27,6 +28,7 @@ function makeVoting(
 		deskripsi: null,
 		mulaiPada: new Date("2026-08-01T00:00:00.000Z"),
 		berakhirPada: new Date("2026-08-31T00:00:00.000Z"),
+		ditutupPaksaPada: null,
 		shareToken: "tok123abc",
 		createdAt: NOW,
 		updatedAt: NOW,
@@ -336,6 +338,18 @@ describe("CastBallot", () => {
 		expect(isErr(res) && res.error.message).toMatch(/sudah ditutup/i);
 	});
 
+	it("voting sudah ditutup paksa → VALIDATION", async () => {
+		const { repo } = ballotRepo(
+			ctx({
+				mulaiPada: new Date("2026-08-01T00:00:00.000Z"),
+				berakhirPada: new Date("2026-08-31T00:00:00.000Z"),
+				ditutupPaksaPada: new Date("2026-08-05T00:00:00.000Z"),
+			}),
+		);
+		const res = await new CastBallot(repo, now).execute(actor, "k-1", ["c-1"]);
+		expect(isErr(res) && res.error.message).toMatch(/sudah ditutup/i);
+	});
+
 	it("kandidat bukan milik kategori ini → VALIDATION", async () => {
 		const { repo } = ballotRepo(ctx());
 		const res = await new CastBallot(repo, now).execute(actor, "k-1", ["c-99"]);
@@ -467,5 +481,77 @@ describe("GetVoting", () => {
 		// Ringkasan partisipasi keluar hanya setelah tutup.
 		expect(isOk(res) && res.value.jumlahPemilih).toBe(18);
 		expect(isOk(res) && res.value.totalPemilih).toBe(42);
+	});
+});
+
+describe("ForceCloseVoting", () => {
+	it("voting tidak ada → NOT_FOUND", async () => {
+		const repo = {
+			findById: async () => null,
+		} as unknown as IVotingRepository;
+		const res = await new ForceCloseVoting(repo, now).execute("v-x");
+		expect(isErr(res) && res.error.code).toBe("NOT_FOUND");
+	});
+
+	it("voting TERJADWAL ditolak → VALIDATION", async () => {
+		const repo = {
+			findById: async () =>
+				makeVoting({
+					mulaiPada: new Date("2026-09-01T00:00:00.000Z"),
+					berakhirPada: new Date("2026-09-30T00:00:00.000Z"),
+				}),
+		} as unknown as IVotingRepository;
+		const res = await new ForceCloseVoting(repo, now).execute("v-1");
+		expect(isErr(res) && res.error.code).toBe("VALIDATION");
+		expect(isErr(res) && res.error.message).toMatch(/belum dimulai/i);
+	});
+
+	it("voting sudah SELESAI ditolak → VALIDATION", async () => {
+		const repo = {
+			findById: async () =>
+				makeVoting({
+					mulaiPada: new Date("2026-06-01T00:00:00.000Z"),
+					berakhirPada: new Date("2026-06-30T00:00:00.000Z"),
+				}),
+		} as unknown as IVotingRepository;
+		const res = await new ForceCloseVoting(repo, now).execute("v-1");
+		expect(isErr(res) && res.error.code).toBe("VALIDATION");
+		expect(isErr(res) && res.error.message).toMatch(/sudah selesai/i);
+	});
+
+	it("voting yang sudah pernah ditutup paksa ditolak → VALIDATION", async () => {
+		const repo = {
+			findById: async () =>
+				makeVoting({
+					mulaiPada: new Date("2026-08-01T00:00:00.000Z"),
+					berakhirPada: new Date("2026-08-31T00:00:00.000Z"),
+					ditutupPaksaPada: new Date("2026-08-05T00:00:00.000Z"),
+				}),
+		} as unknown as IVotingRepository;
+		const res = await new ForceCloseVoting(repo, now).execute("v-1");
+		expect(isErr(res) && res.error.code).toBe("VALIDATION");
+		expect(isErr(res) && res.error.message).toMatch(/sudah selesai/i);
+	});
+
+	it("voting BERLANGSUNG berhasil ditutup paksa → repo.forceClose dipanggil", async () => {
+		const forceCloseFn = vi.fn(async (id: string, at?: Date) =>
+			makeVoting({ id, ditutupPaksaPada: at ?? NOW }),
+		);
+		const repo = {
+			findById: async () =>
+				makeVoting({
+					mulaiPada: new Date("2026-08-01T00:00:00.000Z"),
+					berakhirPada: new Date("2026-08-31T00:00:00.000Z"),
+					ditutupPaksaPada: null,
+				}),
+			forceClose: forceCloseFn,
+		} as unknown as IVotingRepository;
+
+		const res = await new ForceCloseVoting(repo, now).execute("v-1");
+		expect(isOk(res)).toBe(true);
+		expect(forceCloseFn).toHaveBeenCalledWith("v-1", NOW);
+		if (isOk(res)) {
+			expect(res.value.ditutupPaksaPada).toEqual(NOW);
+		}
 	});
 });

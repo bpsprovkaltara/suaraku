@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Alert,
@@ -8,6 +9,7 @@ import {
   Button,
   Input,
   Label,
+  LinkButton,
 } from "@bpsprovkaltara/design-system";
 
 import { daftarAction, type DaftarState } from "./actions";
@@ -21,10 +23,9 @@ export function DaftarForm() {
 
   return (
     <div className="t-login__card">
-      <h1>Daftar Akun Suaraku</h1>
+      <h1>Daftar Akun</h1>
       <p className="sub">
-        Untuk pegawai magang/PPPK yang belum punya akun. Isi data berikut
-        untuk langsung masuk.
+        Isi data berikut untuk langsung masuk.
       </p>
 
       {state.error && (
@@ -75,6 +76,15 @@ export function DaftarForm() {
         <Button type="submit" loading={pending} className="mt-1 w-full">
           Daftar &amp; Masuk
         </Button>
+
+        <p className="sub text-center">
+          Sudah punya akun?{" "}
+          <LinkButton asChild variant="link" size="sm" className="h-auto px-0">
+            <Link href={`/login?next=${encodeURIComponent(next)}`}>
+              Masuk di sini
+            </Link>
+          </LinkButton>
+        </p>
       </form>
     </div>
   );

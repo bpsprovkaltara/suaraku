@@ -28,14 +28,6 @@ export default auth((req) => {
     (p) => path === p || path.startsWith(p + "/"),
   );
 
-  // Share-link voting: pengunjung yang belum login diarahkan ke pendaftaran
-  // mandiri, bukan ke /login — mereka mungkin belum pernah punya akun BPS.
-  if (!isLoggedIn && path.startsWith("/v/s/")) {
-    const url = new URL("/daftar", nextUrl);
-    url.searchParams.set("next", path);
-    return NextResponse.redirect(url);
-  }
-
   if (!isLoggedIn && !isPublic) {
     // APIs get JSON 401; pages redirect to login.
     if (isApi) {

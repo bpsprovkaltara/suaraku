@@ -30,11 +30,10 @@ export default function DaftarPage() {
         <div className="t-login__hero">
           <h2>
             Suarakan pendapatmu, <br />
-            <em>meski belum punya akun BPS</em>.
+            <em>apresiasi untuk yang terbaik</em>.
           </h2>
           <p>
-            Untuk pegawai magang dan PPPK: daftar sekali, langsung ikut voting
-            dan seluruh layanan Suaraku.
+            Langsung ikut voting dan nikmati seluruh layanan Suaraku.
           </p>
         </div>
 

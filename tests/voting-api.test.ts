@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { ok } from "@/shared-kernel/result";
@@ -6,6 +6,7 @@ import { ok } from "@/shared-kernel/result";
 const mocks = vi.hoisted(() => ({
 	auth: vi.fn(),
 	updateVoting: vi.fn(),
+	forceCloseVoting: vi.fn(),
 }));
 
 vi.mock("@/infrastructure/auth/auth", () => ({
@@ -14,9 +15,11 @@ vi.mock("@/infrastructure/auth/auth", () => ({
 
 vi.mock("@/application/composition/voting", () => ({
 	resolveUpdateVotingUseCase: () => ({ execute: mocks.updateVoting }),
+	resolveForceCloseVotingUseCase: () => ({ execute: mocks.forceCloseVoting }),
 }));
 
 import { PATCH as updateVoting } from "@/app/api/v1/voting/[id]/route";
+import { POST as tutupPaksaVoting } from "@/app/api/v1/voting/[id]/tutup-paksa/route";
 
 const superadminSession = {
 	user: {
@@ -57,6 +60,10 @@ function makeCtx(id: string) {
 	return { params: Promise.resolve({ id }) };
 }
 
+beforeEach(() => {
+	vi.clearAllMocks();
+});
+
 describe("PATCH /voting/[id] — deskripsi null diteruskan apa adanya", () => {
 	it("deskripsi: null diteruskan sebagai null, bukan undefined, ke use case", async () => {
 		mocks.auth.mockResolvedValue(superadminSession);
@@ -84,5 +91,40 @@ describe("PATCH /voting/[id] — deskripsi null diteruskan apa adanya", () => {
 			"v-1",
 			expect.objectContaining({ deskripsi: undefined }),
 		);
+	});
+});
+
+describe("POST /voting/[id]/tutup-paksa", () => {
+	it("superadmin berhasil menutup paksa → 200 OK", async () => {
+		mocks.auth.mockResolvedValue(superadminSession);
+		mocks.forceCloseVoting.mockResolvedValue(
+			ok(votingMock({ ditutupPaksaPada: new Date().toISOString() })),
+		);
+
+		const req = new NextRequest("http://localhost/api/v1/voting/v-1/tutup-paksa", {
+			method: "POST",
+		});
+		const res = await tutupPaksaVoting(req, makeCtx("v-1"));
+
+		expect(res.status).toBe(200);
+		expect(mocks.forceCloseVoting).toHaveBeenCalledWith("v-1");
+	});
+
+	it("role pegawai ditolak → 403 Forbidden", async () => {
+		mocks.auth.mockResolvedValue({
+			user: {
+				...superadminSession.user,
+				role: "PEGAWAI",
+				roles: ["PEGAWAI"],
+			},
+		});
+
+		const req = new NextRequest("http://localhost/api/v1/voting/v-1/tutup-paksa", {
+			method: "POST",
+		});
+		const res = await tutupPaksaVoting(req, makeCtx("v-1"));
+
+		expect(res.status).toBe(403);
+		expect(mocks.forceCloseVoting).not.toHaveBeenCalled();
 	});
 });

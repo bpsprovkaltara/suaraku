@@ -1,6 +1,7 @@
 import { CastBallot } from "@/core/use-cases/voting/CastBallot";
 import { CreateVoting } from "@/core/use-cases/voting/CreateVoting";
 import { DeleteVoting } from "@/core/use-cases/voting/DeleteVoting";
+import { ForceCloseVoting } from "@/core/use-cases/voting/ForceCloseVoting";
 import { GetVoting } from "@/core/use-cases/voting/GetVoting";
 import { GetVotingParticipation } from "@/core/use-cases/voting/GetVotingParticipation";
 import { ListVoting } from "@/core/use-cases/voting/ListVoting";
@@ -12,6 +13,7 @@ const repo = () => new PrismaVotingRepository();
 
 export const resolveCreateVotingUseCase = () => new CreateVoting(repo());
 export const resolveUpdateVotingUseCase = () => new UpdateVoting(repo());
+export const resolveForceCloseVotingUseCase = () => new ForceCloseVoting(repo());
 export const resolveDeleteVotingUseCase = () => new DeleteVoting(repo());
 export const resolveListVotingUseCase = () => new ListVoting(repo());
 export const resolveGetVotingUseCase = () => new GetVoting(repo());

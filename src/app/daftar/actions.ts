@@ -6,14 +6,11 @@ import { resolveRegisterVoterUseCase } from "@/application/composition/users";
 import { resolveResolveShareTokenUseCase } from "@/application/composition/voting";
 import { signIn } from "@/infrastructure/auth/auth";
 import { isLocked, recordFailure, recordSuccess } from "@/infrastructure/auth/login-rate-limit";
+import { SHARE_LINK_PATTERN } from "@/shared/share-link";
 import { registrasiSchema } from "@/shared/validations/registrasi.validation";
 import { isErr } from "@/shared-kernel/result";
 
 export type DaftarState = { error: string | null };
-
-// Satu-satunya bentuk `next` yang sah untuk /daftar: link share-voting
-// /v/s/<token>, satu segmen, tanpa slash lanjutan.
-const SHARE_LINK_PATTERN = /^\/v\/s\/([^/]+)$/;
 
 export async function daftarAction(
   _prev: DaftarState,

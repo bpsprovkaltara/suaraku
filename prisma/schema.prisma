@@ -397,16 +397,17 @@ model MenaraSyncState {
 // Event voting pegawai. Dibuat on-demand oleh SUPERADMIN; status (TERJADWAL /
 // BERLANGSUNG / SELESAI) adalah turunan waktu, bukan kolom.
 model Voting {
-  id           String   @id @default(cuid())
-  judul        String
-  deskripsi    String?
-  mulaiPada    DateTime
-  berakhirPada DateTime
+  id               String    @id @default(cuid())
+  judul            String
+  deskripsi        String?
+  mulaiPada        DateTime
+  berakhirPada     DateTime
+  ditutupPaksaPada DateTime?
   // Handle pendek untuk link shareable (mis. /v/s/<token>). Dibuat saat create,
   // immutable. Dipakai route redirect → /voting/<id>.
-  shareToken   String   @unique
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  shareToken       String    @unique
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   kategori VotingKategori[]
 

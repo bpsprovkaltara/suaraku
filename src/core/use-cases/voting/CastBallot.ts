@@ -34,7 +34,12 @@ export class CastBallot {
 		const ctx = await this.repo.findKategoriContext(kategoriId);
 		if (!ctx) return err(new NotFoundError("Kategori voting tidak ditemukan."));
 
-		const status = votingStatus(ctx.mulaiPada, ctx.berakhirPada, this.now());
+		const status = votingStatus(
+			ctx.mulaiPada,
+			ctx.berakhirPada,
+			this.now(),
+			ctx.ditutupPaksaPada,
+		);
 		if (status === "TERJADWAL")
 			return err(new ValidationError("Voting belum dibuka."));
 		if (status === "SELESAI")

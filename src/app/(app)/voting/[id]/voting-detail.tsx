@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from "react";
 
-import { Button, useToast } from "@bpsprovkaltara/design-system";
+import { Button, Input, useToast } from "@bpsprovkaltara/design-system";
 
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
 import { Modal, ModalActions } from "@/presentation/components/modal";
 import { ApiClientError } from "@/presentation/lib/api-client";
-import { useCastBallot, useVoting } from "@/presentation/hooks/use-voting";
+import {
+	useCastBallot,
+	useForceCloseVoting,
+	useVoting,
+} from "@/presentation/hooks/use-voting";
 import { useSetBreadcrumbDetail } from "@/presentation/providers/breadcrumb-detail-provider";
 
 import { PartisipasiPanel } from "./partisipasi-panel";
@@ -33,11 +37,14 @@ export function VotingDetail({
 }) {
 	const { data, isLoading } = useVoting(votingId);
 	const castBallot = useCastBallot(votingId);
+	const forceClose = useForceCloseVoting(votingId);
 	const { toast } = useToast();
 	useSetBreadcrumbDetail(data?.judul ?? null);
 
 	const [pilihan, setPilihan] = useState<Record<string, string[]>>({});
 	const [errorMsg, setErrorMsg] = useState<Record<string, string>>({});
+	const [searchQuery, setSearchQuery] = useState<Record<string, string>>({});
+	const [showForceCloseModal, setShowForceCloseModal] = useState(false);
 	const [pendingVote, setPendingVote] = useState<{
 		kategoriId: string;
 		kategoriLabel: string;
@@ -134,54 +141,69 @@ export function VotingDetail({
 
 	return (
 		<div>
-			<div className="t-pagehead">
-				<div
-					style={{
-						display: "flex",
-						alignItems: "center",
-						gap: 8,
-						marginBottom: 6,
-					}}
-				>
-					<span
+				<div className="t-pagehead">
+					<div
 						style={{
-							display: "inline-flex",
+							display: "flex",
 							alignItems: "center",
-							gap: 5,
-							fontSize: 11,
-							fontWeight: 700,
-							textTransform: "uppercase",
-							letterSpacing: "0.05em",
-							padding: "3px 9px",
-							borderRadius: 9999,
-							background:
-								data.status === "BERLANGSUNG"
-									? "hsl(var(--feedback-success) / .12)"
-									: data.status === "SELESAI"
-										? "hsl(var(--surface-sunken))"
-										: "hsl(var(--feedback-warning) / .12)",
-							color:
-								data.status === "BERLANGSUNG"
-									? SUCCESS
-									: data.status === "SELESAI"
-										? "hsl(var(--content-secondary))"
-										: "hsl(var(--feedback-warning))",
+							justifyContent: "space-between",
+							marginBottom: 6,
 						}}
 					>
-						{data.status === "BERLANGSUNG" && (
-							<span
+						<span
+							style={{
+								display: "inline-flex",
+								alignItems: "center",
+								gap: 5,
+								fontSize: 11,
+								fontWeight: 700,
+								textTransform: "uppercase",
+								letterSpacing: "0.05em",
+								padding: "3px 9px",
+								borderRadius: 9999,
+								background:
+									data.status === "BERLANGSUNG"
+										? "hsl(var(--feedback-success) / .12)"
+										: data.status === "SELESAI"
+											? "hsl(var(--surface-sunken))"
+											: "hsl(var(--feedback-warning) / .12)",
+								color:
+									data.status === "BERLANGSUNG"
+										? SUCCESS
+										: data.status === "SELESAI"
+											? "hsl(var(--content-secondary))"
+											: "hsl(var(--feedback-warning))",
+							}}
+						>
+							{data.status === "BERLANGSUNG" && (
+								<span
+									style={{
+										width: 6,
+										height: 6,
+										borderRadius: "50%",
+										background: SUCCESS,
+									}}
+								/>
+							)}
+							{statusLabel}
+						</span>
+
+						{isSuperadmin && data.status === "BERLANGSUNG" && (
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => setShowForceCloseModal(true)}
+								disabled={forceClose.isPending}
 								style={{
-									width: 6,
-									height: 6,
-									borderRadius: "50%",
-									background: SUCCESS,
+									color: DANGER,
+									borderColor: "hsl(var(--feedback-danger) / .3)",
 								}}
-							/>
+							>
+								<Icon name="alert" size={14} /> Tutup Paksa
+							</Button>
 						)}
-						{statusLabel}
-					</span>
-				</div>
-				<h1>{data.judul}</h1>
+					</div>
+					<h1>{data.judul}</h1>
 				{data.deskripsi && <p>{data.deskripsi}</p>}
 				{data.status === "SELESAI" &&
 					data.jumlahPemilih !== undefined &&
@@ -435,116 +457,172 @@ export function VotingDetail({
 							})()
 						) : (
 							/* Kandidat saat TERJADWAL / BERLANGSUNG */
-							<div
-								style={{
-									display: "grid",
-									gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-									gap: 10,
-									marginTop: 14,
-								}}
-							>
-								{k.kandidat.map((c) => {
-									const isSelected = dipilih.includes(c.id);
-									return (
-										<button
-											key={c.id}
-											type="button"
-											disabled={!bisaMemilih}
-											aria-pressed={isSelected}
-											onClick={() => requestToggle(k, c)}
-											style={{
-												display: "flex",
-												alignItems: "center",
-												gap: 11,
-												padding: "11px 13px",
-												border: `1.5px solid ${
-													isSelected ? BRAND : "hsl(var(--border-default))"
-												}`,
-												borderRadius: "var(--radius-md)",
-												background: isSelected
-													? "hsl(var(--brand-primary) / .08)"
-													: "hsl(var(--surface-raised))",
-												cursor: bisaMemilih ? "pointer" : "default",
-												textAlign: "left",
-												transition: "border-color 150ms, background 150ms",
-												userSelect: "none",
-												width: "100%",
-												opacity: bisaMemilih ? 1 : 0.85,
-												fontFamily: "inherit",
-											}}
-										>
-											<Avatar
-												inisial={inisialDari(c.nama)}
-												nama={c.nama}
-												foto={c.foto}
-												size={34}
-											/>
-											<div style={{ flex: 1, minWidth: 0 }}>
-												<div
+							(() => {
+								const q = (searchQuery[k.id] ?? "").trim().toLowerCase();
+								const kandidatTampil = q
+									? k.kandidat.filter((c) =>
+											[c.nama, c.unitKerja]
+												.filter((s): s is string => Boolean(s))
+												.some((s) => s.toLowerCase().includes(q)),
+										)
+									: k.kandidat;
+
+								return (
+									<>
+										{/* Pencarian per-kategori — muncul saat daftar kandidat cukup panjang */}
+										{k.kandidat.length > 8 && (
+											<div style={{ position: "relative", marginTop: 12 }}>
+												<Icon
+													name="search"
+													size={14}
 													style={{
-														fontSize: 13.5,
-														fontWeight: isSelected ? 600 : 500,
-														color: isSelected
-															? BRAND
-															: "hsl(var(--content-primary))",
-														overflow: "hidden",
-														textOverflow: "ellipsis",
-														whiteSpace: "nowrap",
-													}}
-												>
-													{c.nama}
-												</div>
-												{c.unitKerja && (
-													<div
-														style={{
-															fontSize: 11,
-															color: "hsl(var(--content-tertiary))",
-															marginTop: 2,
-															overflow: "hidden",
-															textOverflow: "ellipsis",
-															whiteSpace: "nowrap",
-														}}
-													>
-														{c.unitKerja}
-													</div>
-												)}
-											</div>
-											{!c.aktif && (
-												<span
-													className="t-rolebadge"
-													style={{
-														background: "hsl(var(--surface-sunken))",
+														position: "absolute",
+														left: 11,
+														top: "50%",
+														transform: "translateY(-50%)",
 														color: "hsl(var(--content-tertiary))",
-														flexShrink: 0,
+														pointerEvents: "none",
 													}}
-												>
-													nonaktif
-												</span>
-											)}
-											{isSelected && (
-												<div
-													style={{
-														width: 18,
-														height: 18,
-														borderRadius: "50%",
-														background: BRAND,
-														flexShrink: 0,
-														display: "flex",
-														alignItems: "center",
-														justifyContent: "center",
-													}}
-												>
-													<Icon
-														name="check"
-														size={12}
-														style={{ color: "white" }}
-													/>
-												</div>
-											)}
-										</button>
-									);
-								})}
-							</div>
+												/>
+												<Input
+													value={searchQuery[k.id] ?? ""}
+													onChange={(e) =>
+														setSearchQuery((prev) => ({
+															...prev,
+															[k.id]: e.target.value,
+														}))
+													}
+													placeholder="Cari nama atau unit kerja pegawai…"
+													autoComplete="off"
+													style={{ paddingLeft: 30, height: 34, fontSize: 13 }}
+													aria-label={`Cari kandidat di kategori ${k.label}`}
+												/>
+											</div>
+										)}
+
+										{kandidatTampil.length === 0 ? (
+											<div
+												className="t-empty"
+												style={{ padding: "18px 0", marginTop: 12 }}
+											>
+												Tidak ada pegawai yang cocok dengan &ldquo;{searchQuery[k.id]?.trim()}&rdquo;.
+											</div>
+										) : (
+											<div
+												style={{
+													display: "grid",
+													gridTemplateColumns:
+														"repeat(auto-fill, minmax(220px, 1fr))",
+													gap: 10,
+													marginTop: 14,
+												}}
+											>
+												{kandidatTampil.map((c) => {
+													const isSelected = dipilih.includes(c.id);
+													return (
+														<button
+															key={c.id}
+															type="button"
+															disabled={!bisaMemilih}
+															aria-pressed={isSelected}
+															onClick={() => requestToggle(k, c)}
+															style={{
+																display: "flex",
+																alignItems: "center",
+																gap: 11,
+																padding: "11px 13px",
+																border: `1.5px solid ${
+																	isSelected ? BRAND : "hsl(var(--border-default))"
+																}`,
+																borderRadius: "var(--radius-md)",
+																background: isSelected
+																	? "hsl(var(--brand-primary) / .08)"
+																	: "hsl(var(--surface-raised))",
+																cursor: bisaMemilih ? "pointer" : "default",
+																textAlign: "left",
+																transition: "border-color 150ms, background 150ms",
+																userSelect: "none",
+																width: "100%",
+																opacity: bisaMemilih ? 1 : 0.85,
+																fontFamily: "inherit",
+															}}
+														>
+															<Avatar
+																inisial={inisialDari(c.nama)}
+																nama={c.nama}
+																foto={c.foto}
+																size={34}
+															/>
+															<div style={{ flex: 1, minWidth: 0 }}>
+																<div
+																	style={{
+																		fontSize: 13.5,
+																		fontWeight: isSelected ? 600 : 500,
+																		color: isSelected
+																			? BRAND
+																			: "hsl(var(--content-primary))",
+																		overflow: "hidden",
+																		textOverflow: "ellipsis",
+																		whiteSpace: "nowrap",
+																	}}
+																>
+																	{c.nama}
+																</div>
+																{c.unitKerja && (
+																	<div
+																		style={{
+																			fontSize: 11,
+																			color: "hsl(var(--content-tertiary))",
+																			marginTop: 2,
+																			overflow: "hidden",
+																			textOverflow: "ellipsis",
+																			whiteSpace: "nowrap",
+																		}}
+																	>
+																		{c.unitKerja}
+																	</div>
+																)}
+															</div>
+															{!c.aktif && (
+																<span
+																	className="t-rolebadge"
+																	style={{
+																		background: "hsl(var(--surface-sunken))",
+																		color: "hsl(var(--content-tertiary))",
+																		flexShrink: 0,
+																	}}
+																>
+																	nonaktif
+																</span>
+															)}
+															{isSelected && (
+																<div
+																	style={{
+																		width: 18,
+																		height: 18,
+																		borderRadius: "50%",
+																		background: BRAND,
+																		flexShrink: 0,
+																		display: "flex",
+																		alignItems: "center",
+																		justifyContent: "center",
+																	}}
+																>
+																	<Icon
+																		name="check"
+																		size={12}
+																		style={{ color: "white" }}
+																	/>
+																</div>
+															)}
+														</button>
+													);
+												})}
+											</div>
+										)}
+									</>
+								);
+							})()
 						)}
 
 						{errorMsg[k.id] && (
@@ -625,6 +703,42 @@ export function VotingDetail({
 						</span>
 					</div>
 				)}
+			</Modal>
+
+			<Modal
+				open={showForceCloseModal}
+				onClose={() => setShowForceCloseModal(false)}
+				icon="alert"
+				title="Tutup Paksa Voting"
+				desc={`Yakin ingin menutup voting "${data.judul}" sekarang? Status akan langsung menjadi Selesai dan hasil suara akan langsung dibuka.`}
+				footer={
+					<ModalActions
+						cancelLabel="Batal"
+						confirmLabel="Ya, Tutup Sekarang"
+						destructive
+						busy={forceClose.isPending}
+						onCancel={() => setShowForceCloseModal(false)}
+						onConfirm={async () => {
+							try {
+								await forceClose.mutateAsync();
+								setShowForceCloseModal(false);
+								toast({ title: "Voting berhasil ditutup paksa" });
+							} catch (e) {
+								toast({
+									title: "Gagal menutup voting",
+									description:
+										e instanceof ApiClientError
+											? e.message
+											: "Terjadi kesalahan saat menutup voting.",
+								});
+							}
+						}}
+					/>
+				}
+			>
+				<div style={{ fontSize: 13, color: "hsl(var(--content-secondary))" }}>
+					Tindakan ini permanen. Pegawai tidak dapat mengirim atau mengubah suara lagi setelah voting ditutup.
+				</div>
 			</Modal>
 		</div>
 	);

@@ -64,6 +64,14 @@ export function useDeleteVoting() {
 	});
 }
 
+export function useForceCloseVoting(id: string) {
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: () => api.post(`/voting/${id}/tutup-paksa`),
+		onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+	});
+}
+
 export function useCastBallot(votingId: string) {
 	const qc = useQueryClient();
 	return useMutation({

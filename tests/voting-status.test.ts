@@ -31,4 +31,28 @@ describe("votingStatus", () => {
 			votingStatus(mulai, berakhir, new Date("2026-09-01T00:00:00.000Z")),
 		).toBe("SELESAI");
 	});
+
+	it("ditutup paksa di tengah rentang → SELESAI meskipun belum tanggal berakhir", () => {
+		const tutupPaksa = new Date("2026-08-10T10:00:00.000Z");
+		expect(
+			votingStatus(
+				mulai,
+				berakhir,
+				new Date("2026-08-10T10:00:01.000Z"),
+				tutupPaksa,
+			),
+		).toBe("SELESAI");
+	});
+
+	it("belum melewati waktu tutup paksa → BERLANGSUNG", () => {
+		const tutupPaksa = new Date("2026-08-10T10:00:00.000Z");
+		expect(
+			votingStatus(
+				mulai,
+				berakhir,
+				new Date("2026-08-05T00:00:00.000Z"),
+				tutupPaksa,
+			),
+		).toBe("BERLANGSUNG");
+	});
 });

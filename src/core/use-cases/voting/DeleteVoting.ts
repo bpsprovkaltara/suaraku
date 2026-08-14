@@ -27,6 +27,7 @@ export class DeleteVoting {
 			voting.mulaiPada,
 			voting.berakhirPada,
 			this.now(),
+			voting.ditutupPaksaPada,
 		);
 		if (status !== "TERJADWAL") {
 			return err(

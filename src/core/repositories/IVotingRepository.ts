@@ -36,6 +36,7 @@ export type VotingKategoriContext = {
 	maxPilih: number;
 	mulaiPada: Date;
 	berakhirPada: Date;
+	ditutupPaksaPada?: Date | null;
 	/** id VotingKandidat, bukan userId. */
 	kandidatIds: string[];
 };
@@ -118,6 +119,7 @@ export interface IVotingRepository {
 	findDetail(id: string, pemilihId: string): Promise<VotingDetailDTO | null>;
 	list(): Promise<VotingRingkasDTO[]>;
 	update(id: string, data: Omit<UpdateVotingDTO, "kategori">): Promise<Voting>;
+	forceClose(id: string, at?: Date): Promise<Voting>;
 	replaceKategori(
 		id: string,
 		kategori: CreateVotingKategoriDTO[],

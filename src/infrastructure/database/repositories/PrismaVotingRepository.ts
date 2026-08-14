@@ -33,6 +33,7 @@ export class PrismaVotingRepository implements IVotingRepository {
 			deskripsi: row.deskripsi,
 			mulaiPada: row.mulaiPada,
 			berakhirPada: row.berakhirPada,
+			ditutupPaksaPada: row.ditutupPaksaPada,
 			shareToken: row.shareToken,
 			createdAt: row.createdAt,
 			updatedAt: row.updatedAt,
@@ -95,7 +96,9 @@ export class PrismaVotingRepository implements IVotingRepository {
 		// tetap ringan seperti sebelumnya tanpa join kandidat/suara.
 		const selesaiIds = rows
 			.filter(
-				(r) => votingStatus(r.mulaiPada, r.berakhirPada, now) === "SELESAI",
+				(r) =>
+					votingStatus(r.mulaiPada, r.berakhirPada, now, r.ditutupPaksaPada) ===
+					"SELESAI",
 			)
 			.map((r) => r.id);
 
@@ -144,7 +147,12 @@ export class PrismaVotingRepository implements IVotingRepository {
 		}
 
 		return rows.map((r) => {
-			const status = votingStatus(r.mulaiPada, r.berakhirPada, now);
+			const status = votingStatus(
+				r.mulaiPada,
+				r.berakhirPada,
+				now,
+				r.ditutupPaksaPada,
+			);
 			return {
 				id: r.id,
 				judul: r.judul,
@@ -171,6 +179,14 @@ export class PrismaVotingRepository implements IVotingRepository {
 				mulaiPada: data.mulaiPada,
 				berakhirPada: data.berakhirPada,
 			},
+		});
+		return this.toDomain(row);
+	}
+
+	async forceClose(id: string, at: Date = new Date()): Promise<Voting> {
+		const row = await prisma.voting.update({
+			where: { id },
+			data: { ditutupPaksaPada: at },
 		});
 		return this.toDomain(row);
 	}
@@ -202,7 +218,13 @@ export class PrismaVotingRepository implements IVotingRepository {
 				votingId: true,
 				minPilih: true,
 				maxPilih: true,
-				voting: { select: { mulaiPada: true, berakhirPada: true } },
+				voting: {
+					select: {
+						mulaiPada: true,
+						berakhirPada: true,
+						ditutupPaksaPada: true,
+					},
+				},
 				kandidat: { select: { id: true } },
 			},
 		});
@@ -215,6 +237,7 @@ export class PrismaVotingRepository implements IVotingRepository {
 			maxPilih: row.maxPilih,
 			mulaiPada: row.voting.mulaiPada,
 			berakhirPada: row.voting.berakhirPada,
+			ditutupPaksaPada: row.voting.ditutupPaksaPada,
 			kandidatIds: row.kandidat.map((k) => k.id),
 		};
 	}
@@ -294,7 +317,12 @@ export class PrismaVotingRepository implements IVotingRepository {
 			mulaiPada: row.mulaiPada.toISOString(),
 			berakhirPada: row.berakhirPada.toISOString(),
 			shareToken: row.shareToken,
-			status: votingStatus(row.mulaiPada, row.berakhirPada, new Date()),
+			status: votingStatus(
+				row.mulaiPada,
+				row.berakhirPada,
+				new Date(),
+				row.ditutupPaksaPada,
+			),
 			jumlahPemilih: pemilih.length,
 			totalPemilih: totalEligible,
 			kategori: row.kategori.map((k) => {

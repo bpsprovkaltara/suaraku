@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Alert,
@@ -8,7 +9,10 @@ import {
   Button,
   Input,
   Label,
+  LinkButton,
 } from "@bpsprovkaltara/design-system";
+
+import { SHARE_LINK_PATTERN } from "@/shared/share-link";
 
 import { loginAction, type LoginState } from "./actions";
 
@@ -17,6 +21,7 @@ const INITIAL: LoginState = { error: null };
 export function LoginForm() {
   const params = useSearchParams();
   const next = params.get("next") ?? "";
+  const showDaftarLink = SHARE_LINK_PATTERN.test(next);
   const [state, action, pending] = useActionState(loginAction, INITIAL);
 
   return (
@@ -63,6 +68,17 @@ export function LoginForm() {
         <Button type="submit" loading={pending} className="mt-1 w-full">
           Masuk
         </Button>
+
+        {showDaftarLink && (
+          <p className="sub text-center">
+            Belum punya akun?{" "}
+            <LinkButton asChild variant="link" size="sm" className="h-auto px-0">
+              <Link href={`/daftar?next=${encodeURIComponent(next)}`}>
+                Daftar di sini
+              </Link>
+            </LinkButton>
+          </p>
+        )}
       </form>
     </div>
   );

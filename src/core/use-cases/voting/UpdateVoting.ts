@@ -35,6 +35,7 @@ export class UpdateVoting {
 			voting.mulaiPada,
 			voting.berakhirPada,
 			this.now(),
+			voting.ditutupPaksaPada,
 		);
 		const ubahWaktu =
 			data.mulaiPada !== undefined || data.berakhirPada !== undefined;

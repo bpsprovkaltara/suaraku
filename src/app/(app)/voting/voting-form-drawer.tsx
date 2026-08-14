@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Button, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
+import { Button, Input, Label, Textarea, DatePicker } from "@bpsprovkaltara/design-system";
 
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
@@ -35,8 +35,8 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 
 	const [judul, setJudul] = useState("");
 	const [deskripsi, setDeskripsi] = useState("");
-	const [mulaiPada, setMulaiPada] = useState("");
-	const [berakhirPada, setBerakhirPada] = useState("");
+	const [mulaiPada, setMulaiPada] = useState<Date | undefined>();
+	const [berakhirPada, setBerakhirPada] = useState<Date | undefined>();
 	const [kategori, setKategori] = useState<KategoriForm[]>([kategoriKosong()]);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -67,9 +67,9 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 	// Cermin aturan Zod + use case, supaya tombol mati sebelum request terkirim.
 	const valid =
 		judul.trim().length >= 3 &&
-		!!mulaiPada &&
-		!!berakhirPada &&
-		new Date(berakhirPada) > new Date(mulaiPada) &&
+		mulaiPada &&
+		berakhirPada &&
+		berakhirPada > mulaiPada &&
 		kategori.length > 0 &&
 		kategori.every(
 			(k) =>
@@ -83,14 +83,12 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 	async function simpan() {
 		setErrorMsg(null);
 		try {
+			if (!mulaiPada || !berakhirPada) throw new Error("Tanggal mulai dan berakhir harus diisi");
 			await mutation.mutateAsync({
 				judul: judul.trim(),
 				deskripsi: deskripsi.trim() || null,
-				// Input type="date" hanya membawa YYYY-MM-DD. Tanpa suffix Z, Date
-				// diparse sebagai waktu lokal: mulai di awal hari, berakhir di akhir
-				// hari — jadi "voting tanggal X" mencakup sepanjang hari tersebut.
-				mulaiPada: new Date(`${mulaiPada}T00:00:00`),
-				berakhirPada: new Date(`${berakhirPada}T23:59:59`),
+				mulaiPada: new Date(mulaiPada.getFullYear(), mulaiPada.getMonth(), mulaiPada.getDate(), 0, 0, 0),
+				berakhirPada: new Date(berakhirPada.getFullYear(), berakhirPada.getMonth(), berakhirPada.getDate(), 23, 59, 59),
 				kategori: kategori.map((k, urutan) => ({
 					label: k.label.trim(),
 					deskripsi: k.deskripsi.trim() || null,
@@ -165,30 +163,28 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 
 			<div
 				className="t-field"
-				style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}
+				style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 0 }}
 			>
-				<div>
+				<div className="t-field">
 					<Label className="text-sm" htmlFor="vf-mulai">
 						Tanggal Mulai{" "}
 						<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 					</Label>
-					<Input
-						id="vf-mulai"
-						type="date"
-						value={mulaiPada}
-						onChange={(e) => setMulaiPada(e.target.value)}
+					<DatePicker
+						date={mulaiPada}
+						onChange={setMulaiPada}
+						placeholder="Pilih tanggal mulai"
 					/>
 				</div>
-				<div>
+				<div className="t-field">
 					<Label className="text-sm" htmlFor="vf-berakhir">
 						Tanggal Berakhir{" "}
 						<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
 					</Label>
-					<Input
-						id="vf-berakhir"
-						type="date"
-						value={berakhirPada}
-						onChange={(e) => setBerakhirPada(e.target.value)}
+					<DatePicker
+						date={berakhirPada}
+						onChange={setBerakhirPada}
+						placeholder="Pilih tanggal berakhir"
 					/>
 				</div>
 			</div>

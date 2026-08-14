@@ -9,6 +9,7 @@ export type VotingProps = {
 	deskripsi: string | null;
 	mulaiPada: Date;
 	berakhirPada: Date;
+	ditutupPaksaPada: Date | null;
 	shareToken: string;
 	createdAt: Date;
 	updatedAt: Date;
@@ -52,6 +53,9 @@ export class Voting {
 	}
 	get berakhirPada(): Date {
 		return this.props.berakhirPada;
+	}
+	get ditutupPaksaPada(): Date | null {
+		return this.props.ditutupPaksaPada;
 	}
 	get shareToken(): string {
 		return this.props.shareToken;
