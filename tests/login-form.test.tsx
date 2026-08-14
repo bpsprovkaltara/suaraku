@@ -17,19 +17,21 @@ function renderWithNext(next: string) {
 }
 
 describe("LoginForm", () => {
-  it("menampilkan tautan Daftar saat next berupa share-link voting", () => {
+  it("selalu menampilkan tautan Daftar dan meneruskan next apa adanya", () => {
     const html = renderWithNext("/v/s/abc123");
     expect(html).toContain("Daftar di sini");
     expect(html).toContain('href="/daftar?next=%2Fv%2Fs%2Fabc123"');
   });
 
-  it("tidak menampilkan tautan Daftar saat next kosong", () => {
+  it("tetap menampilkan tautan Daftar saat next kosong", () => {
     const html = renderWithNext("");
-    expect(html).not.toContain("Daftar di sini");
+    expect(html).toContain("Daftar di sini");
+    expect(html).toContain('href="/daftar?next="');
   });
 
-  it("tidak menampilkan tautan Daftar saat next berupa path terproteksi biasa", () => {
+  it("tetap menampilkan tautan Daftar untuk next berupa path lain", () => {
     const html = renderWithNext("/tiket-saya");
-    expect(html).not.toContain("Daftar di sini");
+    expect(html).toContain("Daftar di sini");
+    expect(html).toContain('href="/daftar?next=%2Ftiket-saya"');
   });
 });

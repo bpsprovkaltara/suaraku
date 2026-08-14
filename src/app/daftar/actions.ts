@@ -3,10 +3,8 @@
 import { AuthError } from "next-auth";
 
 import { resolveRegisterVoterUseCase } from "@/application/composition/users";
-import { resolveResolveShareTokenUseCase } from "@/application/composition/voting";
 import { signIn } from "@/infrastructure/auth/auth";
 import { isLocked, recordFailure, recordSuccess } from "@/infrastructure/auth/login-rate-limit";
-import { SHARE_LINK_PATTERN } from "@/shared/share-link";
 import { registrasiSchema } from "@/shared/validations/registrasi.validation";
 import { isErr } from "@/shared-kernel/result";
 
@@ -18,21 +16,10 @@ export async function daftarAction(
 ): Promise<DaftarState> {
   const next = formData.get("next")?.toString() ?? "";
 
-  // Finding 2: /daftar hanya boleh diakses lewat share-link voting yang valid
-  // — bukan URL publik bebas. Tolak sebelum menyentuh rate-limit, validasi
-  // form, atau RegisterVoter sama sekali.
-  const shareMatch = SHARE_LINK_PATTERN.exec(next);
-  if (!shareMatch) {
-    return { error: "Tautan pendaftaran tidak valid. Gunakan link voting yang dibagikan." };
-  }
-  const shareToken = await resolveResolveShareTokenUseCase().execute(shareMatch[1]);
-  if (isErr(shareToken)) {
-    return { error: "Tautan pendaftaran tidak valid. Gunakan link voting yang dibagikan." };
-  }
-
-  // Hanya izinkan redirect relatif internal (cegah open-redirect via //host) —
-  // pola identik src/app/login/actions.ts. Pertahankan sebagai defense-in-depth
-  // meski pola /v/s/<token> di atas sudah membatasi `next` lebih ketat.
+  // /daftar bisa diakses siapa pun (bukan cuma lewat share-link voting) —
+  // hanya izinkan redirect relatif internal (cegah open-redirect via //host),
+  // pola identik src/app/login/actions.ts. Tanpa next yang valid, jatuh ke
+  // /beranda.
   const redirectTo = next.startsWith("/") && !next.startsWith("//") ? next : "/beranda";
 
   const parsed = registrasiSchema.safeParse({

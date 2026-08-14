@@ -12,8 +12,6 @@ import {
   LinkButton,
 } from "@bpsprovkaltara/design-system";
 
-import { SHARE_LINK_PATTERN } from "@/shared/share-link";
-
 import { loginAction, type LoginState } from "./actions";
 
 const INITIAL: LoginState = { error: null };
@@ -21,7 +19,6 @@ const INITIAL: LoginState = { error: null };
 export function LoginForm() {
   const params = useSearchParams();
   const next = params.get("next") ?? "";
-  const showDaftarLink = SHARE_LINK_PATTERN.test(next);
   const [state, action, pending] = useActionState(loginAction, INITIAL);
 
   return (
@@ -69,16 +66,14 @@ export function LoginForm() {
           Masuk
         </Button>
 
-        {showDaftarLink && (
-          <p className="sub text-center">
-            Belum punya akun?{" "}
-            <LinkButton asChild variant="link" size="sm" className="h-auto px-0">
-              <Link href={`/daftar?next=${encodeURIComponent(next)}`}>
-                Daftar di sini
-              </Link>
-            </LinkButton>
-          </p>
-        )}
+        <p className="sub text-center">
+          Belum punya akun?{" "}
+          <LinkButton asChild variant="link" size="sm" className="h-auto px-0">
+            <Link href={`/daftar?next=${encodeURIComponent(next)}`}>
+              Daftar di sini
+            </Link>
+          </LinkButton>
+        </p>
       </form>
     </div>
   );
