@@ -7,7 +7,15 @@ import { roleHome } from "@/application/rbac/home";
 const { auth } = NextAuth(authConfig);
 
 // Routes reachable without a session. Everything else requires login.
-const PUBLIC_PREFIXES = ["/login", "/daftar", "/lacak", "/faq", "/api/auth", "/api/webhooks"];
+const PUBLIC_PREFIXES = [
+  "/login",
+  "/daftar",
+  "/lacak",
+  "/faq",
+  "/api/auth",
+  "/api/webhooks",
+  "/v/s",
+];
 
 // Paths exempt from the mustChangePassword redirect. The user must be able to
 // reach their account page, change-password API, auth endpoints, and sign-out.

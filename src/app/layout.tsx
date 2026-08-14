@@ -13,6 +13,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.APP_PUBLIC_URL ?? process.env.NEXTAUTH_URL ?? "http://localhost:3003",
+  ),
   title: {
     default: "Suaraku",
     template: "%s · Suaraku",

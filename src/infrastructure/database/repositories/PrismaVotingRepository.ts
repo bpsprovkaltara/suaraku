@@ -11,6 +11,7 @@ import type {
 	VotingDetailDTO,
 	VotingKategoriContext,
 	VotingRingkasDTO,
+	VotingShareSummary,
 } from "@/core/repositories/IVotingRepository";
 import { votingStatus } from "@/core/use-cases/voting/voting-status";
 import { generateShareToken } from "@/infrastructure/database/share-token";
@@ -77,12 +78,27 @@ export class PrismaVotingRepository implements IVotingRepository {
 		return row ? this.toDomain(row) : null;
 	}
 
-	async findByShareToken(token: string): Promise<{ id: string } | null> {
+	async findByShareToken(token: string): Promise<VotingShareSummary | null> {
 		const row = await prisma.voting.findUnique({
 			where: { shareToken: token },
-			select: { id: true },
+			select: {
+				id: true,
+				judul: true,
+				deskripsi: true,
+				mulaiPada: true,
+				berakhirPada: true,
+				_count: { select: { kategori: true } },
+			},
 		});
-		return row;
+		if (!row) return null;
+		return {
+			id: row.id,
+			judul: row.judul,
+			deskripsi: row.deskripsi,
+			mulaiPada: row.mulaiPada,
+			berakhirPada: row.berakhirPada,
+			jumlahKategori: row._count.kategori,
+		};
 	}
 
 	async list(): Promise<VotingRingkasDTO[]> {

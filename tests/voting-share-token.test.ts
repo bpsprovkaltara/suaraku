@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
 
 import { NotFoundError } from "@/core/errors";
 import type { IVotingRepository } from "@/core/repositories/IVotingRepository";
@@ -31,13 +30,21 @@ describe("generateShareToken", () => {
 // ── use case ──────────────────────────────────────────────────────────────
 
 describe("ResolveShareToken", () => {
-	it("token dikenal → id voting", async () => {
+	it("token dikenal → summary voting", async () => {
+		const sampleSummary = {
+			id: "v-9",
+			judul: "Pegawai Teladan",
+			deskripsi: "Pilih pegawai teladan",
+			mulaiPada: new Date("2026-08-01T00:00:00Z"),
+			berakhirPada: new Date("2026-08-31T00:00:00Z"),
+			jumlahKategori: 2,
+		};
 		const repo = {
-			findByShareToken: vi.fn(async () => ({ id: "v-9" })),
+			findByShareToken: vi.fn(async () => sampleSummary),
 		} as unknown as IVotingRepository;
 		const res = await new ResolveShareToken(repo).execute("tok123");
 		expect(isOk(res)).toBe(true);
-		if (isOk(res)) expect(res.value).toEqual({ id: "v-9" });
+		if (isOk(res)) expect(res.value).toEqual(sampleSummary);
 		expect(repo.findByShareToken).toHaveBeenCalledWith("tok123");
 	});
 
@@ -60,7 +67,7 @@ describe("ResolveShareToken", () => {
 	});
 });
 
-// ── route redirect ─────────────────────────────────────────────────────────
+// ── page metadata & render ──────────────────────────────────────────────────
 
 const routeMocks = vi.hoisted(() => ({
 	auth: vi.fn(),
@@ -72,28 +79,38 @@ vi.mock("@/application/composition/voting", () => ({
 	resolveResolveShareTokenUseCase: () => ({ execute: routeMocks.resolve }),
 }));
 
-import { GET as shareRedirect } from "@/app/v/s/[token]/route";
+import ShareVotingPage, { generateMetadata } from "@/app/v/s/[token]/page";
 
 function ctx(token: string) {
 	return { params: Promise.resolve({ token }) };
 }
 
-describe("GET /v/s/[token]", () => {
-	it("token dikenal → redirect 307 ke /voting/<id>", async () => {
-		routeMocks.resolve.mockResolvedValueOnce(ok({ id: "v-9" }));
-		const req = new NextRequest("http://localhost/v/s/tok123");
-		const res = await shareRedirect(req, ctx("tok123"));
-		expect(res.status).toBe(307);
-		expect(res.headers.get("location")).toBe("http://localhost/voting/v-9");
-		expect(routeMocks.resolve).toHaveBeenCalledWith("tok123");
+describe("ShareVotingPage /v/s/[token]", () => {
+	it("generateMetadata menghasilkan title dan openGraph data", async () => {
+		routeMocks.resolve.mockResolvedValueOnce(
+			ok({
+				id: "v-9",
+				judul: "Penghargaan Pegawai",
+				deskripsi: "Ayo pilih sekarang",
+				mulaiPada: new Date(),
+				berakhirPada: new Date(),
+				jumlahKategori: 3,
+			}),
+		);
+
+		const meta = await generateMetadata(ctx("tok123"));
+		expect(meta.title).toBe("Penghargaan Pegawai — Voting Pegawai");
+		expect(meta.description).toBe("Ayo pilih sekarang");
+		expect(meta.openGraph?.title).toBe("Penghargaan Pegawai — Voting Pegawai");
+		expect(meta.openGraph?.siteName).toBe("Suaraku BPS Provinsi Kalimantan Utara");
 	});
 
-	it("token tak dikenal → 404", async () => {
+	it("generateMetadata saat token tak dikenal mengembalikan title fallback", async () => {
 		routeMocks.resolve.mockResolvedValueOnce(
 			err(new NotFoundError("Link voting tidak ditemukan.")),
 		);
-		const req = new NextRequest("http://localhost/v/s/nope");
-		const res = await shareRedirect(req, ctx("nope"));
-		expect(res.status).toBe(404);
+
+		const meta = await generateMetadata(ctx("nope"));
+		expect(meta.title).toBe("Voting Tidak Ditemukan");
 	});
 });

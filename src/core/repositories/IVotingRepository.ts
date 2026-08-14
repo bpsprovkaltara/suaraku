@@ -112,10 +112,19 @@ export type PartisipasiView = {
 	baris: PartisipasiBaris[];
 };
 
+export type VotingShareSummary = {
+	id: string;
+	judul: string;
+	deskripsi: string | null;
+	mulaiPada: Date;
+	berakhirPada: Date;
+	jumlahKategori: number;
+};
+
 export interface IVotingRepository {
 	create(data: CreateVotingDTO): Promise<Voting>;
 	findById(id: string): Promise<Voting | null>;
-	findByShareToken(token: string): Promise<{ id: string } | null>;
+	findByShareToken(token: string): Promise<VotingShareSummary | null>;
 	findDetail(id: string, pemilihId: string): Promise<VotingDetailDTO | null>;
 	list(): Promise<VotingRingkasDTO[]>;
 	update(id: string, data: Omit<UpdateVotingDTO, "kategori">): Promise<Voting>;
