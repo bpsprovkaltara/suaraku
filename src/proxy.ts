@@ -24,7 +24,10 @@ const MUST_CHANGE_PASSWORD_ALLOWLIST = ["/akun", "/api/v1/users/me/password", "/
 export default auth((req) => {
   const { nextUrl } = req;
   const path = nextUrl.pathname;
-  const isLoggedIn = !!req.auth;
+  // req.auth bisa berupa sesi ber-user undefined (lihat authConfig.callbacks.session:
+  // callback "InactiveUser" sengaja meng-undefined-kan user untuk memaksa guard
+  // menolak request) — cek .user, bukan sekadar objek sesinya ada.
+  const isLoggedIn = !!req.auth?.user;
   const isApi = path.startsWith("/api/");
 
   if (path === "/") {
