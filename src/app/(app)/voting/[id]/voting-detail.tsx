@@ -1,25 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { Button, Input, useToast } from "@bpsprovkaltara/design-system";
+import {
+	Button,
+	Input,
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+	useToast,
+} from "@bpsprovkaltara/design-system";
 
+import type { VotingStatus } from "@/core/use-cases/voting/voting-status";
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
 import { Modal, ModalActions } from "@/presentation/components/modal";
-import { ApiClientError } from "@/presentation/lib/api-client";
 import {
 	useCastBallot,
 	useForceCloseVoting,
 	useVoting,
 } from "@/presentation/hooks/use-voting";
+import type { VotingDetailDTO } from "@/presentation/hooks/use-voting";
 import { useSetBreadcrumbDetail } from "@/presentation/providers/breadcrumb-detail-provider";
+import { ApiClientError } from "@/presentation/lib/api-client";
 
 import { PartisipasiPanel } from "./partisipasi-panel";
 
 const DANGER = "hsl(var(--feedback-danger))";
 const BRAND = "hsl(var(--brand-primary))";
 const SUCCESS = "hsl(var(--feedback-success))";
+
+export type KategoriTabRingkas = {
+	id: string;
+	pilihanSaya: string[];
+};
+
+/**
+ * Menentukan kategori yang aktif saat data voting termuat. Saat SELESAI
+ * default ke kategori pertama; saat lainnya, ke kategori pertama yang belum
+ * dipilih (fallback kategori pertama). Diekspor supaya dapat diuji tanpa
+ * render komponen (lihat tests/voting-detail-kategori-tab.test.ts).
+ */
+export function kategoriTabAwal(
+	kategori: KategoriTabRingkas[],
+	status: VotingStatus,
+): string {
+	if (kategori.length === 0) return "";
+	if (status === "SELESAI") return kategori[0]!.id;
+	const firstUnvoted = kategori.find((k) => k.pilihanSaya.length === 0);
+	return (firstUnvoted ?? kategori[0])!.id;
+}
+
+/**
+ * Kategori belum-dipilih berikutnya, mengecualikan kategori tertentu.
+ * Mengembalikan null bila tak ada lagi yang belum dipilih.
+ */
+export function kategoriTabBerikutnya(
+	kategori: KategoriTabRingkas[],
+	kategoriId: string,
+): string | null {
+	const next = kategori.find(
+		(k) => k.id !== kategoriId && k.pilihanSaya.length === 0,
+	);
+	return next?.id ?? null;
+}
+
+function rentang(mulai: string, berakhir: string): string {
+	const f = (iso: string) =>
+		new Date(iso).toLocaleDateString("id-ID", {
+			day: "numeric",
+			month: "short",
+			year: "numeric",
+		});
+	return `${f(mulai)} – ${f(berakhir)}`;
+}
 
 function inisialDari(nama: string): string {
 	const parts = nama.trim().split(/\s+/);
@@ -42,9 +97,10 @@ export function VotingDetail({
 	useSetBreadcrumbDetail(data?.judul ?? null);
 
 	const [pilihan, setPilihan] = useState<Record<string, string[]>>({});
-	const [errorMsg, setErrorMsg] = useState<Record<string, string>>({});
 	const [searchQuery, setSearchQuery] = useState<Record<string, string>>({});
 	const [showForceCloseModal, setShowForceCloseModal] = useState(false);
+	const [activeTab, setActiveTab] = useState("");
+	const [showRingkasanHasil, setShowRingkasanHasil] = useState(false);
 	const [pendingVote, setPendingVote] = useState<{
 		kategoriId: string;
 		kategoriLabel: string;
@@ -54,13 +110,17 @@ export function VotingDetail({
 		previousNama: string | null;
 		maxPilih: number;
 	} | null>(null);
+	const [prevData, setPrevData] = useState<VotingDetailDTO | null>(null);
 
-	useEffect(() => {
-		if (!data) return;
+	// Sinkronisasi state lokal saat data voting berubah (muat awal maupun refetch
+	// setelah kirim). Render-time adjust avoid setState-in-effect.
+	if (data && data !== prevData) {
+		setPrevData(data);
 		setPilihan(
 			Object.fromEntries(data.kategori.map((k) => [k.id, k.pilihanSaya])),
 		);
-	}, [data]);
+		setActiveTab(kategoriTabAwal(data.kategori, data.status));
+	}
 
 	if (isLoading) {
 		return (
@@ -73,12 +133,11 @@ export function VotingDetail({
 	if (!data) return <div className="t-empty">Voting tidak ditemukan.</div>;
 
 	const bisaMemilih = data.status === "BERLANGSUNG";
-	const statusLabel =
-		data.status === "TERJADWAL"
-			? "Terjadwal"
-			: data.status === "BERLANGSUNG"
-				? "Berlangsung"
-				: "Selesai";
+
+	const semuaKategoriSah = data.kategori.every((k) => {
+		const d = pilihan[k.id] ?? [];
+		return d.length >= k.minPilih && d.length <= k.maxPilih;
+	});
 
 	function commitToggle(kategoriId: string, kandidatId: string, maxPilih: number) {
 		setPilihan((prev) => {
@@ -122,72 +181,39 @@ export function VotingDetail({
 		});
 	}
 
-	async function simpan(kategoriId: string) {
-		setErrorMsg((prev) => ({ ...prev, [kategoriId]: "" }));
+	async function kirim() {
+		if (!data) return;
 		try {
-			await castBallot.mutateAsync({
-				kategoriId,
-				kandidatIds: pilihan[kategoriId] ?? [],
-			});
-			toast({ title: "Pilihan disimpan" });
+			for (const k of data.kategori) {
+				await castBallot.mutateAsync({
+					kategoriId: k.id,
+					kandidatIds: pilihan[k.id] ?? [],
+				});
+			}
+			toast({ title: "Pilihan dikirim" });
 		} catch (e) {
-			setErrorMsg((prev) => ({
-				...prev,
-				[kategoriId]:
-					e instanceof ApiClientError ? e.message : "Gagal menyimpan pilihan.",
-			}));
+			toast({
+				title: "Gagal mengirim pilihan",
+				description:
+					e instanceof ApiClientError
+						? e.message
+						: "Terjadi kesalahan saat mengirim pilihan.",
+			});
 		}
 	}
 
 	return (
 		<div>
-				<div className="t-pagehead">
-					<div
-						style={{
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "space-between",
-							marginBottom: 6,
-						}}
-					>
-						<span
-							style={{
-								display: "inline-flex",
-								alignItems: "center",
-								gap: 5,
-								fontSize: 11,
-								fontWeight: 700,
-								textTransform: "uppercase",
-								letterSpacing: "0.05em",
-								padding: "3px 9px",
-								borderRadius: 9999,
-								background:
-									data.status === "BERLANGSUNG"
-										? "hsl(var(--feedback-success) / .12)"
-										: data.status === "SELESAI"
-											? "hsl(var(--surface-sunken))"
-											: "hsl(var(--feedback-warning) / .12)",
-								color:
-									data.status === "BERLANGSUNG"
-										? SUCCESS
-										: data.status === "SELESAI"
-											? "hsl(var(--content-secondary))"
-											: "hsl(var(--feedback-warning))",
-							}}
-						>
-							{data.status === "BERLANGSUNG" && (
-								<span
-									style={{
-										width: 6,
-										height: 6,
-										borderRadius: "50%",
-										background: SUCCESS,
-									}}
-								/>
-							)}
-							{statusLabel}
-						</span>
-
+			<div className="t-pagehead t-vthead">
+				<div
+					style={{
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "space-between",
+						marginBottom: 6,
+					}}
+				>
+					<div style={{ display: "flex", gap: 8 }}>
 						{isSuperadmin && data.status === "BERLANGSUNG" && (
 							<Button
 								variant="outline"
@@ -203,84 +229,263 @@ export function VotingDetail({
 							</Button>
 						)}
 					</div>
-					<h1>{data.judul}</h1>
-				{data.deskripsi && <p>{data.deskripsi}</p>}
-				{data.status === "SELESAI" &&
-					data.jumlahPemilih !== undefined &&
-					data.totalPemilih !== undefined && (
-						<div
-							style={{
-								marginTop: 10,
-								fontSize: 12.5,
-								color: "hsl(var(--content-secondary))",
-							}}
+				</div>
+				<h1 style={{ color: "hsl(var(--content-accent))" }}>{data.judul}</h1>
+				{data.deskripsi && <p className="t-vthead__desc">{data.deskripsi}</p>}
+				<div className="t-vthead__meta">
+					<div className="t-vthead__meta-item">
+						<Icon name="calendar" size={14} />
+						<span>{rentang(data.mulaiPada, data.berakhirPada)}</span>
+					</div>
+					<div className="t-vthead__meta-item">
+						<Icon name="tag" size={14} />
+						<span>{data.kategori.length} kategori</span>
+					</div>
+					{data.status === "SELESAI" &&
+						data.jumlahPemilih !== undefined &&
+						data.totalPemilih !== undefined && (
+							<div className="t-vthead__meta-item">
+								<Icon name="users" size={14} />
+								<span>
+									{data.totalPemilih > 0
+										? `${data.jumlahPemilih} dari ${data.totalPemilih} pegawai memberikan suara`
+										: "Belum ada pegawai yang bisa memberikan suara"}
+								</span>
+							</div>
+						)}
+					{data.status === "SELESAI" && data.kategori.length > 1 && (
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={() => setShowRingkasanHasil((v) => !v)}
+							aria-pressed={showRingkasanHasil}
 						>
-							{data.totalPemilih > 0
-								? `${data.jumlahPemilih} dari ${data.totalPemilih} pegawai memberikan suara`
-								: "Belum ada pegawai yang bisa memberikan suara"}
-						</div>
+							<Icon name="award" size={14} />{" "}
+							{showRingkasanHasil ? "Lihat per kategori" : "Lihat semua hasil"}
+						</Button>
 					)}
+				</div>
 			</div>
 
-			{data.kategori.map((k) => {
-				const dipilih = pilihan[k.id] ?? [];
-				const jumlahSah =
-					dipilih.length >= k.minPilih && dipilih.length <= k.maxPilih;
-
-				return (
-					<section
-						key={k.id}
-						style={{
-							border: "1px solid hsl(var(--border-subtle))",
-							borderRadius: "var(--radius-lg)",
-							background: "hsl(var(--surface-raised))",
-							padding: "18px 20px",
-							marginBottom: 14,
-						}}
+			{data.status === "SELESAI" && showRingkasanHasil && data.kategori.length > 1 ? (
+				<div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+					{data.kategori.map((k, idx) => {
+						const pemenang =
+							k.hasil?.filter((h) => h.pemenang).map((h) => h.nama).join(", ") ?? null;
+						return (
+							<button
+								key={k.id}
+								type="button"
+								onClick={() => {
+									setActiveTab(k.id);
+									setShowRingkasanHasil(false);
+								}}
+								style={{
+									display: "flex",
+									alignItems: "center",
+									gap: 12,
+									padding: "12px 14px",
+									border: "1px solid hsl(var(--border-subtle))",
+									borderRadius: "var(--radius-lg)",
+									background: "hsl(var(--surface-raised))",
+									cursor: "pointer",
+									textAlign: "left",
+									fontFamily: "inherit",
+									width: "100%",
+								}}
+							>
+								<span className="t-vtkat__idx">
+									{String(idx + 1).padStart(2, "0")}
+								</span>
+								<div style={{ flex: 1, minWidth: 0 }}>
+									<div
+										style={{
+											fontSize: 14,
+											fontWeight: 600,
+											color: "hsl(var(--content-primary))",
+										}}
+									>
+										{k.label}
+									</div>
+									<div
+										style={{
+											display: "flex",
+											alignItems: "center",
+											gap: 6,
+											marginTop: 5,
+										}}
+									>
+										<Icon
+											name="award"
+											size={13}
+											style={{
+												color: pemenang ? SUCCESS : "hsl(var(--content-tertiary))",
+												flexShrink: 0,
+											}}
+										/>
+										<span
+											style={{
+												overflow: "hidden",
+												textOverflow: "ellipsis",
+												whiteSpace: "nowrap",
+												fontSize: 13,
+												color: pemenang
+													? "hsl(var(--content-primary))"
+													: "hsl(var(--content-tertiary))",
+											}}
+										>
+											{pemenang ?? "Belum ada hasil"}
+										</span>
+									</div>
+								</div>
+								<Icon
+									name="chevronRight"
+									size={16}
+									style={{ color: "hsl(var(--content-tertiary))", flexShrink: 0 }}
+								/>
+							</button>
+						);
+					})}
+				</div>
+) : (
+		<Tabs value={activeTab} onValueChange={setActiveTab}>
+			<div
+				style={{
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					gap: 12,
+					marginBottom: 8,
+				}}
+			>
+				<TabsList
+					style={{
+						display: "inline-flex",
+						width: "max-content",
+						maxWidth: "100%",
+						minWidth: 0,
+						gap: 8,
+						overflowX: "auto",
+						whiteSpace: "nowrap",
+						paddingBottom: 4,
+						scrollbarWidth: "thin",
+					}}
+				>
+					{data.kategori.map((k, idx) => {
+						const dipilih = pilihan[k.id] ?? [];
+						const sudahDipilih = dipilih.length > 0;
+						const adaPemenang =
+							data.status === "SELESAI" && !!k.hasil?.some((h) => h.pemenang);
+						return (
+							<TabsTrigger
+								key={k.id}
+								value={k.id}
+								style={{
+									display: "inline-flex",
+									alignItems: "center",
+									gap: 7,
+									whiteSpace: "nowrap",
+									flexShrink: 0,
+								}}
+							>
+								<span>{`Kategori ${idx + 1}`}</span>
+								{adaPemenang ? (
+									<Icon
+										name="award"
+										size={14}
+										style={{ color: SUCCESS, flexShrink: 0 }}
+									/>
+								) : data.status === "BERLANGSUNG" ? (
+									<span
+										style={{
+											width: 8,
+											height: 8,
+											borderRadius: "50%",
+											flexShrink: 0,
+											background: sudahDipilih ? SUCCESS : "transparent",
+											border: sudahDipilih
+												? "none"
+												: "1.5px solid hsl(var(--content-tertiary))",
+										}}
+									/>
+								) : null}
+							</TabsTrigger>
+						);
+					})}
+				</TabsList>
+				{bisaMemilih && (
+					<Button
+						size="sm"
+						onClick={kirim}
+						loading={castBallot.isPending}
+						disabled={!semuaKategoriSah || castBallot.isPending}
+						title={
+							semuaKategoriSah
+								? "Kirim seluruh pilihan"
+								: "Lengkapi seluruh kategori sebelum mengirim"
+						}
+						style={{ flexShrink: 0 }}
 					>
-						<div
+						Kirim Pilihan
+					</Button>
+				)}
+			</div>
+				{data.kategori.map((k) => {
+					const dipilih = pilihan[k.id] ?? [];
+					return (
+						<TabsContent
+							key={k.id}
+							value={k.id}
 							style={{
-								display: "flex",
-								justifyContent: "space-between",
-								gap: 12,
+								border: "1px solid hsl(var(--border-subtle))",
+								borderRadius: "var(--radius-lg)",
+								background: "hsl(var(--surface-raised))",
+								padding: "16px 18px",
+								marginBottom: 14,
 							}}
 						>
-							<h2
+							<div
 								style={{
-									fontSize: 16,
-									fontWeight: 600,
-									color: "hsl(var(--content-primary))",
-									margin: 0,
+									textAlign: "center",
+									marginBottom: 4,
 								}}
 							>
-								{k.label}
-							</h2>
-							{bisaMemilih && (
-								<span
-									className="t-hintsm"
-									style={{
-										flexShrink: 0,
-										color: "hsl(var(--content-secondary))",
-									}}
-								>
-									{k.minPilih === k.maxPilih
-										? `Pilih ${k.minPilih} orang`
-										: `Pilih ${k.minPilih}–${k.maxPilih} orang`}
+								<span style={{ display: "inline-block", maxWidth: "100%" }}>
+									<h2
+										style={{
+											fontSize: 16,
+											fontWeight: 600,
+											color: "hsl(var(--content-primary))",
+											margin: 0,
+										}}
+									>
+										{k.label}
+									</h2>
+									<div className="t-vtkat__accent" style={{ width: "100%" }} />
 								</span>
-							)}
-						</div>
-						{k.deskripsi && (
-							<p
-								style={{
-									fontSize: 13,
-									color: "hsl(var(--content-secondary))",
-									margin: "6px 0 0",
-									lineHeight: 1.5,
-								}}
-							>
-								{k.deskripsi}
-							</p>
-						)}
+								{k.deskripsi && (
+									<p
+										style={{
+											fontSize: 13,
+											color: "hsl(var(--content-secondary))",
+											margin: "4px auto 0",
+											lineHeight: 1.5,
+											maxWidth: "68ch",
+										}}
+									>
+										{k.deskripsi}
+									</p>
+								)}
+								{(data.status === "BERLANGSUNG" || data.status === "TERJADWAL") && (
+									<div style={{ marginTop: 8 }}>
+										<span className="t-vtkat__hint">
+											{k.minPilih === k.maxPilih
+												? `Pilih ${k.minPilih} orang`
+												: `Pilih ${k.minPilih}–${k.maxPilih} orang`}
+										</span>
+									</div>
+								)}
+							</div>
 
 						{/* Hasil saat SELESAI */}
 						{data.status === "SELESAI" && k.hasil ? (
@@ -624,44 +829,11 @@ export function VotingDetail({
 								);
 							})()
 						)}
-
-						{errorMsg[k.id] && (
-							<div
-								style={{
-									marginTop: 10,
-									padding: "9px 11px",
-									borderRadius: "var(--radius-md)",
-									background: "hsl(var(--feedback-danger) / .08)",
-									border: `1px solid ${DANGER}`,
-									fontSize: 12.5,
-									color: DANGER,
-								}}
-							>
-								{errorMsg[k.id]}
-							</div>
-						)}
-
-						{bisaMemilih && (
-							<div
-								style={{
-									marginTop: 14,
-									display: "flex",
-									justifyContent: "flex-end",
-								}}
-							>
-								<Button
-									size="sm"
-									onClick={() => simpan(k.id)}
-									loading={castBallot.isPending}
-									disabled={!jumlahSah || castBallot.isPending}
-								>
-									Simpan Pilihan
-								</Button>
-							</div>
-						)}
-					</section>
-				);
-			})}
+						</TabsContent>
+					);
+				})}
+			</Tabs>
+			)}
 
 			{isSuperadmin && <PartisipasiPanel votingId={votingId} />}
 
