@@ -128,6 +128,111 @@ button {
 	text-transform: uppercase;
 	color: hsl(var(--content-accent));
 }
+/* ---------- Voting detail header ---------- */
+.t-vthead h1 {
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+.t-vthead__accent {
+	width: 28px;
+	height: 3px;
+	border-radius: 9999;
+	background: hsl(var(--brand-accent));
+	margin-top: 8px;
+}
+.t-vthead__desc {
+	font-size: 14px;
+	line-height: 1.6;
+	color: hsl(var(--content-secondary));
+	max-width: 68ch;
+	margin: 10px 0 0;
+}
+.t-vthead__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12;
+	font-size: 12.5px;
+	color: hsl(var(--content-tertiary));
+	margin-top: 10;
+}
+.t-vthead__meta-item {
+	display: flex;
+	align-items: center;
+	gap: 6;
+}
+
+/* ---------- Voting kategori header ---------- */
+.t-vtkat__idx {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 6;
+	background: hsl(var(--surface-sunken));
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 600;
+	color: hsl(var(--brand-primary));
+	flex-shrink: 0;
+}
+.t-vtkat__hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 6;
+	padding: 2px 8px;
+	border: 1px solid hsl(var(--border-subtle));
+	border-radius: 6;
+	font-size: 11px;
+	color: hsl(var(--content-secondary));
+	flex-shrink: 0;
+}
+.t-vtkat__accent {
+	width: 24px;
+	height: 3px;
+	border-radius: 9999;
+	background: hsl(var(--brand-accent));
+	margin: 6px auto 0;
+}
+.t-vtkat__status {
+	display: inline-flex;
+	align-items: center;
+	gap: 4;
+	padding: 2px 9px;
+	border-radius: 9999;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+/* ---------- Voting winner chips (list) ---------- */
+.t-winchip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	border-radius: 9999;
+	background: hsl(var(--feedback-success) / .1);
+	max-width: 300;
+}
+.t-winchip__kat {
+	font-size: 11px;
+	font-weight: 500;
+	color: hsl(var(--feedback-success) / .8);
+}
+.t-winchip__sep {
+	font-size: 11px;
+	color: hsl(var(--feedback-success) / .5);
+}
+.t-winchip__nama {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: hsl(var(--feedback-success));
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
 
 /* category chip */
 .t-cat {
@@ -624,6 +729,28 @@ input[type="number" i] {
 .t-tkcard__time {
 	font-size: 11.5px;
 	color: hsl(var(--content-tertiary));
+}
+/* ---------- Voting list card actions ---------- */
+.t-vtactions {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4;
+	align-self: center;
+}
+.t-vtactions__arrow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--radius-md);
+	color: hsl(var(--content-tertiary));
+	transition: color 200ms, transform 200ms;
+}
+.t-tkcard:hover .t-vtactions__arrow {
+	color: hsl(var(--content-primary));
+	transform: translateX(2px);
 }
 
 /* ---------- Notification bell ---------- */

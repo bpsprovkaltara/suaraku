@@ -128,91 +128,50 @@ export function VotingList({ isSuperadmin }: { isSuperadmin: boolean }) {
 											{rentang(v.mulaiPada, v.berakhirPada)} · {v.jumlahKategori} kategori
 										</span>
 									</div>
-									{v.status === "SELESAI" &&
-										v.pemenang !== undefined &&
-										(v.pemenang.length > 0 ? (
-											<div
-												style={{
-													display: "flex",
-													flexWrap: "wrap",
-													gap: 6,
-													marginTop: 9,
-												}}
+							{v.status === "SELESAI" &&
+								v.pemenang !== undefined &&
+								(v.pemenang.length > 0 ? (
+									<div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 9 }}>
+										{v.pemenang.map((p) => (
+											<span
+												key={p.kategori}
+												className="t-winchip"
 											>
-												{v.pemenang.slice(0, 2).map((p, idx) => (
-													<span
-														key={idx}
-														style={{
-															display: "inline-flex",
-															alignItems: "center",
-															gap: 5,
-															fontSize: 11.5,
-															fontWeight: 600,
-															padding: "3px 9px",
-															borderRadius: 9999,
-															background: "hsl(var(--feedback-success) / .1)",
-															color: "hsl(var(--feedback-success))",
-															maxWidth: 220,
-														}}
-													>
-														<Icon name="award" size={12} style={{ flexShrink: 0 }} />
-														<span
-															style={{
-																overflow: "hidden",
-																textOverflow: "ellipsis",
-																whiteSpace: "nowrap",
-															}}
-														>
-															{p.nama}
-														</span>
-													</span>
-												))}
-												{v.pemenang.length > 2 && (
-													<span
-														style={{
-															fontSize: 11.5,
-															color: "hsl(var(--content-tertiary))",
-															alignSelf: "center",
-														}}
-													>
-														+{v.pemenang.length - 2}
-													</span>
-												)}
-											</div>
-										) : (
-											<div
-												style={{
-													marginTop: 9,
-													fontSize: 11.5,
-													color: "hsl(var(--content-tertiary))",
-												}}
-											>
-												Tidak ada suara masuk
-											</div>
+												<Icon name="award" size={12} style={{ flexShrink: 0 }} />
+												<span className="t-winchip__kat">{p.kategori}</span>
+												<span className="t-winchip__sep">·</span>
+												<span className="t-winchip__nama">{p.nama}</span>
+											</span>
 										))}
-								</div>
+									</div>
+								) : (
 									<div
 										style={{
-											display: "flex",
-											flexDirection: "column",
-											alignItems: "flex-end",
-											gap: 8,
+											marginTop: 9,
+											fontSize: 11.5,
+											color: "hsl(var(--content-tertiary))",
 										}}
 									>
-										<button
-											type="button"
-											onClick={() => onShare(v)}
-											aria-label={`Bagikan tautan ${v.judul}`}
-											className="t-issrow__share"
-										>
-											<Icon name="share" size={16} />
-										</button>
-										<Icon
-											name="chevronRight"
-											size={16}
-											style={{ color: "hsl(var(--content-tertiary))" }}
-										/>
+										Tidak ada suara masuk
 									</div>
+								))}
+							</div>
+							<div className="t-vtactions">
+								<button
+									type="button"
+									onClick={() => onShare(v)}
+									aria-label={`Bagikan tautan ${v.judul}`}
+									className="t-issrow__share"
+								>
+									<Icon name="share" size={16} />
+								</button>
+								<span
+									className="t-vtactions__arrow"
+									aria-hidden="true"
+								>
+									<Icon name="chevronRight" size={16} />
+								</span>
+							</div>
 									{/* Overlay link — seluruh card dapat diklik untuk membuka detail,
 										sementara tombol share (z-index lebih tinggi) tetap aktif di atasnya. */}
 									<Link

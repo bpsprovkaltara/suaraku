@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import { NotFoundError } from "@/core/errors";
 import type { IVotingRepository } from "@/core/repositories/IVotingRepository";
@@ -112,5 +113,23 @@ describe("ShareVotingPage /v/s/[token]", () => {
 
 		const meta = await generateMetadata(ctx("nope"));
 		expect(meta.title).toBe("Voting Tidak Ditemukan");
+	});
+
+	it("halaman share tidak merender meta refresh agar preview OG tetap utuh", async () => {
+		routeMocks.resolve.mockResolvedValueOnce(
+			ok({
+				id: "v-9",
+				judul: "Penghargaan Pegawai",
+				deskripsi: "Ayo pilih sekarang",
+				mulaiPada: new Date(),
+				berakhirPada: new Date(),
+				jumlahKategori: 3,
+			}),
+		);
+
+		const jsx = await ShareVotingPage(ctx("tok123"));
+		const html = renderToStaticMarkup(jsx);
+		expect(html).not.toContain("http-equiv");
+		expect(html).toContain("Penghargaan Pegawai");
 	});
 });

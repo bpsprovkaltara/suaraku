@@ -75,8 +75,6 @@ export default async function ShareVotingPage({ params }: Props) {
 				textAlign: "center",
 			}}
 		>
-			{/* Meta refresh untuk fallback redirect cepat pada peramban non-JS */}
-			<meta httpEquiv="refresh" content={`0;url=${targetUrl}`} />
 			<ClientRedirect targetUrl={targetUrl} />
 
 			<div
