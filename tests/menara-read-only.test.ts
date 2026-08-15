@@ -26,6 +26,7 @@ function makeUser(overrides: Partial<Parameters<typeof User.create>[0]> = {}): U
     bidangId: null,
     menaraPegawaiId: null,
     email: null,
+    jenisKelamin: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -83,6 +84,13 @@ describe("UpdateUser dengan MENARA_READ_ONLY aktif", () => {
     const hasil = await useCase.execute("u-1", { roles: ["PEGAWAI", "PIMPINAN"], bidangId: null });
     expect(isOk(hasil)).toBe(true);
     expect(tersimpan()).not.toBeNull();
+  });
+
+  it("mengizinkan perubahan jenisKelamin pada user tertaut — Menara tak menyediakan atribut ini", async () => {
+    const { useCase, tersimpan } = makeUseCase(makeUser({ menaraPegawaiId: "m-1" }), true);
+    const hasil = await useCase.execute("u-1", { jenisKelamin: "PEREMPUAN" });
+    expect(isOk(hasil)).toBe(true);
+    expect(tersimpan()).toMatchObject({ jenisKelamin: "PEREMPUAN" });
   });
 
   it("tidak memengaruhi user yang tidak tertaut", async () => {

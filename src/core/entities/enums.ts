@@ -51,3 +51,10 @@ export const WaStatus = {
   EXPIRED: "EXPIRED",
 } as const;
 export type WaStatus = (typeof WaStatus)[keyof typeof WaStatus];
+
+// Data lokal Suaraku murni — Menara tidak menyediakan atribut ini.
+export const JenisKelamin = {
+  LAKI_LAKI: "LAKI_LAKI",
+  PEREMPUAN: "PEREMPUAN",
+} as const;
+export type JenisKelamin = (typeof JenisKelamin)[keyof typeof JenisKelamin];

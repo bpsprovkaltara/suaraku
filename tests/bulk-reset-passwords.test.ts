@@ -39,6 +39,7 @@ function makeUser(
     foto: null,
     menaraPegawaiId: null,
     email: null,
+    jenisKelamin: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

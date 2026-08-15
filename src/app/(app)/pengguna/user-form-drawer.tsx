@@ -3,7 +3,7 @@
 import { useEffect, useReducer } from "react";
 import { Button, Input, Label, useToast } from "@bpsprovkaltara/design-system";
 
-import type { Role } from "@/core/entities/enums";
+import type { JenisKelamin, Role } from "@/core/entities/enums";
 import { Drawer } from "@/presentation/components/drawer";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useCreateUser, useUpdateUser, type UserDTO } from "@/presentation/hooks/use-users";
@@ -31,7 +31,7 @@ interface Props {
   currentUserId: string;
 }
 
-type FormState = {
+export type FormState = {
   nama: string;
   username: string;
   password: string;
@@ -42,6 +42,7 @@ type FormState = {
   inisial: string;
   unitKerja: string;
   nomorWa: string;
+  jenisKelamin: string;
   errorMsg: string | null;
 };
 
@@ -63,6 +64,7 @@ function emptyFormState(): FormState {
     inisial: "",
     unitKerja: "",
     nomorWa: "",
+    jenisKelamin: "",
     errorMsg: null,
   };
 }
@@ -79,6 +81,7 @@ function fieldsFromUser(user: UserDTO): Omit<FormState, "errorMsg"> {
     inisial: user.inisial ?? "",
     unitKerja: user.unitKerja ?? "",
     nomorWa: user.nomorWa ?? "",
+    jenisKelamin: user.jenisKelamin ?? "",
   };
 }
 
@@ -106,7 +109,7 @@ function reducer(state: FormState, action: FormAction): FormState {
   }
 }
 
-function isValid(s: FormState, mode: "create" | "edit"): boolean {
+export function isValid(s: FormState, mode: "create" | "edit"): boolean {
   if (!s.nama.trim() || s.nama.trim().length > 120) return false;
   if (mode === "create") {
     if (s.username.trim().length < 3 || s.username.trim().length > 40) return false;
@@ -121,6 +124,7 @@ function isValid(s: FormState, mode: "create" | "edit"): boolean {
   if (!s.nipBps.trim()) return false;
   if (!s.nip.trim()) return false;
   if (!s.nomorWa.trim() || !NOMOR_WA_REGEX.test(s.nomorWa.trim())) return false;
+  if (mode === "create" && !s.jenisKelamin) return false;
   return true;
 }
 
@@ -136,6 +140,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
     const payload = mode === "edit" && user ? fieldsFromUser(user) : {
       nama: "", username: "", password: "", roles: ["PEGAWAI"] as Role[],
       bidangId: "", nipBps: "", nip: "", inisial: "", unitKerja: "", nomorWa: "",
+      jenisKelamin: "",
     };
     dispatch({ type: "reset", payload });
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,6 +164,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
           inisial: state.inisial.trim() || null,
           unitKerja: state.unitKerja.trim() || null,
           nomorWa: state.nomorWa.trim(),
+          jenisKelamin: state.jenisKelamin as JenisKelamin,
         });
         toast({ title: "Pengguna berhasil ditambahkan" });
       } else {
@@ -180,6 +186,8 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         if (newUnitKerja !== user.unitKerja) patch.unitKerja = newUnitKerja;
         const newNomorWa = state.nomorWa.trim() || null;
         if (newNomorWa !== user.nomorWa) patch.nomorWa = newNomorWa;
+        const newJenisKelamin = state.jenisKelamin || null;
+        if (newJenisKelamin !== (user.jenisKelamin ?? null)) patch.jenisKelamin = newJenisKelamin;
         if (state.password) patch.password = state.password;
 
         await updateMutation.mutateAsync(patch as Parameters<typeof updateMutation.mutateAsync>[0]);
@@ -394,6 +402,37 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
             Admin wajib memiliki bidang.
           </div>
         )}
+      </div>
+
+      <div className="t-field">
+        <Label className="text-sm" htmlFor="uf-jeniskelamin">
+          Jenis Kelamin{" "}
+          {mode === "create" ? (
+            <span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+          ) : (
+            <span style={{ color: "hsl(var(--content-secondary))" }}>(opsional)</span>
+          )}
+        </Label>
+        <Select
+          value={state.jenisKelamin || "__none__"}
+          onValueChange={(v) =>
+            dispatch({
+              type: "set_field",
+              field: "jenisKelamin",
+              value: v === "__none__" ? "" : v,
+            })
+          }
+        >
+          <SelectTrigger id="uf-jeniskelamin">
+            <SelectValue placeholder="Pilih jenis kelamin" />
+          </SelectTrigger>
+          <SelectContent>
+            {mode === "edit" && <SelectItem value="__none__">— Belum diisi —</SelectItem>}
+            <SelectItem value="LAKI_LAKI">Laki-laki</SelectItem>
+            <SelectItem value="PEREMPUAN">Perempuan</SelectItem>
+          </SelectContent>
+        </Select>
+        <div className="t-hintsm">Dipakai untuk menyaring kandidat di kategori voting.</div>
       </div>
 
       <div className="t-field">

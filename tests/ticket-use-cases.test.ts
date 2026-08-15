@@ -182,6 +182,7 @@ function makeUser(id: string, role: Role, bidangId: string | null, aktif = true)
     foto: null,
     menaraPegawaiId: null,
     email: null,
+    jenisKelamin: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

@@ -1,4 +1,4 @@
-import type { Role } from "@/core/entities/enums";
+import type { JenisKelamin, Role } from "@/core/entities/enums";
 import { User } from "@/core/entities/User";
 import type {
   CreateUserDTO,
@@ -28,6 +28,7 @@ export class PrismaUserRepository implements IUserRepository {
       foto: row.foto,
       menaraPegawaiId: row.menaraPegawaiId,
       email: row.email,
+      jenisKelamin: row.jenisKelamin as JenisKelamin | null,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
@@ -52,6 +53,7 @@ export class PrismaUserRepository implements IUserRepository {
           menaraPegawaiId: data.menaraPegawaiId ?? null,
           menaraUpdatedAt: data.menaraUpdatedAt ?? null,
           email: data.email ?? null,
+          jenisKelamin: data.jenisKelamin ?? null,
         },
       }),
     );
@@ -112,6 +114,7 @@ export class PrismaUserRepository implements IUserRepository {
           bidangId: data.bidangId ?? undefined,
           aktif: data.aktif,
           email: data.email === undefined ? undefined : data.email,
+          jenisKelamin: data.jenisKelamin === undefined ? undefined : data.jenisKelamin,
         },
       }),
     );

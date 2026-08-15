@@ -26,6 +26,7 @@ export async function daftarAction(
     nama: formData.get("nama")?.toString() ?? "",
     email: formData.get("email")?.toString() ?? "",
     nomorWa: formData.get("nomorWa")?.toString() ?? "",
+    jenisKelamin: formData.get("jenisKelamin")?.toString() ?? "",
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Data yang diisi belum valid." };

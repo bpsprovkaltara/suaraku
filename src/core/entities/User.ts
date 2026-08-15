@@ -1,5 +1,5 @@
 import { ValidationError } from "@/core/errors";
-import type { Role } from "@/core/entities/enums";
+import type { JenisKelamin, Role } from "@/core/entities/enums";
 
 // User — account + RBAC subject. passwordHash is held privately and never
 // surfaced by toJSON(); only the infrastructure mapper reads it back.
@@ -22,6 +22,8 @@ export type UserProps = {
   menaraPegawaiId: string | null;
   /** Email untuk login mandiri & pencocokan identitas Menara. Null = akun lama tanpa email. */
   email: string | null;
+  /** Lokal murni Suaraku (bukan dari Menara). Null = belum diisi (user lama). */
+  jenisKelamin: JenisKelamin | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -90,6 +92,9 @@ export class User {
   }
   get email(): string | null {
     return this.props.email;
+  }
+  get jenisKelamin(): JenisKelamin | null {
+    return this.props.jenisKelamin;
   }
   get passwordHash(): string {
     return this.props.passwordHash;

@@ -1,4 +1,4 @@
-import type { Role } from "@/core/entities/enums";
+import type { JenisKelamin, Role } from "@/core/entities/enums";
 import type { User } from "@/core/entities/User";
 import { ConflictError, NotFoundError, ValidationError, type DomainError } from "@/core/errors";
 import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
@@ -22,6 +22,7 @@ export type CreateUserInput = {
   menaraPegawaiId?: string | null;
   menaraUpdatedAt?: Date | null;
   email?: string | null;
+  jenisKelamin?: JenisKelamin | null;
 };
 
 export class CreateUser {
@@ -64,6 +65,7 @@ export class CreateUser {
       menaraPegawaiId: input.menaraPegawaiId ?? null,
       menaraUpdatedAt: input.menaraUpdatedAt ?? null,
       email: input.email ?? null,
+      jenisKelamin: input.jenisKelamin ?? null,
     });
     return ok(user);
   }

@@ -1,4 +1,4 @@
-import type { Role } from "@/core/entities/enums";
+import type { JenisKelamin, Role } from "@/core/entities/enums";
 import type { User } from "@/core/entities/User";
 import { NotFoundError, ValidationError, type DomainError } from "@/core/errors";
 import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
@@ -18,6 +18,7 @@ export type UpdateUserInput = {
   bidangId?: string | null;
   aktif?: boolean;
   foto?: string | null;
+  jenisKelamin?: JenisKelamin | null;
 };
 
 /** Field milik Menara — hanya boleh berubah lewat sync saat MENARA_READ_ONLY aktif. */
@@ -92,6 +93,7 @@ export class UpdateUser {
       bidangId: input.bidangId,
       aktif: input.aktif,
       foto: input.foto,
+      jenisKelamin: input.jenisKelamin,
     };
 
     if (input.password !== undefined) {

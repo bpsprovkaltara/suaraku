@@ -1,4 +1,4 @@
-import type { Role } from "@/core/entities/enums";
+import type { JenisKelamin, Role } from "@/core/entities/enums";
 import type { User } from "@/core/entities/User";
 
 export type CreateUserDTO = {
@@ -18,6 +18,7 @@ export type CreateUserDTO = {
   menaraUpdatedAt?: Date | null;
   /** Email untuk login mandiri & pencocokan identitas Menara. */
   email?: string | null;
+  jenisKelamin?: JenisKelamin | null;
 };
 
 export type UpdateUserDTO = Partial<Omit<CreateUserDTO, "username">> & {

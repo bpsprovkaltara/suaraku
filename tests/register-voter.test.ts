@@ -24,6 +24,7 @@ function userFrom(overrides: Partial<Parameters<typeof User.create>[0]> = {}): U
     foto: null,
     menaraPegawaiId: null,
     email: null,
+    jenisKelamin: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -68,6 +69,7 @@ function baseInput(overrides: Partial<RegisterVoterInput> = {}): RegisterVoterIn
     nama: "Budi Santoso",
     email: "budi.santoso@gmail.com",
     nomorWa: "081234567890",
+    jenisKelamin: "LAKI_LAKI",
     ...overrides,
   };
 }
@@ -85,6 +87,7 @@ describe("RegisterVoter", () => {
       username: "budi.santoso",
       email: "budi.santoso@gmail.com",
       roles: ["PEGAWAI"],
+      jenisKelamin: "LAKI_LAKI",
       menaraPegawaiId: null,
       mustChangePassword: false,
     });

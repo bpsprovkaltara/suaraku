@@ -6,6 +6,7 @@ const valid = {
   nama: "Budi Santoso",
   email: "budi.santoso@gmail.com",
   nomorWa: "081234567890",
+  jenisKelamin: "LAKI_LAKI",
 };
 
 describe("registrasiSchema", () => {
@@ -51,5 +52,19 @@ describe("registrasiSchema", () => {
 
   it("nomorWa format tidak valid ditolak", () => {
     expect(registrasiSchema.safeParse({ ...valid, nomorWa: "abc123" }).success).toBe(false);
+  });
+
+  it("jenisKelamin omit → gagal (wajib)", () => {
+    const { jenisKelamin: _omit, ...tanpaJenisKelamin } = valid;
+    void _omit;
+    expect(registrasiSchema.safeParse(tanpaJenisKelamin).success).toBe(false);
+  });
+
+  it("jenisKelamin nilai tidak dikenal → gagal", () => {
+    expect(registrasiSchema.safeParse({ ...valid, jenisKelamin: "LAINNYA" }).success).toBe(false);
+  });
+
+  it("jenisKelamin LAKI_LAKI atau PEREMPUAN → ok", () => {
+    expect(registrasiSchema.safeParse({ ...valid, jenisKelamin: "PEREMPUAN" }).success).toBe(true);
   });
 });

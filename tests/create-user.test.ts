@@ -26,6 +26,7 @@ function userFrom(data: CreateUserDTO): User {
     foto: data.foto ?? null,
     menaraPegawaiId: data.menaraPegawaiId ?? null,
     email: data.email ?? null,
+    jenisKelamin: data.jenisKelamin ?? null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

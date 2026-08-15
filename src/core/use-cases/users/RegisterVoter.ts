@@ -1,3 +1,4 @@
+import type { JenisKelamin } from "@/core/entities/enums";
 import { ConflictError, ValidationError, type DomainError } from "@/core/errors";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
 import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
@@ -9,6 +10,7 @@ export type RegisterVoterInput = {
   nama: string;
   email: string;
   nomorWa: string;
+  jenisKelamin: JenisKelamin;
 };
 
 export type RegisterVoterResult = { username: string; password: string };
@@ -82,6 +84,7 @@ export class RegisterVoter {
       passwordHash,
       roles: ["PEGAWAI"],
       nomorWa: input.nomorWa,
+      jenisKelamin: input.jenisKelamin,
       mustChangePassword: false,
       menaraPegawaiId: null,
     });

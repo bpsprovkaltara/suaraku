@@ -57,6 +57,12 @@ enum WaStatus {
   EXPIRED
 }
 
+// Data lokal Suaraku murni — Menara tidak menyediakan atribut ini.
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
 // ─── Core domain ─────────────────────────────────────────────────────────────
 
 model Bidang {
@@ -103,6 +109,9 @@ model User {
   inisial      String?
   unitKerja    String? // free text for pegawai
   nomorWa      String? // nomor WhatsApp admin penerima notifikasi tiket
+  // Lokal murni Suaraku (bukan dari Menara). Nullable: user lama belum
+  // terisi; wajib diisi untuk user baru lewat boundary Zod (create/daftar).
+  jenisKelamin JenisKelamin?
   aktif        Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

@@ -209,6 +209,7 @@ describe("users API", () => {
         nipBps: "12345",
         nip: "1234567890123456",
         nomorWa: "081234567890",
+        jenisKelamin: "LAKI_LAKI",
       },
     });
     const res = await createUser(req);
@@ -375,9 +376,29 @@ describe("users API", () => {
         nipBps: "12345",
         nip: "1234567890123456",
         nomorWa: "081234567890",
+        jenisKelamin: "LAKI_LAKI",
       },
     });
     const res = await createUser(req);
     expect(res.status).toBe(409);
+  });
+
+  it("POST /users — jenisKelamin diomit → 400 (wajib saat create)", async () => {
+    mocks.auth.mockResolvedValue(superadminSession);
+    const req = makeRequest("http://localhost/api/v1/users", {
+      method: "POST",
+      body: {
+        nama: "Budi",
+        username: "budi",
+        password: "12345678",
+        roles: ["PEGAWAI"],
+        nipBps: "12345",
+        nip: "1234567890123456",
+        nomorWa: "081234567890",
+      },
+    });
+    const res = await createUser(req);
+    expect(res.status).toBe(400);
+    expect(mocks.createUser).not.toHaveBeenCalled();
   });
 });

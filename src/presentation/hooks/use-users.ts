@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { Role } from "@/core/entities/enums";
+import type { JenisKelamin, Role } from "@/core/entities/enums";
 import { api, qs } from "@/presentation/lib/api-client";
 import type { ChangePasswordInput, CreateUserInput, UpdateUserInput } from "@/shared/validations/user.validation";
 
@@ -29,6 +29,8 @@ export type UserDTO = {
   bidangId: string | null;
   /** Foto pegawai dari Menara; null bila belum tertaut atau Menara tak menyediakannya. */
   foto: string | null;
+  /** Lokal murni Suaraku (bukan dari Menara). Null = belum diisi (user lama). */
+  jenisKelamin: JenisKelamin | null;
   createdAt: string;
   updatedAt: string;
 };

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const roleEnum = z.enum(["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"]);
+const jenisKelaminEnum = z.enum(["LAKI_LAKI", "PEREMPUAN"]);
 
 // Wajib diisi. Nomor WhatsApp Indonesia: 08…, 62…, atau +62….
 const nipSchema = z.string().trim().min(1, "NIP wajib diisi.").max(40);
@@ -27,6 +28,7 @@ export const createUserSchema = z.object({
   unitKerja: z.string().trim().max(120).nullish(),
   nomorWa: nomorWaSchema,
   bidangId: z.string().trim().min(1).nullish(),
+  jenisKelamin: jenisKelaminEnum,
 });
 
 export const updateUserSchema = z.object({
@@ -40,6 +42,7 @@ export const updateUserSchema = z.object({
   nomorWa: nomorWaSchema.optional(),
   bidangId: z.string().trim().min(1).nullish(),
   aktif: z.boolean().optional(),
+  jenisKelamin: jenisKelaminEnum.nullish(),
 });
 
 export const userFilterSchema = z.object({

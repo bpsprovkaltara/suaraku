@@ -10,6 +10,11 @@ import {
   Input,
   Label,
   LinkButton,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@bpsprovkaltara/design-system";
 
 import { daftarAction, type DaftarState } from "./actions";
@@ -71,6 +76,19 @@ export function DaftarForm() {
             placeholder="mis. 081234567890"
             required
           />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="jenisKelamin">Jenis Kelamin</Label>
+          <Select name="jenisKelamin" required>
+            <SelectTrigger id="jenisKelamin">
+              <SelectValue placeholder="Pilih jenis kelamin" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="LAKI_LAKI">Laki-laki</SelectItem>
+              <SelectItem value="PEREMPUAN">Perempuan</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <Button type="submit" loading={pending} className="mt-1 w-full">

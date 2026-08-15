@@ -26,6 +26,7 @@ function baseUserProps(overrides: Partial<Parameters<typeof User.create>[0]> = {
     foto: null,
     menaraPegawaiId: null,
     email: null,
+    jenisKelamin: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -132,6 +133,7 @@ describe("createUserSchema — validasi field", () => {
     nip: "1234567890123456",
     nipBps: "12345",
     nomorWa: "081234567890",
+    jenisKelamin: "LAKI_LAKI",
   };
 
   it("input valid → ok", () => {
@@ -301,6 +303,26 @@ describe("createUserSchema — validasi field", () => {
   it("bidangId: non-empty string → ok", () => {
     expect(createUserSchema.safeParse({ ...base, bidangId: "b-1" }).success).toBe(true);
   });
+
+  // jenisKelamin — wajib diisi saat create baru.
+  it("jenisKelamin: omit → gagal (wajib)", () => {
+    const { jenisKelamin: _omit, ...tanpaJenisKelamin } = base;
+    void _omit;
+    expect(createUserSchema.safeParse(tanpaJenisKelamin).success).toBe(false);
+  });
+
+  it("jenisKelamin: null → gagal (bukan nullish)", () => {
+    expect(createUserSchema.safeParse({ ...base, jenisKelamin: null }).success).toBe(false);
+  });
+
+  it("jenisKelamin: nilai tidak dikenal → gagal", () => {
+    expect(createUserSchema.safeParse({ ...base, jenisKelamin: "LAINNYA" }).success).toBe(false);
+  });
+
+  it("jenisKelamin: LAKI_LAKI atau PEREMPUAN → ok", () => {
+    expect(createUserSchema.safeParse({ ...base, jenisKelamin: "LAKI_LAKI" }).success).toBe(true);
+    expect(createUserSchema.safeParse({ ...base, jenisKelamin: "PEREMPUAN" }).success).toBe(true);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -342,6 +364,23 @@ describe("updateUserSchema — validasi field", () => {
 
   it("roles: array kosong → gagal (min1)", () => {
     expect(updateUserSchema.safeParse({ roles: [] }).success).toBe(false);
+  });
+
+  it("jenisKelamin: opsional, boleh diomit", () => {
+    expect(updateUserSchema.safeParse({}).success).toBe(true);
+  });
+
+  it("jenisKelamin: null → ok (nullish, mis. user lama belum diisi)", () => {
+    expect(updateUserSchema.safeParse({ jenisKelamin: null }).success).toBe(true);
+  });
+
+  it("jenisKelamin: nilai tidak dikenal → gagal", () => {
+    expect(updateUserSchema.safeParse({ jenisKelamin: "LAINNYA" }).success).toBe(false);
+  });
+
+  it("jenisKelamin: LAKI_LAKI atau PEREMPUAN → ok", () => {
+    expect(updateUserSchema.safeParse({ jenisKelamin: "LAKI_LAKI" }).success).toBe(true);
+    expect(updateUserSchema.safeParse({ jenisKelamin: "PEREMPUAN" }).success).toBe(true);
   });
 });
 
