@@ -83,7 +83,7 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
   }
 
   return (
-    <div style={{ maxWidth: 760, margin: "0 auto" }}>
+    <div>
       <Link href="/forum" className="t-back">
         <Icon name="arrowLeft" size={16} /> Kembali
       </Link>

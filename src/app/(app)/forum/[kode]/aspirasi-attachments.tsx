@@ -40,7 +40,7 @@ export function AspirasiAttachments({
 
   return (
     <div className={wrapperClass} style={wrapperStyle}>
-      <div
+      {/*<div
         style={{
           display: "flex",
           alignItems: "center",
@@ -66,7 +66,7 @@ export function AspirasiAttachments({
         >
           {attachments.length}
         </span>
-      </div>
+      </div>*/}
 
       {images.length > 0 && (
         <div className="t-attach-grid">
