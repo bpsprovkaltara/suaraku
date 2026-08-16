@@ -1,5 +1,6 @@
 import type { Actor } from "@/core/auth/Actor";
 import { isWithinEditWindow } from "@/core/use-cases/edit-window";
+import type { TicketDetailDTO } from "@/core/repositories/ITicketRepository";
 
 // Handlers = SUPERADMIN, or an ADMIN/PEGAWAI scoped to the bidang that owns the
 // ticket's category. A PEGAWAI is a handler only once assigned a bidang; a
@@ -74,4 +75,13 @@ export function canDeleteTicket(
   now: Date = new Date(),
 ): boolean {
   return canEditTicket(actor, ticket, now);
+}
+
+export function redactSuperadminHistoryActors(detail: TicketDetailDTO): TicketDetailDTO {
+  return {
+    ...detail,
+    events: detail.events.map((e) =>
+      e.tipe !== "KOMENTAR" && e.user?.role === "SUPERADMIN" ? { ...e, user: null } : e,
+    ),
+  };
 }

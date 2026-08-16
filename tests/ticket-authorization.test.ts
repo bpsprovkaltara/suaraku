@@ -10,6 +10,8 @@ import {
   canViewTicket,
   inboxScopeFor,
 } from "@/core/use-cases/tickets/ticket-authorization";
+import type { TicketDetailDTO } from "@/core/repositories/ITicketRepository";
+import type { Role } from "@/core/entities/enums";
 
 function actor(overrides: Partial<Actor> = {}): Actor {
   return { id: "u-1", role: "PEGAWAI", bidangId: null, ...overrides };
@@ -116,5 +118,222 @@ describe("ticket authorization rules", () => {
       expect(canEditTicket(actor({ id: "owner" }), assigned, now)).toBe(false);
       expect(canDeleteTicket(actor({ id: "owner" }), assigned, now)).toBe(false);
     });
+  });
+});
+
+import { redactSuperadminHistoryActors } from "@/core/use-cases/tickets/ticket-authorization";
+
+function event(
+  overrides: Partial<{
+    tipe: "BUAT" | "STATUS" | "TUTUP" | "KOMENTAR";
+    teks: string;
+    createdAt: string;
+    user: {
+      nama: string;
+      inisial: string;
+      role: Role;
+      bidangColor: string | null;
+    } | null;
+  }> = {},
+): TicketDetailDTO["events"][number] {
+  return {
+    id: `evt-${Math.random()}`,
+    tipe: overrides.tipe ?? "STATUS",
+    teks: overrides.teks ?? "Status diubah",
+    createdAt: overrides.createdAt ?? "2026-01-01T00:00:00.000Z",
+    user:
+      overrides.user !== undefined
+        ? overrides.user
+        : {
+            nama: "Admin",
+            inisial: "A",
+            role: "ADMIN" as Role,
+            bidangColor: "0 0% 0%",
+          },
+    attachments: [],
+  };
+}
+
+function detail(overrides: Partial<TicketDetailDTO> = {}): TicketDetailDTO {
+  return {
+    id: "t-1",
+    kode: "TKT-2026-0001",
+    judul: "Judul",
+    status: "BARU",
+    prioritas: "SEDANG",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    rating: null,
+    kategori: { slug: "ti", label: "TI", icon: null, bidangColor: "0 0% 0%" },
+    assignee: null,
+    deskripsi: "Deskripsi",
+    lokasi: null,
+    ulasan: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    bidangLabel: "Bidang",
+    bidangId: "b-1",
+    pelaporId: "p-1",
+    pelapor: { nama: "Pelapor", inisial: "P" },
+    attachments: [],
+    events: [],
+    ...overrides,
+  };
+}
+
+describe("redactSuperadminHistoryActors", () => {
+  it("menghapus user dari STATUS event oleh SUPERADMIN", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "STATUS",
+          teks: "Tiket ditugaskan kepada Margareta...",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+        }),
+      ],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user).toBeNull();
+    expect(result.events[0].teks).toBe("Tiket ditugaskan kepada Margareta...");
+  });
+
+  it("menghapus user dari STATUS event oleh SUPERADMIN (role tertinggi)", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "STATUS",
+          teks: "Status diubah",
+          user: { nama: "Admin Super", inisial: "AS", role: "SUPERADMIN", bidangColor: null },
+        }),
+      ],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user).toBeNull();
+  });
+
+  it("membiarkan user dari STATUS event oleh ADMIN (tidak dihapus)", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "STATUS",
+          teks: "Status diubah",
+          user: { nama: "Admin", inisial: "A", role: "ADMIN", bidangColor: "0 0% 0%" },
+        }),
+      ],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user?.nama).toBe("Admin");
+  });
+
+  it("membiarkan user dari STATUS event oleh PEGAWAI (tidak dihapus)", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "STATUS",
+          teks: "Status diubah",
+          user: { nama: "Pegawai", inisial: "P", role: "PEGAWAI", bidangColor: "0 0% 0%" },
+        }),
+      ],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user?.nama).toBe("Pegawai");
+  });
+
+  it("membiarkan KOMENTAR oleh SUPERADMIN (tidak dihapus)", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "KOMENTAR",
+          teks: "Balasan",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+        }),
+      ],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user?.nama).toBe("Super Admin");
+  });
+
+  it("menghapus user dari TUTUP event oleh SUPERADMIN", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "TUTUP",
+          teks: "Tiket ditutup",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+        }),
+      ],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user).toBeNull();
+  });
+
+  it("menghapus user dari BUAT event oleh SUPERADMIN", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "BUAT",
+          teks: "Tiket dibuat",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+        }),
+      ],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user).toBeNull();
+  });
+
+  it("campuran event — hanya SUPERADMIN non-KOMENTAR yang dihapus", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "STATUS",
+          teks: "Status diubah 1",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+        }),
+        event({
+          tipe: "KOMENTAR",
+          teks: "Balasan superadmin",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+        }),
+        event({
+          tipe: "STATUS",
+          teks: "Status diubah 2",
+          user: { nama: "Admin", inisial: "A", role: "ADMIN", bidangColor: "0 0% 0%" },
+        }),
+        event({
+          tipe: "TUTUP",
+          teks: "Tutup",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+        }),
+      ],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user).toBeNull();
+    expect(result.events[1].user?.nama).toBe("Super Admin");
+    expect(result.events[2].user?.nama).toBe("Admin");
+    expect(result.events[3].user).toBeNull();
+  });
+
+  it("tidak memutasi input — membuat DTO baru", () => {
+    const input = detail({
+      events: [
+        event({
+          tipe: "STATUS",
+          teks: "Status diubah",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+        }),
+      ],
+    });
+    const originalEvents = input.events;
+    const result = redactSuperadminHistoryActors(input);
+    expect(input.events).toBe(originalEvents);
+    expect(input.events[0].user).not.toBeNull();
+    expect(result.events).not.toBe(input.events);
+    expect(result.events[0].user).toBeNull();
+  });
+
+  it("event tanpa user → tetap null", () => {
+    const input = detail({
+      events: [event({ tipe: "STATUS", teks: "Status diubah", user: null })],
+    });
+    const result = redactSuperadminHistoryActors(input);
+    expect(result.events[0].user).toBeNull();
   });
 });

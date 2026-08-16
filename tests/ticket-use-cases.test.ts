@@ -376,6 +376,111 @@ describe("GetTicketDetail authz", () => {
   });
 });
 
+describe("GetTicketDetail redaksi SUPERADMIN", () => {
+  it("STATUS event oleh SUPERADMIN → user dihapus, teks tetap", async () => {
+    repo.detailRow = detail({
+      pelaporId: "owner",
+      events: [
+        {
+          id: "evt-1",
+          tipe: "STATUS",
+          teks: "Tiket ditugaskan kepada Margareta Herumarwati, S.Psi.",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+          attachments: [],
+        },
+      ],
+    });
+    const res = await new GetTicketDetail(repo).execute(owner, "TKT-2026-0001");
+    expect(isOk(res)).toBe(true);
+    if (isOk(res)) {
+      expect(res.value.events[0].user).toBeNull();
+      expect(res.value.events[0].teks).toBe("Tiket ditugaskan kepada Margareta Herumarwati, S.Psi.");
+    }
+  });
+
+  it("STATUS event oleh ADMIN → user tetap ada", async () => {
+    repo.detailRow = detail({
+      pelaporId: "owner",
+      events: [
+        {
+          id: "evt-1",
+          tipe: "STATUS",
+          teks: "Status diubah menjadi DIPROSES.",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          user: { nama: "Admin Bidang", inisial: "AB", role: "ADMIN", bidangColor: "0 0% 0%" },
+          attachments: [],
+        },
+      ],
+    });
+    const res = await new GetTicketDetail(repo).execute(owner, "TKT-2026-0001");
+    expect(isOk(res)).toBe(true);
+    if (isOk(res)) {
+      expect(res.value.events[0].user?.nama).toBe("Admin Bidang");
+    }
+  });
+
+  it("KOMENTAR oleh SUPERADMIN → user tetap ada", async () => {
+    repo.detailRow = detail({
+      pelaporId: "owner",
+      events: [
+        {
+          id: "evt-1",
+          tipe: "KOMENTAR",
+          teks: "Mohon lampirkan foto kondisi.",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+          attachments: [],
+        },
+      ],
+    });
+    const res = await new GetTicketDetail(repo).execute(owner, "TKT-2026-0001");
+    expect(isOk(res)).toBe(true);
+    if (isOk(res)) {
+      expect(res.value.events[0].user?.nama).toBe("Super Admin");
+    }
+  });
+
+  it("campuran event → hanya SUPERADMIN non-KOMENTAR yang dihapus", async () => {
+    repo.detailRow = detail({
+      pelaporId: "owner",
+      events: [
+        {
+          id: "evt-1",
+          tipe: "STATUS",
+          teks: "Tiket ditugaskan kepada Pegawai A.",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+          attachments: [],
+        },
+        {
+          id: "evt-2",
+          tipe: "KOMENTAR",
+          teks: "Balasan superadmin",
+          createdAt: "2026-01-01T01:00:00.000Z",
+          user: { nama: "Super Admin", inisial: "SA", role: "SUPERADMIN", bidangColor: null },
+          attachments: [],
+        },
+        {
+          id: "evt-3",
+          tipe: "STATUS",
+          teks: "Status diubah menjadi SELESAI.",
+          createdAt: "2026-01-01T02:00:00.000Z",
+          user: { nama: "Pegawai A", inisial: "PA", role: "PEGAWAI", bidangColor: "0 0% 0%" },
+          attachments: [],
+        },
+      ],
+    });
+    const res = await new GetTicketDetail(repo).execute(owner, "TKT-2026-0001");
+    expect(isOk(res)).toBe(true);
+    if (isOk(res)) {
+      expect(res.value.events[0].user).toBeNull();
+      expect(res.value.events[1].user?.nama).toBe("Super Admin");
+      expect(res.value.events[2].user?.nama).toBe("Pegawai A");
+    }
+  });
+});
+
 class FakeStorage implements IFileStorage {
   async save() {
     return { path: "t-1/fake.pdf" };
