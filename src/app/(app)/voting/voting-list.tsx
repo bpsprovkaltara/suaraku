@@ -133,15 +133,16 @@ export function VotingList({ isSuperadmin }: { isSuperadmin: boolean }) {
 								(v.pemenang.length > 0 ? (
 									<div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 9 }}>
 										{v.pemenang.map((p) => (
-											<span
+											<div
 												key={p.kategori}
 												className="t-winchip"
 											>
-												<Icon name="award" size={12} style={{ flexShrink: 0 }} />
-												<span className="t-winchip__kat">{p.kategori}</span>
-												<span className="t-winchip__sep">·</span>
+												<div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+													<Icon name="award" size={12} style={{ flexShrink: 0 }} />
+													<span className="t-winchip__kat">{p.kategori}</span>
+												</div>
 												<span className="t-winchip__nama">{p.nama}</span>
-											</span>
+											</div>
 										))}
 									</div>
 								) : (
