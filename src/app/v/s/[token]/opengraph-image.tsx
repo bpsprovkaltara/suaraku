@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { ImageResponse } from "next/og";
 
 import { resolveResolveShareTokenUseCase } from "@/application/composition/voting";
@@ -12,9 +15,23 @@ type Props = {
 	params: Promise<{ token: string }>;
 };
 
+// Logo wordmark di-render sebagai data URI PNG agar Satori (yang tidak
+// mendukung SVG) bisa menampilkannya tanpa fetch jaringan saat render.
+async function loadLogo(): Promise<string> {
+	try {
+		const buf = await readFile(
+			path.join(process.cwd(), "public", "suaraku-og.png"),
+		);
+		return `data:image/png;base64,${buf.toString("base64")}`;
+	} catch {
+		return "";
+	}
+}
+
 export default async function Image({ params }: Props) {
 	const { token } = await params;
 	const result = await resolveResolveShareTokenUseCase().execute(token);
+	const logoSrc = await loadLogo();
 
 	const judul = isOk(result) ? result.value.judul : "Voting Pegawai";
 	const deskripsi =
@@ -55,46 +72,41 @@ export default async function Image({ params }: Props) {
 							gap: 16,
 						}}
 					>
-						<div
-							style={{
-								width: 48,
-								height: 48,
-								borderRadius: 12,
-								background: "linear-gradient(135deg, #2563eb, #3b82f6)",
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "center",
-								color: "#ffffff",
-								fontSize: 26,
-								fontWeight: "bold",
-								boxShadow: "0 8px 16px rgba(37, 99, 235, 0.3)",
-							}}
-						>
-							S
-						</div>
-						<div style={{ display: "flex", flexDirection: "column" }}>
-							<span
+						{logoSrc ? (
+							<img
+								src={logoSrc}
+								width={132}
+								height={64}
 								style={{
-									fontSize: 22,
-									fontWeight: 800,
-									letterSpacing: "-0.02em",
-									color: "#ffffff",
+									display: "block",
+									objectFit: "contain",
 								}}
-							>
-								SUARAKU
-							</span>
-							<span
-								style={{
-									fontSize: 13,
-									fontWeight: 600,
-									letterSpacing: "0.08em",
-									textTransform: "uppercase",
-									color: "#94a3b8",
-								}}
-							>
-								BPS Provinsi Kalimantan Utara
-							</span>
-						</div>
+							/>
+						) : (
+							<div style={{ display: "flex", flexDirection: "column" }}>
+								<span
+									style={{
+										fontSize: 22,
+										fontWeight: 800,
+										letterSpacing: "-0.02em",
+										color: "#ffffff",
+									}}
+								>
+									SUARAKU
+								</span>
+								<span
+									style={{
+										fontSize: 13,
+										fontWeight: 600,
+										letterSpacing: "0.08em",
+										textTransform: "uppercase",
+										color: "#94a3b8",
+									}}
+								>
+									BPS Provinsi Kalimantan Utara
+								</span>
+							</div>
+						)}
 					</div>
 
 					<div
