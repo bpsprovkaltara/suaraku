@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
 	PartisipasiView,
 	VotingDetailDTO,
+	VotingKategoriEditDTO,
 	VotingRingkasDTO,
 } from "@/core/repositories/IVotingRepository";
 import { api } from "@/presentation/lib/api-client";
@@ -13,7 +14,12 @@ import type {
 	UpdateVotingInput,
 } from "@/shared/validations/voting.validation";
 
-export type { PartisipasiView, VotingDetailDTO, VotingRingkasDTO };
+export type {
+	PartisipasiView,
+	VotingDetailDTO,
+	VotingKategoriEditDTO,
+	VotingRingkasDTO,
+};
 
 const KEY = ["voting"] as const;
 
@@ -36,6 +42,17 @@ export function useVotingPartisipasi(id: string | undefined, enabled = true) {
 	return useQuery({
 		queryKey: [...KEY, id, "partisipasi"],
 		queryFn: () => api.get<PartisipasiView>(`/voting/${id}/partisipasi`),
+		enabled: !!id && enabled,
+	});
+}
+
+export function useVotingKategoriUntukEdit(
+	id: string | undefined,
+	enabled: boolean,
+) {
+	return useQuery({
+		queryKey: [...KEY, id, "kategori-edit"],
+		queryFn: () => api.get<VotingKategoriEditDTO[]>(`/voting/${id}/kategori-edit`),
 		enabled: !!id && enabled,
 	});
 }

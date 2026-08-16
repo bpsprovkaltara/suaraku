@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import {
 	Button,
 	Input,
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
 	Tabs,
 	TabsContent,
 	TabsList,
@@ -18,6 +24,7 @@ import { Icon } from "@/presentation/components/icon";
 import { Modal, ModalActions } from "@/presentation/components/modal";
 import {
 	useCastBallot,
+	useDeleteVoting,
 	useForceCloseVoting,
 	useVoting,
 } from "@/presentation/hooks/use-voting";
@@ -26,6 +33,7 @@ import { useSetBreadcrumbDetail } from "@/presentation/providers/breadcrumb-deta
 import { ApiClientError } from "@/presentation/lib/api-client";
 
 import { PartisipasiPanel } from "./partisipasi-panel";
+import { VotingFormDrawer } from "../voting-form-drawer";
 
 const DANGER = "hsl(var(--feedback-danger))";
 const BRAND = "hsl(var(--brand-primary))";
@@ -93,12 +101,16 @@ export function VotingDetail({
 	const { data, isLoading } = useVoting(votingId);
 	const castBallot = useCastBallot(votingId);
 	const forceClose = useForceCloseVoting(votingId);
+	const deleteVoting = useDeleteVoting();
+	const router = useRouter();
 	const { toast } = useToast();
 	useSetBreadcrumbDetail(data?.judul ?? null);
 
 	const [pilihan, setPilihan] = useState<Record<string, string[]>>({});
 	const [searchQuery, setSearchQuery] = useState<Record<string, string>>({});
 	const [showForceCloseModal, setShowForceCloseModal] = useState(false);
+	const [showEditDrawer, setShowEditDrawer] = useState(false);
+	const [showDeleteModal, setShowDeleteModal] = useState(false);
 	const [activeTab, setActiveTab] = useState("");
 	const [showRingkasanHasil, setShowRingkasanHasil] = useState(false);
 	const [pendingVote, setPendingVote] = useState<{
@@ -111,6 +123,14 @@ export function VotingDetail({
 		maxPilih: number;
 	} | null>(null);
 	const [prevData, setPrevData] = useState<VotingDetailDTO | null>(null);
+	const [isMobile, setIsMobile] = useState(false);
+
+	useEffect(() => {
+		const checkMobile = () => setIsMobile(window.innerWidth < 640);
+		checkMobile();
+		window.addEventListener("resize", checkMobile);
+		return () => window.removeEventListener("resize", checkMobile);
+	}, []);
 
 	// Sinkronisasi state lokal saat data voting berubah (muat awal maupun refetch
 	// setelah kirim). Render-time adjust avoid setState-in-effect.
@@ -208,29 +228,51 @@ export function VotingDetail({
 				<div
 					style={{
 						display: "flex",
-						alignItems: "center",
+						alignItems: "flex-start",
 						justifyContent: "space-between",
 						marginBottom: 6,
+						flexWrap: "wrap",
+						gap: 8,
 					}}
 				>
-					<div style={{ display: "flex", gap: 8 }}>
-						{isSuperadmin && data.status === "BERLANGSUNG" && (
+					<h1 style={{ color: "hsl(var(--content-accent))", flex: 1, minWidth: 0, margin: 0 }}>{data.judul}</h1>
+					{isSuperadmin && (
+						<div style={{ display: "flex", gap: 8, flexWrap: "wrap", flexShrink: 0 }}>
 							<Button
 								variant="outline"
 								size="sm"
-								onClick={() => setShowForceCloseModal(true)}
-								disabled={forceClose.isPending}
+								onClick={() => setShowEditDrawer(true)}
+							>
+								<Icon name="edit" size={14} /> Edit
+							</Button>
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => setShowDeleteModal(true)}
 								style={{
 									color: DANGER,
 									borderColor: "hsl(var(--feedback-danger) / .3)",
 								}}
 							>
-								<Icon name="alert" size={14} /> Tutup Paksa
+								<Icon name="trash" size={14} /> Hapus
 							</Button>
-						)}
-					</div>
+							{data.status === "BERLANGSUNG" && (
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => setShowForceCloseModal(true)}
+									disabled={forceClose.isPending}
+									style={{
+										color: DANGER,
+										borderColor: "hsl(var(--feedback-danger) / .3)",
+									}}
+								>
+									<Icon name="alert" size={14} /> Tutup Paksa
+								</Button>
+							)}
+						</div>
+					)}
 				</div>
-				<h1 style={{ color: "hsl(var(--content-accent))" }}>{data.judul}</h1>
 				{data.deskripsi && <p className="t-vthead__desc">{data.deskripsi}</p>}
 				<div className="t-vthead__meta">
 					<div className="t-vthead__meta-item">
@@ -356,64 +398,99 @@ export function VotingDetail({
 					justifyContent: "space-between",
 					gap: 12,
 					marginBottom: 8,
+					flexWrap: "wrap",
 				}}
 			>
-				<TabsList
-					style={{
-						display: "inline-flex",
-						width: "max-content",
-						maxWidth: "100%",
-						minWidth: 0,
-						gap: 8,
-						overflowX: "auto",
-						whiteSpace: "nowrap",
-						paddingBottom: 4,
-						scrollbarWidth: "thin",
-					}}
-				>
-					{data.kategori.map((k, idx) => {
-						const dipilih = pilihan[k.id] ?? [];
-						const sudahDipilih = dipilih.length > 0;
-						const adaPemenang =
-							data.status === "SELESAI" && !!k.hasil?.some((h) => h.pemenang);
-						return (
-							<TabsTrigger
-								key={k.id}
-								value={k.id}
-								style={{
-									display: "inline-flex",
-									alignItems: "center",
-									gap: 7,
-									whiteSpace: "nowrap",
-									flexShrink: 0,
-								}}
-							>
-								<span>{`Kategori ${idx + 1}`}</span>
-								{adaPemenang ? (
-									<Icon
-										name="award"
-										size={14}
-										style={{ color: SUCCESS, flexShrink: 0 }}
-									/>
-								) : data.status === "BERLANGSUNG" ? (
-									<span
-										style={{
-											width: 8,
-											height: 8,
-											borderRadius: "50%",
-											flexShrink: 0,
-											background: sudahDipilih ? SUCCESS : "transparent",
-											border: sudahDipilih
-												? "none"
-												: "1.5px solid hsl(var(--content-tertiary))",
-										}}
-									/>
-								) : null}
-							</TabsTrigger>
-						);
-					})}
-				</TabsList>
-				{bisaMemilih && (
+				{isMobile ? (
+					<Select
+						value={activeTab}
+						onValueChange={setActiveTab}
+						aria-label="Pilih kategori"
+					>
+						<SelectTrigger style={{ width: "100%", minWidth: 0 }}>
+							<SelectValue placeholder="Pilih kategori..." />
+						</SelectTrigger>
+						<SelectContent>
+							{data.kategori.map((k, idx) => {
+								const dipilih = pilihan[k.id] ?? [];
+								const sudahDipilih = dipilih.length > 0;
+								return (
+									<SelectItem key={k.id} value={k.id}>
+										<span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+											<span>{`Kategori ${idx + 1}`}</span>
+											{data.status === "SELESAI" &&
+											!!k.hasil?.some((h) => h.pemenang) ? (
+												<Icon name="award" size={14} style={{ color: SUCCESS }} />
+											) : data.status === "BERLANGSUNG" ? (
+												<span
+													style={{
+														width: 8,
+														height: 8,
+														borderRadius: "50%",
+														background: sudahDipilih ? SUCCESS : "transparent",
+														border: sudahDipilih
+															? "none"
+															: "1.5px solid hsl(var(--content-tertiary))",
+													}}
+												/>
+											) : null}
+										</span>
+									</SelectItem>
+								);
+							})}
+						</SelectContent>
+					</Select>
+				) : (
+					<TabsList
+						style={{
+							display: "inline-flex",
+							gap: 8,
+						}}
+					>
+						{data.kategori.map((k, idx) => {
+							const dipilih = pilihan[k.id] ?? [];
+							const sudahDipilih = dipilih.length > 0;
+							const adaPemenang =
+								data.status === "SELESAI" && !!k.hasil?.some((h) => h.pemenang);
+							return (
+								<TabsTrigger
+									key={k.id}
+									value={k.id}
+									style={{
+										display: "inline-flex",
+										alignItems: "center",
+										gap: 7,
+										whiteSpace: "nowrap",
+										flexShrink: 0,
+									}}
+								>
+									<span>{`Kategori ${idx + 1}`}</span>
+									{adaPemenang ? (
+										<Icon
+											name="award"
+											size={14}
+											style={{ color: SUCCESS, flexShrink: 0 }}
+										/>
+									) : data.status === "BERLANGSUNG" ? (
+										<span
+											style={{
+												width: 8,
+												height: 8,
+												borderRadius: "50%",
+												flexShrink: 0,
+												background: sudahDipilih ? SUCCESS : "transparent",
+												border: sudahDipilih
+													? "none"
+													: "1.5px solid hsl(var(--content-tertiary))",
+											}}
+										/>
+									) : null}
+								</TabsTrigger>
+							);
+						})}
+					</TabsList>
+				)}
+				{!isSuperadmin && bisaMemilih && (
 					<Button
 						size="sm"
 						onClick={kirim}
@@ -424,7 +501,7 @@ export function VotingDetail({
 								? "Kirim seluruh pilihan"
 								: "Lengkapi seluruh kategori sebelum mengirim"
 						}
-						style={{ flexShrink: 0 }}
+						style={isMobile ? { width: "100%", marginTop: 8 } : { flexShrink: 0 }}
 					>
 						Kirim Pilihan
 					</Button>
@@ -476,7 +553,7 @@ export function VotingDetail({
 										{k.deskripsi}
 									</p>
 								)}
-								{(data.status === "BERLANGSUNG" || data.status === "TERJADWAL") && (
+								{!isSuperadmin && (data.status === "BERLANGSUNG" || data.status === "TERJADWAL") && (
 									<div style={{ marginTop: 8 }}>
 										<span className="t-vtkat__hint">
 											{k.minPilih === k.maxPilih
@@ -728,7 +805,7 @@ export function VotingDetail({
 														<button
 															key={c.id}
 															type="button"
-															disabled={!bisaMemilih}
+															disabled={isSuperadmin || !bisaMemilih}
 															aria-pressed={isSelected}
 															onClick={() => requestToggle(k, c)}
 															style={{
@@ -743,12 +820,12 @@ export function VotingDetail({
 																background: isSelected
 																	? "hsl(var(--brand-primary) / .08)"
 																	: "hsl(var(--surface-raised))",
-																cursor: bisaMemilih ? "pointer" : "default",
+																cursor: !isSuperadmin && bisaMemilih ? "pointer" : "default",
 																textAlign: "left",
 																transition: "border-color 150ms, background 150ms",
 																userSelect: "none",
 																width: "100%",
-																opacity: bisaMemilih ? 1 : 0.85,
+																opacity: !isSuperadmin && bisaMemilih ? 1 : 0.85,
 																fontFamily: "inherit",
 															}}
 														>
@@ -910,6 +987,46 @@ export function VotingDetail({
 			>
 				<div style={{ fontSize: 13, color: "hsl(var(--content-secondary))" }}>
 					Tindakan ini permanen. Pegawai tidak dapat mengirim atau mengubah suara lagi setelah voting ditutup.
+				</div>
+			</Modal>
+
+			{showEditDrawer && (
+				<VotingFormDrawer voting={data} onClose={() => setShowEditDrawer(false)} />
+			)}
+
+			<Modal
+				open={showDeleteModal}
+				onClose={() => setShowDeleteModal(false)}
+				icon="trash"
+				title="Hapus Voting"
+				desc={`Yakin ingin menghapus voting "${data.judul}"? Tindakan ini permanen dan akan menghapus seluruh kategori, kandidat, dan suara yang sudah masuk. Tidak bisa dibatalkan.`}
+				footer={
+					<ModalActions
+						cancelLabel="Batal"
+						confirmLabel="Ya, Hapus"
+						destructive
+						busy={deleteVoting.isPending}
+						onCancel={() => setShowDeleteModal(false)}
+						onConfirm={async () => {
+							try {
+								await deleteVoting.mutateAsync(data.id);
+								toast({ title: "Voting berhasil dihapus" });
+								router.push("/voting");
+							} catch (e) {
+								toast({
+									title: "Gagal menghapus voting",
+									description:
+										e instanceof ApiClientError
+											? e.message
+											: "Terjadi kesalahan saat menghapus voting.",
+								});
+							}
+						}}
+					/>
+				}
+			>
+				<div style={{ fontSize: 13, color: "hsl(var(--content-secondary))" }}>
+					Bila voting sudah memiliki suara masuk, seluruh data suara ikut terhapus permanen.
 				</div>
 			</Modal>
 		</div>

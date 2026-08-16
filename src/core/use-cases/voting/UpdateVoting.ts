@@ -1,28 +1,26 @@
 import type { Voting } from "@/core/entities/Voting";
-import {
-	NotFoundError,
-	ValidationError,
-	type DomainError,
-} from "@/core/errors";
+import { NotFoundError, ValidationError, type DomainError } from "@/core/errors";
 import type {
 	IVotingRepository,
+	SyncKategoriDTO,
 	UpdateVotingDTO,
+	UpdateVotingKategoriDTO,
 } from "@/core/repositories/IVotingRepository";
-import { votingStatus } from "@/core/use-cases/voting/voting-status";
-import { err, ok, type Result } from "@/shared-kernel/result";
+import { validateKategoriBentuk } from "@/core/use-cases/voting/validate-kategori";
+import { err, ok, isErr, type Result } from "@/shared-kernel/result";
 
 /**
- * Kunci waktu bertahap. Status adalah turunan waktu, dan waktu bisa diedit —
- * jadi status WAJIB dihitung dari tanggal yang TERSIMPAN, bukan dari tanggal
- * yang sedang diajukan. Kalau tidak, admin bisa melewati seluruh kunci hanya
- * dengan mengirim tanggal yang membuat statusnya tampak TERJADWAL, lalu
- * mengganti kategori dan menghapus semua suara yang sudah masuk lewat cascade.
+ * Semua field kategori (label/deskripsi/min-maks/daftar kandidat) bebas
+ * diedit kapan pun, termasuk saat voting sudah berjalan atau selesai
+ * (keputusan produk: superadmin butuh mengoreksi kesalahan input meski
+ * sudah ada suara masuk). Satu-satunya penjagaan: menghapus kandidat yang
+ * SUDAH punya suara — baik lewat pengeditan kategori maupun penghapusan
+ * kategori penuh — wajib dikonfirmasi eksplisit lewat
+ * `konfirmasiHapusKandidatBersuara`, karena suara kandidat itu ikut
+ * terhapus permanen begitu dikonfirmasi.
  */
 export class UpdateVoting {
-	constructor(
-		private readonly repo: IVotingRepository,
-		private readonly now: () => Date = () => new Date(),
-	) {}
+	constructor(private readonly repo: IVotingRepository) {}
 
 	async execute(
 		id: string,
@@ -30,52 +28,6 @@ export class UpdateVoting {
 	): Promise<Result<Voting, DomainError>> {
 		const voting = await this.repo.findById(id);
 		if (!voting) return err(new NotFoundError("Voting tidak ditemukan."));
-
-		const status = votingStatus(
-			voting.mulaiPada,
-			voting.berakhirPada,
-			this.now(),
-			voting.ditutupPaksaPada,
-		);
-		const ubahWaktu =
-			data.mulaiPada !== undefined || data.berakhirPada !== undefined;
-
-		if (status === "SELESAI") {
-			if (ubahWaktu || data.kategori !== undefined) {
-				return err(
-					new ValidationError(
-						"Voting sudah selesai; hanya judul dan deskripsi yang bisa diubah.",
-					),
-				);
-			}
-		}
-
-		if (status === "BERLANGSUNG") {
-			if (data.mulaiPada !== undefined) {
-				return err(
-					new ValidationError(
-						"Voting sudah berjalan; waktu mulai tidak bisa diubah.",
-					),
-				);
-			}
-			if (data.kategori !== undefined) {
-				return err(
-					new ValidationError(
-						"Voting sudah berjalan; kategori dan kandidat tidak bisa diubah.",
-					),
-				);
-			}
-			if (
-				data.berakhirPada !== undefined &&
-				data.berakhirPada.getTime() <= voting.berakhirPada.getTime()
-			) {
-				return err(
-					new ValidationError(
-						"Waktu berakhir hanya bisa diperpanjang, tidak dimajukan.",
-					),
-				);
-			}
-		}
 
 		const mulaiPada = data.mulaiPada ?? voting.mulaiPada;
 		const berakhirPada = data.berakhirPada ?? voting.berakhirPada;
@@ -85,10 +37,84 @@ export class UpdateVoting {
 			);
 		}
 
-		const { kategori, ...scalar } = data;
-		const updated = await this.repo.update(id, scalar);
-		if (kategori !== undefined) await this.repo.replaceKategori(id, kategori);
+		if (data.kategori !== undefined) {
+			const confirmed = new Set(data.konfirmasiHapusKandidatBersuara ?? []);
+			const plan = await this.buildSyncPlan(id, data.kategori, confirmed);
+			if (isErr(plan)) return plan;
+			await this.repo.syncKategori(id, plan.value);
+		}
 
+		const {
+			kategori: _kategori,
+			konfirmasiHapusKandidatBersuara: _konfirmasi,
+			...scalar
+		} = data;
+		const updated = await this.repo.update(id, scalar);
 		return ok(updated);
+	}
+
+	private async buildSyncPlan(
+		votingId: string,
+		payload: UpdateVotingKategoriDTO[],
+		confirmed: Set<string>,
+	): Promise<Result<SyncKategoriDTO, DomainError>> {
+		const existing = await this.repo.listKategoriUntukEdit(votingId);
+		const existingById = new Map(existing.map((k) => [k.id, k]));
+		const payloadIds = new Set(payload.flatMap((k) => (k.id ? [k.id] : [])));
+
+		const update: SyncKategoriDTO["update"] = [];
+		const create: SyncKategoriDTO["create"] = [];
+		const deleteIds: string[] = [];
+
+		// Kategori yang tidak lagi disertakan di payload = dihapus penuh.
+		// Setiap kandidat bersuara di dalamnya wajib terkonfirmasi.
+		for (const k of existing) {
+			if (payloadIds.has(k.id)) continue;
+			const belumDikonfirmasi = k.kandidat.filter(
+				(c) => c.jumlahSuara > 0 && !confirmed.has(c.pegawaiId),
+			);
+			if (belumDikonfirmasi.length > 0) {
+				return err(
+					new ValidationError(
+						`Kategori "${k.label}" memiliki kandidat bersuara yang belum dikonfirmasi untuk dihapus.`,
+					),
+				);
+			}
+			deleteIds.push(k.id);
+		}
+
+		for (const item of payload) {
+			const bentukErr = validateKategoriBentuk(item);
+			if (bentukErr) return err(bentukErr);
+
+			if (!item.id) {
+				create.push(item);
+				continue;
+			}
+
+			const found = existingById.get(item.id);
+			if (!found) {
+				return err(new ValidationError("Kategori yang diedit tidak ditemukan."));
+			}
+
+			const newPegawaiIds = new Set(item.kandidatIds);
+			const belumDikonfirmasi = found.kandidat.filter(
+				(c) =>
+					!newPegawaiIds.has(c.pegawaiId) &&
+					c.jumlahSuara > 0 &&
+					!confirmed.has(c.pegawaiId),
+			);
+			if (belumDikonfirmasi.length > 0) {
+				return err(
+					new ValidationError(
+						`Kategori "${found.label}" memiliki kandidat bersuara yang belum dikonfirmasi untuk dihapus.`,
+					),
+				);
+			}
+
+			update.push({ ...item, id: item.id });
+		}
+
+		return ok({ update, create, deleteIds });
 	}
 }

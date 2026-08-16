@@ -4,6 +4,7 @@ import type {
 	CreateVotingDTO,
 	IVotingRepository,
 } from "@/core/repositories/IVotingRepository";
+import { validateKategoriBentuk } from "@/core/use-cases/voting/validate-kategori";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export class CreateVoting {
@@ -24,28 +25,8 @@ export class CreateVoting {
 		}
 
 		for (const k of data.kategori) {
-			// Kategori berkandidat tunggal membocorkan isi suara lewat panel
-			// partisipasi: "sudah memilih di kategori X" = "memilih satu-satunya
-			// kandidat". Dua kandidat adalah batas terkecil yang aman.
-			if (k.kandidatIds.length < 2) {
-				return err(
-					new ValidationError(
-						`Kategori "${k.label}" harus punya minimal 2 kandidat.`,
-					),
-				);
-			}
-			if (new Set(k.kandidatIds).size !== k.kandidatIds.length) {
-				return err(
-					new ValidationError(`Kategori "${k.label}" memuat kandidat ganda.`),
-				);
-			}
-			if (k.maxPilih > k.kandidatIds.length) {
-				return err(
-					new ValidationError(
-						`Kategori "${k.label}" hanya punya ${k.kandidatIds.length} kandidat, tidak bisa memilih ${k.maxPilih}.`,
-					),
-				);
-			}
+			const bentukErr = validateKategoriBentuk(k);
+			if (bentukErr) return err(bentukErr);
 		}
 
 		return ok(await this.repo.create(data));

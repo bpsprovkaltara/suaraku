@@ -19,13 +19,49 @@ export type CreateVotingDTO = {
 	kategori: CreateVotingKategoriDTO[];
 };
 
+/** id hadir = kategori existing yang diacu; tidak ada = kategori baru. */
+export type UpdateVotingKategoriDTO = CreateVotingKategoriDTO & { id?: string };
+
 export type UpdateVotingDTO = {
 	judul?: string;
 	deskripsi?: string | null;
 	mulaiPada?: Date;
 	berakhirPada?: Date;
-	/** Bila ada, mengganti seluruh kategori. Hanya sah selagi TERJADWAL. */
-	kategori?: CreateVotingKategoriDTO[];
+	/**
+	 * Bila ada, mengganti seluruh daftar kategori voting ini. Field kategori
+	 * (label/deskripsi/min-maks/daftar kandidat) bebas diedit kapan pun,
+	 * termasuk saat sudah ada suara masuk. Satu-satunya penjagaan: menghapus
+	 * kandidat yang SUDAH punya suara wajib dikonfirmasi lewat
+	 * `konfirmasiHapusKandidatBersuara`; lihat UpdateVoting.
+	 */
+	kategori?: UpdateVotingKategoriDTO[];
+	/**
+	 * pegawaiId kandidat berjumlah suara yang superadmin secara eksplisit
+	 * mengonfirmasi penghapusannya (baik karena kandidatnya dihapus dari
+	 * kategori, maupun karena seluruh kategorinya dihapus). Suara kandidat
+	 * tsb ikut terhapus permanen begitu dikonfirmasi.
+	 */
+	konfirmasiHapusKandidatBersuara?: string[];
+};
+
+/** Proyeksi kategori untuk kebutuhan edit — membawa jumlah suara per kandidat
+ * agar UpdateVoting bisa menentukan penghapusan kandidat mana yang butuh
+ * konfirmasi eksplisit. */
+export type VotingKategoriEditDTO = {
+	id: string;
+	label: string;
+	deskripsi: string | null;
+	minPilih: number;
+	maxPilih: number;
+	urutan: number;
+	/** Kandidat existing kategori ini beserta jumlah suaranya masing-masing. */
+	kandidat: Array<{ pegawaiId: string; jumlahSuara: number }>;
+};
+
+export type SyncKategoriDTO = {
+	update: Array<CreateVotingKategoriDTO & { id: string }>;
+	create: CreateVotingKategoriDTO[];
+	deleteIds: string[];
 };
 
 /** Proyeksi ringkas untuk CastBallot — cukup untuk semua pemeriksaannya. */
@@ -129,10 +165,8 @@ export interface IVotingRepository {
 	list(): Promise<VotingRingkasDTO[]>;
 	update(id: string, data: Omit<UpdateVotingDTO, "kategori">): Promise<Voting>;
 	forceClose(id: string, at?: Date): Promise<Voting>;
-	replaceKategori(
-		id: string,
-		kategori: CreateVotingKategoriDTO[],
-	): Promise<void>;
+	listKategoriUntukEdit(votingId: string): Promise<VotingKategoriEditDTO[]>;
+	syncKategori(votingId: string, dto: SyncKategoriDTO): Promise<void>;
 	delete(id: string): Promise<void>;
 	findKategoriContext(
 		kategoriId: string,

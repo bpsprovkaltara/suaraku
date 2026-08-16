@@ -39,6 +39,7 @@ export const PATCH = withErrorMapping(
 			mulaiPada: data.mulaiPada,
 			berakhirPada: data.berakhirPada,
 			kategori: data.kategori?.map((k) => ({
+				id: k.id,
 				label: k.label,
 				deskripsi: k.deskripsi ?? null,
 				minPilih: k.minPilih,
@@ -46,6 +47,7 @@ export const PATCH = withErrorMapping(
 				urutan: k.urutan,
 				kandidatIds: k.kandidatIds,
 			})),
+			konfirmasiHapusKandidatBersuara: data.konfirmasiHapusKandidatBersuara,
 		});
 		return ok(unwrap(result).toJSON());
 	},

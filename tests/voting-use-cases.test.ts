@@ -8,11 +8,13 @@ import type {
 	CreateVotingDTO,
 	IVotingRepository,
 	VotingDetailDTO,
+	VotingKategoriEditDTO,
 } from "@/core/repositories/IVotingRepository";
 import { CreateVoting } from "@/core/use-cases/voting/CreateVoting";
 import { DeleteVoting } from "@/core/use-cases/voting/DeleteVoting";
 import { ForceCloseVoting } from "@/core/use-cases/voting/ForceCloseVoting";
 import { GetVoting } from "@/core/use-cases/voting/GetVoting";
+import { GetVotingKategoriUntukEdit } from "@/core/use-cases/voting/GetVotingKategoriUntukEdit";
 import { UpdateVoting } from "@/core/use-cases/voting/UpdateVoting";
 import { isErr, isOk } from "@/shared-kernel/result";
 
@@ -129,86 +131,96 @@ const terjadwal = () =>
 		berakhirPada: new Date("2026-09-30T00:00:00.000Z"),
 	});
 
-function repoWith(voting: Voting) {
+function repoWith(
+	voting: Voting,
+	kategoriEdit: VotingKategoriEditDTO[] = [],
+) {
 	return {
 		findById: async () => voting,
 		update: vi.fn(async () => voting),
-		replaceKategori: vi.fn(async () => undefined),
+		listKategoriUntukEdit: vi.fn(async () => kategoriEdit),
+		syncKategori: vi.fn(async () => undefined),
 	} as unknown as IVotingRepository;
+}
+
+function katEdit(
+	over: Partial<Omit<VotingKategoriEditDTO, "kandidat">> & {
+		kandidat?: VotingKategoriEditDTO["kandidat"];
+	} = {},
+): VotingKategoriEditDTO {
+	return {
+		id: "k-1",
+		label: "Pegawai Terbaik",
+		deskripsi: null,
+		minPilih: 1,
+		maxPilih: 1,
+		urutan: 0,
+		kandidat: [
+			{ pegawaiId: "u-1", jumlahSuara: 0 },
+			{ pegawaiId: "u-2", jumlahSuara: 0 },
+		],
+		...over,
+	};
 }
 
 describe("UpdateVoting", () => {
 	it("voting tidak ada → NOT_FOUND", async () => {
 		const res = await new UpdateVoting(
 			{ findById: async () => null } as unknown as IVotingRepository,
-			now,
 		).execute("v-x", { judul: "Baru" });
 		expect(isErr(res) && res.error.code).toBe("NOT_FOUND");
 	});
 
-	it("BERLANGSUNG: ubah mulaiPada ditolak", async () => {
-		const res = await new UpdateVoting(repoWith(berlangsung()), now).execute(
+	it("BERLANGSUNG: ubah mulaiPada diterima", async () => {
+		const res = await new UpdateVoting(repoWith(berlangsung())).execute(
 			"v-1",
-			{
-				mulaiPada: new Date("2026-08-05T00:00:00.000Z"),
-			},
+			{ mulaiPada: new Date("2026-08-05T00:00:00.000Z") },
 		);
-		expect(isErr(res) && res.error.code).toBe("VALIDATION");
+		expect(isOk(res)).toBe(true);
 	});
 
-	it("BERLANGSUNG: mundurkan berakhirPada ditolak", async () => {
-		const res = await new UpdateVoting(repoWith(berlangsung()), now).execute(
+	it("BERLANGSUNG: mundurkan berakhirPada diterima", async () => {
+		const res = await new UpdateVoting(repoWith(berlangsung())).execute(
 			"v-1",
-			{
-				berakhirPada: new Date("2026-08-20T00:00:00.000Z"),
-			},
+			{ berakhirPada: new Date("2026-08-20T00:00:00.000Z") },
 		);
-		expect(isErr(res) && res.error.code).toBe("VALIDATION");
+		expect(isOk(res)).toBe(true);
 	});
 
 	it("BERLANGSUNG: perpanjang berakhirPada diterima", async () => {
-		const res = await new UpdateVoting(repoWith(berlangsung()), now).execute(
+		const res = await new UpdateVoting(repoWith(berlangsung())).execute(
 			"v-1",
-			{
-				berakhirPada: new Date("2026-09-15T00:00:00.000Z"),
-			},
+			{ berakhirPada: new Date("2026-09-15T00:00:00.000Z") },
 		);
 		expect(isOk(res)).toBe(true);
-	});
-
-	it("BERLANGSUNG: ganti kategori ditolak", async () => {
-		const res = await new UpdateVoting(repoWith(berlangsung()), now).execute(
-			"v-1",
-			{
-				kategori: [],
-			},
-		);
-		expect(isErr(res) && res.error.code).toBe("VALIDATION");
 	});
 
 	it("SELESAI: judul boleh diubah", async () => {
-		const res = await new UpdateVoting(repoWith(selesai()), now).execute(
-			"v-1",
-			{
-				judul: "Judul Arsip",
-			},
-		);
+		const res = await new UpdateVoting(repoWith(selesai())).execute("v-1", {
+			judul: "Judul Arsip",
+		});
 		expect(isOk(res)).toBe(true);
 	});
 
-	it("SELESAI: ubah waktu ditolak", async () => {
-		const res = await new UpdateVoting(repoWith(selesai()), now).execute(
+	it("SELESAI: ubah mulaiPada dan berakhirPada diterima", async () => {
+		const res = await new UpdateVoting(repoWith(selesai())).execute("v-1", {
+			mulaiPada: new Date("2026-06-05T00:00:00.000Z"),
+			berakhirPada: new Date("2026-12-31T00:00:00.000Z"),
+		});
+		expect(isOk(res)).toBe(true);
+	});
+
+	it("berakhirPada <= mulaiPada tetap ditolak", async () => {
+		const res = await new UpdateVoting(repoWith(berlangsung())).execute(
 			"v-1",
-			{
-				berakhirPada: new Date("2026-12-31T00:00:00.000Z"),
-			},
+			{ berakhirPada: new Date("2026-08-01T00:00:00.000Z") },
 		);
 		expect(isErr(res) && res.error.code).toBe("VALIDATION");
 	});
 
 	it("TERJADWAL: waktu dan kategori boleh diubah", async () => {
 		const repo = repoWith(terjadwal());
-		const res = await new UpdateVoting(repo, now).execute("v-1", {
+		const res = await new UpdateVoting(repo).execute("v-1", {
 			mulaiPada: new Date("2026-09-05T00:00:00.000Z"),
 			kategori: [
 				{
@@ -222,21 +234,276 @@ describe("UpdateVoting", () => {
 			],
 		});
 		expect(isOk(res)).toBe(true);
-		expect(repo.replaceKategori).toHaveBeenCalledOnce();
+		expect(repo.syncKategori).toHaveBeenCalledOnce();
+		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		expect(plan.create).toHaveLength(1);
+		expect(plan.update).toHaveLength(0);
+		expect(plan.deleteIds).toHaveLength(0);
 	});
 
-	it("kunci tidak bisa dilewati dengan mengirim tanggal yang membuat status tampak TERJADWAL", async () => {
-		// Voting sedang BERLANGSUNG. Payload mencoba memundurkan mulaiPada ke masa
-		// depan sekaligus mengganti kategori — kalau status dihitung dari tanggal
-		// yang diajukan, ini akan lolos dan menghapus semua suara lewat cascade.
-		const repo = repoWith(berlangsung());
-		const res = await new UpdateVoting(repo, now).execute("v-1", {
-			mulaiPada: new Date("2026-12-01T00:00:00.000Z"),
-			berakhirPada: new Date("2026-12-31T00:00:00.000Z"),
-			kategori: [],
+	it("kategori tanpa suara: boleh diedit bebas", async () => {
+		const repo = repoWith(berlangsung(), [katEdit()]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: "k-1",
+					label: "Nama Baru",
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 0,
+					kandidatIds: ["u-1", "u-3"],
+				},
+			],
+		});
+		expect(isOk(res)).toBe(true);
+		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		expect(plan.update).toEqual([
+			expect.objectContaining({ id: "k-1", label: "Nama Baru" }),
+		]);
+	});
+
+	it("kategori tanpa suara: boleh dihapus", async () => {
+		const repo = repoWith(berlangsung(), [katEdit()]);
+		const res = await new UpdateVoting(repo).execute("v-1", { kategori: [] });
+		expect(isOk(res)).toBe(true);
+		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		expect(plan.deleteIds).toEqual(["k-1"]);
+	});
+
+	it("kategori baru tanpa suara: boleh ditambahkan", async () => {
+		const repo = repoWith(berlangsung(), [katEdit()]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: "k-1",
+					label: "Pegawai Terbaik",
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 0,
+					kandidatIds: ["u-1", "u-2"],
+				},
+				{
+					label: "Kategori Baru",
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 1,
+					kandidatIds: ["u-3", "u-4"],
+				},
+			],
+		});
+		expect(isOk(res)).toBe(true);
+		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		expect(plan.create).toEqual([
+			expect.objectContaining({ label: "Kategori Baru" }),
+		]);
+	});
+
+	it("kategori dengan kandidat bersuara: mengubah label/min-maks tetap diterima selama kandidat tak disentuh", async () => {
+		const existing = katEdit({
+			kandidat: [{ pegawaiId: "u-1", jumlahSuara: 3 }, { pegawaiId: "u-2", jumlahSuara: 0 }],
+		});
+		const repo = repoWith(berlangsung(), [existing]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: "k-1",
+					label: "Nama Diubah",
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 2,
+					urutan: 0,
+					kandidatIds: ["u-1", "u-2"],
+				},
+			],
+		});
+		expect(isOk(res)).toBe(true);
+		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		expect(plan.update).toEqual([
+			expect.objectContaining({ id: "k-1", label: "Nama Diubah", maxPilih: 2 }),
+		]);
+	});
+
+	it("menambah kandidat baru ke kategori bersuara diterima tanpa konfirmasi", async () => {
+		const existing = katEdit({
+			kandidat: [{ pegawaiId: "u-1", jumlahSuara: 3 }, { pegawaiId: "u-2", jumlahSuara: 0 }],
+		});
+		const repo = repoWith(berlangsung(), [existing]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: "k-1",
+					label: existing.label,
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 0,
+					kandidatIds: ["u-1", "u-2", "u-3"],
+				},
+			],
+		});
+		expect(isOk(res)).toBe(true);
+		expect(repo.syncKategori).toHaveBeenCalledOnce();
+	});
+
+	it("menghapus kandidat tanpa suara dari kategori bersuara diterima tanpa konfirmasi", async () => {
+		const existing = katEdit({
+			kandidat: [{ pegawaiId: "u-1", jumlahSuara: 3 }, { pegawaiId: "u-2", jumlahSuara: 0 }, { pegawaiId: "u-3", jumlahSuara: 0 }],
+		});
+		const repo = repoWith(berlangsung(), [existing]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: "k-1",
+					label: existing.label,
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 0,
+					kandidatIds: ["u-1", "u-2"],
+				},
+			],
+		});
+		expect(isOk(res)).toBe(true);
+		expect(repo.syncKategori).toHaveBeenCalledOnce();
+	});
+
+	it("menghapus kandidat bersuara tanpa konfirmasi ditolak", async () => {
+		const existing = katEdit({
+			kandidat: [{ pegawaiId: "u-1", jumlahSuara: 3 }, { pegawaiId: "u-2", jumlahSuara: 0 }],
+		});
+		const repo = repoWith(berlangsung(), [existing]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: "k-1",
+					label: existing.label,
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 0,
+					kandidatIds: ["u-2", "u-3"],
+				},
+			],
 		});
 		expect(isErr(res) && res.error.code).toBe("VALIDATION");
-		expect(repo.replaceKategori).not.toHaveBeenCalled();
+		expect(repo.syncKategori).not.toHaveBeenCalled();
+	});
+
+	it("menghapus kandidat bersuara dengan konfirmasi diterima", async () => {
+		const existing = katEdit({
+			kandidat: [{ pegawaiId: "u-1", jumlahSuara: 3 }, { pegawaiId: "u-2", jumlahSuara: 0 }],
+		});
+		const repo = repoWith(berlangsung(), [existing]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: "k-1",
+					label: existing.label,
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 0,
+					kandidatIds: ["u-2", "u-3"],
+				},
+			],
+			konfirmasiHapusKandidatBersuara: ["u-1"],
+		});
+		expect(isOk(res)).toBe(true);
+		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		expect(plan.update).toEqual([
+			expect.objectContaining({ id: "k-1", kandidatIds: ["u-2", "u-3"] }),
+		]);
+	});
+
+	it("menghapus kategori berisi kandidat bersuara tanpa konfirmasi ditolak", async () => {
+		const existing = katEdit({
+			kandidat: [{ pegawaiId: "u-1", jumlahSuara: 3 }, { pegawaiId: "u-2", jumlahSuara: 0 }],
+		});
+		const repo = repoWith(berlangsung(), [existing]);
+		const res = await new UpdateVoting(repo).execute("v-1", { kategori: [] });
+		expect(isErr(res) && res.error.code).toBe("VALIDATION");
+		expect(repo.syncKategori).not.toHaveBeenCalled();
+	});
+
+	it("menghapus kategori berisi kandidat bersuara dengan konfirmasi diterima", async () => {
+		const existing = katEdit({
+			kandidat: [{ pegawaiId: "u-1", jumlahSuara: 3 }, { pegawaiId: "u-2", jumlahSuara: 0 }],
+		});
+		const repo = repoWith(berlangsung(), [existing]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [],
+			konfirmasiHapusKandidatBersuara: ["u-1"],
+		});
+		expect(isOk(res)).toBe(true);
+		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		expect(plan.deleteIds).toEqual(["k-1"]);
+	});
+
+	it("kategori: id yang tidak dikenal di voting ini ditolak", async () => {
+		const repo = repoWith(berlangsung(), [katEdit()]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: "k-tak-dikenal",
+					label: "Apa Saja",
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 0,
+					kandidatIds: ["u-1", "u-2"],
+				},
+			],
+		});
+		expect(isErr(res) && res.error.code).toBe("VALIDATION");
+		expect(repo.syncKategori).not.toHaveBeenCalled();
+	});
+
+	it("kategori campuran: bersuara diedit bebas, bersuara-dihapus-terkonfirmasi, baru ditambahkan — satu syncKategori", async () => {
+		const bersuara = katEdit({
+			id: "k-a",
+			kandidat: [{ pegawaiId: "u-1", jumlahSuara: 5 }, { pegawaiId: "u-2", jumlahSuara: 0 }],
+		});
+		const dihapusTerkonfirmasi = katEdit({
+			id: "k-b",
+			label: "Dihapus",
+			kandidat: [{ pegawaiId: "u-3", jumlahSuara: 2 }],
+		});
+		const repo = repoWith(berlangsung(), [bersuara, dihapusTerkonfirmasi]);
+		const res = await new UpdateVoting(repo).execute("v-1", {
+			kategori: [
+				{
+					id: bersuara.id,
+					label: "Bebas Diubah",
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 0,
+					kandidatIds: ["u-1", "u-2"],
+				},
+				{
+					label: "Kategori Baru",
+					deskripsi: null,
+					minPilih: 1,
+					maxPilih: 1,
+					urutan: 1,
+					kandidatIds: ["u-4", "u-5"],
+				},
+			],
+			konfirmasiHapusKandidatBersuara: ["u-3"],
+		});
+		expect(isOk(res)).toBe(true);
+		expect(repo.syncKategori).toHaveBeenCalledOnce();
+		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		expect(plan.update).toEqual([
+			expect.objectContaining({ id: "k-a", label: "Bebas Diubah" }),
+		]);
+		expect(plan.create).toEqual([
+			expect.objectContaining({ label: "Kategori Baru" }),
+		]);
+		expect(plan.deleteIds).toEqual(["k-b"]);
 	});
 });
 
@@ -247,36 +514,36 @@ describe("DeleteVoting", () => {
 			findById: async () => terjadwal(),
 			delete: del,
 		} as unknown as IVotingRepository;
-		const res = await new DeleteVoting(repo, now).execute("v-1");
+		const res = await new DeleteVoting(repo).execute("v-1");
 		expect(isOk(res)).toBe(true);
 		expect(del).toHaveBeenCalledOnce();
 	});
 
-	it("BERLANGSUNG: ditolak dan repository tidak disentuh", async () => {
+	it("BERLANGSUNG: dihapus", async () => {
 		const del = vi.fn(async () => undefined);
 		const repo = {
 			findById: async () => berlangsung(),
 			delete: del,
 		} as unknown as IVotingRepository;
-		const res = await new DeleteVoting(repo, now).execute("v-1");
-		expect(isErr(res) && res.error.code).toBe("VALIDATION");
-		expect(del).not.toHaveBeenCalled();
+		const res = await new DeleteVoting(repo).execute("v-1");
+		expect(isOk(res)).toBe(true);
+		expect(del).toHaveBeenCalledOnce();
 	});
 
-	it("SELESAI: ditolak — arsip permanen", async () => {
+	it("SELESAI: dihapus", async () => {
 		const del = vi.fn(async () => undefined);
 		const repo = {
 			findById: async () => selesai(),
 			delete: del,
 		} as unknown as IVotingRepository;
-		const res = await new DeleteVoting(repo, now).execute("v-1");
-		expect(isErr(res) && res.error.code).toBe("VALIDATION");
-		expect(del).not.toHaveBeenCalled();
+		const res = await new DeleteVoting(repo).execute("v-1");
+		expect(isOk(res)).toBe(true);
+		expect(del).toHaveBeenCalledOnce();
 	});
 
 	it("voting tidak ada → NOT_FOUND", async () => {
 		const repo = { findById: async () => null } as unknown as IVotingRepository;
-		const res = await new DeleteVoting(repo, now).execute("v-x");
+		const res = await new DeleteVoting(repo).execute("v-x");
 		expect(isErr(res) && res.error.code).toBe("NOT_FOUND");
 	});
 });
@@ -481,6 +748,26 @@ describe("GetVoting", () => {
 		// Ringkasan partisipasi keluar hanya setelah tutup.
 		expect(isOk(res) && res.value.jumlahPemilih).toBe(18);
 		expect(isOk(res) && res.value.totalPemilih).toBe(42);
+	});
+});
+
+describe("GetVotingKategoriUntukEdit", () => {
+	it("voting tidak ada → NOT_FOUND", async () => {
+		const repo = {
+			findById: async () => null,
+		} as unknown as IVotingRepository;
+		const res = await new GetVotingKategoriUntukEdit(repo).execute("v-x");
+		expect(isErr(res) && res.error.code).toBe("NOT_FOUND");
+	});
+
+	it("jalur sukses meneruskan hasil repo apa adanya", async () => {
+		const list = [katEdit()];
+		const repo = {
+			findById: async () => berlangsung(),
+			listKategoriUntukEdit: async () => list,
+		} as unknown as IVotingRepository;
+		const res = await new GetVotingKategoriUntukEdit(repo).execute("v-1");
+		expect(isOk(res) && res.value).toBe(list);
 	});
 });
 

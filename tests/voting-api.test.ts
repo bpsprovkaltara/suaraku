@@ -6,6 +6,7 @@ import { ok } from "@/shared-kernel/result";
 const mocks = vi.hoisted(() => ({
 	auth: vi.fn(),
 	updateVoting: vi.fn(),
+	deleteVoting: vi.fn(),
 	forceCloseVoting: vi.fn(),
 }));
 
@@ -15,10 +16,14 @@ vi.mock("@/infrastructure/auth/auth", () => ({
 
 vi.mock("@/application/composition/voting", () => ({
 	resolveUpdateVotingUseCase: () => ({ execute: mocks.updateVoting }),
+	resolveDeleteVotingUseCase: () => ({ execute: mocks.deleteVoting }),
 	resolveForceCloseVotingUseCase: () => ({ execute: mocks.forceCloseVoting }),
 }));
 
-import { PATCH as updateVoting } from "@/app/api/v1/voting/[id]/route";
+import {
+	DELETE as deleteVoting,
+	PATCH as updateVoting,
+} from "@/app/api/v1/voting/[id]/route";
 import { POST as tutupPaksaVoting } from "@/app/api/v1/voting/[id]/tutup-paksa/route";
 
 const superadminSession = {
@@ -91,6 +96,39 @@ describe("PATCH /voting/[id] — deskripsi null diteruskan apa adanya", () => {
 			"v-1",
 			expect.objectContaining({ deskripsi: undefined }),
 		);
+	});
+});
+
+describe("DELETE /voting/[id]", () => {
+	it("superadmin berhasil menghapus → 204 No Content", async () => {
+		mocks.auth.mockResolvedValue(superadminSession);
+		mocks.deleteVoting.mockResolvedValue(ok(undefined));
+
+		const req = new NextRequest("http://localhost/api/v1/voting/v-1", {
+			method: "DELETE",
+		});
+		const res = await deleteVoting(req, makeCtx("v-1"));
+
+		expect(res.status).toBe(204);
+		expect(mocks.deleteVoting).toHaveBeenCalledWith("v-1");
+	});
+
+	it("role pegawai ditolak → 403 Forbidden", async () => {
+		mocks.auth.mockResolvedValue({
+			user: {
+				...superadminSession.user,
+				role: "PEGAWAI",
+				roles: ["PEGAWAI"],
+			},
+		});
+
+		const req = new NextRequest("http://localhost/api/v1/voting/v-1", {
+			method: "DELETE",
+		});
+		const res = await deleteVoting(req, makeCtx("v-1"));
+
+		expect(res.status).toBe(403);
+		expect(mocks.deleteVoting).not.toHaveBeenCalled();
 	});
 });
 

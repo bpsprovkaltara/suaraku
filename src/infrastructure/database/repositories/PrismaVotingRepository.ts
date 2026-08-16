@@ -7,9 +7,11 @@ import type {
 	IVotingRepository,
 	KandidatDTO,
 	PartisipasiView,
+	SyncKategoriDTO,
 	UpdateVotingDTO,
 	VotingDetailDTO,
 	VotingKategoriContext,
+	VotingKategoriEditDTO,
 	VotingRingkasDTO,
 	VotingShareSummary,
 } from "@/core/repositories/IVotingRepository";
@@ -207,17 +209,97 @@ export class PrismaVotingRepository implements IVotingRepository {
 		return this.toDomain(row);
 	}
 
-	async replaceKategori(
-		id: string,
-		kategori: CreateVotingKategoriDTO[],
-	): Promise<void> {
-		await prisma.$transaction([
-			prisma.votingKategori.deleteMany({ where: { votingId: id } }),
-			prisma.voting.update({
-				where: { id },
-				data: { kategori: { create: kategori.map(kategoriCreateInput) } },
-			}),
-		]);
+	async listKategoriUntukEdit(
+		votingId: string,
+	): Promise<VotingKategoriEditDTO[]> {
+		const rows = await prisma.votingKategori.findMany({
+			where: { votingId },
+			orderBy: { urutan: "asc" },
+			select: {
+				id: true,
+				label: true,
+				deskripsi: true,
+				minPilih: true,
+				maxPilih: true,
+				urutan: true,
+				kandidat: {
+					select: { pegawaiId: true, _count: { select: { suara: true } } },
+				},
+			},
+		});
+		return rows.map((r) => ({
+			id: r.id,
+			label: r.label,
+			deskripsi: r.deskripsi,
+			minPilih: r.minPilih,
+			maxPilih: r.maxPilih,
+			urutan: r.urutan,
+			kandidat: r.kandidat.map((k) => ({
+				pegawaiId: k.pegawaiId,
+				jumlahSuara: k._count.suara,
+			})),
+		}));
+	}
+
+	async syncKategori(votingId: string, dto: SyncKategoriDTO): Promise<void> {
+		await prisma.$transaction(async (tx) => {
+			if (dto.deleteIds.length > 0) {
+				await tx.votingKategori.deleteMany({
+					where: { id: { in: dto.deleteIds }, votingId },
+				});
+			}
+			for (const item of dto.update) {
+				await tx.votingKategori.update({
+					where: { id: item.id },
+					data: {
+						label: item.label,
+						deskripsi: item.deskripsi,
+						minPilih: item.minPilih,
+						maxPilih: item.maxPilih,
+						urutan: item.urutan,
+					},
+				});
+
+				// Diff, bukan hapus-lalu-buat-ulang semuanya: kandidat yang tetap
+				// ada wajib dipertahankan apa adanya, supaya baris VotingSuara
+				// miliknya (cascade ke VotingKandidat) tidak ikut terhapus.
+				const existingKandidat = await tx.votingKandidat.findMany({
+					where: { kategoriId: item.id },
+					select: { id: true, pegawaiId: true },
+				});
+				const existingPegawaiIds = new Set(
+					existingKandidat.map((k) => k.pegawaiId),
+				);
+				const newPegawaiIds = new Set(item.kandidatIds);
+
+				const toRemoveIds = existingKandidat
+					.filter((k) => !newPegawaiIds.has(k.pegawaiId))
+					.map((k) => k.id);
+				const toAdd = item.kandidatIds.filter(
+					(pegawaiId) => !existingPegawaiIds.has(pegawaiId),
+				);
+
+				if (toRemoveIds.length > 0) {
+					await tx.votingKandidat.deleteMany({
+						where: { id: { in: toRemoveIds } },
+					});
+				}
+				if (toAdd.length > 0) {
+					await tx.votingKandidat.createMany({
+						data: toAdd.map((pegawaiId) => ({
+							kategoriId: item.id,
+							pegawaiId,
+						})),
+					});
+				}
+			}
+			if (dto.create.length > 0) {
+				await tx.voting.update({
+					where: { id: votingId },
+					data: { kategori: { create: dto.create.map(kategoriCreateInput) } },
+				});
+			}
+		});
 	}
 
 	async delete(id: string): Promise<void> {

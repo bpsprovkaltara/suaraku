@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   castBallotSchema,
   createVotingSchema,
+  updateVotingSchema,
 } from "@/shared/validations/voting.validation";
 
 const valid = {
@@ -61,6 +62,34 @@ describe("createVotingSchema", () => {
 
   it("kategori kosong ditolak", () => {
     expect(createVotingSchema.safeParse({ ...valid, kategori: [] }).success).toBe(false);
+  });
+});
+
+describe("updateVotingSchema", () => {
+  it("payload parsial (hanya judul) lolos", () => {
+    expect(updateVotingSchema.safeParse({ judul: "Judul Baru" }).success).toBe(
+      true,
+    );
+  });
+
+  it("kategori dengan id (existing) lolos", () => {
+    const res = updateVotingSchema.safeParse({
+      kategori: [{ ...valid.kategori[0], id: "k-1" }],
+    });
+    expect(res.success).toBe(true);
+  });
+
+  it("kategori tanpa id (kategori baru) tetap lolos", () => {
+    const res = updateVotingSchema.safeParse({ kategori: [valid.kategori[0]] });
+    expect(res.success).toBe(true);
+  });
+
+  it("berakhirPada <= mulaiPada saat keduanya dikirim ditolak", () => {
+    const res = updateVotingSchema.safeParse({
+      mulaiPada: "2026-08-20T00:00:00.000Z",
+      berakhirPada: "2026-08-01T00:00:00.000Z",
+    });
+    expect(res.success).toBe(false);
   });
 });
 

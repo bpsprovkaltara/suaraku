@@ -6,18 +6,33 @@ import { Button, Input, Label, Textarea, DatePicker } from "@bpsprovkaltara/desi
 
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
+import { Modal, ModalActions } from "@/presentation/components/modal";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useUserList } from "@/presentation/hooks/use-users";
-import { useCreateVoting } from "@/presentation/hooks/use-voting";
+import {
+	useCreateVoting,
+	useUpdateVoting,
+	useVotingKategoriUntukEdit,
+	type VotingDetailDTO,
+	type VotingKategoriEditDTO,
+} from "@/presentation/hooks/use-voting";
 
 import { KandidatPicker } from "./kandidat-picker";
 
 type KategoriForm = {
+	id?: string;
 	label: string;
 	deskripsi: string;
 	minPilih: number;
 	maxPilih: number;
 	kandidatIds: string[];
+};
+
+type KandidatBersuaraDihapus = {
+	pegawaiId: string;
+	nama: string;
+	kategoriLabel: string;
+	jumlahSuara: number;
 };
 
 const kategoriKosong = (): KategoriForm => ({
@@ -28,9 +43,81 @@ const kategoriKosong = (): KategoriForm => ({
 	kandidatIds: [],
 });
 
-export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
+/** Petakan kategori tersimpan (dari VotingDetailDTO) ke bentuk form edit.
+ * Diekspor supaya bisa diuji tanpa render komponen. */
+export function buildKategoriFormFromDetail(voting: VotingDetailDTO): KategoriForm[] {
+	return voting.kategori.map((k) => ({
+		id: k.id,
+		label: k.label,
+		deskripsi: k.deskripsi ?? "",
+		minPilih: k.minPilih,
+		maxPilih: k.maxPilih,
+		kandidatIds: k.kandidat.map((c) => c.pegawaiId),
+	}));
+}
+
+/** Peta pegawaiId → jumlah suara untuk satu kategori, dari data server.
+ * Hanya memuat kandidat yang benar-benar bersuara (jumlahSuara > 0) — dipakai
+ * untuk menampilkan peringatan di picker kandidat. Diekspor supaya bisa
+ * diuji tanpa render komponen. */
+export function suaraMapUntukKategori(
+	kategoriId: string | undefined,
+	kategoriEdit: VotingKategoriEditDTO[] | undefined,
+): Map<string, number> {
+	if (!kategoriId || !kategoriEdit) return new Map();
+	const found = kategoriEdit.find((k) => k.id === kategoriId);
+	return new Map(
+		(found?.kandidat ?? [])
+			.filter((c) => c.jumlahSuara > 0)
+			.map((c) => [c.pegawaiId, c.jumlahSuara]),
+	);
+}
+
+/** Kandidat bersuara yang akan hilang bila form ini disimpan apa adanya —
+ * baik karena kategorinya dihapus penuh maupun kandidatnya dicoret dari
+ * kategori yang tetap ada. Dibandingkan terhadap data server asli
+ * (`kategoriEdit`), bukan state form, supaya kategori yang sudah dihapus
+ * dari array tetap terhitung. Diekspor supaya bisa diuji tanpa render. */
+export function hitungKandidatBersuaraDihapus(
+	kategoriForm: KategoriForm[],
+	kategoriEdit: VotingKategoriEditDTO[],
+	namaPegawai: Map<string, string>,
+): KandidatBersuaraDihapus[] {
+	const formById = new Map(
+		kategoriForm.filter((k) => k.id).map((k) => [k.id as string, k]),
+	);
+	const hasil: KandidatBersuaraDihapus[] = [];
+	for (const asal of kategoriEdit) {
+		const current = formById.get(asal.id);
+		for (const c of asal.kandidat) {
+			if (c.jumlahSuara <= 0) continue;
+			const masihAda = current?.kandidatIds.includes(c.pegawaiId) ?? false;
+			if (!masihAda) {
+				hasil.push({
+					pegawaiId: c.pegawaiId,
+					nama: namaPegawai.get(c.pegawaiId) ?? c.pegawaiId,
+					kategoriLabel: asal.label,
+					jumlahSuara: c.jumlahSuara,
+				});
+			}
+		}
+	}
+	return hasil;
+}
+
+export function VotingFormDrawer({
+	onClose,
+	voting,
+}: {
+	onClose: () => void;
+	voting?: VotingDetailDTO;
+}) {
+	const editing = !!voting;
 	const { data: pegawai } = useUserList({ aktif: true });
-	const mutation = useCreateVoting();
+	const kategoriEdit = useVotingKategoriUntukEdit(voting?.id, editing);
+	const createMutation = useCreateVoting();
+	const updateMutation = useUpdateVoting(voting?.id ?? "");
+	const mutation = editing ? updateMutation : createMutation;
 	const isPending = mutation.isPending;
 
 	const [judul, setJudul] = useState("");
@@ -39,6 +126,27 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 	const [berakhirPada, setBerakhirPada] = useState<Date | undefined>();
 	const [kategori, setKategori] = useState<KategoriForm[]>([kategoriKosong()]);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+	const [seeded, setSeeded] = useState(false);
+	const [pendingHapusSuara, setPendingHapusSuara] = useState<
+		KandidatBersuaraDihapus[] | null
+	>(null);
+
+	// Isi state awal dari data voting existing sekali saja saat mode edit.
+	// Tidak menunggu kategoriEdit — field kategori bebas diedit terlepas dari
+	// suara, jadi form bisa langsung terisi begitu `voting` tersedia.
+	// Render-time adjust, mengikuti pola prevData di voting-detail.tsx —
+	// hindari setState di effect.
+	if (editing && !seeded && voting) {
+		setSeeded(true);
+		setJudul(voting.judul);
+		setDeskripsi(voting.deskripsi ?? "");
+		setMulaiPada(new Date(voting.mulaiPada));
+		setBerakhirPada(new Date(voting.berakhirPada));
+		setKategori(buildKategoriFormFromDetail(voting));
+	}
+
+	const namaPegawai = new Map<string, string>();
+	voting?.kategori.forEach((k) => k.kandidat.forEach((c) => namaPegawai.set(c.pegawaiId, c.nama)));
 
 	const patchKategori = (i: number, patch: Partial<KategoriForm>) =>
 		setKategori((prev) =>
@@ -60,9 +168,7 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 		);
 
 	const hapusKategori = (i: number) =>
-		setKategori((prev) =>
-			prev.length > 1 ? prev.filter((_, idx) => idx !== i) : prev,
-		);
+		setKategori((prev) => (prev.length > 1 ? prev.filter((_, idx) => idx !== i) : prev));
 
 	// Cermin aturan Zod + use case, supaya tombol mati sebelum request terkirim.
 	const valid =
@@ -80,16 +186,22 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 				k.maxPilih <= k.kandidatIds.length,
 		);
 
-	async function simpan() {
+	// Data suara belum tentu siap; jangan izinkan simpan sebelum tahu pasti
+	// kandidat mana yang akan kehilangan suara, supaya peringatan tidak
+	// pernah terlewat.
+	const dataSuaraBelumSiap = editing && kategoriEdit.isLoading;
+
+	async function submitPayload(konfirmasi: string[]) {
 		setErrorMsg(null);
 		try {
 			if (!mulaiPada || !berakhirPada) throw new Error("Tanggal mulai dan berakhir harus diisi");
-			await mutation.mutateAsync({
+			const payload = {
 				judul: judul.trim(),
 				deskripsi: deskripsi.trim() || null,
 				mulaiPada: new Date(mulaiPada.getFullYear(), mulaiPada.getMonth(), mulaiPada.getDate(), 0, 0, 0),
 				berakhirPada: new Date(berakhirPada.getFullYear(), berakhirPada.getMonth(), berakhirPada.getDate(), 23, 59, 59),
 				kategori: kategori.map((k, urutan) => ({
+					id: k.id,
 					label: k.label.trim(),
 					deskripsi: k.deskripsi.trim() || null,
 					minPilih: k.minPilih,
@@ -97,7 +209,11 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 					urutan,
 					kandidatIds: k.kandidatIds,
 				})),
-			});
+				...(konfirmasi.length > 0
+					? { konfirmasiHapusKandidatBersuara: konfirmasi }
+					: {}),
+			};
+			await mutation.mutateAsync(payload);
 			onClose();
 		} catch (e) {
 			setErrorMsg(
@@ -106,15 +222,30 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 		}
 	}
 
+	function handleSimpan() {
+		if (editing && kategoriEdit.data) {
+			const akanHilang = hitungKandidatBersuaraDihapus(
+				kategori,
+				kategoriEdit.data,
+				namaPegawai,
+			);
+			if (akanHilang.length > 0) {
+				setPendingHapusSuara(akanHilang);
+				return;
+			}
+		}
+		void submitPayload([]);
+	}
+
 	const footer = (
 		<>
 			<Button variant="ghost" onClick={onClose} disabled={isPending}>
 				Batal
 			</Button>
 			<Button
-				onClick={simpan}
+				onClick={handleSimpan}
 				loading={isPending}
-				disabled={!valid || isPending}
+				disabled={!valid || isPending || dataSuaraBelumSiap}
 			>
 				Simpan
 			</Button>
@@ -126,8 +257,12 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 			open
 			onClose={onClose}
 			icon="award"
-			title="Buat Voting"
-			desc="Isi detail event voting beserta kategori penghargaan."
+			title={editing ? "Edit Voting" : "Buat Voting"}
+			desc={
+				editing
+					? "Ubah detail voting. Menghapus kandidat yang sudah bersuara akan meminta konfirmasi karena suaranya ikut terhapus."
+					: "Isi detail event voting beserta kategori penghargaan."
+			}
 			footer={footer}
 		>
 			{/* Detail event */}
@@ -223,117 +358,136 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 				</span>
 			</div>
 
-			{kategori.map((k, i) => (
-				<div
-					key={i}
-					style={{
-						border: "1px solid hsl(var(--border-subtle))",
-						borderRadius: "var(--radius-lg)",
-						padding: 14,
-						marginBottom: 12,
-						background: "hsl(var(--surface-sunken))",
-					}}
-				>
+			{kategori.map((k, i) => {
+				const suaraMap = suaraMapUntukKategori(k.id, kategoriEdit.data);
+				return (
 					<div
+						key={k.id ?? i}
 						style={{
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "space-between",
-							marginBottom: 10,
+							border: "1px solid hsl(var(--border-subtle))",
+							borderRadius: "var(--radius-lg)",
+							padding: 14,
+							marginBottom: 12,
+							background: "hsl(var(--surface-sunken))",
 						}}
 					>
-						<span
+						<div
 							style={{
-								fontSize: 11,
-								fontWeight: 700,
-								textTransform: "uppercase",
-								letterSpacing: "0.05em",
-								color: "hsl(var(--content-secondary))",
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "space-between",
+								marginBottom: 10,
 							}}
 						>
-							Kategori {i + 1}
-						</span>
-						{kategori.length > 1 && (
-							<Button
-								variant="ghost"
-								size="sm"
-								type="button"
-								onClick={() => hapusKategori(i)}
-								disabled={isPending}
+							<span
+								style={{
+									fontSize: 11,
+									fontWeight: 700,
+									textTransform: "uppercase",
+									letterSpacing: "0.05em",
+									color: "hsl(var(--content-secondary))",
+								}}
 							>
-								<Icon name="trash" size={14} /> Hapus
-							</Button>
-						)}
-					</div>
+								Kategori {i + 1}
+							</span>
+							{kategori.length > 1 && (
+								<Button
+									variant="ghost"
+									size="sm"
+									type="button"
+									onClick={() => hapusKategori(i)}
+									disabled={isPending}
+								>
+									<Icon name="trash" size={14} /> Hapus
+								</Button>
+							)}
+						</div>
 
-					<div className="t-field" style={{ marginBottom: 10 }}>
-						<Label className="text-sm" htmlFor={`vf-klabel-${i}`}>
-							Nama Kategori{" "}
-							<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
-						</Label>
-						<Input
-							id={`vf-klabel-${i}`}
-							value={k.label}
-							placeholder="mis. Pegawai Terbaik"
-							onChange={(e) => patchKategori(i, { label: e.target.value })}
-							maxLength={80}
-							autoComplete="off"
+						<div className="t-field" style={{ marginBottom: 10 }}>
+							<Label className="text-sm" htmlFor={`vf-klabel-${i}`}>
+								Nama Kategori{" "}
+								<span style={{ color: "hsl(var(--feedback-danger))" }}>*</span>
+							</Label>
+							<Input
+								id={`vf-klabel-${i}`}
+								value={k.label}
+								placeholder="mis. Pegawai Terbaik"
+								onChange={(e) => patchKategori(i, { label: e.target.value })}
+								maxLength={80}
+								autoComplete="off"
+							/>
+						</div>
+
+						<div
+							className="t-field"
+							style={{
+								display: "grid",
+								gridTemplateColumns: "1fr 1fr",
+								gap: 12,
+								marginBottom: 10,
+							}}
+						>
+							<div>
+								<Label className="text-sm" htmlFor={`vf-min-${i}`}>
+									Pilih Minimal
+								</Label>
+								<Input
+									id={`vf-min-${i}`}
+									type="number"
+									min={1}
+									value={k.minPilih}
+									onChange={(e) =>
+										patchKategori(i, {
+											minPilih: Math.max(1, Number(e.target.value)),
+										})
+									}
+								/>
+							</div>
+							<div>
+								<Label className="text-sm" htmlFor={`vf-max-${i}`}>
+									Pilih Maksimal
+								</Label>
+								<Input
+									id={`vf-max-${i}`}
+									type="number"
+									min={1}
+									value={k.maxPilih}
+									onChange={(e) =>
+										patchKategori(i, {
+											maxPilih: Math.max(1, Number(e.target.value)),
+										})
+									}
+								/>
+							</div>
+						</div>
+
+						{suaraMap.size > 0 && (
+							<div
+								className="t-hintsm"
+								style={{
+									margin: "0 0 10px",
+									color: "hsl(var(--feedback-warning))",
+								}}
+							>
+								Sudah ada suara untuk:{" "}
+								{[...suaraMap.entries()]
+									.map(([pegawaiId, n]) => `${namaPegawai.get(pegawaiId) ?? pegawaiId} (${n})`)
+									.join(", ")}
+								. Menghapus kandidat ini akan meminta konfirmasi karena suaranya ikut hilang.
+							</div>
+						)}
+
+						{/* Kandidat — multi-select dengan pencarian; state diisolasi per-kategori. */}
+						<KandidatPicker
+							pegawai={pegawai ?? []}
+							selectedIds={k.kandidatIds}
+							onToggle={(pegawaiId) => toggleKandidat(i, pegawaiId)}
+							onSelectAll={(ids) => patchKategori(i, { kandidatIds: ids })}
+							terlaluSedikit={k.maxPilih > k.kandidatIds.length}
 						/>
 					</div>
-
-					<div
-						className="t-field"
-						style={{
-							display: "grid",
-							gridTemplateColumns: "1fr 1fr",
-							gap: 12,
-							marginBottom: 10,
-						}}
-					>
-						<div>
-							<Label className="text-sm" htmlFor={`vf-min-${i}`}>
-								Pilih Minimal
-							</Label>
-							<Input
-								id={`vf-min-${i}`}
-								type="number"
-								min={1}
-								value={k.minPilih}
-								onChange={(e) =>
-									patchKategori(i, {
-										minPilih: Math.max(1, Number(e.target.value)),
-									})
-								}
-							/>
-						</div>
-						<div>
-							<Label className="text-sm" htmlFor={`vf-max-${i}`}>
-								Pilih Maksimal
-							</Label>
-							<Input
-								id={`vf-max-${i}`}
-								type="number"
-								min={1}
-								value={k.maxPilih}
-								onChange={(e) =>
-									patchKategori(i, {
-										maxPilih: Math.max(1, Number(e.target.value)),
-									})
-								}
-							/>
-						</div>
-					</div>
-
-					{/* Kandidat — multi-select dengan pencarian; state diisolasi per-kategori. */}
-					<KandidatPicker
-						pegawai={pegawai ?? []}
-						selectedIds={k.kandidatIds}
-						onToggle={(pegawaiId) => toggleKandidat(i, pegawaiId)}
-						onSelectAll={(ids) => patchKategori(i, { kandidatIds: ids })}
-						terlaluSedikit={k.maxPilih > k.kandidatIds.length}
-					/>
-				</div>
-			))}
+				);
+			})}
 
 			<Button
 				variant="ghost"
@@ -360,6 +514,36 @@ export function VotingFormDrawer({ onClose }: { onClose: () => void }) {
 					{errorMsg}
 				</div>
 			)}
+
+			<Modal
+				open={pendingHapusSuara !== null}
+				onClose={() => setPendingHapusSuara(null)}
+				icon="alert"
+				title="Hapus Suara Kandidat?"
+				desc="Kandidat berikut akan dihapus beserta suaranya. Tindakan ini permanen."
+				footer={
+					<ModalActions
+						cancelLabel="Batal"
+						confirmLabel="Ya, Hapus & Simpan"
+						destructive
+						busy={isPending}
+						onCancel={() => setPendingHapusSuara(null)}
+						onConfirm={async () => {
+							const konfirmasi = (pendingHapusSuara ?? []).map((p) => p.pegawaiId);
+							setPendingHapusSuara(null);
+							await submitPayload(konfirmasi);
+						}}
+					/>
+				}
+			>
+				<ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "hsl(var(--content-secondary))" }}>
+					{(pendingHapusSuara ?? []).map((p) => (
+						<li key={p.pegawaiId}>
+							{p.nama} — {p.jumlahSuara} suara ({p.kategoriLabel})
+						</li>
+					))}
+				</ul>
+			</Modal>
 		</Drawer>
 	);
 }

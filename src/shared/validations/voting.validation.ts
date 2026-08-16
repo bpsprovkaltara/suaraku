@@ -2,6 +2,9 @@ import { z } from "zod";
 
 const kategoriSchema = z
 	.object({
+		// Hadir hanya saat update: mengacu kategori existing. Tidak dipakai oleh
+		// createVotingSchema (kategori pada create selalu baru).
+		id: z.string().min(1).optional(),
 		label: z.string().trim().min(1).max(80),
 		deskripsi: z.string().trim().max(400).nullish(),
 		minPilih: z.number().int().min(1),
@@ -39,6 +42,11 @@ export const createVotingSchema = votingBase.refine(
 
 export const updateVotingSchema = votingBase
 	.partial()
+	.extend({
+		// pegawaiId kandidat berjumlah suara yang superadmin secara eksplisit
+		// setujui dihapus beserta suaranya (lihat UpdateVoting).
+		konfirmasiHapusKandidatBersuara: z.array(z.string()).optional(),
+	})
 	.refine(
 		(v) => !v.mulaiPada || !v.berakhirPada || v.berakhirPada > v.mulaiPada,
 		{
