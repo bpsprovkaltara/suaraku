@@ -18,16 +18,25 @@ PostgreSQL lewat Prisma `7.8.0` + `@prisma/adapter-pg`, client digenerate ke
 `@bpsprovkaltara/design-system` + Tailwind CSS 4 + Lucide + Motion.
 
 Dependency Clean Architecture mengarah ke dalam. `src/core` **tidak boleh**
-mengimpor layer luar. Alias `@/*` → `src/*`.
+mengimpor layer luar. Alias `@/*` → `src/*`. Kontrak lengkap beserta pagar yang
+menegakkannya ada di `docs/refactor/ARCHITECTURE.md`; batasnya ditegakkan
+`eslint.config.mjs` dan gagal di CI, bukan sekadar tertulis di sini.
 
 ```text
-app → interface-adapters → presentation → application → infrastructure → core
+app/ ─────────► application/composition ─────────► core/
+presentation/ ─┘                    │
+                                    └──► infrastructure/ ──► core/
 ```
 
 - **`core/`** — entity, repository interface/DTO, use case, domain error, dan
   `Actor`, semuanya framework-free. Entity memakai private constructor + static
   `create()` untuk validasi invariant, immutable, `update()` mengembalikan
-  instance baru, plus `toJSON()`.
+  instance baru, plus `toJSON()`. `core/services/` menampung fungsi murni tanpa
+  I/O — policy, validasi, kalkulasi — dan **boleh** diimpor UI supaya klien
+  menegakkan aturan yang sama dengan server; `core/ports/` menampung antarmuka
+  ke dunia luar (`INotifier`, `IPasswordHasher`, `IMenaraDirectory`). Begitu
+  sebuah fungsi butuh repository, ia use case dan hanya dirakit di
+  `application/composition/`.
 - **`shared-kernel/`** — `Result<T, E>`, `ok`/`err`, stable error code. Expected
   business failure jadi `err`; invariant yang rusak melempar typed `DomainError`.
   Jangan swallow error atau memberi fallback diam-diam.
@@ -52,8 +61,17 @@ Suaraku → new-reminder /api/v1/notifications → queue/worker WhatsApp
 Suaraku ← HMAC callback /api/webhooks/new-reminder ← new-reminder
 ```
 
-Server component adalah shell auth/role dan chrome statis; data domain client —
-termasuk tiket — melewati REST + React Query. Untuk modul baru ikuti urutan:
+**Pola ini sedang berubah.** Sebagian besar halaman masih mengambil data domain
+lewat REST `/api/v1` + React Query dari klien. Arah yang dituju mengikuti
+anjuran Next.js: Server Component mengambil data langsung lewat composition,
+mutasi dari klien memakai Server Action tipis, dan route handler disediakan
+untuk konsumen di luar aplikasi. React Query tetap dipakai untuk kebutuhan
+klien sejati — polling, optimistic update, infinite scroll. `page.tsx` dan
+`layout.tsx` sudah dipagari agar tidak mengimpornya. Kode baru mengikuti pola
+baru; konversi halaman lama berjalan bertahap. Detail di
+`docs/refactor/ARCHITECTURE.md`.
+
+Untuk modul baru ikuti urutan:
 entity → repository interface/DTO → use case → Zod schema di
 `shared/validations/` → Prisma repository → composition → route → hook.
 `bidang` adalah contoh paling sederhana; `kategori` menunjukkan validasi relasi
