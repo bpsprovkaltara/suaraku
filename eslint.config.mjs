@@ -35,7 +35,6 @@ const FRAMEWORK_MODULES = [
   "@prisma/client",
   "react",
   "react-dom",
-  "zod",
 ];
 
 const eslintConfig = defineConfig([

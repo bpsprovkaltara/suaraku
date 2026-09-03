@@ -34,10 +34,11 @@ src/
   app/                   page, layout, route, loading, error + komponen 1-pemakai
 ```
 
-**Pengelompokan per fitur wajib begitu satu folder lapisan melewati ~25 file.**
-Di bawah itu, datar dengan nama yang jelas lebih mudah dibaca daripada subfolder
-berisi satu file. Aturan ini lahir dari lapisan yang benar-benar besar, bukan
-dari kerapian.
+**Kelompokkan per fitur begitu daftar file di satu folder tak lagi bisa dipindai
+sekali lihat.** Sampai saat itu, datar dengan nama yang jelas lebih mudah dibaca
+daripada subfolder berisi satu file. Aturan ini lahir dari lapisan yang
+benar-benar besar — `core/use-cases/` di repo lain menampung 181 file tanpa
+petunjuk fitur — bukan dari kerapian.
 
 `core/services/` vs `core/use-cases/`: kalau fungsinya murni — tanpa repository,
 tanpa I/O — ia **service**, dan UI boleh mengimpornya supaya klien menegakkan
@@ -76,12 +77,19 @@ Mengikuti dokumen Next.js (`backend-for-frontend`, `fetching-data`):
 
 | Lingkup | Dilarang |
 |---|---|
-| `src/core/**` | `generated`, `infrastructure`, `application`, `presentation`, `interface-adapters`; `next`, `next-auth`, `@prisma/client`, `react`, `react-dom`, `zod` |
+| `src/core/**` | `generated`, `infrastructure`, `application`, `presentation`, `interface-adapters`; `next`, `next-auth`, `@prisma/client`, `react`, `react-dom` |
 | `src/app/**` | `infrastructure/database`, `generated`; `@/core/use-cases/**` sebagai nilai (tipe boleh) |
 | `src/presentation/**` | `infrastructure`, `generated`; `@/core/use-cases/**` sebagai nilai (tipe boleh) |
 | `**/actions.ts` | `infrastructure/database`, `generated` |
 | `page.tsx`, `layout.tsx` | `@tanstack/react-query`, `swr` |
 | `src/**` | file >600 baris (kecuali `presentation/components/ui/**` dan `generated/**`) |
+
+Setiap aturan di atas harus bisa dijelaskan dalam satu kalimat kepada orang yang
+baru masuk repo ini — alasannya ada di pesan error masing-masing aturan, bukan
+hanya di dokumen ini. **Aturan yang tak bisa dijelaskan harus dicabut, bukan
+diwariskan.** `zod` sempat dilarang di `core/` dan dicabut karena alasannya
+tidak pernah lebih dari selera; skema Zod memang tinggal di
+`shared/validations/`, tapi itu konvensi, bukan batas arsitektur.
 
 ## Daftar pengecualian
 
