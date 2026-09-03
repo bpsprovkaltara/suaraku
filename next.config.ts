@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const isProd = process.env.NODE_ENV === "production";
 const impeccableLiveDev =
@@ -47,6 +48,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Emit a self-contained server bundle (.next/standalone) for slim Docker images.
   output: "standalone",
+  turbopack: {
+    root: path.resolve(__dirname),
+  },
+  experimental: {
+    optimizePackageImports: ["motion"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
