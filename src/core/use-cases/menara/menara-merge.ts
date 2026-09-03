@@ -1,4 +1,4 @@
-import type { MenaraPegawaiRecord } from "@/core/services/IMenaraDirectory";
+import type { MenaraPegawaiRecord } from "@/core/ports/IMenaraDirectory";
 
 // Seluruh aturan "apa yang terjadi pada user Suaraku karena satu record Menara"
 // hidup di sini sebagai fungsi murni: tanpa I/O, tanpa Prisma, tanpa waktu.

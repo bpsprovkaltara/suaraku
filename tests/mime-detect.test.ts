@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { detectMimeFromBuffer, resolveTrustedMime } from "@/core/use-cases/tickets/mime-detect";
-import { ALLOWED_ATTACHMENT_MIMES } from "@/core/use-cases/tickets/attachment-policy";
+import { ALLOWED_ATTACHMENT_MIMES } from "@/core/services/tickets/attachment-policy";
 
 describe("mime-detect", () => {
   it("detects JPEG magic bytes", () => {

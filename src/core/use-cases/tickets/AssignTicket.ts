@@ -2,7 +2,7 @@ import type { Actor } from "@/core/auth/Actor";
 import { AuthorizationError, NotFoundError, ValidationError, type DomainError } from "@/core/errors";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
-import { canAssignTicket } from "@/core/use-cases/tickets/ticket-authorization";
+import { canAssignTicket } from "@/core/services/tickets/ticket-authorization";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 // Delegates the ticket to a specific handler (admin or bidang-scoped pegawai).

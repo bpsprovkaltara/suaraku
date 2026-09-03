@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
 
 import { formatDate, formatRelative } from "@/application/format";
-import { isWithinEditWindow } from "@/core/use-cases/edit-window";
+import { isWithinEditWindow } from "@/core/services/edit-window";
 import { Icon } from "@/presentation/components/icon";
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Drawer } from "@/presentation/components/drawer";

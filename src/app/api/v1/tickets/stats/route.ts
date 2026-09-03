@@ -4,7 +4,7 @@ import {
   resolveCountOpenInboxUseCase,
   resolveGetInboxStatsUseCase,
 } from "@/application/composition/tickets";
-import { inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
+import { inboxScopeFor } from "@/core/services/tickets/ticket-authorization";
 import type { InboxStats } from "@/core/repositories/ITicketRepository";
 
 const EMPTY_STATS: InboxStats = {

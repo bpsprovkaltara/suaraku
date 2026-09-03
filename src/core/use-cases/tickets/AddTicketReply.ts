@@ -1,7 +1,7 @@
 import type { Actor } from "@/core/auth/Actor";
 import { AuthorizationError, ConflictError, NotFoundError, ValidationError, type DomainError } from "@/core/errors";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
-import { canHandleTicket } from "@/core/use-cases/tickets/ticket-authorization";
+import { canHandleTicket } from "@/core/services/tickets/ticket-authorization";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export class AddTicketReply {

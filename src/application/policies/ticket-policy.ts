@@ -4,7 +4,7 @@
 
 import { AuthorizationError } from "@/application/errors";
 import type { Actor } from "@/core/auth/Actor";
-import { canHandleTicket, inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
+import { canHandleTicket, inboxScopeFor } from "@/core/services/tickets/ticket-authorization";
 
 export function assertCanHandleTicket(actor: Actor, ticket: { bidangId: string }): void {
   if (!canHandleTicket(actor, ticket))

@@ -4,7 +4,7 @@ import type { Bidang } from "@/core/entities/Bidang";
 import { User } from "@/core/entities/User";
 import type { CreateUserDTO, IUserRepository } from "@/core/repositories/IUserRepository";
 import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { CreateUser, type CreateUserInput } from "@/core/use-cases/users/CreateUser";
 import { isErr, isOk } from "@/shared-kernel/result";
 

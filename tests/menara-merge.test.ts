@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { MenaraPegawaiRecord } from "@/core/services/IMenaraDirectory";
+import type { MenaraPegawaiRecord } from "@/core/ports/IMenaraDirectory";
 import {
   deriveUsername,
   resolveMenaraAction,

@@ -6,8 +6,8 @@ import {
   type DomainError,
 } from "@/core/errors";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
-import { canDeleteTicket } from "@/core/use-cases/tickets/ticket-authorization";
-import { isWithinEditWindow } from "@/core/use-cases/edit-window";
+import { canDeleteTicket } from "@/core/services/tickets/ticket-authorization";
+import { isWithinEditWindow } from "@/core/services/edit-window";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export class DeleteTicket {

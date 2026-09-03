@@ -1,5 +1,5 @@
 import type { Actor } from "@/core/auth/Actor";
-import { isWithinEditWindow } from "@/core/use-cases/edit-window";
+import { isWithinEditWindow } from "@/core/services/edit-window";
 import type { TicketDetailDTO } from "@/core/repositories/ITicketRepository";
 
 // Handlers = SUPERADMIN, or an ADMIN/PEGAWAI scoped to the bidang that owns the

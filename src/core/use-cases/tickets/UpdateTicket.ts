@@ -7,8 +7,8 @@ import {
   type DomainError,
 } from "@/core/errors";
 import type { ITicketRepository, UpdateTicketDTO } from "@/core/repositories/ITicketRepository";
-import { canEditTicket } from "@/core/use-cases/tickets/ticket-authorization";
-import { isWithinEditWindow } from "@/core/use-cases/edit-window";
+import { canEditTicket } from "@/core/services/tickets/ticket-authorization";
+import { isWithinEditWindow } from "@/core/services/edit-window";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export class UpdateTicket {

@@ -27,7 +27,7 @@ import {
 import {
 	BULAN_ID_FULL,
 	currentMonth,
-} from "@/core/use-cases/tickets/analytics-math";
+} from "@/core/services/tickets/analytics-math";
 
 function fmtDec(n: number): string {
 	return String(n).replace(".", ",");

@@ -3,7 +3,7 @@ import type { User } from "@/core/entities/User";
 import { ConflictError, NotFoundError, ValidationError, type DomainError } from "@/core/errors";
 import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export type CreateUserInput = {

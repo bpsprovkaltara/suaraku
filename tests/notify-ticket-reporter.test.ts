@@ -10,7 +10,7 @@ import type {
   CreateWaNotificationDTO,
   IWaNotificationRepository,
 } from "@/core/repositories/IWaNotificationRepository";
-import type { INotifier, SendNotificationInput } from "@/core/services/INotifier";
+import type { INotifier, SendNotificationInput } from "@/core/ports/INotifier";
 import { NotifyTicketReporter } from "@/core/use-cases/notifications/NotifyTicketReporter";
 import { isOk } from "@/shared-kernel/result";
 

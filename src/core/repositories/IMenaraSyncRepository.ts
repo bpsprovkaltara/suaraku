@@ -1,4 +1,4 @@
-import type { MenaraPegawaiRecord } from "@/core/services/IMenaraDirectory";
+import type { MenaraPegawaiRecord } from "@/core/ports/IMenaraDirectory";
 import type { MenaraLinkCandidate, MenaraProfilePatch } from "@/core/use-cases/menara/menara-merge";
 
 export type MenaraSyncRun = {

@@ -6,7 +6,7 @@ import type {
   TicketInboxFilter,
   TicketRowDTO,
 } from "@/core/repositories/ITicketRepository";
-import { canAccessInbox, inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
+import { canAccessInbox, inboxScopeFor } from "@/core/services/tickets/ticket-authorization";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export class ListInbox {

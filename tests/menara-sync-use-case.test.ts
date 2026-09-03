@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { IMenaraSyncRepository } from "@/core/repositories/IMenaraSyncRepository";
-import type { IMenaraDirectory, MenaraPegawaiRecord } from "@/core/services/IMenaraDirectory";
+import type { IMenaraDirectory, MenaraPegawaiRecord } from "@/core/ports/IMenaraDirectory";
 import type { CreateUser } from "@/core/use-cases/users/CreateUser";
 import { SyncPegawaiFromMenara } from "@/core/use-cases/menara/SyncPegawaiFromMenara";
 import type { MenaraLinkCandidate } from "@/core/use-cases/menara/menara-merge";

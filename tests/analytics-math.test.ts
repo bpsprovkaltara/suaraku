@@ -9,7 +9,7 @@ import {
   monthKey,
   monthRange,
   priorMonth,
-} from "@/core/use-cases/tickets/analytics-math";
+} from "@/core/services/tickets/analytics-math";
 
 describe("analytics-math", () => {
   describe("last6Months", () => {

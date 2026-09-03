@@ -1,6 +1,6 @@
 import { NotFoundError, ValidationError, type DomainError } from "@/core/errors";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export class ChangePassword {

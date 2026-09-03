@@ -3,7 +3,7 @@ import type { DomainError } from "@/core/errors";
 import type { AspirasiRowDTO } from "@/core/repositories/IAspirasiRepository";
 import type { KbArticle } from "@/core/entities/KbArticle";
 import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
-import { canAccessInbox } from "@/core/use-cases/tickets/ticket-authorization";
+import { canAccessInbox } from "@/core/services/tickets/ticket-authorization";
 import { ok, type Result } from "@/shared-kernel/result";
 
 import type { ListAspirasi } from "@/core/use-cases/aspirasi/ListAspirasi";

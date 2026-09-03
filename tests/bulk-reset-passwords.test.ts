@@ -7,8 +7,8 @@ import type {
   CreateWaNotificationDTO,
   IWaNotificationRepository,
 } from "@/core/repositories/IWaNotificationRepository";
-import type { INotifier, SendNotificationInput } from "@/core/services/INotifier";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { INotifier, SendNotificationInput } from "@/core/ports/INotifier";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { BulkResetPasswords } from "@/core/use-cases/users/BulkResetPasswords";
 import { isOk } from "@/shared-kernel/result";
 

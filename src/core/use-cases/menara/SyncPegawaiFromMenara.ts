@@ -1,7 +1,7 @@
 import type { Role } from "@/core/entities/enums";
 import { ConflictError, IntegrationError, ValidationError, type DomainError } from "@/core/errors";
 import type { IMenaraSyncRepository } from "@/core/repositories/IMenaraSyncRepository";
-import type { IMenaraDirectory, MenaraPegawaiRecord } from "@/core/services/IMenaraDirectory";
+import type { IMenaraDirectory, MenaraPegawaiRecord } from "@/core/ports/IMenaraDirectory";
 import {
   deriveUsername,
   resolveMenaraAction,

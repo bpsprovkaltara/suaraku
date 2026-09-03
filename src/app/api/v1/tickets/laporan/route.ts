@@ -9,7 +9,7 @@ import {
   withErrorMapping,
 } from "@/interface-adapters/http";
 import { resolveGetMonthlyReportUseCase } from "@/application/composition/tickets";
-import { inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
+import { inboxScopeFor } from "@/core/services/tickets/ticket-authorization";
 
 // GET /api/v1/tickets/laporan → monthly ticketing report (SUPERADMIN/PIMPINAN).
 // Without params: last full calendar month. With bulan+tahun: that explicit

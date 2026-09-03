@@ -2,7 +2,7 @@ import type {
   INotifier,
   SendNotificationInput,
   SendNotificationResult,
-} from "@/core/services/INotifier";
+} from "@/core/ports/INotifier";
 import { logError } from "@/infrastructure/logging/logger";
 
 // Adapter ke REST API new-reminder (POST /api/v1/notifications). Hanya

@@ -4,7 +4,7 @@ import type { Bidang } from "@/core/entities/Bidang";
 import { User } from "@/core/entities/User";
 import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
 import type { IUserRepository, UpdateUserDTO } from "@/core/repositories/IUserRepository";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { DeactivateUser } from "@/core/use-cases/users/DeactivateUser";
 import { GetUser } from "@/core/use-cases/users/GetUser";
 import { ListUsers } from "@/core/use-cases/users/ListUsers";

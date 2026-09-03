@@ -8,7 +8,7 @@ import {
 } from "@/core/errors";
 import type { IAspirasiRepository, UpdateAspirasiDTO } from "@/core/repositories/IAspirasiRepository";
 import { canEditAspirasi } from "@/core/use-cases/aspirasi/aspirasi-authorization";
-import { isWithinEditWindow } from "@/core/use-cases/edit-window";
+import { isWithinEditWindow } from "@/core/services/edit-window";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export class UpdateAspirasi {

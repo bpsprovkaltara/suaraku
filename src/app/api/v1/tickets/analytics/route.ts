@@ -1,6 +1,6 @@
 import { ok, requireRoles, requireSession, unwrap, withErrorMapping } from "@/interface-adapters/http";
 import { resolveGetServiceAnalyticsUseCase } from "@/application/composition/tickets";
-import { inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
+import { inboxScopeFor } from "@/core/services/tickets/ticket-authorization";
 
 // GET /api/v1/tickets/analytics → leadership service analytics.
 export const GET = withErrorMapping(async () => {

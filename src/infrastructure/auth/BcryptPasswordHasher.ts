@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 
 // Concrete adapter for the IPasswordHasher port.
 export class BcryptPasswordHasher implements IPasswordHasher {

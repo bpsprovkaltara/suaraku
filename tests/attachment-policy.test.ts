@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_ATTACHMENT_BYTES,
   validateAttachmentInput,
-} from "@/core/use-cases/tickets/attachment-policy";
+} from "@/core/services/tickets/attachment-policy";
 
 describe("attachment-policy", () => {
   it("menerima PDF dalam batas ukuran", () => {

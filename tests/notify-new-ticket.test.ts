@@ -9,7 +9,7 @@ import type {
   CreateWaNotificationDTO,
   IWaNotificationRepository,
 } from "@/core/repositories/IWaNotificationRepository";
-import type { INotifier, SendNotificationInput } from "@/core/services/INotifier";
+import type { INotifier, SendNotificationInput } from "@/core/ports/INotifier";
 import { WaNotification } from "@/core/entities/WaNotification";
 import { NotifyNewTicketAdmins } from "@/core/use-cases/notifications/NotifyNewTicketAdmins";
 import { isOk } from "@/shared-kernel/result";

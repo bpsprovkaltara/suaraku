@@ -4,7 +4,7 @@ import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
 import type { IWaNotificationRepository } from "@/core/repositories/IWaNotificationRepository";
-import type { INotifier } from "@/core/services/INotifier";
+import type { INotifier } from "@/core/ports/INotifier";
 import { ok, type Result } from "@/shared-kernel/result";
 
 export type NotifyNewTicketInput = {

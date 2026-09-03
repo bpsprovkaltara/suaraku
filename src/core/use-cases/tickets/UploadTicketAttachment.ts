@@ -12,9 +12,9 @@ import {
   MAX_ATTACHMENTS_PER_TICKET,
   ALLOWED_ATTACHMENT_MIMES,
   validateAttachmentInput,
-} from "@/core/use-cases/tickets/attachment-policy";
+} from "@/core/services/tickets/attachment-policy";
 import { resolveTrustedMime } from "@/core/use-cases/tickets/mime-detect";
-import { canHandleTicket } from "@/core/use-cases/tickets/ticket-authorization";
+import { canHandleTicket } from "@/core/services/tickets/ticket-authorization";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export type UploadAttachmentInput = {

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { requireRole } from "@/application/auth/session";
 import { resolveGetMonthlyReportUseCase } from "@/application/composition/tickets";
-import { inboxScopeFor } from "@/core/use-cases/tickets/ticket-authorization";
+import { inboxScopeFor } from "@/core/services/tickets/ticket-authorization";
 import { unwrap } from "@/interface-adapters/http";
 import { AutoPrint } from "@/app/(print)/_components/auto-print";
 import { TicketPrintReport } from "./print-report";

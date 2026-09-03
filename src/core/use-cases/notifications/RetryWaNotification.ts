@@ -4,7 +4,7 @@ import {
   type DomainError,
 } from "@/core/errors";
 import type { IWaNotificationRepository } from "@/core/repositories/IWaNotificationRepository";
-import type { INotifier } from "@/core/services/INotifier";
+import type { INotifier } from "@/core/ports/INotifier";
 import type { WaStatus } from "@/core/entities/enums";
 import { err, ok, type Result } from "@/shared-kernel/result";
 

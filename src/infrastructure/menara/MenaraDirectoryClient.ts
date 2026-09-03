@@ -5,7 +5,7 @@ import type {
   MenaraChangePage,
   MenaraPegawaiRecord,
   MenaraSnapshotPage,
-} from "@/core/services/IMenaraDirectory";
+} from "@/core/ports/IMenaraDirectory";
 
 // Adapter ke change-log kepegawaian Menara (GET /api/sync/v1/pegawai/*).
 // Skema sengaja TIDAK strict: Menara boleh menambah field tanpa mematahkan

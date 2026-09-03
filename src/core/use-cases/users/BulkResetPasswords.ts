@@ -2,8 +2,8 @@ import { WaStatus } from "@/core/entities/enums";
 import type { DomainError } from "@/core/errors";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
 import type { IWaNotificationRepository } from "@/core/repositories/IWaNotificationRepository";
-import type { INotifier } from "@/core/services/INotifier";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { INotifier } from "@/core/ports/INotifier";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { ok, type Result } from "@/shared-kernel/result";
 import { generateTempPassword } from "./generate-password";
 

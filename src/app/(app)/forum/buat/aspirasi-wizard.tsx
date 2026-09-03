@@ -9,7 +9,7 @@ import {
   formatBytes,
   MAX_ATTACHMENTS_PER_TICKET,
   validateAttachmentInput,
-} from "@/core/use-cases/tickets/attachment-policy";
+} from "@/core/services/tickets/attachment-policy";
 import { Icon } from "@/presentation/components/icon";
 import { uploadAspirasiAttachmentFile, useCreateAspirasi } from "@/presentation/hooks/use-aspirasi";
 

@@ -3,7 +3,7 @@ import type { Role } from "@/core/entities/enums";
 import { AuthorizationError, NotFoundError, type DomainError } from "@/core/errors";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
-import { canAssignTicket } from "@/core/use-cases/tickets/ticket-authorization";
+import { canAssignTicket } from "@/core/services/tickets/ticket-authorization";
 import { ok, err, type Result } from "@/shared-kernel/result";
 
 export type HandlerOption = { id: string; nama: string; role: Role };

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 
 import { User } from "@/core/entities/User";
 import type { IUserRepository, UpdateUserDTO } from "@/core/repositories/IUserRepository";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { ChangePassword } from "@/core/use-cases/users/ChangePassword";
 import { isErr, isOk } from "@/shared-kernel/result";
 

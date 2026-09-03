@@ -27,7 +27,7 @@ import {
   avgDaysFromSpans,
   countByMonth,
   lastNMonths,
-} from "@/core/use-cases/tickets/analytics-math";
+} from "@/core/services/tickets/analytics-math";
 
 const KATEGORI_SELECT = {
   select: { slug: true, label: true, icon: true, bidang: { select: { color: true } } },

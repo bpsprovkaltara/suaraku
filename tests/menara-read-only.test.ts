@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { User } from "@/core/entities/User";
 import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
 import type { IUserRepository, UpdateUserDTO } from "@/core/repositories/IUserRepository";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { UpdateUser } from "@/core/use-cases/users/UpdateUser";
 import { isMenaraReadOnly } from "@/shared/config/menara-feature";
 import { isErr, isOk } from "@/shared-kernel/result";

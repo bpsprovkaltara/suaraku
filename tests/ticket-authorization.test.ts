@@ -9,7 +9,7 @@ import {
   canHandleTicket,
   canViewTicket,
   inboxScopeFor,
-} from "@/core/use-cases/tickets/ticket-authorization";
+} from "@/core/services/tickets/ticket-authorization";
 import type { TicketDetailDTO } from "@/core/repositories/ITicketRepository";
 import type { Role } from "@/core/entities/enums";
 
@@ -121,7 +121,7 @@ describe("ticket authorization rules", () => {
   });
 });
 
-import { redactSuperadminHistoryActors } from "@/core/use-cases/tickets/ticket-authorization";
+import { redactSuperadminHistoryActors } from "@/core/services/tickets/ticket-authorization";
 
 function event(
   overrides: Partial<{

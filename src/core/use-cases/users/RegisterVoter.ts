@@ -1,7 +1,7 @@
 import type { JenisKelamin } from "@/core/entities/enums";
 import { ConflictError, ValidationError, type DomainError } from "@/core/errors";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
-import type { IPasswordHasher } from "@/core/services/IPasswordHasher";
+import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { deriveUsernameFromEmail } from "@/core/use-cases/users/derive-username-from-email";
 import { generateTempPassword } from "@/core/use-cases/users/generate-password";
 import { err, ok, type Result } from "@/shared-kernel/result";

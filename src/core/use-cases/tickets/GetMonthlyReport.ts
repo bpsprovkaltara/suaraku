@@ -6,7 +6,7 @@ import {
   monthRange,
   priorMonth,
   type MonthRange,
-} from "@/core/use-cases/tickets/analytics-math";
+} from "@/core/services/tickets/analytics-math";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export type MonthlyReportView = {

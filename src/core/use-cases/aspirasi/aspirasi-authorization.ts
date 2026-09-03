@@ -1,5 +1,5 @@
 import type { Actor } from "@/core/auth/Actor";
-import { isWithinEditWindow } from "@/core/use-cases/edit-window";
+import { isWithinEditWindow } from "@/core/services/edit-window";
 
 // Aspirasi is public: any signed-in actor may view & discuss it. Editing and
 // deleting are reserved for the author (pelapor) within the 24h edit window.

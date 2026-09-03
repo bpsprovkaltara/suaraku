@@ -10,7 +10,7 @@ import {
   formatBytes,
   MAX_ATTACHMENTS_PER_TICKET,
   validateAttachmentInput,
-} from "@/core/use-cases/tickets/attachment-policy";
+} from "@/core/services/tickets/attachment-policy";
 import type { Priority } from "@/core/entities/enums";
 import { Icon, type IconName } from "@/presentation/components/icon";
 import { CategoryGridSkeleton } from "@/presentation/components/skeleton";
