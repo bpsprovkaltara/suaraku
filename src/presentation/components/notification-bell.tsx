@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { NotificationPopover } from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
-import { Icon } from "@/presentation/components/icon";
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -27,39 +27,40 @@ function NotificationItem({
     onNavigate();
   }
 
+  const className = [
+    "block w-full border-b border-border-subtle px-4 py-3 text-left transition-colors last:border-b-0",
+    "hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+  ].join(" ");
+  const style = item.dibaca
+    ? undefined
+    : { background: "hsl(var(--brand-primary, 214 89% 45%) / 0.06)" };
+
   const inner = (
     <>
-      <div className="t-notif-item__judul">{item.judul}</div>
-      <div className="t-notif-item__teks">{item.teks}</div>
-      <div className="t-notif-item__waktu">{formatRelative(item.createdAt)}</div>
+      <div className="text-sm font-medium text-content-primary">{item.judul}</div>
+      <div className="mt-0.5 text-xs text-content-secondary">{item.teks}</div>
+      <div className="mt-1 text-[11px] text-content-tertiary">
+        {formatRelative(item.createdAt)}
+      </div>
     </>
   );
 
   if (href) {
     return (
-      <Link
-        href={href}
-        className={`t-notif-item${item.dibaca ? "" : " is-unread"}`}
-        onClick={handleClick}
-      >
+      <Link href={href} className={className} style={style} onClick={handleClick}>
         {inner}
       </Link>
     );
   }
 
   return (
-    <button
-      type="button"
-      className={`t-notif-item${item.dibaca ? "" : " is-unread"}`}
-      onClick={handleClick}
-    >
+    <button type="button" className={className} style={style} onClick={handleClick}>
       {inner}
     </button>
   );
 }
 
 export function NotificationBell() {
-  const notifRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const { data, isLoading } = useNotifications();
   const markAllRead = useMarkAllNotificationsRead();
@@ -67,71 +68,28 @@ export function NotificationBell() {
   const items = data?.items ?? [];
   const unreadCount = data?.unreadCount ?? 0;
 
-  useEffect(() => {
-    if (!open) return;
-    function handleClick(e: MouseEvent) {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("click", handleClick);
-    return () => document.removeEventListener("click", handleClick);
-  }, [open]);
-
   return (
-    <div
-      ref={notifRef}
-      style={{ position: "relative", marginLeft: "auto" }}
-      onClick={(e) => e.stopPropagation()}
+    <NotificationPopover
+      open={open}
+      onOpenChange={setOpen}
+      unreadCount={unreadCount}
+      loading={isLoading}
+      onMarkAllRead={() => markAllRead.mutate()}
+      markAllDisabled={markAllRead.isPending}
+      empty={
+        <p className="px-4 py-8 text-center text-sm text-content-tertiary">
+          Belum ada notifikasi
+        </p>
+      }
+      className="ml-auto"
     >
-      <button
-        type="button"
-        className="t-notif-btn"
-        onClick={() => setOpen((v) => !v)}
-        aria-label="Notifikasi"
-        aria-expanded={open}
-      >
-        <Icon name="bell" size={18} />
-        {unreadCount > 0 && (
-          <span className="t-notif-btn__badge" aria-hidden>
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </span>
-        )}
-      </button>
-
-      {open && (
-        <div className="t-notif-drop">
-          <div className="t-notif-drop__head">
-            <span>Notifikasi</span>
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                className="t-notif-drop__mark-all"
-                disabled={markAllRead.isPending}
-                onClick={() => markAllRead.mutate()}
-              >
-                Tandai semua dibaca
-              </button>
-            )}
-          </div>
-
-          {isLoading ? (
-            <div className="t-notif-drop__empty">Memuat…</div>
-          ) : items.length === 0 ? (
-            <div className="t-notif-drop__empty">Belum ada notifikasi</div>
-          ) : (
-            <div className="t-notif-drop__list">
-              {items.map((item) => (
-                <NotificationItem
-                  key={item.id}
-                  item={item}
-                  onNavigate={() => setOpen(false)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+      {items.map((item) => (
+        <NotificationItem
+          key={item.id}
+          item={item}
+          onNavigate={() => setOpen(false)}
+        />
+      ))}
+    </NotificationPopover>
   );
 }

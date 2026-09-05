@@ -2,12 +2,7 @@
 
 import {
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  FormDialog,
 } from "@bpsprovkaltara/design-system";
 
 import { Icon, type IconName } from "@/presentation/components/icon";
@@ -24,7 +19,7 @@ interface ModalProps {
 }
 
 /**
- * Suaraku modal — thin wrapper over DS `Dialog` keeping the existing app API.
+ * Suaraku modal — thin wrapper over DS `FormDialog` keeping the existing app API.
  */
 export function Modal({
   open,
@@ -37,28 +32,27 @@ export function Modal({
   className,
 }: ModalProps) {
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
+      title={title}
+      description={desc}
+      className={className}
     >
-      <DialogContent className={className}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            {icon ? (
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted">
-                <Icon name={icon} size={18} />
-              </span>
-            ) : null}
-            {title}
-          </DialogTitle>
-          {desc ? <DialogDescription>{desc}</DialogDescription> : null}
-        </DialogHeader>
-        <div className="space-y-3">{children}</div>
-        {footer ? <DialogFooter>{footer}</DialogFooter> : null}
-      </DialogContent>
-    </Dialog>
+      {icon ? (
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted">
+          <Icon name={icon} size={18} />
+        </span>
+      ) : null}
+      {children}
+      {footer ? (
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          {footer}
+        </div>
+      ) : null}
+    </FormDialog>
   );
 }
 

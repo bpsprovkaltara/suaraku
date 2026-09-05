@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@bpsprovkaltara/design-system";
+import { FormSheet } from "@bpsprovkaltara/design-system";
 
 import { Icon, type IconName } from "@/presentation/components/icon";
 
@@ -23,7 +16,9 @@ interface DrawerProps {
 }
 
 /**
- * Suaraku drawer — thin wrapper over DS `Sheet` (side=right) keeping the existing app API.
+ * Suaraku drawer — thin wrapper over DS `FormSheet` keeping the existing app API.
+ * Width is applied via a CSS variable because FormSheet portals content to `body`
+ * and only exposes `className` (no `style` prop).
  */
 export function Drawer({
   open,
@@ -38,33 +33,28 @@ export function Drawer({
   const maxWidth = typeof width === "number" ? `${width}px` : width;
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-    >
-      <SheetContent
+    <>
+      {open ? (
+        <style>{`html { --suaraku-drawer-width: ${maxWidth}; }`}</style>
+      ) : null}
+      <FormSheet
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+        title={title}
+        description={desc}
+        footer={footer}
         side="right"
-        className="flex w-full flex-col gap-0 p-0 sm:max-w-[var(--drawer-width)]"
-        style={{ ["--drawer-width" as string]: maxWidth }}
+        className="w-full sm:max-w-[var(--suaraku-drawer-width,480px)] lg:max-w-[var(--suaraku-drawer-width,480px)]"
       >
-        <SheetHeader className="border-b border-border px-4 py-3 text-left">
-          <SheetTitle className="flex items-center gap-2">
-            {icon ? (
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted">
-                <Icon name={icon} size={18} />
-              </span>
-            ) : null}
-            {title}
-          </SheetTitle>
-          {desc ? <SheetDescription>{desc}</SheetDescription> : null}
-        </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
-        {footer ? (
-          <SheetFooter className="border-t border-border px-4 py-3">{footer}</SheetFooter>
+        {icon ? (
+          <span className="mb-1 inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted">
+            <Icon name={icon} size={18} />
+          </span>
         ) : null}
-      </SheetContent>
-    </Sheet>
+        {children}
+      </FormSheet>
+    </>
   );
 }

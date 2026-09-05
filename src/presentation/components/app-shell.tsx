@@ -12,13 +12,14 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
+	usePersistedCollapsed,
 	type AppSidebarNavItem,
 } from "@bpsprovkaltara/design-system";
 import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { roleHome } from "@/application/rbac/home";
 import { isNavLink, ROLE_LABEL, type NavItem } from "@/application/rbac/nav";
@@ -126,13 +127,7 @@ export function AppShell({
 	children: React.ReactNode;
 }) {
 	const pathname = usePathname();
-	const [collapsed, setCollapsed] = useState(false);
-
-	useEffect(() => {
-		startTransition(() =>
-			setCollapsed(localStorage.getItem("sidebar-collapsed") === "true"),
-		);
-	}, []);
+	const [collapsed, setCollapsed] = usePersistedCollapsed("sidebar-collapsed");
 
 	const groups = useMemo(() => {
 		const base = navGroups(nav);
@@ -155,11 +150,6 @@ export function AppShell({
 		}));
 	}, [nav]);
 
-	function updateCollapsed(next: boolean) {
-		setCollapsed(next);
-		localStorage.setItem("sidebar-collapsed", String(next));
-	}
-
 	function renderLink(item: AppSidebarNavItem, content: React.ReactNode) {
 		return <Link href={item.href ?? "#"}>{content}</Link>;
 	}
@@ -169,7 +159,7 @@ export function AppShell({
 			groups={groups}
 			activeId={activeNavId(groups, pathname)}
 			collapsed={collapsed}
-			onCollapsedChange={updateCollapsed}
+			onCollapsedChange={setCollapsed}
 			renderLink={renderLink}
 			logo={
 				<Image

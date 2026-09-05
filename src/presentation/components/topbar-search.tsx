@@ -10,6 +10,10 @@ import { Icon, type IconName } from "@/presentation/components/icon";
 import { qs } from "@/presentation/lib/api-client";
 import { MIN_QUERY, useGlobalSearch, type SearchResultsDTO } from "@/presentation/hooks/use-search";
 
+// TODO(ds-4.8): CommandSearch is available in @bpsprovkaltara/design-system 4.8.0.
+// This module is still chrome.css-custom (debounce, see-all hrefs, role-scoped
+// redirects); migrate when rewriting search UX rather than a drop-in swap.
+
 // Topbar search input — input global dengan dropdown hasil lintas-modul.
 // Mengikuti pola NotificationBell: ref + outside-click handler. Authorization
 // tiket di-scope per-Actor di backend (route /api/v1/search).
