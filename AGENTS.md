@@ -12,6 +12,9 @@ Navigasi dan overlay memakai `@bpsprovkaltara/design-system`: `AppShell`,
 `CommandSearch`, `ConfirmDialog` untuk hapus/reset, `Tabs` untuk tab dalam
 halaman, `FormDialog`/`FormSheet` lewat wrapper `Modal`/`Drawer`. Jangan
 menambah class `t-modal` / `t-drawer` / `t-notif` / `t-tsearch` / `t-tabs`.
+Halaman daftar baru yang memakai `RowDetailLink` / `LinkButton` /
+`TablePagination` / `FilterChips` wajib `asChild` atau `renderLink` (pola
+adapter `ds-link` di Menara). Rujukan: DS `docs/consumer-chrome.md`.
 
 ## Arsitektur
 

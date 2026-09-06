@@ -190,6 +190,28 @@ const eslintConfig = defineConfig([
   },
 
   {
+    name: "ds/chrome-tanpa-class-legacy",
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "Literal[value=/t-(modal|drawer|notif|tsearch|tabs)(-|\\b)/]",
+          message:
+            "Class chrome overlay/tab legacy dilarang. Pakai ConfirmDialog, FormSheet/FormDialog, CommandSearch, atau Tabs DS.",
+        },
+        {
+          selector:
+            "TemplateElement[value.raw=/t-(modal|drawer|notif|tsearch|tabs)(-|\\b)/]",
+          message:
+            "Class chrome overlay/tab legacy dilarang. Pakai ConfirmDialog, FormSheet/FormDialog, CommandSearch, atau Tabs DS.",
+        },
+      ],
+    },
+  },
+
+  {
     name: "arsitektur/batas-ukuran-file",
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/presentation/components/ui/**", "src/generated/**"],
