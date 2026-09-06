@@ -4,6 +4,7 @@ import { useEffect, useReducer, useState } from "react";
 import {
   Button,
   Checkbox,
+  ConfirmDialog,
   Input,
   Label,
   PageHeader,
@@ -12,7 +13,6 @@ import {
 
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
-import { Modal } from "@/presentation/components/modal";
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
@@ -199,11 +199,12 @@ export function FeedbackKategoriManagement() {
   }
 
   async function handleDelete() {
-    if (!deleteTarget) return;
+    if (!deleteTarget) return false;
     setDeleteError(null);
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
       closeModal();
+      return true;
     } catch (e) {
       const msg =
         e instanceof ApiClientError
@@ -212,6 +213,7 @@ export function FeedbackKategoriManagement() {
             ? e.message
             : "Terjadi kesalahan. Coba lagi.";
       setDeleteError(msg);
+      return false;
     }
   }
 
@@ -229,26 +231,6 @@ export function FeedbackKategoriManagement() {
         disabled={!isFormValid(form) || isPendingSave}
       >
         Simpan
-      </Button>
-    </>
-  );
-
-  const deleteFooter = (
-    <>
-      <Button variant="ghost" onClick={closeModal} disabled={deleteMutation.isPending}>
-        Batal
-      </Button>
-      <Button
-        onClick={handleDelete}
-        loading={deleteMutation.isPending}
-        disabled={deleteMutation.isPending}
-        style={{
-          background: "hsl(var(--feedback-danger))",
-          color: "#fff",
-          border: "none",
-        }}
-      >
-        Hapus
       </Button>
     </>
   );
@@ -471,44 +453,24 @@ export function FeedbackKategoriManagement() {
         )}
       </Drawer>
 
-      <Modal
-        className="t-modal--confirm"
+      <ConfirmDialog
         open={modalMode === "delete"}
-        onClose={closeModal}
-        icon="trash"
+        onOpenChange={(open) => {
+          if (!open) closeModal();
+        }}
+        variant="destructive"
+        showReason={false}
         title="Hapus Kategori"
-        desc={
+        confirmLabel="Hapus"
+        busy={deleteMutation.isPending}
+        error={deleteError}
+        onConfirm={handleDelete}
+        description={
           deleteTarget
-            ? `Yakin ingin menghapus kategori "${deleteTarget.label}" secara permanen?`
+            ? `Yakin ingin menghapus kategori "${deleteTarget.label}" secara permanen? Tindakan ini tidak dapat dibatalkan. Masukan lama dengan label kategori ini tetap tersimpan.`
             : undefined
         }
-        footer={deleteFooter}
-      >
-        <p
-          style={{
-            fontSize: 13.5,
-            color: "hsl(var(--content-secondary))",
-            lineHeight: 1.55,
-            margin: 0,
-          }}
-        >
-          Tindakan ini tidak dapat dibatalkan. Masukan lama dengan label kategori ini tetap
-          tersimpan.
-        </p>
-
-        {deleteError && (
-          <div
-            style={{
-              marginTop: 14,
-              fontSize: 13,
-              color: "hsl(var(--feedback-danger))",
-              fontWeight: 600,
-            }}
-          >
-            {deleteError}
-          </div>
-        )}
-      </Modal>
+      />
     </div>
   );
 }

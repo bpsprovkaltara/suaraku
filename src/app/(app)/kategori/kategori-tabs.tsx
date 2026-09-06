@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@bpsprovkaltara/design-system";
 
 import { KategoriManagement } from "./kategori-management";
 import { FeedbackKategoriManagement } from "./feedback-kategori-management";
@@ -12,22 +13,12 @@ export function KategoriTabs() {
 
   return (
     <div>
-      <div className="t-tabs" style={{ marginBottom: 22 }}>
-        <button
-          type="button"
-          className={`t-tab${activeTab === "tiket" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("tiket")}
-        >
-          Tiket
-        </button>
-        <button
-          type="button"
-          className={`t-tab${activeTab === "kritik-saran" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("kritik-saran")}
-        >
-          Ide dan Masukan
-        </button>
-      </div>
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as Tab)}>
+        <TabsList className="mb-[22px]">
+          <TabsTrigger value="tiket">Tiket</TabsTrigger>
+          <TabsTrigger value="kritik-saran">Ide dan Masukan</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {activeTab === "tiket" ? <KategoriManagement /> : <FeedbackKategoriManagement />}
     </div>

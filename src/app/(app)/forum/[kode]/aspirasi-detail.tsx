@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
+import { Button, ConfirmDialog, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
 
 import { formatDate, formatRelative } from "@/application/format";
 import { isWithinEditWindow } from "@/core/services/edit-window";
 import { Icon } from "@/presentation/components/icon";
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Drawer } from "@/presentation/components/drawer";
-import { Modal } from "@/presentation/components/modal";
 import { TicketDetailSkeleton } from "@/presentation/components/skeleton";
 import { useAspirasi, useDeleteAspirasi, useUpdateAspirasi } from "@/presentation/hooks/use-aspirasi";
 import { ApiClientError } from "@/presentation/lib/api-client";
@@ -77,8 +76,10 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
     try {
       await deleteAspirasi.mutateAsync(kode);
       router.push("/forum");
+      return true;
     } catch (e) {
       setDeleteError(getErrorMessage(e));
+      return false;
     }
   }
 
@@ -262,39 +263,20 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
         )}
       </Drawer>
 
-      {/* Delete confirm */}
-      <Modal
-        className="t-modal--confirm"
+      <ConfirmDialog
         open={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
-        icon="trash"
+        onOpenChange={(open) => {
+          if (!open) setDeleteOpen(false);
+        }}
+        variant="destructive"
+        showReason={false}
         title="Hapus Aspirasi"
-        desc={`Yakin ingin menghapus aspirasi "${aspirasi.judul}" secara permanen?`}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={deleteAspirasi.isPending}>
-              Batal
-            </Button>
-            <Button
-              onClick={handleDelete}
-              loading={deleteAspirasi.isPending}
-              disabled={deleteAspirasi.isPending}
-              style={{ background: "hsl(var(--feedback-danger))", color: "#fff", border: "none" }}
-            >
-              Hapus
-            </Button>
-          </>
-        }
-      >
-        <p style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", lineHeight: 1.55, margin: 0 }}>
-          Tindakan ini tidak dapat dibatalkan. Komentar dan dukungan pada aspirasi ini juga akan terhapus.
-        </p>
-        {deleteError && (
-          <div style={{ marginTop: 14, fontSize: 13, color: "hsl(var(--feedback-danger))", fontWeight: 600 }}>
-            {deleteError}
-          </div>
-        )}
-      </Modal>
+        confirmLabel="Hapus"
+        busy={deleteAspirasi.isPending}
+        error={deleteError}
+        onConfirm={handleDelete}
+        description={`Yakin ingin menghapus aspirasi "${aspirasi.judul}" secara permanen? Tindakan ini tidak dapat dibatalkan. Komentar dan dukungan pada aspirasi ini juga akan terhapus.`}
+      />
     </div>
   );
 }

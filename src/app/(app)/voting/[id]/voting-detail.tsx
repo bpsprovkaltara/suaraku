@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import {
 	Button,
+	ConfirmDialog,
 	Input,
 	Select,
 	SelectContent,
@@ -994,41 +995,35 @@ export function VotingDetail({
 				<VotingFormDrawer voting={data} onClose={() => setShowEditDrawer(false)} />
 			)}
 
-			<Modal
+			<ConfirmDialog
 				open={showDeleteModal}
-				onClose={() => setShowDeleteModal(false)}
-				icon="trash"
+				onOpenChange={(open) => {
+					if (!open) setShowDeleteModal(false);
+				}}
+				variant="destructive"
+				showReason={false}
 				title="Hapus Voting"
-				desc={`Yakin ingin menghapus voting "${data.judul}"? Tindakan ini permanen dan akan menghapus seluruh kategori, kandidat, dan suara yang sudah masuk. Tidak bisa dibatalkan.`}
-				footer={
-					<ModalActions
-						cancelLabel="Batal"
-						confirmLabel="Ya, Hapus"
-						destructive
-						busy={deleteVoting.isPending}
-						onCancel={() => setShowDeleteModal(false)}
-						onConfirm={async () => {
-							try {
-								await deleteVoting.mutateAsync(data.id);
-								toast({ title: "Voting berhasil dihapus" });
-								router.push("/voting");
-							} catch (e) {
-								toast({
-									title: "Gagal menghapus voting",
-									description:
-										e instanceof ApiClientError
-											? e.message
-											: "Terjadi kesalahan saat menghapus voting.",
-								});
-							}
-						}}
-					/>
-				}
-			>
-				<div style={{ fontSize: 13, color: "hsl(var(--content-secondary))" }}>
-					Bila voting sudah memiliki suara masuk, seluruh data suara ikut terhapus permanen.
-				</div>
-			</Modal>
+				confirmLabel="Ya, Hapus"
+				busy={deleteVoting.isPending}
+				onConfirm={async () => {
+					try {
+						await deleteVoting.mutateAsync(data.id);
+						toast({ title: "Voting berhasil dihapus" });
+						router.push("/voting");
+						return true;
+					} catch (e) {
+						toast({
+							title: "Gagal menghapus voting",
+							description:
+								e instanceof ApiClientError
+									? e.message
+									: "Terjadi kesalahan saat menghapus voting.",
+						});
+						return false;
+					}
+				}}
+				description={`Yakin ingin menghapus voting "${data.judul}"? Tindakan ini permanen dan akan menghapus seluruh kategori, kandidat, dan suara yang sudah masuk. Tidak bisa dibatalkan. Bila voting sudah memiliki suara masuk, seluruh data suara ikut terhapus permanen.`}
+			/>
 		</div>
 	);
 }

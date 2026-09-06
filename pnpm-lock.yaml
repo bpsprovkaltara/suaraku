@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@bpsprovkaltara/design-system':
-        specifier: ^4.8.0
-        version: 4.8.0(@hookform/resolvers@5.4.0(react-hook-form@7.78.0(react@19.2.8)))(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react-hook-form@7.78.0(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.0)(zod@4.4.3)
+        specifier: ^4.8.1
+        version: 4.8.1(@hookform/resolvers@5.4.0(react-hook-form@7.78.0(react@19.2.8)))(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react-hook-form@7.78.0(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.0)(zod@4.4.3)
       '@hookform/resolvers':
         specifier: ^5.2.2
         version: 5.4.0(react-hook-form@7.78.0(react@19.2.8))
@@ -200,8 +200,8 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@bpsprovkaltara/design-system@4.8.0':
-    resolution: {integrity: sha512-C5iciIYUQzhPDZYQw3wNif5l6PMgKuY11hZpzeyA8EePFCasY0pXCFY0/t9HYuH22lkeBqVJoJZxww9SlAjFSw==, tarball: https://npm.pkg.github.com/download/@bpsprovkaltara/design-system/4.8.0/fb05a09838bcdd03a43754c2f6626a15d2d6d65c}
+  '@bpsprovkaltara/design-system@4.8.1':
+    resolution: {integrity: sha512-y+qybNHoXPqaTEOJU+tzby5CcsgcPO8Fk4negL9mXS6c7DZESr8k6MHilaBIwsCUm9KiWjerhoNdkL5ymiX8xg==, tarball: https://npm.pkg.github.com/download/@bpsprovkaltara/design-system/4.8.1/2ce55fe29f67c77971f39bc9739f3ffc2fe0da62}
     engines: {node: '>=20'}
     peerDependencies:
       '@hookform/resolvers': ^5.0.0
@@ -4157,7 +4157,7 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@bpsprovkaltara/design-system@4.8.0(@hookform/resolvers@5.4.0(react-hook-form@7.78.0(react@19.2.8)))(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react-hook-form@7.78.0(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.0)(zod@4.4.3)':
+  '@bpsprovkaltara/design-system@4.8.1(@hookform/resolvers@5.4.0(react-hook-form@7.78.0(react@19.2.8)))(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react-hook-form@7.78.0(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.0)(zod@4.4.3)':
     dependencies:
       '@hookform/resolvers': 5.4.0(react-hook-form@7.78.0(react@19.2.8))
       class-variance-authority: 0.7.1

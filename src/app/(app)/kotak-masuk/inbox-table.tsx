@@ -7,6 +7,9 @@ import {
   Input,
   KpiCard,
   PageHeader,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   Select,
   SelectContent,
   SelectItem,
@@ -226,24 +229,18 @@ export function InboxTable({
       </div>
 
       <div className="t-filterbar">
-        <div className="t-tabs">
-          <button
-            type="button"
-            className={`t-tab${tab === "terbuka" ? " is-active" : ""}`}
-            onClick={() => handleTabChange("terbuka")}
-          >
-            <Icon name="inbox" size={14} /> Terbuka{" "}
-            <span className="t-tab__c">{openCount}</span>
-          </button>
-          <button
-            type="button"
-            className={`t-tab${tab === "ditutup" ? " is-active" : ""}`}
-            onClick={() => handleTabChange("ditutup")}
-          >
-            <Icon name="check" size={14} /> Ditutup{" "}
-            <span className="t-tab__c">{closedCount}</span>
-          </button>
-        </div>
+        <Tabs value={tab} onValueChange={(value) => handleTabChange(value as "terbuka" | "ditutup")}>
+          <TabsList>
+            <TabsTrigger value="terbuka">
+              <Icon name="inbox" size={14} /> Terbuka{" "}
+              <span className="text-xs opacity-70">{openCount}</span>
+            </TabsTrigger>
+            <TabsTrigger value="ditutup">
+              <Icon name="check" size={14} /> Ditutup{" "}
+              <span className="text-xs opacity-70">{closedCount}</span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
         <div style={{ flex: 1 }} />
         <div style={{ width: 180, flexShrink: 0 }}>
           <Select value={cat} onValueChange={handleCatChange}>

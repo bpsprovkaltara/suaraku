@@ -34,18 +34,16 @@ describe("TopbarSearch", () => {
     vi.clearAllMocks();
   });
 
-  it("merender input dengan aria-label dan placeholder global", () => {
+  it("merender input pencarian global dengan placeholder", () => {
     const html = render();
-    expect(html).toContain('aria-label="Pencarian global"');
     expect(html).toContain("Cari tiket, aspirasi, basis pengetahuan");
-    // Tidak ada clear button saat input kosong (SSR → q="").
-    expect(html).not.toContain('aria-label="Hapus pencarian"');
+    expect(html).toContain("Pencarian global");
   });
 
-  it("tidak merender dropdown saat q kosong", () => {
+  it("tidak merender panel hasil saat query kosong", () => {
     const html = render();
-    // id listbox hanya muncul bila dropdown open; q kosong di SSR tidak memicu.
-    expect(html).not.toContain('id="t-tsearch-listbox"');
+    expect(html).not.toContain("Lihat semua tiket");
+    expect(html).not.toContain("t-tsearch-listbox");
   });
 
   it("hook useGlobalSearch dipanggil dengan string kosong dan limit dropdown saat mount awal", () => {

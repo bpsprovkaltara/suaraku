@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { PageHeader } from "@bpsprovkaltara/design-system";
+import { PageHeader, Tabs, TabsList, TabsTrigger } from "@bpsprovkaltara/design-system";
 import type { Role } from "@/core/entities/enums";
 import { Bahan } from "./bahan";
 import { Walkthrough } from "./walkthrough";
@@ -24,22 +24,12 @@ export function KbView({ role }: { role: Role }) {
         />
       </div>
 
-      <div className="t-tabs" style={{ marginBottom: 22 }}>
-        <button
-          type="button"
-          className={`t-tab${activeTab === "panduan" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("panduan")}
-        >
-          Panduan
-        </button>
-        <button
-          type="button"
-          className={`t-tab${activeTab === "bahan" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("bahan")}
-        >
-          Bahan
-        </button>
-      </div>
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as Tab)}>
+        <TabsList className="mb-[22px]">
+          <TabsTrigger value="panduan">Panduan</TabsTrigger>
+          <TabsTrigger value="bahan">Bahan</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {activeTab === "panduan" ? <Walkthrough role={role} /> : <Bahan />}
     </div>

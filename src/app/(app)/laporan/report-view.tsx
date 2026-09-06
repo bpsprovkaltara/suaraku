@@ -5,6 +5,9 @@ import {
 	Button,
 	Label,
 	PageHeader,
+	Tabs,
+	TabsList,
+	TabsTrigger,
 	Select,
 	SelectContent,
 	SelectItem,
@@ -15,7 +18,7 @@ import {
 
 import { Icon } from "@/presentation/components/icon";
 import { FadeIn } from "@/presentation/components/fade-in";
-import { KpiGridSkeleton } from "@/presentation/components/skeleton";
+import { PageSkeleton } from "@bpsprovkaltara/design-system";
 import { useMonthlyReport } from "@/presentation/hooks/use-tickets";
 import { useFeedbackReport } from "@/presentation/hooks/use-anon-feedback";
 import {
@@ -433,7 +436,7 @@ function TicketReportSection() {
 	const { data, isLoading, isError } = useMonthlyReport({ bulan, tahun });
 
 	if (isLoading) {
-		return <KpiGridSkeleton kpis={5} cards={3} />;
+		return <PageSkeleton variant="cards" />;
 	}
 
 	if (isError || !data) {
@@ -615,22 +618,12 @@ export function ReportView({
 			</div>
 
 			{canSeeFeedback && (
-				<div className="t-tabs" style={{ marginBottom: 22 }}>
-					<button
-						type="button"
-						className={`t-tab${activeTab === "tiket" ? " is-active" : ""}`}
-						onClick={() => setActiveTab("tiket")}
-					>
-						Kinerja Tiket
-					</button>
-					<button
-						type="button"
-						className={`t-tab${activeTab === "masukan" ? " is-active" : ""}`}
-						onClick={() => setActiveTab("masukan")}
-					>
-						Ide &amp; Masukan
-					</button>
-				</div>
+				<Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "tiket" | "masukan")}>
+					<TabsList className="mb-[22px]">
+						<TabsTrigger value="tiket">Kinerja Tiket</TabsTrigger>
+						<TabsTrigger value="masukan">Ide dan Masukan</TabsTrigger>
+					</TabsList>
+				</Tabs>
 			)}
 
 			{activeTab === "tiket" || !canSeeFeedback ? (

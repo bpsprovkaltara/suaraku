@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
-import { Button, Input, Label, PageHeader } from "@bpsprovkaltara/design-system";
+import { Button, ConfirmDialog, Input, Label, PageHeader } from "@bpsprovkaltara/design-system";
 
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
-import { Modal } from "@/presentation/components/modal";
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
@@ -213,11 +212,12 @@ export function BidangManagement() {
   }
 
   async function handleDelete() {
-    if (!deleteTarget) return;
+    if (!deleteTarget) return false;
     setDeleteError(null);
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
       closeModal();
+      return true;
     } catch (e) {
       const msg =
         e instanceof ApiClientError
@@ -226,6 +226,7 @@ export function BidangManagement() {
             ? e.message
             : "Terjadi kesalahan. Coba lagi.";
       setDeleteError(msg);
+      return false;
     }
   }
 
@@ -245,30 +246,6 @@ export function BidangManagement() {
         disabled={!isFormValid(form) || isPendingSave}
       >
         Simpan
-      </Button>
-    </>
-  );
-
-  const deleteFooter = (
-    <>
-      <Button
-        variant="ghost"
-        onClick={closeModal}
-        disabled={deleteMutation.isPending}
-      >
-        Batal
-      </Button>
-      <Button
-        onClick={handleDelete}
-        loading={deleteMutation.isPending}
-        disabled={deleteMutation.isPending}
-        style={{
-          background: "hsl(var(--feedback-danger))",
-          color: "#fff",
-          border: "none",
-        }}
-      >
-        Hapus
       </Button>
     </>
   );
@@ -516,56 +493,24 @@ export function BidangManagement() {
         )}
       </Drawer>
 
-      {/* Delete confirm modal */}
-      <Modal
-        className="t-modal--confirm"
+      <ConfirmDialog
         open={modalMode === "delete"}
-        onClose={closeModal}
-        icon="trash"
+        onOpenChange={(open) => {
+          if (!open) closeModal();
+        }}
+        variant="destructive"
+        showReason={false}
         title="Hapus Bidang"
-        desc={
+        confirmLabel="Hapus"
+        busy={deleteMutation.isPending}
+        error={deleteError}
+        onConfirm={handleDelete}
+        description={
           deleteTarget
-            ? `Yakin ingin menghapus bidang "${deleteTarget.label}" secara permanen?`
+            ? `Yakin ingin menghapus bidang "${deleteTarget.label}" secara permanen? Tindakan ini tidak dapat dibatalkan. Jika bidang masih dipakai oleh kategori atau admin, penghapusan akan gagal.`
             : undefined
         }
-        footer={deleteFooter}
-      >
-        <p
-          style={{
-            fontSize: 13.5,
-            color: "hsl(var(--content-secondary))",
-            lineHeight: 1.55,
-            margin: 0,
-          }}
-        >
-          Tindakan ini tidak dapat dibatalkan. Jika bidang masih dipakai oleh
-          kategori atau admin, penghapusan akan gagal.
-        </p>
-
-        {deleteError && (
-          <>
-            <div
-              style={{
-                marginTop: 14,
-                fontSize: 13,
-                color: "hsl(var(--feedback-danger))",
-                fontWeight: 600,
-              }}
-            >
-              {deleteError}
-            </div>
-            <div
-              style={{
-                marginTop: 6,
-                fontSize: 12.5,
-                color: "hsl(var(--content-secondary))",
-              }}
-            >
-              Pindahkan kategori &amp; admin ke bidang lain lebih dulu.
-            </div>
-          </>
-        )}
-      </Modal>
+      />
     </div>
   );
 }

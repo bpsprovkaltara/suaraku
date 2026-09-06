@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import {
   Button,
   Checkbox,
+  ConfirmDialog,
   Input,
   Label,
   Select,
@@ -18,7 +19,6 @@ import {
 } from "@bpsprovkaltara/design-system";
 
 import { Drawer } from "@/presentation/components/drawer";
-import { Modal } from "@/presentation/components/modal";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
@@ -196,15 +196,17 @@ export function Bahan() {
   }
 
   async function handleDelete() {
-    if (!selected) return;
+    if (!selected) return false;
     try {
       await deleteMut.mutateAsync(selected.id);
       toast({ title: "Artikel dihapus" });
       setModalMode(null);
+      return true;
     } catch (e) {
       toast({
         title: e instanceof ApiClientError ? e.message : "Gagal menghapus.",
       });
+      return false;
     }
   }
 
@@ -464,26 +466,23 @@ export function Bahan() {
         {form.errorMsg && <div className="t-formerr">{form.errorMsg}</div>}
       </Drawer>
 
-      <Modal
-        className="t-modal--confirm"
+      <ConfirmDialog
         open={modalMode === "delete"}
-        onClose={() => setModalMode(null)}
-        icon="trash"
+        onOpenChange={(open) => {
+          if (!open) setModalMode(null);
+        }}
+        variant="destructive"
+        showReason={false}
         title="Hapus artikel?"
-        desc={selected ? `Hapus “${selected.pertanyaan}”?` : undefined}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setModalMode(null)}>
-              Batal
-            </Button>
-            <Button onClick={handleDelete} loading={deleteMut.isPending}>
-              Hapus
-            </Button>
-          </>
+        confirmLabel="Hapus"
+        busy={deleteMut.isPending}
+        onConfirm={handleDelete}
+        description={
+          selected
+            ? `Hapus “${selected.pertanyaan}”? Tindakan ini tidak dapat dibatalkan.`
+            : undefined
         }
-      >
-        <p className="t-hintsm">Tindakan ini tidak dapat dibatalkan.</p>
-      </Modal>
+      />
     </div>
   );
 }

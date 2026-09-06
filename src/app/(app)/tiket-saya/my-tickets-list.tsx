@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button, EmptyState, Input, PageHeader } from "@bpsprovkaltara/design-system";
+import {
+  Button,
+  EmptyState,
+  Input,
+  PageHeader,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@bpsprovkaltara/design-system";
 
 import { formatRelative } from "@/application/format";
 import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
@@ -78,17 +86,15 @@ export function MyTicketsList() {
       </div>
 
       <div className="t-filterbar">
-        <div className="t-tabs">
-          {filters.map((f) => (
-            <button
-              key={f.id}
-              className={`t-tab${filter === f.id ? " is-active" : ""}`}
-              onClick={() => changeFilter(f.id)}
-            >
-              {f.label} <span className="t-tab__c">{f.n}</span>
-            </button>
-          ))}
-        </div>
+        <Tabs value={filter} onValueChange={(value) => changeFilter(value as FilterId)}>
+          <TabsList>
+            {filters.map((f) => (
+              <TabsTrigger key={f.id} value={f.id}>
+                {f.label} <span className="ml-1 text-xs opacity-70">{f.n}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
         <div style={{ flex: 1 }} />
         <div className="t-search">
           <Icon name="search" size={14} className="t-search__ico" />

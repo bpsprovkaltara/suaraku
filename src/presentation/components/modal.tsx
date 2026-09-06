@@ -1,32 +1,28 @@
 "use client";
 
-import {
-  Button,
-  FormDialog,
-} from "@bpsprovkaltara/design-system";
-
-import { Icon, type IconName } from "@/presentation/components/icon";
+import { Button, FormDialog } from "@bpsprovkaltara/design-system";
 
 interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
   desc?: string;
-  icon?: IconName;
   footer?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** Diterima untuk kompatibilitas pemanggil lama; tidak dirender. */
+  icon?: string;
 }
 
 /**
- * Suaraku modal — thin wrapper over DS `FormDialog` keeping the existing app API.
+ * Suaraku modal — wrapper tipis di atas DS `FormDialog`.
+ * Konfirmasi destruktif memakai `ConfirmDialog`, bukan komponen ini.
  */
 export function Modal({
   open,
   onClose,
   title,
   desc,
-  icon,
   footer,
   children,
   className,
@@ -41,22 +37,15 @@ export function Modal({
       description={desc}
       className={className}
     >
-      {icon ? (
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted">
-          <Icon name={icon} size={18} />
-        </span>
-      ) : null}
       {children}
       {footer ? (
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {footer}
-        </div>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>
       ) : null}
     </FormDialog>
   );
 }
 
-/** Convenience footer buttons for confirm-style modals. */
+/** Tombol footer untuk modal non-destruktif. */
 export function ModalActions({
   onCancel,
   onConfirm,

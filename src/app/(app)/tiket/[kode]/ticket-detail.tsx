@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Button, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
+import { Button, ConfirmDialog, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
 
 import { formatDate, formatRelative } from "@/application/format";
 import { PRIORITY_CONFIG, STATUS_CONFIG } from "@/application/tickets/status";
@@ -26,7 +26,6 @@ import {
 import { TicketAttachments } from "./ticket-attachments";
 import { TicketCreatedToast } from "./ticket-created-toast";
 import { Drawer } from "@/presentation/components/drawer";
-import { Modal } from "@/presentation/components/modal";
 import { TicketDetailSkeleton } from "@/presentation/components/skeleton";
 import { useDeleteTicket, useTicket, useUpdateTicket } from "@/presentation/hooks/use-tickets";
 import { ApiClientError } from "@/presentation/lib/api-client";
@@ -160,8 +159,10 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
     try {
       await deleteTicket.mutateAsync(kode);
       router.push(backHref);
+      return true;
     } catch (e) {
       setDeleteError(getErrorMessage(e));
+      return false;
     }
   }
 
@@ -630,39 +631,20 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
         )}
       </Drawer>
 
-      {/* Delete confirm */}
-      <Modal
-        className="t-modal--confirm"
+      <ConfirmDialog
         open={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
-        icon="trash"
+        onOpenChange={(open) => {
+          if (!open) setDeleteOpen(false);
+        }}
+        variant="destructive"
+        showReason={false}
         title="Hapus Tiket"
-        desc={`Yakin ingin menghapus tiket "${ticket.judul}" secara permanen?`}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={deleteTicket.isPending}>
-              Batal
-            </Button>
-            <Button
-              onClick={handleDelete}
-              loading={deleteTicket.isPending}
-              disabled={deleteTicket.isPending}
-              style={{ background: "hsl(var(--feedback-danger))", color: "#fff", border: "none" }}
-            >
-              Hapus
-            </Button>
-          </>
-        }
-      >
-        <p style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", lineHeight: 1.55, margin: 0 }}>
-          Tindakan ini tidak dapat dibatalkan.
-        </p>
-        {deleteError && (
-          <div style={{ marginTop: 14, fontSize: 13, color: "hsl(var(--feedback-danger))", fontWeight: 600 }}>
-            {deleteError}
-          </div>
-        )}
-      </Modal>
+        confirmLabel="Hapus"
+        busy={deleteTicket.isPending}
+        error={deleteError}
+        onConfirm={handleDelete}
+        description={`Yakin ingin menghapus tiket "${ticket.judul}" secara permanen? Tindakan ini tidak dapat dibatalkan.`}
+      />
     </div>
   );
 }

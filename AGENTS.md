@@ -8,6 +8,11 @@ yang tidak diminta, buktikan dengan pemeriksaan.
 UI dan istilah domain memakai Bahasa Indonesia (`bidang`, `kategori`, `tiket`,
 `kritik-saran`, `aspirasi`, `pelapor`) — pertahankan istilah itu saat menambah copy.
 
+Navigasi dan overlay memakai `@bpsprovkaltara/design-system`: `AppShell`,
+`CommandSearch`, `ConfirmDialog` untuk hapus/reset, `Tabs` untuk tab dalam
+halaman, `FormDialog`/`FormSheet` lewat wrapper `Modal`/`Drawer`. Jangan
+menambah class `t-modal` / `t-drawer` / `t-notif` / `t-tsearch` / `t-tabs`.
+
 ## Arsitektur
 
 Next.js `16.3.3` App Router + React `19.2.8`, TypeScript 5 `strict`, target

@@ -4,6 +4,7 @@ import { useReducer, useState } from "react";
 import {
   Button,
   Checkbox,
+  ConfirmDialog,
   Input,
   Label,
   PageHeader,
@@ -12,7 +13,6 @@ import {
 
 import type { NotifEvent } from "@/core/entities/enums";
 import { Drawer } from "@/presentation/components/drawer";
-import { Modal } from "@/presentation/components/modal";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
 import { ApiClientError } from "@/presentation/lib/api-client";
@@ -265,40 +265,35 @@ export function WebhookManagement() {
         {form.errorMsg && <div className="t-formerr">{form.errorMsg}</div>}
       </Drawer>
 
-      <Modal
-        className="t-modal--confirm"
+      <ConfirmDialog
         open={mode === "delete"}
-        onClose={() => setMode(null)}
-        icon="trash"
+        onOpenChange={(open) => {
+          if (!open) setMode(null);
+        }}
+        variant="destructive"
+        showReason={false}
         title="Hapus webhook?"
-        desc={selected ? `Hapus “${selected.nama}”?` : undefined}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setMode(null)}>
-              Batal
-            </Button>
-            <Button
-              onClick={async () => {
-                if (!selected) return;
-                try {
-                  await deleteMut.mutateAsync(selected.id);
-                  toast({ title: "Webhook dihapus" });
-                  setMode(null);
-                } catch (e) {
-                  toast({
-                    title: e instanceof ApiClientError ? e.message : "Gagal menghapus.",
-                  });
-                }
-              }}
-              loading={deleteMut.isPending}
-            >
-              Hapus
-            </Button>
-          </>
+        confirmLabel="Hapus"
+        busy={deleteMut.isPending}
+        onConfirm={async () => {
+          if (!selected) return false;
+          try {
+            await deleteMut.mutateAsync(selected.id);
+            toast({ title: "Webhook dihapus" });
+            return true;
+          } catch (e) {
+            toast({
+              title: e instanceof ApiClientError ? e.message : "Gagal menghapus.",
+            });
+            return false;
+          }
+        }}
+        description={
+          selected
+            ? `Hapus “${selected.nama}”? Endpoint tidak akan lagi menerima event.`
+            : undefined
         }
-      >
-        <p className="t-hintsm">Endpoint tidak akan lagi menerima event.</p>
-      </Modal>
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Button,
+  ConfirmDialog,
   Input,
   PageHeader,
   Select,
@@ -20,7 +21,6 @@ import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
-import { Modal } from "@/presentation/components/modal";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@bpsprovkaltara/design-system";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
@@ -138,65 +138,37 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
         />
       </div>
 
-      {/* Dialog konfirmasi reset massal */}
-      <Modal
+      <ConfirmDialog
         open={resetDialogOpen}
-        onClose={() => !bulkReset.isPending && setResetDialogOpen(false)}
+        onOpenChange={(open) => {
+          if (!open && !bulkReset.isPending) setResetDialogOpen(false);
+        }}
+        variant="destructive"
+        showReason={false}
         title="Reset Password Massal"
-        icon="alert"
-        footer={
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button
-              variant="outline"
-              onClick={() => setResetDialogOpen(false)}
-              disabled={bulkReset.isPending}
-            >
-              Batal
-            </Button>
-            <Button
-              onClick={handleBulkReset}
-              disabled={bulkReset.isPending}
-              style={{ background: "hsl(var(--feedback-error))", color: "#fff", border: "none" }}
-            >
-              {bulkReset.isPending ? "Memproses…" : "Ya, Reset Semua"}
-            </Button>
+        confirmLabel="Ya, Reset Semua"
+        busy={bulkReset.isPending}
+        onConfirm={handleBulkReset}
+        description={
+          <div className="space-y-2 text-sm text-content-secondary">
+            <p>
+              Tindakan ini akan mereset password semua user aktif yang memiliki nomor WhatsApp
+              (kecuali akun Anda sendiri) dan mengirimkan password sementara via WA.
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>User yang tidak punya nomor WA akan dilewati (tidak direset).</li>
+              <li>Setiap user wajib mengganti password saat login berikutnya.</li>
+              <li>Tindakan ini tidak dapat dibatalkan.</li>
+            </ul>
+            {resetResult ? (
+              <p>
+                Hasil terakhir: {resetResult.reset} direset, {resetResult.terkirim} WA terkirim,{" "}
+                {resetResult.gagal} gagal, {resetResult.dilewati} dilewati.
+              </p>
+            ) : null}
           </div>
         }
-      >
-        <p style={{ marginBottom: 8 }}>
-          Tindakan ini akan <strong>mereset password semua user aktif</strong> yang memiliki nomor
-          WhatsApp (kecuali akun Anda sendiri) dan mengirimkan password sementara via WA.
-        </p>
-        <ul style={{ paddingLeft: 20, marginBottom: 8, color: "hsl(var(--content-secondary))", fontSize: 13 }}>
-          <li>User yang tidak punya nomor WA akan dilewati (tidak direset).</li>
-          <li>Setiap user wajib mengganti password saat login berikutnya.</li>
-          <li>Tindakan ini <strong>tidak dapat dibatalkan</strong>.</li>
-        </ul>
-        <p style={{ fontSize: 12, color: "hsl(var(--content-tertiary))" }}>
-          Pantau status pengiriman WA di halaman <em>Notifikasi WA</em>.
-        </p>
-
-        {resetResult && (
-          <div
-            style={{
-              marginTop: 12,
-              padding: "10px 14px",
-              background: "hsl(var(--surface-sunken))",
-              borderRadius: 8,
-              fontSize: 13,
-            }}
-          >
-            <strong>Hasil terakhir:</strong>
-            <div style={{ display: "flex", gap: 16, marginTop: 6, flexWrap: "wrap" }}>
-              <span>Total: <strong>{resetResult.total}</strong></span>
-              <span style={{ color: "hsl(var(--feedback-success))" }}>Direset: <strong>{resetResult.reset}</strong></span>
-              <span style={{ color: "hsl(var(--feedback-success))" }}>WA terkirim: <strong>{resetResult.terkirim}</strong></span>
-              <span style={{ color: "hsl(var(--feedback-error))" }}>Gagal: <strong>{resetResult.gagal}</strong></span>
-              <span style={{ color: "hsl(var(--content-tertiary))" }}>Dilewati: <strong>{resetResult.dilewati}</strong></span>
-            </div>
-          </div>
-        )}
-      </Modal>
+      />
 
       <MenaraSyncPanel />
 

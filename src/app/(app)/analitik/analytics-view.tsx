@@ -6,7 +6,7 @@ import { STATUS_CONFIG } from "@/application/tickets/status";
 import type { AnalyticsOverview } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { FadeIn } from "@/presentation/components/fade-in";
-import { KpiGridSkeleton } from "@/presentation/components/skeleton";
+import { PageSkeleton } from "@bpsprovkaltara/design-system";
 import { Avatar, Stars, TCat } from "@/presentation/components/ticket-atoms";
 import { useServiceAnalytics } from "@/presentation/hooks/use-tickets";
 
@@ -434,7 +434,7 @@ export function AnalyticsView() {
   const { data, isLoading, isError } = useServiceAnalytics();
 
   if (isLoading) {
-    return <KpiGridSkeleton kpis={4} cards={3} />;
+    return <PageSkeleton variant="cards" />;
   }
 
   if (isError || !data) {
