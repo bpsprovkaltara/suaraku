@@ -251,9 +251,10 @@ jalankan coverage yang relevan dan laporkan angka sebenarnya.
 
 - [CLAUDE.md](./CLAUDE.md) / [AGENTS.md](./AGENTS.md) — arsitektur, konvensi,
   invariant domain, matriks pengujian, Definition of Done.
-- [docs/design-system-notes.md](./docs/design-system-notes.md) — catatan
-  pemakaian design system.
-- [docs/BACKLOG.md](./docs/BACKLOG.md) — backlog dan rencana.
+- [docs/design.md](./docs/design.md) — bahasa visual, token, catatan pemakaian
+  design system, dan konteks produk.
+- [docs/architecture.md](./docs/architecture.md) — kontrak arsitektur yang
+  ditegakkan lint.
 - `graphify-out/GRAPH_REPORT.md` — knowledge graph kode.
 
 ## Proyek terkait
