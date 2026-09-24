@@ -23,11 +23,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@bpsprovkaltara'
 
       - name: Install
         env:
           # Private @bpsprovkaltara/* packages on GitHub Packages — set a PAT with read:packages.
-          GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+          # setup-node writes the auth line into the CI user-level ~/.npmrc;
+          # pnpm >= 10.14 refuses env expansion from the repo .npmrc.
+          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
         run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma client
