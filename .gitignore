@@ -71,3 +71,6 @@ next-env.d.ts
 
 # artefak sesi impeccable — tidak masuk git (DOCS-STANDARD)
 .impeccable/
+
+# PII — jangan pernah masuk git
+"docs/Daftar Pegawai_19 Mei 2026.xls"
