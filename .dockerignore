@@ -16,6 +16,7 @@ src/generated/prisma
 # Local uploads & runtime data
 var
 public/uploads
+/prisma/data/private/
 
 # VCS & tooling
 .git
