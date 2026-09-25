@@ -21,8 +21,8 @@ try {
  * (`prisma/data/private/pegawai.ts` — PII, gitignored, so it is NOT in images built
  * from git; copy it into the container before running this).
  *
- * Roles & bidang come from pegawai.ts (Muryanto = SUPERADMIN, fachri.lazuardi =
- * SUPERADMIN, 8 ADMIN scoped to a bidang, Mustaqim = PIMPINAN, sisanya PEGAWAI).
+ * Roles & bidang come from pegawai.ts (dua SUPERADMIN, delapan ADMIN scoped
+ * ke bidang, satu PIMPINAN, dan sisanya PEGAWAI).
  *
  * Re-run safety: rows that already exist (matched by bidang.slug / user.username)
  * are SKIPPED entirely — nothing is ever updated or overwritten. Re-running only
