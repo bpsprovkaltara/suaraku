@@ -246,6 +246,15 @@ jalankan coverage yang relevan dan laporkan angka sebenarnya.
 - Nixpacks/Coolify memakai `scripts/build-standalone.sh`. Build memerlukan
   `GITHUB_TOKEN` dengan `read:packages`, dan **jangan** menyetel
   `NODE_ENV=production` saat build karena dev dependency masih dibutuhkan.
+- Sebelum seed produksi, salin roster lokal yang gitignored ke container
+  aplikasi, lalu jalankan seed dari toolchain migrasi:
+
+  ```bash
+  APP_CONTAINER=<nama-atau-id-container>
+  docker exec -u root "$APP_CONTAINER" mkdir -p /migrate/prisma/data/private
+  docker cp prisma/data/private/pegawai.ts "$APP_CONTAINER":/migrate/prisma/data/private/pegawai.ts
+  docker exec -w /migrate -e INITIAL_USER_PASSWORD="$INITIAL_USER_PASSWORD" "$APP_CONTAINER" pnpm db:seed:prod
+  ```
 
 ## Dokumentasi
 
