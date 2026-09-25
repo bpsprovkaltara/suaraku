@@ -2,7 +2,7 @@ import { PrismaClient, Role } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 
-import { PEGAWAI } from "./data/pegawai";
+import type { PegawaiSeed } from "./data/pegawai.types";
 import { BIDANG } from "./data/bidang";
 
 // Load .env for local runs (Node built-in). No-op in the container where
@@ -18,7 +18,8 @@ try {
  *
  * Unlike `seed.ts` (destructive demo, localhost-only), this is SAFE to run against
  * production. It seeds the 5 bidang (`prisma/data/bidang.ts`) and the real roster
- * (`prisma/data/pegawai.ts`).
+ * (`prisma/data/private/pegawai.ts` — PII, gitignored, so it is NOT in images built
+ * from git; copy it into the container before running this).
  *
  * Roles & bidang come from pegawai.ts (Muryanto = SUPERADMIN, fachri.lazuardi =
  * SUPERADMIN, 8 ADMIN scoped to a bidang, Mustaqim = PIMPINAN, sisanya PEGAWAI).
@@ -40,10 +41,26 @@ if (!INITIAL_PASSWORD || INITIAL_PASSWORD.length < 8) {
 }
 const seedPassword: string = INITIAL_PASSWORD;
 
+// Loaded at runtime: a static import would break `tsc` on clones without the file.
+const ROSTER_PATH = "./data/private/pegawai";
+async function loadRoster(): Promise<PegawaiSeed[]> {
+  try {
+    return ((await import(ROSTER_PATH)) as { PEGAWAI: PegawaiSeed[] }).PEGAWAI;
+  } catch (e) {
+    throw new Error(
+      "Roster pegawai tidak ditemukan di prisma/data/private/pegawai.ts (PII, gitignored). " +
+        "Salin file itu dari arsip lokal; di container: docker cp ke /migrate/prisma/data/private/.",
+      { cause: e },
+    );
+  }
+}
+
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
+  const PEGAWAI = await loadRoster();
+
   // 1. Bidang (needed before linking ADMIN.bidangId). Create-if-absent only —
   //    existing rows are left untouched; we still grab their id to link admins.
   const bidangIdBySlug = new Map<string, string>();
