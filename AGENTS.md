@@ -14,7 +14,8 @@ halaman, `FormDialog`/`FormSheet` lewat wrapper `Modal`/`Drawer`. Jangan
 menambah class `t-modal` / `t-drawer` / `t-notif` / `t-tsearch` / `t-tabs`.
 Halaman daftar baru yang memakai `RowDetailLink` / `LinkButton` /
 `TablePagination` / `FilterChips` wajib `asChild` atau `renderLink` (pola
-adapter `ds-link` di Menara). Rujukan: DS `docs/consumer-chrome.md`.
+adapter `ds-link` di Menara). Rujukan: repo design-system
+(`bpskaltara-design-system`), `docs/consumer-chrome.md`.
 
 ## Arsitektur
 
@@ -26,8 +27,7 @@ PostgreSQL lewat Prisma `7.8.0` + `@prisma/adapter-pg`, client digenerate ke
 `@bpsprovkaltara/design-system` + Tailwind CSS 4 + Lucide + Motion.
 
 Dependency Clean Architecture mengarah ke dalam. `src/core` **tidak boleh**
-mengimpor layer luar. Alias `@/*` → `src/*`. Kontrak lengkap beserta pagar yang
-menegakkannya ada di `docs/refactor/ARCHITECTURE.md`; batasnya ditegakkan
+mengimpor layer luar. Alias `@/*` → `src/*`. Batasnya ditegakkan
 `eslint.config.mjs` dan gagal di CI, bukan sekadar tertulis di sini.
 
 ```text
@@ -76,8 +76,7 @@ mutasi dari klien memakai Server Action tipis, dan route handler disediakan
 untuk konsumen di luar aplikasi. React Query tetap dipakai untuk kebutuhan
 klien sejati — polling, optimistic update, infinite scroll. `page.tsx` dan
 `layout.tsx` sudah dipagari agar tidak mengimpornya. Kode baru mengikuti pola
-baru; konversi halaman lama berjalan bertahap. Detail di
-`docs/refactor/ARCHITECTURE.md`.
+baru; konversi halaman lama berjalan bertahap.
 
 Untuk modul baru ikuti urutan:
 entity → repository interface/DTO → use case → Zod schema di
@@ -277,8 +276,28 @@ ketiga tanpa permintaan eksplisit.
 
 ## Rujukan
 
-`docs/README.md` adalah indeks dokumentasi mendalam. Cakupan produk di
-`PRODUCT.md`, bahasa visual di `DESIGN.md`, penyiapan lingkungan di `README.md`.
+Indeks dokumentasi: `README.md` di root. Arsitektur mendalam di
+`docs/architecture.md`, bahasa visual di `docs/design.md`, penyiapan
+lingkungan di `README.md`; dokumen PRD produk: `PRD - Suaraku.docx`.
+
+## Agent skills
+
+### Issue tracker
+
+Issue hidup di GitHub Issues (`bpsprovkaltara/suaraku`), dioperasikan lewat `gh`
+CLI. Lihat `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Lima peran triage kanonik dipetakan 1:1 ke label GitHub: `needs-triage`,
+`needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. Lihat
+`docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` + `docs/adr/` di root repo, dibuat lazy oleh
+`/domain-modeling` saat keputusan/istilah benar-benar ter-resolve. Lihat
+`docs/agents/domain.md`.
 
 <!-- SKILL-ROUTING:START -->
 ## Skills
