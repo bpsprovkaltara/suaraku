@@ -105,7 +105,7 @@ async function main() {
     await prisma.user.create({
       data: {
         nama: p.nama,
-        nip: p.nip, //    Nomor Induk Pegawai (nasional)
+        nip: p.nip,
         nipBps: p.nipBps, // NIP khusus BPS
         inisial: p.inisial,
         nomorWa: p.nomorWa ?? null,
