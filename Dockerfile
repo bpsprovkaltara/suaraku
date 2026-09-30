@@ -22,9 +22,19 @@ WORKDIR /app
 # Private package @bpsprovkaltara/design-system needs GITHUB_TOKEN at install time.
 # Set as build-arg / build-time env (Coolify: "Available at Buildtime").
 FROM base AS deps
-ARG GITHUB_TOKEN
 COPY package.json pnpm-lock.yaml .npmrc ./
-RUN pnpm install --frozen-lockfile
+# pnpm tidak lagi mengekspansi ${GITHUB_TOKEN} dari .npmrc proyek, jadi token
+# ditulis ke konfigurasi pnpm tingkat user lalu dihapus dalam RUN yang sama.
+# Sumber: build secret bila ada, kalau tidak build arg. ARG hanya ada di stage
+# deps, yang tidak ikut ke image runner.
+ARG GITHUB_TOKEN
+RUN --mount=type=secret,id=GITHUB_TOKEN \
+    TOKEN="$(cat /run/secrets/GITHUB_TOKEN 2>/dev/null || true)"; \
+    TOKEN="${TOKEN:-$GITHUB_TOKEN}"; \
+    { test -n "$TOKEN" || { echo "GITHUB_TOKEN tidak ada: isi sebagai build secret atau build arg." >&2; exit 1; }; } \
+    && pnpm config set //npm.pkg.github.com/:_authToken "$TOKEN" \
+    && pnpm install --frozen-lockfile \
+    && pnpm config delete //npm.pkg.github.com/:_authToken
 
 # ── builder ──────────────────────────────────────────────────────────────────
 FROM base AS builder
