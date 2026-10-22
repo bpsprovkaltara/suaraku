@@ -52,8 +52,15 @@ COPY --from=builder /app/src/generated/prisma ./src/generated/prisma
 CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
 
 # ── runner ───────────────────────────────────────────────────────────────────
-FROM base AS runner
+# Build tetap di Node (pola menara: `bun --bun next build` gagal prerender);
+# server standalone dan CLI prisma berjalan di Bun.
+FROM oven/bun:1.3.14-slim AS runner
+RUN apt-get update -y \
+    && apt-get install -y --no-install-recommends openssl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
 ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
     PORT=3003 \
     HOSTNAME=0.0.0.0 \
     UPLOAD_DIR=/app/var/uploads
@@ -66,7 +73,7 @@ COPY --from=builder /app/.next/static ./.next/static
 # Migration toolchain, isolated from the slim standalone app under /migrate.
 # The entrypoint runs `prisma migrate deploy` against this on every container
 # start (idempotent) so deploys are always schema-current. Seeding stays a
-# separate one-shot (`node_modules/.bin/tsx prisma/seed-prod.ts`), never on boot.
+# separate one-shot (`bun prisma/seed-prod.ts`), never on boot.
 COPY --from=migrator /app/node_modules /migrate/node_modules
 COPY --from=migrator /app/prisma /migrate/prisma
 COPY --from=migrator /app/package.json /migrate/package.json
@@ -75,14 +82,14 @@ COPY --from=builder /app/src/generated/prisma /migrate/src/generated/prisma
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Writable uploads dir owned by the unprivileged `node` user.
-RUN mkdir -p /app/var/uploads && chown -R node:node /app/var
+# Writable uploads dir owned by the unprivileged `bun` user.
+RUN mkdir -p /app/var/uploads && chown -R bun:bun /app/var
 
-USER node
+USER bun
 EXPOSE 3003
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3003)+'/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD bun -e "fetch('http://127.0.0.1:'+(process.env.PORT||3003)+'/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["node", "server.js"]
+CMD ["bun", "server.js"]

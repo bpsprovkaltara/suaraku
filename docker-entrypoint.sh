@@ -13,7 +13,7 @@ attempts=10
 i=1
 while [ "$i" -le "$attempts" ]; do
   echo "[entrypoint] prisma migrate deploy (attempt $i/$attempts)..."
-  if node_modules/.bin/prisma migrate deploy; then
+  if bun node_modules/prisma/build/index.js migrate deploy; then
     echo "[entrypoint] migrations up to date."
     break
   fi
