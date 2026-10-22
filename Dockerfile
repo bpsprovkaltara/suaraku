@@ -14,6 +14,8 @@ RUN apt-get update -y \
     && apt-get install -y --no-install-recommends openssl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=oven/bun:1.3.14-slim /usr/local/bin/bun /usr/local/bin/bun
+# Hanya binary yang disalin; bunx (dipakai preinstall) adalah symlink ke bun.
+RUN ln -s bun /usr/local/bin/bunx
 WORKDIR /app
 
 # ── deps ─────────────────────────────────────────────────────────────────────
