@@ -15,34 +15,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # pnpm version comes from package.json "packageManager" (single source of
-      # truth) — action-setup@v4 errors when an explicit version input differs
-      # from the pinned packageManager spec.
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
 
+      # vitest dan next berjalan di Node lewat `bun run`.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
-          registry-url: 'https://npm.pkg.github.com'
-          scope: '@bpsprovkaltara'
 
       - name: Install
         env:
-          # Private @bpsprovkaltara/* packages on GitHub Packages — set a PAT with read:packages.
-          # setup-node writes the auth line into the CI user-level ~/.npmrc;
-          # pnpm >= 10.14 refuses env expansion from the repo .npmrc.
+          # Private @bpsprovkaltara/* packages on GitHub Packages — PAT with read:packages.
           NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
-        run: pnpm install --frozen-lockfile
+        run: |
+          printf '\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" >> .npmrc
+          bun install --frozen-lockfile
 
       - name: Generate Prisma client
-        run: pnpm db:generate
+        run: bun run db:generate
 
       - name: Type-check
-        run: pnpm type-check
+        run: bun run type-check
 
       - name: Lint
-        run: pnpm lint
+        run: bun run lint
 
       - name: Test
-        run: pnpm test
+        run: bun run test
