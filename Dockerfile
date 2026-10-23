@@ -8,14 +8,12 @@
 #   runner   → slim, non-root Next.js standalone server
 # ─────────────────────────────────────────────────────────────────────────────
 
-FROM node:24-bookworm-slim AS base
+# Semua stage memakai Bun; tidak ada Node di image.
+FROM oven/bun:1.3.14-slim AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN apt-get update -y \
     && apt-get install -y --no-install-recommends openssl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=oven/bun:1.3.14-slim /usr/local/bin/bun /usr/local/bin/bun
-# Hanya binary yang disalin; bunx (dipakai preinstall) adalah symlink ke bun.
-RUN ln -s bun /usr/local/bin/bunx
 WORKDIR /app
 
 # ── deps ─────────────────────────────────────────────────────────────────────
@@ -51,18 +49,11 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY package.json bun.lock prisma.config.ts ./
 COPY prisma ./prisma
 COPY --from=builder /app/src/generated/prisma ./src/generated/prisma
-CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
+CMD ["bun", "node_modules/prisma/build/index.js", "migrate", "deploy"]
 
 # ── runner ───────────────────────────────────────────────────────────────────
-# Build tetap di Node (pola menara: `bun --bun next build` gagal prerender);
-# server standalone dan CLI prisma berjalan di Bun.
-FROM oven/bun:1.3.14-slim AS runner
-RUN apt-get update -y \
-    && apt-get install -y --no-install-recommends openssl ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
+FROM base AS runner
 ENV NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1 \
     PORT=3003 \
     HOSTNAME=0.0.0.0 \
     UPLOAD_DIR=/app/var/uploads
