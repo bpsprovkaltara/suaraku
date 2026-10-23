@@ -19,11 +19,6 @@ jobs:
         with:
           bun-version-file: package.json
 
-      # vitest dan next berjalan di Node lewat `bun run`.
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - name: Install
         env:
           # Private @bpsprovkaltara/* packages on GitHub Packages — PAT with read:packages.
