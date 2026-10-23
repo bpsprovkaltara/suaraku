@@ -1,9 +1,13 @@
 import { PrismaClient, Role } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import bcrypt from "bcryptjs";
 
 import type { PegawaiSeed } from "./data/pegawai.types";
 import { BIDANG } from "./data/bidang";
+
+// Sama dengan BcryptPasswordHasher (yang tidak ikut ke image migrator):
+// potong ke 72 byte agar cocok dengan verifikasi saat login.
+const hashPassword = (plain: string) =>
+  Bun.password.hash(new TextEncoder().encode(plain).subarray(0, 72), { algorithm: "bcrypt", cost: 10 });
 
 // Load .env for local runs (Node built-in). No-op in the container where
 // DATABASE_URL / INITIAL_USER_PASSWORD are injected and no .env file exists.
@@ -81,7 +85,7 @@ async function main() {
 
   // 2. Users. Insert only when the username is absent; existing rows are SKIPPED
   //    entirely (no update) so nothing is ever overwritten.
-  const passwordHash = await bcrypt.hash(seedPassword, 10);
+  const passwordHash = await hashPassword(seedPassword);
   let created = 0;
   let skipped = 0;
 

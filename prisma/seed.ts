@@ -8,7 +8,11 @@ import {
   NotifEvent,
 } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import bcrypt from "bcryptjs";
+
+// Sama dengan BcryptPasswordHasher (yang tidak ikut ke image migrator):
+// potong ke 72 byte agar cocok dengan verifikasi saat login.
+const hashPassword = (plain: string) =>
+  Bun.password.hash(new TextEncoder().encode(plain).subarray(0, 72), { algorithm: "bcrypt", cost: 10 });
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
@@ -358,7 +362,7 @@ async function main() {
   }
 
   console.log("→ Users (shared demo password — see DEFAULT_PASSWORD in seed.ts)");
-  const passwordHash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
+  const passwordHash = await hashPassword(DEFAULT_PASSWORD);
   const userByKey = new Map<string, string>();
   for (const u of USERS) {
     const row = await prisma.user.create({

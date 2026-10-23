@@ -10,5 +10,8 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
     environment: "node",
+    // Di runtime Bun, `import { z } from "zod"` yang di-externalize terbaca
+    // undefined; inline zod agar ditransform vite.
+    server: { deps: { inline: ["zod"] } },
   },
 });

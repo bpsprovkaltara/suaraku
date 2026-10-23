@@ -1,8 +1,8 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
 
 import type { Role } from "@/core/entities/enums";
+import { BcryptPasswordHasher } from "@/infrastructure/auth/BcryptPasswordHasher";
 import { lowestRole } from "@/core/entities/role-priority";
 import { prisma } from "@/infrastructure/database/prisma/client";
 import { authConfig } from "./auth.config";
@@ -71,7 +71,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const ok = await bcrypt.compare(password, user.passwordHash);
+        const ok = await new BcryptPasswordHasher().verify(password, user.passwordHash);
         if (!ok) {
           await recordFailure(username);
           return null;
