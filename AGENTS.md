@@ -115,7 +115,8 @@ berasal dari GitHub Packages privat. Vitest membaca `tests/**/*.test.ts` di
 environment `node` dengan alias `@` → `src`. Suite integrasi
 (`tests/integration/`) memakai DB nyata `suaraku_<slug>_test` dari
 `TEST_DATABASE_URL` dan skip tanpa variabel itu; akun uji dan seed ada di
-[testing](docs/testing.md).
+[testing](docs/testing.md). `bun run test:e2e` menjalankan smoke matriks
+peran Playwright (Chromium headless) terhadap `next start` di port bebas.
 
 Environment penting (`.env.example`; jangan commit nilai riil): `DATABASE_URL` ·
 `AUTH_SECRET` · `NEXTAUTH_URL` (lokal `http://localhost:3003`) · `UPLOAD_DIR`

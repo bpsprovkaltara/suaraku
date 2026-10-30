@@ -162,6 +162,7 @@ sebenarnya ke source, fixture, log, atau dokumentasi.
 | `pnpm lint` | ESLint |
 | `pnpm type-check` | `tsc --noEmit` |
 | `pnpm test` / `pnpm test:watch` | Vitest |
+| `bun run test:e2e` | Playwright: smoke matriks peran di Chromium headless ([testing](docs/testing.md#e2e)) |
 | `pnpm db:generate` | Generate Prisma client ke `src/generated/prisma` |
 | `pnpm db:push` | Sinkronkan skema tanpa migrasi |
 | `pnpm db:migrate` | Buat dan terapkan migrasi dev |

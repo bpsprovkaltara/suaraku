@@ -1,6 +1,6 @@
 # Testing
 
-Standar workspace ada di `TESTING.md` (§2–§4). Dokumen ini mencatat penerapannya di suaraku.
+Standar workspace ada di `TESTING.md` (§2–§5). Dokumen ini mencatat penerapannya di suaraku.
 
 ## Database uji
 
@@ -39,6 +39,30 @@ Sumber tunggal: `prisma/test-accounts.ts`. Login memakai username; sandi semua a
 | `pegawai2` | PEGAWAI | ya | Isolasi: peran sama, unit Neraca Wilayah |
 | `nonaktif` | PEGAWAI | tidak | Login harus ditolak |
 | `tanpaunit` | PEGAWAI | ya | Tanpa unit kerja |
+
+## E2E
+
+```bash
+bunx playwright install chromium   # sekali per mesin
+bun run test:e2e
+E2E_SKIP_BUILD=1 bun run test:e2e   # pakai .next yang sudah ada
+```
+
+`playwright.config.ts` menjalankan `next start` di port bebas (`reuseExistingServer: false`). Sebelum server start, `e2e/setup-db.ts` membuat ulang `suaraku_<slug>_e2e_test` dari templat worktree dan menjalankan `prisma/seed.ts` (demo + akun uji). Lalu `bun run build`, kecuali `E2E_SKIP_BUILD=1`. `AUTH_SECRET` acak per run. DB E2E terpisah dari DB Vitest, jadi keduanya bisa berjalan bersamaan.
+
+- `e2e/auth.setup.ts` login lewat UI sekali per akun aktif dan menyimpan `storageState` di `e2e/.auth/` (gitignored).
+- `e2e/role-matrix.spec.ts` membuka halaman utama tiap akun (`roleHome`), lalu satu halaman peran lain yang harus dikembalikan `requireRole` ke halaman utama:
+
+| Akun | Halaman utama | Halaman peran lain |
+|---|---|---|
+| `superadmin` | `/kotak-masuk` | tidak ada (SUPERADMIN boleh semua) |
+| `admin` | `/kotak-masuk` | `/pengguna` |
+| `pimpinan` | `/analitik` | `/pengguna` |
+| `pegawai`, `pegawai2`, `tanpaunit` | `/tiket-saya` | `/analitik` |
+
+- `nonaktif` ditolak dengan pesan "Username atau kata sandi salah."
+
+Chromium headless. Trace, screenshot, dan video hanya disimpan saat gagal (`test-results/`). Job CI `e2e` memakai `postgres:16` dan mengunggah `test-results/` serta `playwright-report/` sebagai artefak `e2e-trace` bila gagal.
 
 ## Seed dev
 
