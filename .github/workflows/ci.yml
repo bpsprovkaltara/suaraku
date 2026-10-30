@@ -55,3 +55,58 @@ jobs:
 
       - name: Test
         run: bun run test
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: suaraku
+          POSTGRES_PASSWORD: suaraku
+          POSTGRES_DB: suaraku
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Server saja; playwright.config.ts menurunkan suaraku_main_e2e_test.
+      TEST_DATABASE_URL: postgresql://suaraku:suaraku@localhost:5432/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Install
+        env:
+          # Private @bpsprovkaltara/* packages on GitHub Packages — PAT with read:packages.
+          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+        run: |
+          printf '\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" >> .npmrc
+          bun install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: bun run db:generate
+
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: E2E
+        run: bun run test:e2e
+
+      - name: Upload failure trace
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-trace
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
