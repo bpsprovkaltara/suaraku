@@ -33,6 +33,7 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env
 .env*.local
+.env.test
 
 # npm auth (GitHub Packages token lives in user-level ~/.npmrc, never here)
 # project .npmrc only contains the registry mapping and is safe to commit.

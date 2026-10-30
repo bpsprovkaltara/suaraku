@@ -12,6 +12,23 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: suaraku
+          POSTGRES_PASSWORD: suaraku
+          POSTGRES_DB: suaraku
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Server saja; tests/helpers/test-db.ts menurunkan suaraku_main_test.
+      TEST_DATABASE_URL: postgresql://suaraku:suaraku@localhost:5432/
     steps:
       - uses: actions/checkout@v4
 

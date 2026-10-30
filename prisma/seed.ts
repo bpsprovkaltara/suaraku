@@ -8,6 +8,7 @@ import {
   NotifEvent,
 } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { TEST_ACCOUNTS, TEST_PASSWORD, seedRefusalReason } from "./test-accounts";
 
 // Sama dengan BcryptPasswordHasher (yang tidak ikut ke image migrator):
 // potong ke 72 byte agar cocok dengan verifikasi saat login.
@@ -41,7 +42,8 @@ function usernameOf(nama: string): string {
     .replace(/[̀-ͯ]/g, "");
 }
 
-const DEFAULT_PASSWORD = "suaraku123";
+// Satu sandi untuk akun demo dan akun uji (TESTING.md §4).
+const DEFAULT_PASSWORD = TEST_PASSWORD;
 
 // ─── Source data (ported PERSIS dari ui_kits/ticketing/data.jsx) ──────────────
 
@@ -306,14 +308,10 @@ async function main() {
   // Guard: this seeder is destructive (wipes every table) and installs a shared
   // demo password on all accounts — including SUPERADMIN/PIMPINAN. Intentional
   // for local role-demo, but must NEVER touch a real/remote DB. Refuse unless
-  // running non-prod against a localhost DATABASE_URL.
-  const dbUrl = process.env.DATABASE_URL ?? "";
-  const isLocalDb = /@(localhost|127\.0\.0\.1)(:\d+)?\//.test(dbUrl);
-  if (process.env.NODE_ENV === "production" || !isLocalDb) {
-    throw new Error(
-      "Refusing to seed: destructive demo seeder only runs in non-production " +
-        "against a localhost/127.0.0.1 DATABASE_URL. Aborting before any writes.",
-    );
+  // running non-prod against a localhost `suaraku`/`*_dev`/`*_test` DB.
+  const refusal = seedRefusalReason(process.env);
+  if (refusal) {
+    throw new Error(`Refusing to seed (${refusal}): destructive demo seeder. Aborting before any writes.`);
   }
 
   console.log("→ Reset existing data");
@@ -378,6 +376,22 @@ async function main() {
       },
     });
     userByKey.set(u.key, row.id);
+  }
+
+  console.log("→ Akun uji @ TEST_PASSWORD (prisma/test-accounts.ts)");
+  for (const a of TEST_ACCOUNTS) {
+    await prisma.user.create({
+      data: {
+        nama: a.nama,
+        nip: a.nip,
+        username: a.username,
+        passwordHash,
+        roles: a.roles,
+        unitKerja: a.unitKerja,
+        aktif: a.aktif,
+        bidangId: a.bidangSlug ? bidangBySlug.get(a.bidangSlug)! : null,
+      },
+    });
   }
 
   console.log("→ KB articles");

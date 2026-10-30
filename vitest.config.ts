@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
     environment: "node",
+    // DB integrasi per worktree (tests/helpers/test-db.ts).
+    globalSetup: ["tests/global-setup.ts"],
     // Di runtime Bun, `import { z } from "zod"` yang di-externalize terbaca
     // undefined; inline zod agar ditransform vite.
     server: { deps: { inline: ["zod"] } },
