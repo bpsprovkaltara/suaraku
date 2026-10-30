@@ -165,7 +165,7 @@ sebenarnya ke source, fixture, log, atau dokumentasi.
 | `pnpm db:generate` | Generate Prisma client ke `src/generated/prisma` |
 | `pnpm db:push` | Sinkronkan skema tanpa migrasi |
 | `pnpm db:migrate` | Buat dan terapkan migrasi dev |
-| `pnpm db:seed` | Seed non-produksi di localhost |
+| `pnpm db:seed` | Seed demo + akun uji (`Test1234!`) ke DB lokal `suaraku`/`*_dev`/`*_test` |
 | `pnpm db:seed:prod` | Seed produksi — butuh `INITIAL_USER_PASSWORD` |
 | `pnpm db:studio` | Prisma Studio |
 
@@ -187,7 +187,7 @@ src/
 ├── generated/           # Prisma client (gitignored)
 └── types/               # Augmentasi tipe (mis. next-auth)
 prisma/                  # schema.prisma, seed, seed-prod
-tests/                   # Vitest — tests/**/*.test.ts
+tests/                   # Vitest — tests/**/*.test.ts; integrasi DB di tests/integration/ (docs/testing.md)
 docs/                    # Dokumentasi pendukung
 ui_kits/                 # Mockup statis — referensi saja, TIDAK boleh diimpor
 ```
