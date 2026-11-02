@@ -111,8 +111,8 @@ baris.
 ## Verifikasi
 
 ```bash
-pnpm lint          # pagar lapisan, max-lines, batas allowlist
-pnpm type-check    # verifikasi utama untuk perubahan yang memindahkan file
-pnpm test
-pnpm build
+bun run lint          # pagar lapisan, max-lines, batas allowlist
+bun run type-check    # verifikasi utama untuk perubahan yang memindahkan file
+bun run test
+bun run build
 ```
