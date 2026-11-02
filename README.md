@@ -37,7 +37,7 @@ copy.
 
 | Area | Pilihan |
 |---|---|
-| Runtime | Node 24 (`.node-version`; `engines.node >=22.12.0`) |
+| Runtime | Bun 1.3.14 (`engines.bun >=1.3.14`; server standalone `bun server.js`) |
 | Framework | Next.js 16.2.5 (App Router) + React 19.2.4 |
 | Bahasa | TypeScript 5, `strict: true`, target ES2017 |
 | Basis data | PostgreSQL, Prisma 7.8 + `@prisma/adapter-pg` |
@@ -45,8 +45,8 @@ copy.
 | Data | REST `/api/v1` + TanStack React Query 5 |
 | Form | React Hook Form + Zod 4 |
 | UI | `@bpsprovkaltara/design-system` 4.5, Tailwind CSS 4, Lucide, Motion |
-| Uji | Vitest 4, environment Node |
-| Paket | pnpm 10.30 |
+| Uji | Vitest 4 (`bun --bun vitest`), environment Node |
+| Paket | Bun 1.3.14 (package manager dan runtime) |
 
 ### Arsitektur
 
@@ -115,8 +115,7 @@ pemeriksaan kepemilikan di route.
 
 ## Prasyarat
 
-- Node.js 24 (minimum 22.12).
-- pnpm 10.30.
+- Bun 1.3.14 (`packageManager`; pnpm/npm ditolak `preinstall`).
 - PostgreSQL.
 - `GITHUB_TOKEN` dengan scope `read:packages` — `@bpsprovkaltara/design-system`
   disajikan dari GitHub Packages privat (lihat `.npmrc`).
@@ -125,10 +124,10 @@ pemeriksaan kepemilikan di route.
 
 ```bash
 export GITHUB_TOKEN=<token>          # wajib untuk memasang design system privat
-pnpm install
+bun install
 cp .env.example .env                 # isi DATABASE_URL dan AUTH_SECRET
-pnpm db:generate && pnpm db:push && pnpm db:seed
-pnpm dev                             # http://localhost:3003
+bun run db:generate && bun run db:push && bun run db:seed
+bun run dev                          # http://localhost:3003
 ```
 
 Dev server dan server produksi sama-sama memakai port **3003**, bukan 3000.
@@ -156,21 +155,21 @@ sebenarnya ke source, fixture, log, atau dokumentasi.
 
 | Perintah | Kegunaan |
 |---|---|
-| `pnpm dev` | Dev server pada port 3003 |
-| `pnpm build` | Build produksi, output standalone |
-| `pnpm start` | Jalankan build produksi pada port 3003 |
-| `pnpm lint` | ESLint |
-| `pnpm type-check` | `tsc --noEmit` |
-| `pnpm test` / `pnpm test:watch` | Vitest |
+| `bun run dev` | Dev server pada port 3003 |
+| `bun run build` | Build produksi, output standalone |
+| `bun run start` | Jalankan build produksi pada port 3003 |
+| `bun run lint` | ESLint |
+| `bun run type-check` | `tsc --noEmit` |
+| `bun run test` / `bun run test:watch` | Vitest |
 | `bun run test:e2e` | Playwright: smoke matriks peran di Chromium headless ([testing](docs/testing.md#e2e)) |
-| `pnpm db:generate` | Generate Prisma client ke `src/generated/prisma` |
-| `pnpm db:push` | Sinkronkan skema tanpa migrasi |
-| `pnpm db:migrate` | Buat dan terapkan migrasi dev |
-| `pnpm db:seed` | Seed demo + akun uji (`Test1234!`) ke DB lokal `suaraku`/`*_dev`/`*_test` |
-| `pnpm db:seed:prod` | Seed produksi — butuh `INITIAL_USER_PASSWORD` |
-| `pnpm db:studio` | Prisma Studio |
+| `bun run db:generate` | Generate Prisma client ke `src/generated/prisma` |
+| `bun run db:push` | Sinkronkan skema tanpa migrasi |
+| `bun run db:migrate` | Buat dan terapkan migrasi dev |
+| `bun run db:seed` | Seed demo + akun uji (`Test1234!`) ke DB lokal `suaraku`/`*_dev`/`*_test` |
+| `bun run db:seed:prod` | Seed produksi — butuh `INITIAL_USER_PASSWORD` |
+| `bun run db:studio` | Prisma Studio |
 
-Verifikasi standar: `pnpm type-check` → `pnpm lint` → `pnpm test`.
+Verifikasi standar: `bun run type-check` → `bun run lint` → `bun run test`.
 
 ## Struktur direktori
 
@@ -201,15 +200,15 @@ Permukaan `/kritik-saran` memetakan ke modul `anon-feedback`; `/forum` memakai
 ## Pengujian
 
 ```bash
-pnpm type-check
-pnpm lint
-pnpm test
+bun run type-check
+bun run lint
+bun run test
 ```
 
 | Perubahan | Verifikasi minimum |
 |---|---|
 | Entity, value object, policy, use case | Unit test happy path, error domain, otorisasi/invariant |
-| Repository atau skema Prisma | Unit/integration repository; `pnpm db:generate`; review migrasi |
+| Repository atau skema Prisma | Unit/integration repository; `bun run db:generate`; review migrasi |
 | Route `/api/v1` atau webhook | Guard, validasi, status/envelope, authz, HMAC/SSRF bila relevan |
 | Hook, form, komponen | Uji logika dan state pada alur kritis — jangan hanya snapshot |
 | Auth, upload, anon-feedback, integrasi | Uji negative-path dan regresi wajib |
@@ -240,7 +239,7 @@ jalankan coverage yang relevan dan laporkan angka sebenarnya.
 
 - `next build` menghasilkan bundle standalone; entry produksi
   `.next/standalone/server.js`.
-- Docker memakai image multi-stage Node 24: pasang paket privat lewat build
+- Docker memakai image multi-stage `oven/bun:1.3.14-slim`: pasang paket privat lewat build
   secret, `prisma generate` dan build, migrator menjalankan
   `prisma migrate deploy`, runner berjalan non-root. Stack lokal memakai
   `docker-compose.yml`, `.env.docker.example`, dan `docker-entrypoint.sh`.
@@ -254,7 +253,7 @@ jalankan coverage yang relevan dan laporkan angka sebenarnya.
   APP_CONTAINER=<nama-atau-id-container>
   docker exec -u root "$APP_CONTAINER" mkdir -p /migrate/prisma/data/private
   docker cp prisma/data/private/pegawai.ts "$APP_CONTAINER":/migrate/prisma/data/private/pegawai.ts
-  docker exec -w /migrate -e INITIAL_USER_PASSWORD="$INITIAL_USER_PASSWORD" "$APP_CONTAINER" pnpm db:seed:prod
+  docker exec -w /migrate -e INITIAL_USER_PASSWORD="$INITIAL_USER_PASSWORD" "$APP_CONTAINER" bun run db:seed:prod
   ```
 
 ## Dokumentasi
@@ -282,7 +281,7 @@ jalankan coverage yang relevan dan laporkan angka sebenarnya.
 - Bangun UI dari design system, kelas `t-*` di
   `presentation/styles/chrome.css`, dan token HSL. Ikon lewat
   `presentation/components/icon.tsx`.
-- Jalankan `pnpm db:generate` setelah setiap perubahan skema.
+- Jalankan `bun run db:generate` setelah setiap perubahan skema.
 - Review `git status` dan `git diff` sebelum menyatakan selesai.
 
 ## Lisensi
