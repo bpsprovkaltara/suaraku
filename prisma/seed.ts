@@ -12,6 +12,7 @@ import { TEST_ACCOUNTS, TEST_PASSWORD, seedRefusalReason } from "./test-accounts
 
 // Sama dengan BcryptPasswordHasher (yang tidak ikut ke image migrator):
 // potong ke 72 byte agar cocok dengan verifikasi saat login.
+// Pengecualian port Bun.* (TESTING.md §2a): seed adalah skrip, bukan kode aplikasi.
 const hashPassword = (plain: string) =>
   Bun.password.hash(new TextEncoder().encode(plain).subarray(0, 72), { algorithm: "bcrypt", cost: 10 });
 

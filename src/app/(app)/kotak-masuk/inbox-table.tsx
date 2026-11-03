@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
@@ -244,7 +245,7 @@ export function InboxTable({
         <div style={{ flex: 1 }} />
         <div style={{ width: 180, flexShrink: 0 }}>
           <Select value={cat} onValueChange={handleCatChange}>
-            <SelectTrigger size="sm">
+            <SelectTrigger size="sm" aria-label="Filter kategori">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -308,20 +309,16 @@ export function InboxTable({
                 key={t.id}
                 variants={fadeInUp}
                 transition={transitionMedium}
+                // Klik baris untuk mouse; keyboard dan pembaca layar memakai tautan judul, jadi baris tetap baris tabel.
                 onClick={() => router.push(`/tiket/${t.kode}`)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    if (e.key === " ") e.preventDefault();
-                    router.push(`/tiket/${t.kode}`);
-                  }
-                }}
-                tabIndex={0}
-                role="button"
-                aria-label={`Buka tiket ${t.kode}`}
                 style={{ cursor: "pointer" }}
               >
                 <td>
-                  <div style={{ fontWeight: 600, fontSize: 14 }}>{t.judul}</div>
+                  <div style={{ fontWeight: 600, fontSize: 14 }}>
+                    <Link href={`/tiket/${t.kode}`} onClick={(e) => e.stopPropagation()}>
+                      {t.judul}
+                    </Link>
+                  </div>
                   <div
                     style={{
                       fontFamily: "var(--font-mono)",

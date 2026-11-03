@@ -13,6 +13,7 @@ import type { INotifier, SendNotificationInput } from "@/core/ports/INotifier";
 import { WaNotification } from "@/core/entities/WaNotification";
 import { NotifyNewTicketAdmins } from "@/core/use-cases/notifications/NotifyNewTicketAdmins";
 import { isOk } from "@/shared-kernel/result";
+import { assertOk } from "./helpers/assert-result";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -217,7 +218,8 @@ describe("NotifyNewTicketAdmins", () => {
     const res = await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "SEDANG" });
 
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toEqual({ recipients: 2, queued: 2, failed: 0 });
+    assertOk(res);
+    expect(res.value).toEqual({ recipients: 2, queued: 2, failed: 0 });
     expect(sent.map((s) => s.phone)).toEqual(["081111", "6282222"]);
     expect(sent.map((s) => s.idempotencyKey)).toEqual([
       "suaraku:tiket:t-1:a1",
@@ -244,7 +246,8 @@ describe("NotifyNewTicketAdmins", () => {
     const res = await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "SEDANG" });
 
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toEqual({ recipients: 2, queued: 2, failed: 0 });
+    assertOk(res);
+    expect(res.value).toEqual({ recipients: 2, queued: 2, failed: 0 });
     expect(sent.map((s) => s.phone)).toEqual(["081111", "082222"]);
     expect(sent.map((s) => s.idempotencyKey)).toEqual([
       "suaraku:tiket:t-1:a1",
@@ -272,7 +275,8 @@ describe("NotifyNewTicketAdmins", () => {
     const res = await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "TINGGI" });
 
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toEqual({ recipients: 1, queued: 1, failed: 0 });
+    assertOk(res);
+    expect(res.value).toEqual({ recipients: 1, queued: 1, failed: 0 });
     expect(sent.map((s) => s.phone)).toEqual(["081111"]);
   });
 
@@ -291,7 +295,8 @@ describe("NotifyNewTicketAdmins", () => {
     const res = await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "RENDAH" });
 
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value.recipients).toBe(0);
+    assertOk(res);
+    expect(res.value.recipients).toBe(0);
     expect(sent).toHaveLength(0);
     expect(wa.created).toHaveLength(0);
   });
@@ -312,7 +317,8 @@ describe("NotifyNewTicketAdmins", () => {
     const res = await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "SEDANG" });
 
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toEqual({ recipients: 2, queued: 1, failed: 1 });
+    assertOk(res);
+    expect(res.value).toEqual({ recipients: 2, queued: 1, failed: 1 });
     expect(wa.failures).toHaveLength(1);
     expect(wa.failures[0]).toContain("unknown_user");
     expect(wa.reminderIds).toEqual(["wa-2:rem-1"]);
@@ -334,7 +340,8 @@ describe("NotifyNewTicketAdmins", () => {
     const res = await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "SEDANG" });
 
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toEqual({ recipients: 2, queued: 1, failed: 0 });
+    assertOk(res);
+    expect(res.value).toEqual({ recipients: 2, queued: 1, failed: 0 });
     expect(sent.map((s) => s.phone)).toEqual(["6282222"]);
   });
 
@@ -353,6 +360,7 @@ describe("NotifyNewTicketAdmins", () => {
     const res = await uc.execute({ ticketId: "missing", judul: "Tes", prioritas: "SEDANG" });
 
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value.recipients).toBe(0);
+    assertOk(res);
+    expect(res.value.recipients).toBe(0);
   });
 });

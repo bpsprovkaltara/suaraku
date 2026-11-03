@@ -1,6 +1,6 @@
 /**
  * Integrasi pertama ke DB nyata: PrismaUserRepository terhadap
- * `suaraku_<slug>_test` dari globalSetup. Skip tanpa TEST_DATABASE_URL.
+ * `suaraku_<slug>_test` dari globalSetup (project integration; gagal tanpa TEST_DATABASE_URL).
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../../prisma/test-accounts";
@@ -10,13 +10,13 @@ import type { BcryptPasswordHasher } from "@/infrastructure/auth/BcryptPasswordH
 
 const url = testDatabaseUrl();
 
-describe.skipIf(!url)("PrismaUserRepository (DB nyata)", () => {
+describe("PrismaUserRepository (DB nyata)", () => {
   let users: PrismaUserRepository;
   let hasher: BcryptPasswordHasher;
 
   beforeAll(async () => {
     // Client Prisma membaca DATABASE_URL saat modul di-import: set dulu, baru import.
-    process.env.DATABASE_URL = url!;
+    process.env.DATABASE_URL = url;
     users = new (await import("@/infrastructure/database/repositories/PrismaUserRepository")).PrismaUserRepository();
     hasher = new (await import("@/infrastructure/auth/BcryptPasswordHasher")).BcryptPasswordHasher();
     const { prisma } = await import("@/infrastructure/database/prisma/client");

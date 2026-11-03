@@ -10,6 +10,7 @@ import { GetUser } from "@/core/use-cases/users/GetUser";
 import { ListUsers } from "@/core/use-cases/users/ListUsers";
 import { UpdateUser, type UpdateUserInput } from "@/core/use-cases/users/UpdateUser";
 import { isErr, isOk } from "@/shared-kernel/result";
+import { assertOk } from "./helpers/assert-result";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -232,10 +233,9 @@ describe("DeactivateUser", () => {
     const uc = new DeactivateUser(makeUserRepo({ found: user, listReturn: [user, otherSa] }));
     const res = await uc.execute("sa-1", "admin-lain");
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      // deactivate() sets aktif=false
-      expect(res.value.aktif).toBe(false);
-    }
+    assertOk(res);
+    // deactivate() sets aktif=false
+    expect(res.value.aktif).toBe(false);
   });
 
   it("happy path PEGAWAI → sukses (aktif=false)", async () => {
@@ -243,9 +243,8 @@ describe("DeactivateUser", () => {
     const uc = new DeactivateUser(makeUserRepo({ found: user }));
     const res = await uc.execute("u-1", "admin-x");
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.aktif).toBe(false);
-    }
+    assertOk(res);
+    expect(res.value.aktif).toBe(false);
   });
 });
 
@@ -265,10 +264,9 @@ describe("GetUser", () => {
     const uc = new GetUser(makeUserRepo({ found: user }));
     const res = await uc.execute("u-1");
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.nama).toBe("Dewi");
-      expect(res.value.id).toBe("u-1");
-    }
+    assertOk(res);
+    expect(res.value.nama).toBe("Dewi");
+    expect(res.value.id).toBe("u-1");
   });
 });
 
@@ -281,7 +279,8 @@ describe("ListUsers", () => {
     const uc = new ListUsers(makeUserRepo({ listReturn: [] }));
     const res = await uc.execute();
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toEqual([]);
+    assertOk(res);
+    expect(res.value).toEqual([]);
   });
 
   it("meneruskan filter ke repo", async () => {
@@ -303,6 +302,7 @@ describe("ListUsers", () => {
     const uc = new ListUsers(makeUserRepo({ listReturn: users }));
     const res = await uc.execute();
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toHaveLength(2);
+    assertOk(res);
+    expect(res.value).toHaveLength(2);
   });
 });

@@ -2,9 +2,46 @@
 
 Standar workspace ada di `TESTING.md` (§2–§5). Dokumen ini mencatat penerapannya di suaraku.
 
+## Lane dan perintah
+
+Lane suaraku: server-bun, e2e, docker (`TESTING.md` §2a). Kode server dites di Bun (`bun --bun vitest`); Playwright berjalan di Node 24 (`.node-version`).
+
+| Tier | Perintah | Isi |
+|---|---|---|
+| Cepat, tanpa service | `bun run check` | lint + typecheck + `test:unit` |
+| Unit | `bun run test:unit` | project Vitest `unit`: semua `tests/**/*.test.{ts,tsx}` kecuali `*.integration.test.ts`; tanpa DB/Redis/jaringan |
+| Integrasi | `bun run test:integration` | project `integration`: `tests/**/*.integration.test.ts` terhadap DB uji worktree |
+| Keduanya | `bun run test` | unit + integrasi |
+| Gate CI | `bun run test:coverage` | unit + integrasi dengan threshold coverage |
+| E2E | `bun run test:e2e` | Playwright, smoke matriks peran + axe |
+
+- Test yang memakai `testDatabaseUrl()` wajib bernama `*.integration.test.ts`. Di project `unit` helper itu melempar error, jadi salah tempat gagal, bukan skip diam-diam.
+- Project `integration` tanpa `TEST_DATABASE_URL` gagal di globalSetup. `bun run check` tidak butuh DB.
+- Jalankan Vitest lewat script di atas atau `bun --bun vitest`: adapter hash memakai `Bun.password`, yang tidak ada bila Vitest jalan di Node (`bunx vitest`). `Bun.*` hanya ada di adapter itu dan di skrip seed (`prisma/seed*.ts`).
+
+## Coverage
+
+Provider istanbul (V8 butuh `node:inspector`, tidak ada di Bun). `include` mencakup seluruh `src/`; exclude hanya client Prisma hasil generate dan berkas `*.d.ts` (`vitest.config.ts`, alasan per baris).
+
+| Metrik | Baseline | Threshold | Diukur | Tindak lanjut |
+|---|---|---|---|---|
+| lines | 26,66% | 26 | 2026-11-03 | menuju 80%, issue tindak lanjut |
+| functions | 17,90% | 17 | 2026-11-03 | menuju 80%, issue tindak lanjut |
+| branches | 22,55% | 22 | 2026-11-03 | menuju 80%, issue tindak lanjut |
+| statements | 26,15% | 26 | 2026-11-03 | menuju 80%, issue tindak lanjut |
+
+Diukur tiga kali di DB uji worktree dengan `bun run test:coverage`; ketiga run identik. Threshold = floor baseline dan hanya boleh naik.
+
+## Aturan lint test
+
+`eslint.config.mjs` (blok `test/*`) menegakkan `TESTING.md` §5b sebagai error: `@vitest/eslint-plugin` di `tests/`, `eslint-plugin-playwright` di `e2e/`, dan `require-description` dari `@eslint-community/eslint-plugin-eslint-comments` di keduanya.
+
+- Hasil `Result` dan `safeParse` ditegaskan dengan `assertOk`, `assertErr`, dan `assertSuccess` dari `tests/helpers/assert-result.ts`, bukan `if (isOk(res)) expect(...)`. Helper itu gagal bila cabangnya salah dan sekaligus mempersempit tipe.
+- Di `e2e/`, helper `expectHome` dan `checkAccessibility` dihitung sebagai assertion.
+
 ## Database uji
 
-`bun run test` menjalankan seluruh Vitest. `tests/global-setup.ts` menyiapkan DB integrasi sekali per run lewat `tests/helpers/test-db.ts`:
+`tests/global-setup.ts` (project `integration`) menyiapkan DB integrasi sekali per run lewat `tests/helpers/test-db.ts`:
 
 | Database | Nama |
 |---|---|
@@ -15,7 +52,6 @@ Standar workspace ada di `TESTING.md` (§2–§5). Dokumen ini mencatat penerapa
 - Nama harus cocok `^[a-z0-9_]+_test$` sebelum query pertama dikirim.
 - Templat dibangun ulang dengan `prisma migrate deploy` hanya bila hash `prisma/migrations` berubah (disimpan sebagai komentar DB). DB run dibuat ulang setiap run dengan `CREATE DATABASE ... TEMPLATE`.
 - `TEST_DATABASE_URL` menunjuk server lokal saja, tanpa nama DB dan tanpa `?host=`. `DATABASE_URL` aplikasi tidak pernah dipakai.
-- Tanpa `TEST_DATABASE_URL`, suite di `tests/integration/` di-skip dengan peringatan; unit test tetap jalan.
 
 ```bash
 cp .env.test.example .env.test   # isi USER
@@ -23,8 +59,6 @@ bun run test
 ```
 
 Helper hanya membaca variabel `TEST_*` dari `.env.test`. Worktree tanpa `.env.test` memakai milik checkout utama. CI memakai `postgres:16` dan `TEST_DATABASE_URL` tanpa nama DB, sehingga run CI memakai `suaraku_main_test`.
-
-Jalankan Vitest lewat `bun run test` atau `bun --bun vitest`: adapter hash memakai `Bun.password`, yang tidak ada bila Vitest jalan di Node (`bunx vitest`).
 
 ## Akun uji
 
@@ -46,6 +80,7 @@ Sumber tunggal: `prisma/test-accounts.ts`. Login memakai username; sandi semua a
 bunx playwright install chromium   # sekali per mesin
 bun run test:e2e
 E2E_SKIP_BUILD=1 bun run test:e2e   # pakai .next yang sudah ada
+E2E_BASE_URL=http://127.0.0.1:3003 bun run test:e2e   # server luar, tanpa webServer dan DB lokal
 ```
 
 `playwright.config.ts` menjalankan `next start` di port bebas (`reuseExistingServer: false`). Sebelum server start, `e2e/setup-db.ts` membuat ulang `suaraku_<slug>_e2e_test` dari templat worktree dan menjalankan `prisma/seed.ts` (demo + akun uji). Lalu `bun run build`, kecuali `E2E_SKIP_BUILD=1`. `AUTH_SECRET` acak per run. DB E2E terpisah dari DB Vitest, jadi keduanya bisa berjalan bersamaan.
@@ -61,6 +96,8 @@ E2E_SKIP_BUILD=1 bun run test:e2e   # pakai .next yang sudah ada
 | `pegawai`, `pegawai2`, `tanpaunit` | `/tiket-saya` | `/analitik` |
 
 - `nonaktif` ditolak dengan pesan "Username atau kata sandi salah."
+- Halaman utama tiap akun dipindai axe (`e2e/accessibility.ts`): tag WCAG 2.0/2.1/2.2 A dan AA, pelanggaran serious atau critical gagal. Scan menunggu animasi masuk selesai. Aturan yang dimatikan tercatat di berkas itu beserta issue-nya.
+- Flake: `forbidOnly` dan `failOnFlakyTests` aktif di CI; retry 1 di CI hanya untuk merekam trace, 0 di lokal. Test yang lulus setelah retry tetap menggagalkan run.
 
 Chromium headless. Trace, screenshot, dan video hanya disimpan saat gagal (`test-results/`). Job CI `e2e` memakai `postgres:16` dan mengunggah `test-results/` serta `playwright-report/` sebagai artefak `e2e-trace` bila gagal.
 

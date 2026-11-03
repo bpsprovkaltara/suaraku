@@ -1,24 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import { searchQuerySchema } from "@/shared/validations/search.validation";
+import { assertSuccess } from "./helpers/assert-result";
 
 describe("searchQuerySchema", () => {
   it("menerima q valid dan limit opsional", () => {
     const parsed = searchQuerySchema.safeParse({ q: "vpn" });
     expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.q).toBe("vpn");
-      expect(parsed.data.limit).toBeUndefined();
-    }
+    assertSuccess(parsed);
+    expect(parsed.data.q).toBe("vpn");
+    expect(parsed.data.limit).toBeUndefined();
   });
 
   it("men-trim spasi dan menerima limit numerik (coerce)", () => {
     const parsed = searchQuerySchema.safeParse({ q: "  vpn  ", limit: "5" });
     expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.q).toBe("vpn");
-      expect(parsed.data.limit).toBe(5);
-    }
+    assertSuccess(parsed);
+    expect(parsed.data.q).toBe("vpn");
+    expect(parsed.data.limit).toBe(5);
   });
 
   it("menolak q kosong setelah trim", () => {

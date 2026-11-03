@@ -100,8 +100,10 @@ bun run dev            # dev server :3003, bukan :3000
 bun run build          # next build, output standalone
 bun run start          # production server :3003
 bun run lint           # eslint
-bun run type-check     # tsc --noEmit
-bun run test           # vitest run; test:watch tersedia
+bun run typecheck      # tsc --noEmit
+bun run check          # lint + typecheck + test:unit, tanpa DB
+bun run test           # unit + integrasi; test:unit, test:integration, test:watch tersedia
+bun run test:coverage  # gate CI: test dengan threshold coverage
 bun run db:generate    # generate Prisma client ke src/generated/prisma
 bun run db:push        # sinkronisasi schema tanpa migration
 bun run db:migrate     # buat dan terapkan dev migration
@@ -111,10 +113,10 @@ bun run db:studio
 ```
 
 `bun install` memerlukan `GITHUB_TOKEN` di environment karena design system
-berasal dari GitHub Packages privat. Vitest membaca `tests/**/*.test.ts` di
-environment `node` dengan alias `@` → `src`. Suite integrasi
-(`tests/integration/`) memakai DB nyata `suaraku_<slug>_test` dari
-`TEST_DATABASE_URL` dan skip tanpa variabel itu; akun uji dan seed ada di
+berasal dari GitHub Packages privat. Vitest membaca `tests/**/*.test.{ts,tsx}` di
+environment `node` dengan alias `@` → `src`, dalam project `unit` dan
+`integration`. Project integrasi (`*.integration.test.ts`) memakai DB nyata
+`suaraku_<slug>_test` dari `TEST_DATABASE_URL` dan gagal tanpa variabel itu; akun uji dan seed ada di
 [testing](docs/testing.md). `bun run test:e2e` menjalankan smoke matriks
 peran Playwright (Chromium headless) terhadap `next start` di port bebas.
 
@@ -244,21 +246,21 @@ dependency masih diperlukan.
 | Hook/form/komponen | test logic/state dan alur kritis; jangan hanya snapshot |
 | Auth, upload, anon-feedback, integrasi | negative-path dan regression test wajib |
 
-Verifikasi standar: `bun run type-check` → `bun run lint` → `bun run test`. Jalankan gate
+Verifikasi standar: `bun run typecheck` → `bun run lint` → `bun run test`. Jalankan gate
 yang proporsional dengan scope dan laporkan kegagalan apa adanya.
 
 CI (`.github/workflows/ci.yml`) menjalankan `bun install --frozen-lockfile` →
-`db:generate` → `type-check` → `lint` → `test`.
+`db:generate` → `typecheck` → `lint` → `test:coverage`.
 
-Target coverage **>=80% untuk kode baru/berubah**. `vitest.config.ts` belum
-menetapkan threshold repo-wide — jangan mengklaim gate otomatis yang tidak ada,
-dan jangan menyebut angka coverage tanpa hasil alat.
+Target coverage **>=80% untuk kode baru/berubah**. `vitest.config.ts` menetapkan
+threshold global sebesar baseline terukur (`docs/testing.md`); threshold hanya
+boleh naik. Jangan menyebut angka coverage tanpa hasil alat.
 
 ## Definition of Done
 
 Outcome permintaan bekerja dan perubahan tetap surgical · invariant domain,
 arah dependency, authz, upload boundary, SSRF/HMAC, dan zero-knowledge tetap
-terjaga · test/regresi relevan ditambahkan · `bun run type-check`, `bun run lint`,
+terjaga · test/regresi relevan ditambahkan · `bun run typecheck`, `bun run lint`,
 `bun run test` lulus, atau kegagalan/skip dilaporkan beserta alasannya · coverage
 kode baru/berubah ditargetkan >=80% · diff direview; docs, env example,
 schema/migration, atau deployment diperbarui bila kontraknya berubah.

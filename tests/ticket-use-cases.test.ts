@@ -28,6 +28,7 @@ import { UploadTicketAttachment } from "@/core/use-cases/tickets/UploadTicketAtt
 import type { IFileStorage } from "@/core/repositories/IFileStorage";
 import { GetTicketDetail } from "@/core/use-cases/tickets/GetTicketDetail";
 import { isErr, isOk } from "@/shared-kernel/result";
+import { assertOk } from "./helpers/assert-result";
 
 function ctx(overrides: Partial<TicketContext> = {}): TicketContext {
   return {
@@ -393,10 +394,9 @@ describe("GetTicketDetail redaksi SUPERADMIN", () => {
     });
     const res = await new GetTicketDetail(repo).execute(owner, "TKT-2026-0001");
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.events[0].user).toBeNull();
-      expect(res.value.events[0].teks).toBe("Tiket ditugaskan kepada Margareta Herumarwati, S.Psi.");
-    }
+    assertOk(res);
+    expect(res.value.events[0].user).toBeNull();
+    expect(res.value.events[0].teks).toBe("Tiket ditugaskan kepada Margareta Herumarwati, S.Psi.");
   });
 
   it("STATUS event oleh ADMIN → user tetap ada", async () => {
@@ -415,9 +415,8 @@ describe("GetTicketDetail redaksi SUPERADMIN", () => {
     });
     const res = await new GetTicketDetail(repo).execute(owner, "TKT-2026-0001");
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.events[0].user?.nama).toBe("Admin Bidang");
-    }
+    assertOk(res);
+    expect(res.value.events[0].user?.nama).toBe("Admin Bidang");
   });
 
   it("KOMENTAR oleh SUPERADMIN → user tetap ada", async () => {
@@ -436,9 +435,8 @@ describe("GetTicketDetail redaksi SUPERADMIN", () => {
     });
     const res = await new GetTicketDetail(repo).execute(owner, "TKT-2026-0001");
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.events[0].user?.nama).toBe("Super Admin");
-    }
+    assertOk(res);
+    expect(res.value.events[0].user?.nama).toBe("Super Admin");
   });
 
   it("campuran event → hanya SUPERADMIN non-KOMENTAR yang dihapus", async () => {
@@ -473,11 +471,10 @@ describe("GetTicketDetail redaksi SUPERADMIN", () => {
     });
     const res = await new GetTicketDetail(repo).execute(owner, "TKT-2026-0001");
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.events[0].user).toBeNull();
-      expect(res.value.events[1].user?.nama).toBe("Super Admin");
-      expect(res.value.events[2].user?.nama).toBe("Pegawai A");
-    }
+    assertOk(res);
+    expect(res.value.events[0].user).toBeNull();
+    expect(res.value.events[1].user?.nama).toBe("Super Admin");
+    expect(res.value.events[2].user?.nama).toBe("Pegawai A");
   });
 });
 
@@ -507,7 +504,8 @@ describe("UploadTicketAttachment", () => {
       sampleFile,
     );
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value.namaFile).toBe("bukti.pdf");
+    assertOk(res);
+    expect(res.value.namaFile).toBe("bukti.pdf");
   });
 
   it("tipe berkas tidak didukung → VALIDATION", async () => {

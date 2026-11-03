@@ -5,6 +5,7 @@ import type { IUserRepository, UpdateUserDTO } from "@/core/repositories/IUserRe
 import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { ChangePassword } from "@/core/use-cases/users/ChangePassword";
 import { isErr, isOk } from "@/shared-kernel/result";
+import { assertErr } from "./helpers/assert-result";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -92,9 +93,8 @@ describe("ChangePassword", () => {
       newPassword: "newpassword1",
     });
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
-    if (isErr(res)) {
-      expect(res.error.message).toContain("saat ini salah");
-    }
+    assertErr(res);
+    expect(res.error.message).toContain("saat ini salah");
   });
 
   it("kata sandi baru kurang dari 8 karakter → VALIDATION", async () => {
@@ -105,9 +105,8 @@ describe("ChangePassword", () => {
       newPassword: "abc123",
     });
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
-    if (isErr(res)) {
-      expect(res.error.message).toContain("minimal 8 karakter");
-    }
+    assertErr(res);
+    expect(res.error.message).toContain("minimal 8 karakter");
   });
 
   it("kata sandi baru sama dengan yang lama → VALIDATION", async () => {
@@ -117,9 +116,8 @@ describe("ChangePassword", () => {
       newPassword: "password123",
     });
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
-    if (isErr(res)) {
-      expect(res.error.message).toContain("harus berbeda");
-    }
+    assertErr(res);
+    expect(res.error.message).toContain("harus berbeda");
   });
 
   it("berhasil → repo.update dipanggil dengan hash baru dan mustChangePassword:false", async () => {

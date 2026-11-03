@@ -15,6 +15,7 @@ import { GetKategori } from "@/core/use-cases/kategori/GetKategori";
 import { ListKategori } from "@/core/use-cases/kategori/ListKategori";
 import { UpdateKategori } from "@/core/use-cases/kategori/UpdateKategori";
 import { isErr, isOk } from "@/shared-kernel/result";
+import { assertOk } from "./helpers/assert-result";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -102,10 +103,9 @@ describe("CreateKategori", () => {
     );
     const res = await uc.execute({ slug: "baru", label: "Kategori Baru", bidangId: "b-1" });
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.slug).toBe("baru");
-      expect(res.value.label).toBe("Kategori Baru");
-    }
+    assertOk(res);
+    expect(res.value.slug).toBe("baru");
+    expect(res.value.label).toBe("Kategori Baru");
   });
 });
 
@@ -162,18 +162,16 @@ describe("UpdateKategori", () => {
     const uc = new UpdateKategori(makeKategoriRepo(), makeBidangRepo());
     const res = await uc.execute("k-1", { label: "Label Baru" });
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.label).toBe("Label Baru");
-    }
+    assertOk(res);
+    expect(res.value.label).toBe("Label Baru");
   });
 
   it("toggle aktif menjadi false → ok", async () => {
     const uc = new UpdateKategori(makeKategoriRepo(), makeBidangRepo());
     const res = await uc.execute("k-1", { aktif: false });
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.aktif).toBe(false);
-    }
+    assertOk(res);
+    expect(res.value.aktif).toBe(false);
   });
 });
 
@@ -219,10 +217,9 @@ describe("GetKategori", () => {
     const uc = new GetKategori(makeKategoriRepo({ found: kat }));
     const res = await uc.execute("k-1");
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) {
-      expect(res.value.id).toBe("k-1");
-      expect(res.value.slug).toBe("pengaduan-umum");
-    }
+    assertOk(res);
+    expect(res.value.id).toBe("k-1");
+    expect(res.value.slug).toBe("pengaduan-umum");
   });
 });
 
@@ -235,7 +232,8 @@ describe("ListKategori", () => {
     const uc = new ListKategori(makeKategoriRepo({ listReturn: [] }));
     const res = await uc.execute();
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toEqual([]);
+    assertOk(res);
+    expect(res.value).toEqual([]);
   });
 
   it("meneruskan filter ke repo", async () => {
@@ -260,6 +258,7 @@ describe("ListKategori", () => {
     const uc = new ListKategori(makeKategoriRepo({ listReturn: kategoriList }));
     const res = await uc.execute();
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toHaveLength(2);
+    assertOk(res);
+    expect(res.value).toHaveLength(2);
   });
 });

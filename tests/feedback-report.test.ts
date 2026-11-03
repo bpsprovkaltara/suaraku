@@ -7,6 +7,7 @@ import type {
 import type { AnonFeedback } from "@/core/entities/AnonFeedback";
 import { GetFeedbackReport } from "@/core/use-cases/anon-feedback/GetFeedbackReport";
 import { isErr, isOk } from "@/shared-kernel/result";
+import { assertOk } from "./helpers/assert-result";
 
 function makeRecap(masuk: number): AnonFeedbackRecap {
   return { masuk, perKategori: [], entri: [] };
@@ -57,11 +58,10 @@ describe("GetFeedbackReport", () => {
     const result = await new GetFeedbackReport(new FakeRecapRepo(recaps), fixedNow).execute();
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.periode.label).toBe("Mei 2026");
-      expect(result.value.periode.bulan).toBe(4);
-      expect(result.value.periode.tahun).toBe(2026);
-    }
+    assertOk(result);
+    expect(result.value.periode.label).toBe("Mei 2026");
+    expect(result.value.periode.bulan).toBe(4);
+    expect(result.value.periode.tahun).toBe(2026);
   });
 
   it("delta.masuk = current - prior", async () => {
@@ -72,10 +72,9 @@ describe("GetFeedbackReport", () => {
     const result = await new GetFeedbackReport(new FakeRecapRepo(recaps), fixedNow).execute();
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.delta.masuk).toBe(4);
-      expect(result.value.current.masuk).toBe(10);
-    }
+    assertOk(result);
+    expect(result.value.delta.masuk).toBe(4);
+    expect(result.value.current.masuk).toBe(10);
   });
 
   it("zero prior edge: delta equals current", async () => {
@@ -86,9 +85,8 @@ describe("GetFeedbackReport", () => {
     const result = await new GetFeedbackReport(new FakeRecapRepo(recaps), fixedNow).execute();
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.delta.masuk).toBe(5);
-    }
+    assertOk(result);
+    expect(result.value.delta.masuk).toBe(5);
   });
 
   // --- explicit month selection (opts) ---
@@ -110,10 +108,9 @@ describe("GetFeedbackReport", () => {
     const starts = new Set(repo.calls.map((c) => c.start.toISOString()));
     expect(starts.has(APR_START.toISOString())).toBe(true);
     expect(starts.has(MAR_START.toISOString())).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.periode.label).toBe("April 2026");
-      expect(result.value.delta.masuk).toBe(4);
-    }
+    assertOk(result);
+    expect(result.value.periode.label).toBe("April 2026");
+    expect(result.value.delta.masuk).toBe(4);
   });
 
   it("menerima bulan berjalan (current month) — tidak perlu tunggu akhir bulan", async () => {
@@ -130,10 +127,9 @@ describe("GetFeedbackReport", () => {
     ).execute({ bulan: 5, tahun: 2026 });
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.periode.label).toBe("Juni 2026");
-      expect(result.value.delta.masuk).toBe(4); // 8 - 4
-    }
+    assertOk(result);
+    expect(result.value.periode.label).toBe("Juni 2026");
+    expect(result.value.delta.masuk).toBe(4); // 8 - 4
   });
 
   it("menolak bulan di masa depan", async () => {
@@ -157,8 +153,7 @@ describe("GetFeedbackReport", () => {
     ).execute({ bulan: 4, tahun: 2026 });
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.periode.label).toBe("Mei 2026");
-    }
+    assertOk(result);
+    expect(result.value.periode.label).toBe("Mei 2026");
   });
 });

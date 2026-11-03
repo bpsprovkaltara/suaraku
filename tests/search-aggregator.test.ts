@@ -4,6 +4,7 @@ import type { Actor } from "@/core/auth/Actor";
 import { ok, err } from "@/shared-kernel/result";
 import { NotFoundError } from "@/core/errors";
 import { SearchAggregator } from "@/core/use-cases/search/SearchAggregator";
+import { assertOk } from "./helpers/assert-result";
 
 function actor(overrides: Partial<Actor> = {}): Actor {
   return { id: "u1", role: "PEGAWAI", bidangId: null, ...overrides };
@@ -61,9 +62,8 @@ describe("SearchAggregator", () => {
     const { agg, listMyTickets, listInbox, listAspirasi, listKbArticles } = makeAggregator();
     const result = await agg.execute(actor(), "   ");
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value).toEqual({ tiket: [], aspirasi: [], kb: [] });
-    }
+    assertOk(result);
+    expect(result.value).toEqual({ tiket: [], aspirasi: [], kb: [] });
     expect(listMyTickets.execute).not.toHaveBeenCalled();
     expect(listInbox.execute).not.toHaveBeenCalled();
     expect(listAspirasi.execute).not.toHaveBeenCalled();
@@ -78,11 +78,10 @@ describe("SearchAggregator", () => {
 
     const result = await agg.execute(actor(), "vpn");
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value.tiket).toHaveLength(1);
-      expect(result.value.tiket[0]).toMatchObject({ kind: "tiket", kode: "TKT-2026-0001", href: "/tiket/TKT-2026-0001" });
-      expect(result.value.aspirasi[0]).toMatchObject({ kind: "aspirasi", href: "/forum/ASP-2026-0001" });
-    }
+    assertOk(result);
+    expect(result.value.tiket).toHaveLength(1);
+    expect(result.value.tiket[0]).toMatchObject({ kind: "tiket", kode: "TKT-2026-0001", href: "/tiket/TKT-2026-0001" });
+    expect(result.value.aspirasi[0]).toMatchObject({ kind: "aspirasi", href: "/forum/ASP-2026-0001" });
     expect(listMyTickets.execute).toHaveBeenCalledWith("u1", { search: "vpn" });
   });
 
@@ -120,10 +119,9 @@ describe("SearchAggregator", () => {
 
     const result = await agg.execute(actor(), "vpn");
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value.tiket).toEqual([]);
-      expect(result.value.aspirasi).toHaveLength(1);
-    }
+    assertOk(result);
+    expect(result.value.tiket).toEqual([]);
+    expect(result.value.aspirasi).toHaveLength(1);
   });
 
   it("isolasi kegagalan: satu modul throw (rejected) → tetap ok dengan hasil modul lain", async () => {
@@ -148,11 +146,10 @@ describe("SearchAggregator", () => {
     });
     const result = await agg.execute(actor(), "dispenser");
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value).toEqual({ tiket: [], aspirasi: [], kb: [] });
-      // Tidak ada field anon / feedback / pelapor anon di DTO.
-      expect(JSON.stringify(result.value)).not.toMatch(/anon|kritikSaran|feedback/i);
-    }
+    assertOk(result);
+    expect(result.value).toEqual({ tiket: [], aspirasi: [], kb: [] });
+    // Tidak ada field anon / feedback / pelapor anon di DTO.
+    expect(JSON.stringify(result.value)).not.toMatch(/anon|kritikSaran|feedback/i);
   });
 
   it("hasil KB mengarah ke tab bahan dengan highlight, bukan /kb/<id> yang tidak ada route-nya", async () => {
@@ -177,12 +174,11 @@ describe("SearchAggregator", () => {
 
     const result = await agg.execute(actor(), "password");
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value.kb[0]).toMatchObject({
-        kind: "kb",
-        href: "/kb?tab=bahan&highlight=kb1",
-      });
-    }
+    assertOk(result);
+    expect(result.value.kb[0]).toMatchObject({
+      kind: "kb",
+      href: "/kb?tab=bahan&highlight=kb1",
+    });
   });
 
   it("data minimization: SearchHit hanya berisi kind/judul/kode/sub/href", async () => {
@@ -192,9 +188,9 @@ describe("SearchAggregator", () => {
     const { agg } = makeAggregator({ listMyTickets, listAspirasi, listKbArticles });
 
     const result = await agg.execute(actor(), "vpn");
-    if (result.ok && result.value.tiket[0]) {
-      const hit = result.value.tiket[0];
-      expect(Object.keys(hit).sort()).toEqual(["href", "judul", "kind", "kode", "sub"].sort());
-    }
+    assertOk(result);
+    const hit = result.value.tiket[0];
+    expect(hit).toBeDefined();
+    expect(Object.keys(hit!).sort()).toEqual(["href", "judul", "kind", "kode", "sub"].sort());
   });
 });
