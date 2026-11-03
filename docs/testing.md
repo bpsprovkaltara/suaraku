@@ -25,10 +25,10 @@ Provider istanbul (V8 butuh `node:inspector`, tidak ada di Bun). `include` menca
 
 | Metrik | Baseline | Threshold | Diukur | Tindak lanjut |
 |---|---|---|---|---|
-| lines | 26,66% | 26 | 2026-11-03 | menuju 80%, issue tindak lanjut |
-| functions | 17,90% | 17 | 2026-11-03 | menuju 80%, issue tindak lanjut |
-| branches | 22,55% | 22 | 2026-11-03 | menuju 80%, issue tindak lanjut |
-| statements | 26,15% | 26 | 2026-11-03 | menuju 80%, issue tindak lanjut |
+| lines | 26,66% | 26 | 2026-11-03 | menuju 80%, [#14](https://github.com/bpsprovkaltara/suaraku/issues/14) |
+| functions | 17,90% | 17 | 2026-11-03 | menuju 80%, [#14](https://github.com/bpsprovkaltara/suaraku/issues/14) |
+| branches | 22,55% | 22 | 2026-11-03 | menuju 80%, [#14](https://github.com/bpsprovkaltara/suaraku/issues/14) |
+| statements | 26,15% | 26 | 2026-11-03 | menuju 80%, [#14](https://github.com/bpsprovkaltara/suaraku/issues/14) |
 
 Diukur tiga kali di DB uji worktree dengan `bun run test:coverage`; ketiga run identik. Threshold = floor baseline dan hanya boleh naik.
 

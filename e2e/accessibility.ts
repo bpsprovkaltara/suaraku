@@ -11,8 +11,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag2
 // Pelanggaran yang dikenal; hapus entri saat issue-nya selesai.
 const DISABLED_RULES = [
   "color-contrast", // token content-tertiary: https://github.com/bpsprovkaltara/design-system/issues/28
-  "aria-valid-attr-value", // dua sebab: command palette DS https://github.com/bpsprovkaltara/design-system/issues/29 dan Tabs-filter tanpa TabsContent di suaraku ISSUE-PENDING-suaraku-tabs
-  "scrollable-region-focusable", // <main> AppShell DS: ISSUE-PENDING-ds-appshell-main
+  "aria-valid-attr-value", // dua sebab: command palette DS https://github.com/bpsprovkaltara/design-system/issues/29 dan Tabs-filter tanpa TabsContent di suaraku https://github.com/bpsprovkaltara/suaraku/issues/15
+  "scrollable-region-focusable", // <main> AppShell DS: https://github.com/bpsprovkaltara/design-system/issues/33
 ];
 
 export async function checkAccessibility(page: Page): Promise<void> {
