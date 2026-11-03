@@ -132,6 +132,8 @@ function buildInboxFilter(
   return filter;
 }
 
+const ticketHref = (kode: string) => `/tiket/${kode}`;
+
 export function InboxTable({
   bidangId,
   subtitle,
@@ -310,12 +312,12 @@ export function InboxTable({
                 variants={fadeInUp}
                 transition={transitionMedium}
                 // Klik baris untuk mouse; keyboard dan pembaca layar memakai tautan judul, jadi baris tetap baris tabel.
-                onClick={() => router.push(`/tiket/${t.kode}`)}
+                onClick={() => router.push(ticketHref(t.kode))}
                 style={{ cursor: "pointer" }}
               >
                 <td>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>
-                    <Link href={`/tiket/${t.kode}`} onClick={(e) => e.stopPropagation()}>
+                    <Link href={ticketHref(t.kode)} onClick={(e) => e.stopPropagation()}>
                       {t.judul}
                     </Link>
                   </div>

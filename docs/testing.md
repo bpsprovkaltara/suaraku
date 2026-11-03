@@ -4,7 +4,7 @@ Standar workspace ada di `TESTING.md` (§2–§5). Dokumen ini mencatat penerapa
 
 ## Lane dan perintah
 
-Lane suaraku: server-bun, e2e, docker (`TESTING.md` §2a). Kode server dites di Bun (`bun --bun vitest`); Playwright berjalan di Node 24 (`.node-version`).
+Lane suaraku: server-bun, e2e, docker (`TESTING.md` §2a). Kode server dites di Bun (`bun --bun vitest`); Playwright berjalan di Node 24 (`.node-version`); job CI `e2e` belum memasang `setup-node`, menyusul di tiket CI.
 
 | Tier | Perintah | Isi |
 |---|---|---|
