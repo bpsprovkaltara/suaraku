@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { registrasiSchema } from "@/shared/validations/registrasi.validation";
+import { assertSuccess } from "./helpers/assert-result";
 
 const valid = {
   nama: "Budi Santoso",
@@ -21,10 +22,9 @@ describe("registrasiSchema", () => {
       nipBps: "3401",
     });
     expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.data).not.toHaveProperty("nip");
-      expect(res.data).not.toHaveProperty("nipBps");
-    }
+    assertSuccess(res);
+    expect(res.data).not.toHaveProperty("nip");
+    expect(res.data).not.toHaveProperty("nipBps");
   });
 
   it("nama kosong ditolak", () => {
@@ -43,7 +43,8 @@ describe("registrasiSchema", () => {
   it("email dengan spasi di sekitarnya tetap lolos (di-trim)", () => {
     const res = registrasiSchema.safeParse({ ...valid, email: "  budi.santoso@gmail.com  " });
     expect(res.success).toBe(true);
-    if (res.success) expect(res.data.email).toBe("budi.santoso@gmail.com");
+    assertSuccess(res);
+    expect(res.data.email).toBe("budi.santoso@gmail.com");
   });
 
   it("nomorWa kosong ditolak", () => {

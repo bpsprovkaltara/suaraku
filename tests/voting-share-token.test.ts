@@ -45,7 +45,8 @@ describe("ResolveShareToken", () => {
 		} as unknown as IVotingRepository;
 		const res = await new ResolveShareToken(repo).execute("tok123");
 		expect(isOk(res)).toBe(true);
-		if (isOk(res)) expect(res.value).toEqual(sampleSummary);
+		assertOk(res);
+		expect(res.value).toEqual(sampleSummary);
 		expect(repo.findByShareToken).toHaveBeenCalledWith("tok123");
 	});
 
@@ -55,7 +56,8 @@ describe("ResolveShareToken", () => {
 		} as unknown as IVotingRepository;
 		const res = await new ResolveShareToken(repo).execute("nope");
 		expect(isErr(res)).toBe(true);
-		if (isErr(res)) expect(res.error).toBeInstanceOf(NotFoundError);
+		assertErr(res);
+		expect(res.error).toBeInstanceOf(NotFoundError);
 	});
 
 	it("token kosong/spasi → NotFound tanpa query DB", async () => {
@@ -63,7 +65,8 @@ describe("ResolveShareToken", () => {
 		const repo = { findByShareToken } as unknown as IVotingRepository;
 		const res = await new ResolveShareToken(repo).execute("   ");
 		expect(isErr(res)).toBe(true);
-		if (isErr(res)) expect(res.error).toBeInstanceOf(NotFoundError);
+		assertErr(res);
+		expect(res.error).toBeInstanceOf(NotFoundError);
 		expect(findByShareToken).not.toHaveBeenCalled();
 	});
 });
@@ -81,6 +84,7 @@ vi.mock("@/application/composition/voting", () => ({
 }));
 
 import ShareVotingPage, { generateMetadata } from "@/app/v/s/[token]/page";
+import { assertErr, assertOk } from "./helpers/assert-result";
 
 function ctx(token: string) {
 	return { params: Promise.resolve({ token }) };

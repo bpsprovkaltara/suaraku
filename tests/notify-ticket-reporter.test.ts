@@ -13,6 +13,7 @@ import type {
 import type { INotifier, SendNotificationInput } from "@/core/ports/INotifier";
 import { NotifyTicketReporter } from "@/core/use-cases/notifications/NotifyTicketReporter";
 import { isOk } from "@/shared-kernel/result";
+import { assertOk } from "./helpers/assert-result";
 
 const APP_URL = "https://suaraku.test";
 
@@ -190,7 +191,8 @@ describe("NotifyTicketReporter", () => {
     const res = await uc.execute({ ticketId: "t-1", event: "DIPROSES", judul: "AC rusak" });
 
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value).toEqual({ sent: true, skipped: null });
+    assertOk(res);
+    expect(res.value).toEqual({ sent: true, skipped: null });
     expect(notifier.sent).toHaveLength(1);
     expect(notifier.sent[0].phone).toBe("081234");
     expect(notifier.sent[0].idempotencyKey).toBe("suaraku:tiket:t-1:pelapor:DIPROSES");
@@ -223,7 +225,8 @@ describe("NotifyTicketReporter", () => {
     const { uc, wa, notifier } = build(makePelapor(null));
     const res = await uc.execute({ ticketId: "t-1", event: "DIPROSES", judul: "x" });
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value.skipped).toBe("no-phone");
+    assertOk(res);
+    expect(res.value.skipped).toBe("no-phone");
     expect(notifier.sent).toHaveLength(0);
     expect(wa.created).toHaveLength(0);
   });
@@ -233,7 +236,8 @@ describe("NotifyTicketReporter", () => {
     const { uc, notifier } = build(makePelapor("081234"), wa);
     const res = await uc.execute({ ticketId: "t-1", event: "DIPROSES", judul: "x" });
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value.skipped).toBe("duplicate");
+    assertOk(res);
+    expect(res.value.skipped).toBe("duplicate");
     expect(notifier.sent).toHaveLength(0);
   });
 
@@ -242,7 +246,8 @@ describe("NotifyTicketReporter", () => {
     const { uc } = build(makePelapor("081234"), wa, makeNotifier({ fail: true }));
     const res = await uc.execute({ ticketId: "t-1", event: "DIPROSES", judul: "x" });
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value.sent).toBe(false);
+    assertOk(res);
+    expect(res.value.sent).toBe(false);
     expect(wa.failures).toHaveLength(1);
     expect(wa.failures[0]).toContain("send_failed");
   });
@@ -251,7 +256,8 @@ describe("NotifyTicketReporter", () => {
     const { uc, notifier } = build(makePelapor("081234"), makeWaRepo(), makeNotifier(), null);
     const res = await uc.execute({ ticketId: "missing", event: "DIPROSES", judul: "x" });
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value.skipped).toBe("no-ticket");
+    assertOk(res);
+    expect(res.value.skipped).toBe("no-ticket");
     expect(notifier.sent).toHaveLength(0);
   });
 });

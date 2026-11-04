@@ -159,8 +159,11 @@ sebenarnya ke source, fixture, log, atau dokumentasi.
 | `bun run build` | Build produksi, output standalone |
 | `bun run start` | Jalankan build produksi pada port 3003 |
 | `bun run lint` | ESLint |
-| `bun run type-check` | `tsc --noEmit` |
-| `bun run test` / `bun run test:watch` | Vitest |
+| `bun run typecheck` | `tsc --noEmit` |
+| `bun run check` | lint + typecheck + `test:unit`, tanpa DB |
+| `bun run test` / `bun run test:watch` | Vitest: project `unit` + `integration` |
+| `bun run test:unit` / `bun run test:integration` | Satu project Vitest ([testing](docs/testing.md#lane-dan-perintah)) |
+| `bun run test:coverage` | Gate CI: Vitest dengan threshold coverage |
 | `bun run test:e2e` | Playwright: smoke matriks peran di Chromium headless ([testing](docs/testing.md#e2e)) |
 | `bun run db:generate` | Generate Prisma client ke `src/generated/prisma` |
 | `bun run db:push` | Sinkronkan skema tanpa migrasi |
@@ -169,7 +172,7 @@ sebenarnya ke source, fixture, log, atau dokumentasi.
 | `bun run db:seed:prod` | Seed produksi — butuh `INITIAL_USER_PASSWORD` |
 | `bun run db:studio` | Prisma Studio |
 
-Verifikasi standar: `bun run type-check` → `bun run lint` → `bun run test`.
+Verifikasi standar: `bun run typecheck` → `bun run lint` → `bun run test`.
 
 ## Struktur direktori
 
@@ -187,7 +190,7 @@ src/
 ├── generated/           # Prisma client (gitignored)
 └── types/               # Augmentasi tipe (mis. next-auth)
 prisma/                  # schema.prisma, seed, seed-prod
-tests/                   # Vitest — tests/**/*.test.ts; integrasi DB di tests/integration/ (docs/testing.md)
+tests/                   # Vitest — tests/**/*.test.{ts,tsx}; integrasi DB di *.integration.test.ts (docs/testing.md)
 docs/                    # Dokumentasi pendukung
 ui_kits/                 # Mockup statis — referensi saja, TIDAK boleh diimpor
 ```
@@ -200,7 +203,7 @@ Permukaan `/kritik-saran` memetakan ke modul `anon-feedback`; `/forum` memakai
 ## Pengujian
 
 ```bash
-bun run type-check
+bun run typecheck
 bun run lint
 bun run test
 ```

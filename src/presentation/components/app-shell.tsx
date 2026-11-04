@@ -64,7 +64,8 @@ function UserMenu({
 				<button
 					type="button"
 					className="flex w-full min-w-0 items-center gap-2 rounded-md p-2 text-left text-sidebar-foreground hover:bg-sidebar-accent"
-					aria-label="Menu pengguna"
+					// Mode lengkap: nama dan peran yang tampil menjadi nama aksesibel (WCAG 2.5.3).
+					aria-label={compact ? "Menu pengguna" : undefined}
 				>
 					<DesignSystemAvatar className="size-8 shrink-0">
 						{user.foto && <AvatarImage src={user.foto} alt="" />}

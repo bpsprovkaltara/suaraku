@@ -17,6 +17,7 @@ import { GetVoting } from "@/core/use-cases/voting/GetVoting";
 import { GetVotingKategoriUntukEdit } from "@/core/use-cases/voting/GetVotingKategoriUntukEdit";
 import { UpdateVoting } from "@/core/use-cases/voting/UpdateVoting";
 import { isErr, isOk } from "@/shared-kernel/result";
+import { assertOk } from "./helpers/assert-result";
 
 const NOW = new Date("2026-08-10T00:00:00.000Z");
 const now = () => NOW;
@@ -837,8 +838,7 @@ describe("ForceCloseVoting", () => {
 		const res = await new ForceCloseVoting(repo, now).execute("v-1");
 		expect(isOk(res)).toBe(true);
 		expect(forceCloseFn).toHaveBeenCalledWith("v-1", NOW);
-		if (isOk(res)) {
+		assertOk(res);
 			expect(res.value.ditutupPaksaPada).toEqual(NOW);
-		}
 	});
 });

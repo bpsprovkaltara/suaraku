@@ -3,8 +3,9 @@
  * satu halaman peran lain dan harus dikembalikan ke halaman utama oleh
  * `requireRole`.
  */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "../prisma/test-accounts";
+import { checkAccessibility } from "./accessibility";
 import { logIn, storageStatePath } from "./steps";
 
 interface Row {
@@ -27,20 +28,31 @@ const MATRIX: Row[] = [
   })),
 ];
 
+/** Halaman utama peran terbuka, berjudul benar, dan lolos smoke axe. */
+async function expectHome(page: Page, row: Row): Promise<void> {
+  await page.goto("/");
+  await expect(page).toHaveURL((url) => url.pathname === row.home);
+  await expect(page.getByRole("heading", { level: 1, name: row.heading })).toBeVisible();
+  await checkAccessibility(page);
+}
+
 for (const row of MATRIX) {
   test.describe(row.username, () => {
     test.use({ storageState: storageStatePath(row.username) });
 
-    test("halaman utama terbuka; halaman peran lain ditolak", async ({ page }) => {
-      await page.goto("/");
-      await expect(page).toHaveURL((url) => url.pathname === row.home);
-      await expect(page.getByRole("heading", { level: 1, name: row.heading })).toBeVisible();
-
-      if (row.foreign) {
-        await page.goto(row.foreign);
+    // Cabang di tingkat describe, bukan di dalam test: tiap test menegaskan hal yang sama setiap run.
+    const foreign = row.foreign;
+    if (foreign) {
+      test("halaman utama terbuka; halaman peran lain ditolak", async ({ page }) => {
+        await expectHome(page, row);
+        await page.goto(foreign);
         await expect(page).toHaveURL((url) => url.pathname === row.home);
-      }
-    });
+      });
+    } else {
+      test("halaman utama terbuka", async ({ page }) => {
+        await expectHome(page, row);
+      });
+    }
   });
 }
 

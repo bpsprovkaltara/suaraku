@@ -112,7 +112,7 @@ baris.
 
 ```bash
 bun run lint          # pagar lapisan, max-lines, batas allowlist
-bun run type-check    # verifikasi utama untuk perubahan yang memindahkan file
+bun run typecheck     # verifikasi utama untuk perubahan yang memindahkan file
 bun run test
 bun run build
 ```

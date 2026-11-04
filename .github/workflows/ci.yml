@@ -47,14 +47,14 @@ jobs:
       - name: Generate Prisma client
         run: bun run db:generate
 
-      - name: Type-check
-        run: bun run type-check
+      - name: Typecheck
+        run: bun run typecheck
 
       - name: Lint
         run: bun run lint
 
-      - name: Test
-        run: bun run test
+      - name: Test with coverage
+        run: bun run test:coverage
 
   e2e:
     runs-on: ubuntu-latest

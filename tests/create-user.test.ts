@@ -7,6 +7,7 @@ import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
 import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { CreateUser, type CreateUserInput } from "@/core/use-cases/users/CreateUser";
 import { isErr, isOk } from "@/shared-kernel/result";
+import { assertOk } from "./helpers/assert-result";
 
 function userFrom(data: CreateUserDTO): User {
   return User.create({
@@ -103,6 +104,7 @@ describe("CreateUser", () => {
   it("input valid → ok, password di-hash", async () => {
     const res = await makeUseCase().execute(baseInput());
     expect(isOk(res)).toBe(true);
-    if (isOk(res)) expect(res.value.username).toBe("budi");
+    assertOk(res);
+    expect(res.value.username).toBe("budi");
   });
 });

@@ -15,6 +15,7 @@ import type {
 import type { Ticket } from "@/core/entities/Ticket";
 import { GetMonthlyReport } from "@/core/use-cases/tickets/GetMonthlyReport";
 import { isErr, isOk } from "@/shared-kernel/result";
+import { assertErr, assertOk } from "./helpers/assert-result";
 
 // Minimal MonthlyReport stub.
 function makeReport(overrides: Partial<MonthlyReport["ringkasan"]> = {}): MonthlyReport {
@@ -128,11 +129,10 @@ describe("GetMonthlyReport", () => {
     const result = await uc.execute(null);
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.periode.label).toBe("Mei 2026");
-      expect(result.value.periode.bulan).toBe(4); // May (0-indexed)
-      expect(result.value.periode.tahun).toBe(2026);
-    }
+    assertOk(result);
+    expect(result.value.periode.label).toBe("Mei 2026");
+    expect(result.value.periode.bulan).toBe(4); // May (0-indexed)
+    expect(result.value.periode.tahun).toBe(2026);
   });
 
   it("delta is computed correctly (current − prior)", async () => {
@@ -146,15 +146,14 @@ describe("GetMonthlyReport", () => {
     const result = await uc.execute(null);
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      const d = result.value.delta;
-      expect(d.masuk).toBe(4);    // 10 - 6
-      expect(d.selesai).toBe(3);  // 8 - 5
-      expect(d.selesaiPct).toBe(-3); // 80 - 83
-      // floating-point: allow approximate
-      expect(Math.round((d.avgHari) * 10) / 10).toBe(-0.5); // 2.5 - 3.0
-      expect(Math.round((d.kepuasan) * 10) / 10).toBe(0.4);  // 4.2 - 3.8
-    }
+    assertOk(result);
+    const d = result.value.delta;
+    expect(d.masuk).toBe(4);    // 10 - 6
+    expect(d.selesai).toBe(3);  // 8 - 5
+    expect(d.selesaiPct).toBe(-3); // 80 - 83
+    // floating-point: allow approximate
+    expect(Math.round((d.avgHari) * 10) / 10).toBe(-0.5); // 2.5 - 3.0
+    expect(Math.round((d.kepuasan) * 10) / 10).toBe(0.4);  // 4.2 - 3.8
   });
 
   it("prior month zero-activity edge: deltas equal current values", async () => {
@@ -168,14 +167,13 @@ describe("GetMonthlyReport", () => {
     const result = await uc.execute(null);
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      const d = result.value.delta;
-      expect(d.masuk).toBe(5);
-      expect(d.selesai).toBe(3);
-      expect(d.selesaiPct).toBe(60);
-      expect(d.avgHari).toBe(1.0);
-      expect(d.kepuasan).toBe(5.0);
-    }
+    assertOk(result);
+    const d = result.value.delta;
+    expect(d.masuk).toBe(5);
+    expect(d.selesai).toBe(3);
+    expect(d.selesaiPct).toBe(60);
+    expect(d.avgHari).toBe(1.0);
+    expect(d.kepuasan).toBe(5.0);
   });
 
   it("passes bidangId through to both repo calls", async () => {
@@ -209,10 +207,9 @@ describe("GetMonthlyReport", () => {
     const starts = new Set(repo.calls.map((c) => c.start.toISOString()));
     expect(starts.has(APR_START.toISOString())).toBe(true);
     expect(starts.has(MAR_START.toISOString())).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.periode.label).toBe("April 2026");
-      expect(result.value.delta.masuk).toBe(4); // 7 - 3
-    }
+    assertOk(result);
+    expect(result.value.periode.label).toBe("April 2026");
+    expect(result.value.delta.masuk).toBe(4); // 7 - 3
   });
 
   it("menerima bulan berjalan (current month) — tidak perlu tunggu akhir bulan", async () => {
@@ -229,10 +226,9 @@ describe("GetMonthlyReport", () => {
     ).execute(null, { bulan: 5, tahun: 2026 });
 
     expect(isOk(result)).toBe(true);
-    if (isOk(result)) {
-      expect(result.value.periode.label).toBe("Juni 2026");
-      expect(result.value.delta.masuk).toBe(5); // 9 - 4
-    }
+    assertOk(result);
+    expect(result.value.periode.label).toBe("Juni 2026");
+    expect(result.value.delta.masuk).toBe(5); // 9 - 4
   });
 
   it("menolak bulan di masa depan", async () => {
@@ -242,8 +238,7 @@ describe("GetMonthlyReport", () => {
     ).execute(null, { bulan: 7, tahun: 2026 }); // Jul 2026
 
     expect(isErr(result)).toBe(true);
-    if (isErr(result)) {
-      expect(result.error.code).toBe("VALIDATION");
-    }
+    assertErr(result);
+    expect(result.error.code).toBe("VALIDATION");
   });
 });
