@@ -69,8 +69,9 @@ untuk informasi yang harus terbaca.
 # Catatan pemakaian design system (eksklampiran design-system-notes.md)
 
 
-Catatan hasil inspeksi package terinstal di `node_modules/@bpsprovkaltara/design-system`.
-Dipakai sebagai referensi saat porting `ui_kits/ticketing/*` ke React/Tailwind.
+Catatan pemakaian design system BPS. Komponennya kini salinan shadcn registry
+BPS di repo ini (lihat AGENTS.md), bukan paket npm. Dipakai sebagai referensi
+saat porting `ui_kits/ticketing/*` ke React/Tailwind.
 
 ## Status migrasi (2026-07)
 
@@ -91,41 +92,33 @@ Dipakai sebagai referensi saat porting `ui_kits/ticketing/*` ke React/Tailwind.
 
 ## Cara import
 
-Package adalah ESM (`"type": "module"`) dengan barrel export di root + subpath per komponen.
+Satu modul per file salinan (nama file kebab-case), tanpa barrel:
 
 ```tsx
-// 1. Barrel import (paling umum) — semua komponen UI diekspor dari root:
-import { Button, Input, Badge, Alert, KpiCard, cn } from "@bpsprovkaltara/design-system";
-
-// 2. Subpath canonical per komponen (file kebab-case):
-import { Button } from "@bpsprovkaltara/design-system/button";
-import { KpiCard } from "@bpsprovkaltara/design-system/kpi-card";
-
-// 3. Pattern / hook subpaths:
-import { EmptyState } from "@bpsprovkaltara/design-system/patterns/empty-state";
-import { useToast } from "@bpsprovkaltara/design-system/hooks/use-toast";
+import { Button } from "@/presentation/components/ui/button";
+import { KpiCard } from "@/presentation/components/ui/kpi-card";
+import { EmptyState } from "@/presentation/components/patterns/empty-state";
+import { useToast } from "@/presentation/hooks/use-toast";
+import { cn } from "@/presentation/lib/utils";
 ```
 
-> Catatan: subpath komponen UI memetakan ke `dist/components/ui/<name>.js` (lihat
-> `exports["./*"]` di package.json). Untuk kesederhanaan, gunakan **barrel import** dari
-> root kecuali ada alasan tree-shaking khusus.
+Komponen baru dari design system ditarik dengan
+`bunx shadcn@4.22.1 add @bps/<item>`; update dengan `--overwrite`.
 
 ## CSS / token
 
-Di `src/app/globals.css` (pola menara — sudah diterapkan di repo ini):
+Di `src/app/globals.css`:
 
 ```css
 @import "tailwindcss";
-@import "@bpsprovkaltara/design-system/tokens.css";
-@source "../../node_modules/@bpsprovkaltara/design-system/dist";
+@import "../styles/bps-tokens.css";
 ```
 
-- `tokens.css` → `@theme` + design tokens + `@utility` DS (TANPA preflight, jadi tidak ada double reset).
-- `@source` membuat Tailwind men-scan bundle DS sehingga utility class komponen ikut ter-generate.
-- Subpath CSS lain yang tersedia: `@bpsprovkaltara/design-system/styles.css` (compiled, ~118KB — TIDAK dipakai; kita pakai tokens + @source), `.../fonts.css` (DS v4 tidak lagi bundle Google Fonts; kita self-host Geist via next/font).
-- Ada juga `@bpsprovkaltara/design-system/tailwind-preset` bila ingin pakai sebagai preset Tailwind.
+- `bps-tokens.css` (salinan item registry `bps-tokens`) → `@theme` + design tokens + `@utility` DS (TANPA preflight, jadi tidak ada double reset).
+- Tidak perlu `@source`: komponen ada di `src/`, yang otomatis dipindai Tailwind 4.
+- Font tidak dibundel; Geist di-self-host lewat next/font.
 
-## Daftar ekspor (root barrel — `dist/index.d.ts`)
+## Daftar ekspor (`src/index.ts` repo design-system)
 
 ### Primitives / form
 - `cn` (util className merge — clsx + tailwind-merge)
@@ -223,7 +216,7 @@ admin yang perlu memindai status serta mengambil tindakan dengan cepat.
 
 1. Jadikan status, pemilik, tenggat, dan tindakan berikutnya mudah dipindai.
 2. Pertahankan shell yang konsisten lintas modul dan peran.
-3. Gunakan komponen serta token `@bpsprovkaltara/design-system` 4.6.x.
+3. Gunakan komponen serta token design system BPS (salinan registry di `src/presentation/components/ui`).
 4. Prioritaskan konten aktif saat ruang sempit; context ancestor boleh terpotong.
 5. Penuhi WCAG 2.2 AA, termasuk kontras, focus visible, target sentuh, dan
    dukungan reduced motion.
