@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Label, Textarea, useToast } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { Label } from "@/presentation/components/ui/label";
+import { Textarea } from "@/presentation/components/ui/textarea";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useSubmitAnonFeedback } from "@/presentation/hooks/use-anon-feedback";

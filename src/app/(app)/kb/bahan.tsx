@@ -3,25 +3,25 @@
 import { useMemo, useReducer, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { Button } from "@/presentation/components/ui/button";
+import { Checkbox } from "@/presentation/components/ui/checkbox";
+import { ConfirmDialog } from "@/presentation/components/ui/confirm-action-dialog";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
 import {
-  Button,
-  Checkbox,
-  ConfirmDialog,
-  Input,
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
-  useToast,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
+import { Textarea } from "@/presentation/components/ui/textarea";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@bpsprovkaltara/design-system";
+import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import {

@@ -1,4 +1,4 @@
-import type { AppSidebarNavGroup } from "@bpsprovkaltara/design-system";
+import type { AppSidebarNavGroup } from "@/presentation/components/ui/app-sidebar";
 
 import { PRIORITY_CONFIG, STATUS_CONFIG } from "@/application/tickets/status";
 import { isNavLink, type NavItem } from "@/application/rbac/nav";

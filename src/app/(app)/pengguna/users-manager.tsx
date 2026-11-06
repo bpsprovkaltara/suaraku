@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/presentation/components/ui/button";
+import { ConfirmDialog } from "@/presentation/components/ui/confirm-action-dialog";
+import { Input } from "@/presentation/components/ui/input";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
-  Button,
-  ConfirmDialog,
-  Input,
-  PageHeader,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  StatusBadge,
-  useToast,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
+import { StatusBadge } from "@/presentation/components/ui/status-badge";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import type { Role } from "@/core/entities/enums";
 import { roleBadge, shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
@@ -22,7 +22,7 @@ import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib
 import { Avatar } from "@/presentation/components/ticket-atoms";
 import { Icon } from "@/presentation/components/icon";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@bpsprovkaltara/design-system";
+import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { useBulkResetPasswords, useUserList, type BulkResetSummary, type UserDTO } from "@/presentation/hooks/use-users";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@bpsprovkaltara/design-system";
+import { Tabs, TabsList, TabsTrigger } from "@/presentation/components/ui/tabs";
 
 import { KategoriManagement } from "./kategori-management";
 import { FeedbackKategoriManagement } from "./feedback-kategori-management";

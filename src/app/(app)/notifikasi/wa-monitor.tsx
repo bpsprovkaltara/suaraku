@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Input, KpiCard, PageHeader, useToast } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { KpiCard } from "@/presentation/components/ui/kpi-card";
+import { PageHeader } from "@/presentation/components/ui/page-header";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import { Icon } from "@/presentation/components/icon";
 import type { IconName } from "@/presentation/components/icon";

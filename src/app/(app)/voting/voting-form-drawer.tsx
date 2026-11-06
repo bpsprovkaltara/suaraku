@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 
-import { Button, Input, Label, Textarea, DatePicker } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { Textarea } from "@/presentation/components/ui/textarea";
+import { DatePicker } from "@/presentation/components/ui/date-picker";
 
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";

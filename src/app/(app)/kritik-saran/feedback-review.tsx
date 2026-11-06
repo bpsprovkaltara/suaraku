@@ -1,17 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { KpiCard } from "@/presentation/components/ui/kpi-card";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
-  Button,
-  Input,
-  KpiCard,
-  PageHeader,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
 
 import { Icon } from "@/presentation/components/icon";
 import type { AnonFeedbackDTO } from "@/presentation/hooks/use-anon-feedback";

@@ -2,16 +2,16 @@
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/presentation/components/ui/button";
+import { Label } from "@/presentation/components/ui/label";
 import {
-  Button,
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
+import { Textarea } from "@/presentation/components/ui/textarea";
 
 import { STATUS_CONFIG } from "@/application/tickets/status";
 import type { TicketStatus } from "@/core/entities/enums";

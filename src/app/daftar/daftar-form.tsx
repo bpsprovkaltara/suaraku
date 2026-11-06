@@ -6,16 +6,18 @@ import { useSearchParams } from "next/navigation";
 import {
   Alert,
   AlertDescription,
-  Button,
-  Input,
-  Label,
-  LinkButton,
+} from "@/presentation/components/ui/alert";
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { LinkButton } from "@/presentation/components/ui/link-button";
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
 
 import { daftarAction, type DaftarState } from "./actions";
 

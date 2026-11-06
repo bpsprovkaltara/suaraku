@@ -1,12 +1,12 @@
 "use client";
 
-import { KpiCard } from "@bpsprovkaltara/design-system";
+import { KpiCard } from "@/presentation/components/ui/kpi-card";
 
 import { STATUS_CONFIG } from "@/application/tickets/status";
 import type { AnalyticsOverview } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { FadeIn } from "@/presentation/components/fade-in";
-import { PageSkeleton } from "@bpsprovkaltara/design-system";
+import { PageSkeleton } from "@/presentation/components/patterns/page-skeleton";
 import { Avatar, Stars, TCat } from "@/presentation/components/ticket-atoms";
 import { useServiceAnalytics } from "@/presentation/hooks/use-tickets";
 

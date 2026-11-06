@@ -2,16 +2,16 @@
 
 import { useMemo, useState } from "react";
 
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
 import {
-	Button,
-	Input,
-	Label,
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
 
 import type { JenisKelamin } from "@/core/entities/enums";
 import { Icon } from "@/presentation/components/icon";

@@ -3,12 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import {
-	Button,
-	PageHeader,
-	StatusBadge,
-	useToast,
-} from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { PageHeader } from "@/presentation/components/ui/page-header";
+import { StatusBadge } from "@/presentation/components/ui/status-badge";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";

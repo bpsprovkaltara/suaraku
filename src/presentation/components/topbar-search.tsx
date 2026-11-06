@@ -3,8 +3,8 @@
 import {
   CommandGroup,
   CommandItem,
-  CommandSearch,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/command";
+import { CommandSearch } from "@/presentation/components/ui/command-search";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Checkbox } from "@bpsprovkaltara/design-system";
+import { Checkbox } from "@/presentation/components/ui/checkbox";
 
 import { useVotingPartisipasi } from "@/presentation/hooks/use-voting";
 

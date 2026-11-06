@@ -7,7 +7,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/breadcrumb";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
