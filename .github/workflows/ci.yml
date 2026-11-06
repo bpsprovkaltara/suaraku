@@ -37,12 +37,7 @@ jobs:
           bun-version-file: package.json
 
       - name: Install
-        env:
-          # Private @bpsprovkaltara/* packages on GitHub Packages — PAT with read:packages.
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
-        run: |
-          printf '\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" >> .npmrc
-          bun install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Generate Prisma client
         run: bun run db:generate
@@ -84,12 +79,7 @@ jobs:
           bun-version-file: package.json
 
       - name: Install
-        env:
-          # Private @bpsprovkaltara/* packages on GitHub Packages — PAT with read:packages.
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
-        run: |
-          printf '\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" >> .npmrc
-          bun install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Generate Prisma client
         run: bun run db:generate

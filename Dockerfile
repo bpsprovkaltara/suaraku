@@ -2,7 +2,7 @@
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Suaraku — multi-stage build
-#   deps     → full dependency install (private GitHub Packages via secret)
+#   deps     → full dependency install
 #   builder  → prisma generate + next build (standalone output)
 #   migrator → ships prisma CLI + schema to run `migrate deploy` at deploy time
 #   runner   → slim, non-root Next.js standalone server
@@ -17,21 +17,9 @@ RUN apt-get update -y \
 WORKDIR /app
 
 # ── deps ─────────────────────────────────────────────────────────────────────
-# Private package @bpsprovkaltara/design-system needs GITHUB_TOKEN at install time.
-# Set as build-arg / build-time env (Coolify: "Available at Buildtime").
 FROM base AS deps
-COPY package.json bun.lock .npmrc ./
-# Token ditambahkan ke .npmrc stage ini lalu dihapus dalam RUN yang sama.
-# Sumber: build secret bila ada, kalau tidak build arg. ARG hanya ada di stage
-# deps, yang tidak ikut ke image runner.
-ARG GITHUB_TOKEN
-RUN --mount=type=secret,id=GITHUB_TOKEN \
-    TOKEN="$(cat /run/secrets/GITHUB_TOKEN 2>/dev/null || true)"; \
-    TOKEN="${TOKEN:-$GITHUB_TOKEN}"; \
-    { test -n "$TOKEN" || { echo "GITHUB_TOKEN tidak ada: isi sebagai build secret atau build arg." >&2; exit 1; }; } \
-    && printf '\n//npm.pkg.github.com/:_authToken=%s\n' "$TOKEN" >> .npmrc \
-    && bun install --frozen-lockfile \
-    && rm .npmrc
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 # ── builder ──────────────────────────────────────────────────────────────────
 FROM base AS builder

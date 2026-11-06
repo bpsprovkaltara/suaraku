@@ -27,7 +27,6 @@
     "check": "bun run lint && bun run typecheck && bun run test:unit"
   },
   "dependencies": {
-    "@bpsprovkaltara/design-system": "^4.8.1",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "7.8.0",

@@ -1,7 +1,7 @@
 # Suaraku — production-ish deployment (PostgreSQL + Next.js).
 #
 # Quick start:
-#   1. cp .env.docker.example .env            # set POSTGRES_PASSWORD, AUTH_SECRET, GITHUB_TOKEN
+#   1. cp .env.docker.example .env            # set POSTGRES_PASSWORD, AUTH_SECRET
 #   2. docker compose build
 #   3. docker compose up -d app               # app auto-runs `prisma migrate deploy` on start
 #   4. first deploy only — seed bidang + roster (one-shot):
@@ -34,8 +34,6 @@ services:
     build:
       context: .
       target: migrator
-      args:
-        GITHUB_TOKEN: ${GITHUB_TOKEN:?set GITHUB_TOKEN in .env}
     image: suaraku-migrator:latest
     environment:
       DATABASE_URL: ${DATABASE_URL}
@@ -49,8 +47,6 @@ services:
     build:
       context: .
       target: runner
-      args:
-        GITHUB_TOKEN: ${GITHUB_TOKEN:?set GITHUB_TOKEN in .env}
     image: suaraku-app:latest
     restart: unless-stopped
     environment:

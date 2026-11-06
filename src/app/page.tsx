@@ -30,8 +30,8 @@ export default function Home() {
       <Alert variant="info" showIcon>
         <AlertTitle>Setup design system berhasil</AlertTitle>
         <AlertDescription>
-          Komponen di bawah dirender dari{" "}
-          <code>@bpsprovkaltara/design-system</code>.
+          Komponen di bawah dirender dari salinan registry BPS di{" "}
+          <code>src/presentation/components/ui</code>.
         </AlertDescription>
       </Alert>
 
