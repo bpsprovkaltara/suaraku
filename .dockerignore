@@ -28,6 +28,9 @@ public/uploads
 
 # Tests & docs not needed at runtime
 tests
+# e2e/ and playwright.config.ts import tests/helpers; next build would typecheck them.
+e2e
+playwright.config.ts
 docs
 ui_kits
 *.md
