@@ -1,0 +1,84 @@
+'use client'
+
+import * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { AlertCircle, CheckCircle2, Info, TriangleAlert } from 'lucide-react'
+
+import { cn } from '@/presentation/lib/utils'
+
+const alertVariants = cva(
+  'relative w-full rounded-lg border p-4 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg~*]:pl-7',
+  {
+    variants: {
+      variant: {
+        default:
+          'bg-surface-raised border-border-default text-content-primary [&>svg]:text-content-secondary',
+        info: 'bg-feedback-info-bg border-feedback-info/30 text-content-primary [&>svg]:text-feedback-info',
+        success:
+          'bg-feedback-success-bg border-feedback-success/30 text-content-primary [&>svg]:text-feedback-success',
+        warning:
+          'bg-feedback-warning-bg border-feedback-warning/30 text-content-primary [&>svg]:text-feedback-warning',
+        danger:
+          'bg-feedback-danger-bg border-feedback-danger/30 text-content-primary [&>svg]:text-feedback-danger',
+      },
+    },
+    defaultVariants: { variant: 'default' },
+  }
+)
+
+const alertIcons = {
+  default: Info,
+  info: Info,
+  success: CheckCircle2,
+  warning: TriangleAlert,
+  danger: AlertCircle,
+}
+
+type AlertProps = React.ComponentProps<'div'> &
+  VariantProps<typeof alertVariants> & {
+    showIcon?: boolean
+  }
+
+function Alert({
+  className,
+  variant = 'default',
+  showIcon = true,
+  children,
+  ...props
+}: AlertProps) {
+  const Icon = alertIcons[variant ?? 'default']
+  return (
+    <div
+      data-slot="alert"
+      data-variant={variant}
+      role="alert"
+      className={cn(alertVariants({ variant }), className)}
+      {...props}
+    >
+      {showIcon && <Icon className="h-4 w-4" aria-hidden="true" />}
+      {children}
+    </div>
+  )
+}
+
+function AlertTitle({ className, ...props }: React.ComponentProps<'h5'>) {
+  return (
+    <h5
+      data-slot="alert-title"
+      className={cn('mb-1 font-semibold text-body-sm leading-none tracking-tight', className)}
+      {...props}
+    />
+  )
+}
+
+function AlertDescription({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="alert-description"
+      className={cn('text-body-sm text-content-secondary', className)}
+      {...props}
+    />
+  )
+}
+
+export { Alert, AlertTitle, AlertDescription }
