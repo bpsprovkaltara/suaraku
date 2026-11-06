@@ -1,4 +1,5 @@
-import { EmptyState, PageHeader } from "@bpsprovkaltara/design-system";
+import { EmptyState } from "@/presentation/components/patterns/empty-state";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 
 export function ComingSoon({ title, desc }: { title: string; desc?: string }) {
   return (

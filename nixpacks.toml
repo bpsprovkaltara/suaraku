@@ -1,8 +1,5 @@
 # Nixpacks config (Coolify). Prefer build pack "Dockerfile" + target "runner" if builds keep failing.
 #
-# Required build-time env in Coolify:
-#   GITHUB_TOKEN — PAT scope read:packages (checkbox "Available at Buildtime")
-#
 # Do NOT set NODE_ENV=production here — it strips devDependencies needed for `next build`.
 
 [variables]

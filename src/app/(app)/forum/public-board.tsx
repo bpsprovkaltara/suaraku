@@ -3,21 +3,21 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
-  Button,
-  Input,
-  PageHeader,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
 
 import { formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
-import { TablePagination } from "@bpsprovkaltara/design-system";
+import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import { useAspirasiList } from "@/presentation/hooks/use-aspirasi";

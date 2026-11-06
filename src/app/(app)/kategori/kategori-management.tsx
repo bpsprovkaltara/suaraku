@@ -1,27 +1,27 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useState } from "react";
+import { Button } from "@/presentation/components/ui/button";
+import { Checkbox } from "@/presentation/components/ui/checkbox";
+import { ConfirmDialog } from "@/presentation/components/ui/confirm-action-dialog";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
-  Button,
-  Checkbox,
-  ConfirmDialog,
-  Input,
-  Label,
-  PageHeader,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
+import { Textarea } from "@/presentation/components/ui/textarea";
 
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@bpsprovkaltara/design-system";
+import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";

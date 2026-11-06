@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Button, Input, Label, useToast } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import { roleHome } from "@/application/rbac/home";
 import { ApiClientError } from "@/presentation/lib/api-client";

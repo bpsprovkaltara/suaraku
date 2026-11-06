@@ -1,15 +1,13 @@
 "use client";
 
 import { useReducer, useState } from "react";
-import {
-  Button,
-  Checkbox,
-  ConfirmDialog,
-  Input,
-  Label,
-  PageHeader,
-  useToast,
-} from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { Checkbox } from "@/presentation/components/ui/checkbox";
+import { ConfirmDialog } from "@/presentation/components/ui/confirm-action-dialog";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { PageHeader } from "@/presentation/components/ui/page-header";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import type { NotifEvent } from "@/core/entities/enums";
 import { Drawer } from "@/presentation/components/drawer";

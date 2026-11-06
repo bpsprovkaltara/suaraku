@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
-import { Button, ConfirmDialog, Input, Label, PageHeader } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { ConfirmDialog } from "@/presentation/components/ui/confirm-action-dialog";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Drawer } from "@/presentation/components/drawer";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@bpsprovkaltara/design-system";
+import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";

@@ -1,20 +1,22 @@
 "use client";
 
+import { AppShell as DesignSystemAppShell } from "@/presentation/components/ui/app-shell";
 import {
-	AppShell as DesignSystemAppShell,
 	Avatar as DesignSystemAvatar,
 	AvatarFallback,
 	AvatarImage,
-	Badge,
+} from "@/presentation/components/ui/avatar";
+import { Badge } from "@/presentation/components/ui/badge";
+import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-	usePersistedCollapsed,
-	type AppSidebarNavItem,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/dropdown-menu";
+import { usePersistedCollapsed } from "@/presentation/hooks/use-persisted-collapsed";
+import { type AppSidebarNavItem } from "@/presentation/components/ui/app-sidebar";
 import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";

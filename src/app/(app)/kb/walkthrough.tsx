@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
 import type { Role } from "@/core/entities/enums";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { Icon } from "@/presentation/components/icon";

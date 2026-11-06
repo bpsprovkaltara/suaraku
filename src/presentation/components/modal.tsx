@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, FormDialog } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { FormDialog } from "@/presentation/components/ui/form-dialog";
 
 interface ModalProps {
   open: boolean;

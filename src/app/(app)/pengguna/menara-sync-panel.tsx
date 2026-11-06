@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button, StatusBadge, useToast } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { StatusBadge } from "@/presentation/components/ui/status-badge";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import { Icon } from "@/presentation/components/icon";
 import { Modal, ModalActions } from "@/presentation/components/modal";

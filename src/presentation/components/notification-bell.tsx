@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { NotificationPopover } from "@bpsprovkaltara/design-system";
+import { NotificationPopover } from "@/presentation/components/ui/notification-popover";
 
 import { formatRelative } from "@/application/format";
 import {

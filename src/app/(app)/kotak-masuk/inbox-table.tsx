@@ -3,20 +3,22 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { EmptyState } from "@/presentation/components/patterns/empty-state";
+import { Input } from "@/presentation/components/ui/input";
+import { KpiCard } from "@/presentation/components/ui/kpi-card";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
-  EmptyState,
-  Input,
-  KpiCard,
-  PageHeader,
   Tabs,
   TabsList,
   TabsTrigger,
+} from "@/presentation/components/ui/tabs";
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
 
 import { formatRelative } from "@/application/format";
 import { STATUS_CONFIG } from "@/application/tickets/status";
@@ -31,7 +33,7 @@ import {
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
-import { TablePagination } from "@bpsprovkaltara/design-system";
+import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { useKategoriList } from "@/presentation/hooks/use-kategori";

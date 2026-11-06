@@ -1,5 +1,5 @@
 import type { Priority, TicketStatus } from "@/core/entities/enums";
-import { StatusBadge } from "@bpsprovkaltara/design-system";
+import { StatusBadge } from "@/presentation/components/ui/status-badge";
 import { priorityBadge, statusBadge } from "@/presentation/lib/design-system-adapters";
 import { Icon, type IconName } from "@/presentation/components/icon";
 

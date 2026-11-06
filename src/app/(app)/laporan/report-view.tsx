@@ -1,24 +1,26 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { Button } from "@/presentation/components/ui/button";
+import { Label } from "@/presentation/components/ui/label";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
-	Button,
-	Label,
-	PageHeader,
 	Tabs,
 	TabsList,
 	TabsTrigger,
+} from "@/presentation/components/ui/tabs";
+import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-	YearSelect,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/select";
+import { YearSelect } from "@/presentation/components/ui/year-select";
 
 import { Icon } from "@/presentation/components/icon";
 import { FadeIn } from "@/presentation/components/fade-in";
-import { PageSkeleton } from "@bpsprovkaltara/design-system";
+import { PageSkeleton } from "@/presentation/components/patterns/page-skeleton";
 import { useMonthlyReport } from "@/presentation/hooks/use-tickets";
 import { useFeedbackReport } from "@/presentation/hooks/use-anon-feedback";
 import {

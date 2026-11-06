@@ -1,13 +1,5 @@
 @import "tailwindcss";
-@import "@bpsprovkaltara/design-system/tokens.css";
-
-/*
- * tokens.css ships the @theme (semantic --color-* mappings), design tokens, and
- * the DS @utility definitions — but NOT the compiled component classes. @source
- * lets this app's Tailwind scan the prebuilt DS bundle and generate the utility
- * classes the components use. (tokens.css has no preflight, so no double reset.)
- */
-@source "../../node_modules/@bpsprovkaltara/design-system/dist";
+@import "../styles/bps-tokens.css";
 
 /* ───────────────────────── Suaraku token bindings ─────────────────────────
    Bind the self-hosted Geist families (loaded via next/font in layout.tsx) to

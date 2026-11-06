@@ -1,6 +1,6 @@
 "use client";
 
-import { FormSheet } from "@bpsprovkaltara/design-system";
+import { FormSheet } from "@/presentation/components/ui/form-sheet";
 
 interface DrawerProps {
   open: boolean;

@@ -1,7 +1,8 @@
 "use client";
 
 import { SessionProvider } from "next-auth/react";
-import { Toaster, TooltipProvider } from "@bpsprovkaltara/design-system";
+import { Toaster } from "@/presentation/components/ui/toaster";
+import { TooltipProvider } from "@/presentation/components/ui/tooltip";
 import { MotionConfig } from "motion/react";
 
 import { QueryProvider } from "@/presentation/providers/query-provider";

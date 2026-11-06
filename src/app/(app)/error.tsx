@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
 
 // Error boundary for the authenticated app shell. Renders inside the (app)
 // layout so the sidebar/chrome stays intact while the page content fails.

@@ -3,22 +3,22 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { Button } from "@/presentation/components/ui/button";
+import { EmptyState } from "@/presentation/components/patterns/empty-state";
+import { Input } from "@/presentation/components/ui/input";
+import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
-  Button,
-  EmptyState,
-  Input,
-  PageHeader,
   Tabs,
   TabsList,
   TabsTrigger,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/tabs";
 
 import { formatRelative } from "@/application/format";
 import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { Stars, TCat, TStatus } from "@/presentation/components/ticket-atoms";
-import { TablePagination } from "@bpsprovkaltara/design-system";
+import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
 import { useMyTickets } from "@/presentation/hooks/use-tickets";
 

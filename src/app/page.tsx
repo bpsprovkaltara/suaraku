@@ -2,15 +2,17 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-  Badge,
-  Button,
+} from "@/presentation/components/ui/alert";
+import { Badge } from "@/presentation/components/ui/badge";
+import { Button } from "@/presentation/components/ui/button";
+import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-  KpiCard,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/card";
+import { KpiCard } from "@/presentation/components/ui/kpi-card";
 import { Ticket } from "lucide-react";
 
 export default function Home() {
@@ -28,8 +30,8 @@ export default function Home() {
       <Alert variant="info" showIcon>
         <AlertTitle>Setup design system berhasil</AlertTitle>
         <AlertDescription>
-          Komponen di bawah dirender dari{" "}
-          <code>@bpsprovkaltara/design-system</code>.
+          Komponen di bawah dirender dari salinan registry BPS di{" "}
+          <code>src/presentation/components/ui</code>.
         </AlertDescription>
       </Alert>
 

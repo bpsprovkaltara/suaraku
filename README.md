@@ -44,7 +44,7 @@ copy.
 | Auth | NextAuth v5 (credentials), bcryptjs |
 | Data | REST `/api/v1` + TanStack React Query 5 |
 | Form | React Hook Form + Zod 4 |
-| UI | `@bpsprovkaltara/design-system` 4.5, Tailwind CSS 4, Lucide, Motion |
+| UI | Salinan shadcn registry design system BPS, Tailwind CSS 4, Lucide, Motion |
 | Uji | Vitest 4 (`bun --bun vitest`), environment Node |
 | Paket | Bun 1.3.14 (package manager dan runtime) |
 
@@ -117,13 +117,10 @@ pemeriksaan kepemilikan di route.
 
 - Bun 1.3.14 (`packageManager`; pnpm/npm ditolak `preinstall`).
 - PostgreSQL.
-- `GITHUB_TOKEN` dengan scope `read:packages` — `@bpsprovkaltara/design-system`
-  disajikan dari GitHub Packages privat (lihat `.npmrc`).
 
 ## Mulai cepat
 
 ```bash
-export GITHUB_TOKEN=<token>          # wajib untuk memasang design system privat
 bun install
 cp .env.example .env                 # isi DATABASE_URL dan AUTH_SECRET
 bun run db:generate && bun run db:push && bun run db:seed
@@ -146,7 +143,6 @@ Dev server dan server produksi sama-sama memakai port **3003**, bukan 3000.
 | `REMINDER_WEBHOOK_SECRET` | tidak | — | Secret HMAC callback; harus sama dengan `NOTIFY_WEBHOOK_SECRET` di `new-reminder` |
 | `APP_PUBLIC_URL` | tidak | `NEXTAUTH_URL` | Base URL yang bisa dijangkau worker untuk `callbackUrl` |
 | `INITIAL_USER_PASSWORD` | saat seed produksi | — | Minimal 8 karakter, tanpa nilai default lemah |
-| `GITHUB_TOKEN` | saat install | — | Autentikasi paket design system privat |
 
 Secret hanya boleh melalui environment atau secret manager. Jangan menulis nilai
 sebenarnya ke source, fixture, log, atau dokumentasi.
@@ -242,12 +238,11 @@ jalankan coverage yang relevan dan laporkan angka sebenarnya.
 
 - `next build` menghasilkan bundle standalone; entry produksi
   `.next/standalone/server.js`.
-- Docker memakai image multi-stage `oven/bun:1.3.14-slim`: pasang paket privat lewat build
-  secret, `prisma generate` dan build, migrator menjalankan
+- Docker memakai image multi-stage `oven/bun:1.3.14-slim`: pasang dependency,
+  `prisma generate` dan build, migrator menjalankan
   `prisma migrate deploy`, runner berjalan non-root. Stack lokal memakai
   `docker-compose.yml`, `.env.docker.example`, dan `docker-entrypoint.sh`.
-- Nixpacks/Coolify memakai `scripts/build-standalone.sh`. Build memerlukan
-  `GITHUB_TOKEN` dengan `read:packages`, dan **jangan** menyetel
+- Nixpacks/Coolify memakai `scripts/build-standalone.sh`. **Jangan** menyetel
   `NODE_ENV=production` saat build karena dev dependency masih dibutuhkan.
 - Sebelum seed produksi, salin roster lokal yang gitignored ke container
   aplikasi, lalu jalankan seed dari toolchain migrasi:
@@ -272,7 +267,8 @@ jalankan coverage yang relevan dan laporkan angka sebenarnya.
 ## Proyek terkait
 
 - [new-reminder](../new-reminder) — layanan notifikasi WhatsApp.
-- [`@bpsprovkaltara/design-system`](../bpskaltara-design-system) — komponen UI.
+- [design system BPS](../bpskaltara-design-system) — sumber komponen UI; Suaraku
+  memegang salinan registry-nya (lihat AGENTS.md).
 
 ## Kontribusi
 

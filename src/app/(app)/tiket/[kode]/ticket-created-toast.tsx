@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useToast } from "@bpsprovkaltara/design-system";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 export function TicketCreatedToast({ kode }: { kode: string }) {
   const params = useSearchParams();

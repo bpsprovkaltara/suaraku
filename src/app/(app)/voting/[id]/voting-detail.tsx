@@ -3,21 +3,23 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { Button } from "@/presentation/components/ui/button";
+import { ConfirmDialog } from "@/presentation/components/ui/confirm-action-dialog";
+import { Input } from "@/presentation/components/ui/input";
 import {
-	Button,
-	ConfirmDialog,
-	Input,
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
+} from "@/presentation/components/ui/select";
+import {
 	Tabs,
 	TabsContent,
 	TabsList,
 	TabsTrigger,
-	useToast,
-} from "@bpsprovkaltara/design-system";
+} from "@/presentation/components/ui/tabs";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import type { VotingStatus } from "@/core/use-cases/voting/voting-status";
 import { Avatar } from "@/presentation/components/ticket-atoms";

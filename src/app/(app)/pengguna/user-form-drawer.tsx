@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useReducer } from "react";
-import { Button, Input, Label, useToast } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { useToast } from "@/presentation/hooks/use-toast";
 
 import type { JenisKelamin, Role } from "@/core/entities/enums";
 import { Drawer } from "@/presentation/components/drawer";
@@ -9,7 +12,7 @@ import { ApiClientError } from "@/presentation/lib/api-client";
 import { useCreateUser, useUpdateUser, type UserDTO } from "@/presentation/hooks/use-users";
 import type { BidangDTO } from "@/presentation/hooks/use-bidang";
 import { ROLE_META } from "./users-manager";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bpsprovkaltara/design-system";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/presentation/components/ui/select";
 
 const ALL_ROLES: Role[] = ["PEGAWAI", "ADMIN", "SUPERADMIN", "PIMPINAN"];
 const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;

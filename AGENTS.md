@@ -8,7 +8,7 @@ yang tidak diminta, buktikan dengan pemeriksaan.
 UI dan istilah domain memakai Bahasa Indonesia (`bidang`, `kategori`, `tiket`,
 `kritik-saran`, `aspirasi`, `pelapor`) — pertahankan istilah itu saat menambah copy.
 
-Navigasi dan overlay memakai `@bpsprovkaltara/design-system`: `AppShell`,
+Navigasi dan overlay memakai komponen design system BPS: `AppShell`,
 `CommandSearch`, `ConfirmDialog` untuk hapus/reset, `Tabs` untuk tab dalam
 halaman, `FormDialog`/`FormSheet` lewat wrapper `Modal`/`Drawer`. Jangan
 menambah class `t-modal` / `t-drawer` / `t-notif` / `t-tsearch` / `t-tabs`.
@@ -16,6 +16,18 @@ Halaman daftar baru yang memakai `RowDetailLink` / `LinkButton` /
 `TablePagination` / `FilterChips` wajib `asChild` atau `renderLink` (pola
 adapter `ds-link` di Menara). Rujukan: repo design-system
 (`bpskaltara-design-system`), `docs/consumer-chrome.md`.
+
+Komponen design system adalah **salinan shadcn registry BPS**
+(`https://design.kaltarastats.id/r`, ADR 0003 di repo design-system), bukan
+paket npm: `src/presentation/components/ui/`, `src/presentation/components/patterns/`,
+`src/presentation/hooks/use-toast.ts`, `src/presentation/hooks/use-persisted-collapsed.ts`,
+`src/presentation/lib/utils.ts`, dan `src/styles/bps-tokens.css`. Salinan itu
+diabaikan ESLint dan coverage, dan **jangan diedit di sini**: perbaiki di repo
+design-system, lalu tarik dengan
+`bunx shadcn@4.22.1 add @bps/<item> --overwrite` dan tinjau diff-nya. Impor per
+modul, misalnya `import { Button } from "@/presentation/components/ui/button";`.
+Komponen khusus Suaraku ditulis di `src/presentation/components/` di luar
+subfolder salinan.
 
 ## Arsitektur
 
@@ -25,7 +37,7 @@ ES2017. Bun `1.3.14` sebagai package manager dan runtime dev/build/test/server
 PostgreSQL lewat Prisma `7.8.0` + `@prisma/adapter-pg`, client digenerate ke
 `src/generated/prisma`. Auth NextAuth v5 credentials. Data client REST
 `/api/v1` + TanStack React Query 5. Form React Hook Form + Zod 4. UI
-`@bpsprovkaltara/design-system` + Tailwind CSS 4 + Lucide + Motion.
+salinan registry design system BPS + Tailwind CSS 4 + Lucide + Motion.
 
 Dependency Clean Architecture mengarah ke dalam. `src/core` **tidak boleh**
 mengimpor layer luar. Alias `@/*` → `src/*`. Batasnya ditegakkan
@@ -112,8 +124,7 @@ bun run db:seed:prod   # seed production; butuh INITIAL_USER_PASSWORD
 bun run db:studio
 ```
 
-`bun install` memerlukan `GITHUB_TOKEN` di environment karena design system
-berasal dari GitHub Packages privat. Vitest membaca `tests/**/*.test.{ts,tsx}` di
+`bun install` tidak memerlukan token apa pun. Vitest membaca `tests/**/*.test.{ts,tsx}` di
 environment `node` dengan alias `@` → `src`, dalam project `unit` dan
 `integration`. Project integrasi (`*.integration.test.ts`) memakai DB nyata
 `suaraku_<slug>_test` dari `TEST_DATABASE_URL` dan gagal tanpa variabel itu; akun uji dan seed ada di
@@ -211,11 +222,10 @@ Modul aktif: `bidang`, `kategori`, `tickets`, `aspirasi`, `forum`, `kb`,
   di `src/app/providers.tsx`.
 
 Deployment: `next build` menghasilkan bundle standalone, entry production
-`.next/standalone/server.js`. Docker multi-stage `oven/bun:1.3.14-slim` — install private
-package via build secret, Prisma generate/build, migrator `prisma migrate
+`.next/standalone/server.js`. Docker multi-stage `oven/bun:1.3.14-slim` — install
+dependency, Prisma generate/build, migrator `prisma migrate
 deploy`, runner non-root. Nixpacks/Coolify memakai
-`scripts/build-standalone.sh`; build butuh `GITHUB_TOKEN` dengan
-`read:packages`, dan **jangan set `NODE_ENV=production` saat build** karena dev
+`scripts/build-standalone.sh`; **jangan set `NODE_ENV=production` saat build** karena dev
 dependency masih diperlukan.
 
 ## Cara kerja

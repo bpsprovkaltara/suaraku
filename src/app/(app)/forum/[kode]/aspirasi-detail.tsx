@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, ConfirmDialog, Input, Label, Textarea } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { ConfirmDialog } from "@/presentation/components/ui/confirm-action-dialog";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { Textarea } from "@/presentation/components/ui/textarea";
 
 import { formatDate, formatRelative } from "@/application/format";
 import { isWithinEditWindow } from "@/core/services/edit-window";

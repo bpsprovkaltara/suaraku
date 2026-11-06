@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Button, Textarea } from "@bpsprovkaltara/design-system";
+import { Button } from "@/presentation/components/ui/button";
+import { Textarea } from "@/presentation/components/ui/textarea";
 
 import { formatDate, formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";

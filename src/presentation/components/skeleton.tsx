@@ -1,9 +1,7 @@
 "use client";
 
-import {
-  Skeleton as DsSkeleton,
-  cn,
-} from "@bpsprovkaltara/design-system";
+import { Skeleton as DsSkeleton } from "@/presentation/components/ui/skeleton";
+import { cn } from "@/presentation/lib/utils";
 
 // ─── Skeleton primitives ──────────────────────────────────────────────────────
 // Uses DS `Skeleton` shimmer; composite layouts stay Suaraku-specific.

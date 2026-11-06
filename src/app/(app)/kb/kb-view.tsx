@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { PageHeader, Tabs, TabsList, TabsTrigger } from "@bpsprovkaltara/design-system";
+import { PageHeader } from "@/presentation/components/ui/page-header";
+import { Tabs, TabsList, TabsTrigger } from "@/presentation/components/ui/tabs";
 import type { Role } from "@/core/entities/enums";
 import { Bahan } from "./bahan";
 import { Walkthrough } from "./walkthrough";
