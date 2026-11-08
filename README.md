@@ -267,7 +267,7 @@ jalankan coverage yang relevan dan laporkan angka sebenarnya.
 ## Proyek terkait
 
 - [new-reminder](../new-reminder) — layanan notifikasi WhatsApp.
-- [design system BPS](../bpskaltara-design-system) — sumber komponen UI; Suaraku
+- [design system BPS](../design-system) — sumber komponen UI; Suaraku
   memegang salinan registry-nya (lihat AGENTS.md).
 
 ## Kontribusi
