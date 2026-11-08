@@ -15,7 +15,7 @@ menambah class `t-modal` / `t-drawer` / `t-notif` / `t-tsearch` / `t-tabs`.
 Halaman daftar baru yang memakai `RowDetailLink` / `LinkButton` /
 `TablePagination` / `FilterChips` wajib `asChild` atau `renderLink` (pola
 adapter `ds-link` di Menara). Rujukan: repo design-system
-(`bpskaltara-design-system`), `docs/consumer-chrome.md`.
+(`design-system`), `docs/consumer-chrome.md`.
 
 Komponen design system adalah **salinan shadcn registry BPS**
 (`https://design.kaltarastats.id/r`, ADR 0003 di repo design-system), bukan
