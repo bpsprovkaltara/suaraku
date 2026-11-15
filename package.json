@@ -23,7 +23,7 @@
     "test:integration": "bun --bun vitest run --project integration",
     "test:coverage": "bun --bun vitest run --coverage",
     "test:watch": "bun --bun vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "scripts/browser-slot.sh playwright test",
     "check": "bun run lint && bun run typecheck && bun run test:unit"
   },
   "dependencies": {
