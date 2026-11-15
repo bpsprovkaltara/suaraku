@@ -101,6 +101,21 @@ E2E_BASE_URL=http://127.0.0.1:3003 bun run test:e2e   # server luar, tanpa webSe
 
 Chromium headless. Trace, screenshot, dan video hanya disimpan saat gagal (`test-results/`). Job CI `e2e` memakai `postgres:16` dan mengunggah `test-results/` serta `playwright-report/` sebagai artefak `e2e-trace` bila gagal.
 
+## Profil lane
+
+Suaraku adalah Next.js full stack. Bobot utama pengujian berada pada unit
+dan integrasi melalui use case, repository, route handler, dan Server Action.
+Browser dipakai untuk smoke matriks peran dan beberapa journey pengguna.
+`test:e2e` melalui `scripts/browser-slot.sh` mengambil slot mesin sebelum
+menyalakan browser; CI menjalankan perintah langsung. Worker lokal berasal
+dari `PW_WORKERS` (default 2), CI tetap satu worker, dan seluruh run dibatasi
+45 menit. Sub-agent menjalankan tier tanpa browser; gate menjalankan E2E
+sekali setelah hasil digabung (workspace `TESTING.md` §5e).
+
+Wrapper `with-browser-slot` harus ada di PATH, dipasang melalui machine-sync
+workspace. Bila slot sibuk, tunggu pemegangnya; jangan menyalakan Chromium
+melalui perintah lain. Repo ini belum memiliki verify skill.
+
 ## Seed dev
 
 ```bash
