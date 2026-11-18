@@ -295,6 +295,7 @@ ketiga tanpa permintaan eksplisit.
 Indeks dokumentasi: `README.md` di root. Arsitektur mendalam di
 `docs/architecture.md`, bahasa visual di `docs/design.md`, penyiapan
 lingkungan di `README.md`; dokumen PRD produk: `PRD - Suaraku.docx`.
+Lihat juga `DESIGN.md`, `docs/testing.md`, dan `docs/agents/`.
 
 ## Agent skills
 
@@ -324,6 +325,7 @@ maupun OpenCode saat sesi dibuka dari root repo ini. Skill metodologi (Superpowe
 
 | Skill | Kondisi Pemicu (Trigger) |
 |---|---|
+| `verify-suaraku` | Buka untuk membuktikan perilaku Suaraku melalui UI dan database uji terisolasi |
 | `impeccable` | Buka sebelum menyentuh file di `src/presentation/components/` atau `src/app/**/page.tsx` yang mengubah tampilan, state kosong, atau hierarki visual |
 | `prisma-cli` | Buka sebelum menjalankan command migrasi, seeding, db push, atau generate Prisma |
 | `prisma-client-api` | Buka sebelum menulis query Prisma apa pun yang menyentuh relasi, `$transaction`, atau tipe hasil — jangan menjawab dari ingatan |

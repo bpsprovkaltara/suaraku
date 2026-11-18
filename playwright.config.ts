@@ -49,6 +49,7 @@ const { baseURL, webServer } = external ? { baseURL: external, webServer: undefi
 
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: process.env.VERIFY_DATABASE_URL ? undefined : /verify-suaraku\.spec\.ts/,
   forbidOnly: !!process.env.CI,
   // Lulus setelah retry tetap gagal di CI; retry 1 hanya untuk merekam trace (TESTING.md §5).
   failOnFlakyTests: !!process.env.CI,

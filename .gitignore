@@ -66,6 +66,8 @@ next-env.d.ts
 # Agent worktrees & local settings (ephemeral working copies, never shared).
 /.claude/worktrees/
 /.claude/settings.local.json
+/.claude/skills/*
+!/.claude/skills/verify-suaraku/
 
 # artefak sesi impeccable — tidak masuk git (DOCS-STANDARD)
 .impeccable/

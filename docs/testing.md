@@ -114,7 +114,8 @@ sekali setelah hasil digabung (workspace `TESTING.md` §5e).
 
 Wrapper `with-browser-slot` harus ada di PATH, dipasang melalui machine-sync
 workspace. Bila slot sibuk, tunggu pemegangnya; jangan menyalakan Chromium
-melalui perintah lain. Repo ini belum memiliki verify skill.
+melalui perintah lain. Untuk verifikasi perjalanan pengguna dan peta fitur,
+lihat [verify-suaraku](../.claude/skills/verify-suaraku/SKILL.md).
 
 ## Seed dev
 
