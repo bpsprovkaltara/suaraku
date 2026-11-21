@@ -262,6 +262,7 @@ maupun OpenCode saat sesi dibuka dari root repo ini. Skill metodologi (Superpowe
 
 | Skill | Kondisi Pemicu (Trigger) |
 |---|---|
+| `verify-suaraku` | Buka untuk membuktikan perilaku Suaraku melalui UI dan database uji terisolasi |
 | `impeccable` | Buka sebelum menyentuh file di `src/presentation/components/` atau `src/app/**/page.tsx` yang mengubah tampilan, state kosong, atau hierarki visual |
 | `prisma-cli` | Buka sebelum menjalankan command migrasi, seeding, db push, atau generate Prisma |
 | `prisma-client-api` | Buka sebelum menulis query Prisma apa pun yang menyentuh relasi, `$transaction`, atau tipe hasil — jangan menjawab dari ingatan |
