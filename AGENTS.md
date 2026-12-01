@@ -1,272 +1,71 @@
-# Panduan Agent — Suaraku
+# Suaraku agent guide
 
-Platform internal BPS Kaltara: tiket, kritik dan saran anonim, forum aspirasi
-publik-ke-pegawai, knowledge base, dan notifikasi WhatsApp. Berlaku untuk
-seluruh repositori, agent mana pun. Perubahan sekecil mungkin, jaga perilaku
-yang tidak diminta, buktikan dengan pemeriksaan.
+## Project identity
 
-UI dan istilah domain memakai Bahasa Indonesia (`bidang`, `kategori`, `tiket`,
-`kritik-saran`, `aspirasi`, `pelapor`) — pertahankan istilah itu saat menambah copy.
+Suaraku is a role-based service-ticket, aspiration and anonymous-feedback application using Next.js, Prisma and PostgreSQL.
 
-Navigasi dan overlay memakai komponen design system BPS: `AppShell`,
-`CommandSearch`, `ConfirmDialog` untuk hapus/reset, `Tabs` untuk tab dalam
-halaman, `FormDialog`/`FormSheet` lewat wrapper `Modal`/`Drawer`. Jangan
-menambah class `t-modal` / `t-drawer` / `t-notif` / `t-tsearch` / `t-tabs`.
-Halaman daftar baru yang memakai `RowDetailLink` / `LinkButton` /
-`TablePagination` / `FilterChips` wajib `asChild` atau `renderLink` (pola
-adapter `ds-link` di Menara). Rujukan: repo design-system
-(`design-system`), `docs/consumer-chrome.md`.
+## Stack
 
-Komponen design system adalah **salinan shadcn registry BPS**
-(`https://design.kaltarastats.id/r`, ADR 0003 di repo design-system), bukan
-paket npm: `src/presentation/components/ui/`, `src/presentation/components/patterns/`,
-`src/presentation/hooks/use-toast.ts`, `src/presentation/hooks/use-persisted-collapsed.ts`,
-`src/presentation/lib/utils.ts`, dan `src/styles/bps-tokens.css`. Salinan itu
-diabaikan ESLint dan coverage, dan **jangan diedit di sini**: perbaiki di repo
-design-system, lalu tarik dengan
-`bunx shadcn@4.22.1 add @bps/<item> --overwrite` dan tinjau diff-nya. Impor per
-modul, misalnya `import { Button } from "@/presentation/components/ui/button";`.
-Komponen khusus Suaraku ditulis di `src/presentation/components/` di luar
-subfolder salinan.
+See `docs/architecture.md` and `README.md`; package manifests and lockfile are authoritative for versions.
 
-## Arsitektur
+## Commands
 
-Lapisan, arah dependency, dan alur data: [arsitektur](docs/architecture.md).
-`src/core` **tidak boleh** mengimpor layer luar (eslint/CI). Prisma row tidak
-boleh bocor keluar `infrastructure/`. Route tidak menginstansiasi repository
-langsung — wiring hanya di `application/composition/`.
-
-## Sumber kebenaran
-
-Perilaku berjalan dan invariant di `src/`, `prisma/schema.prisma`, dan `tests/` ·
-versi/script/package manager di `package.json`, `bun.lock` · environment dan deployment di `.env.example`,
-`next.config.ts`, `Dockerfile`, `docker-compose.yml`, `nixpacks.toml`.
-Dokumen membantu orientasi; bila bertentangan dengan source, schema, manifest,
-atau test, ikuti artefak executable lalu perbarui dokumentasinya dalam scope.
-
-## Perintah
-
-```bash
-bun run dev            # dev server :3003, bukan :3000
-bun run build          # next build, output standalone
-bun run start          # production server :3003
-bun run lint           # eslint
-bun run typecheck      # tsc --noEmit
-bun run check          # lint + typecheck + test:unit, tanpa DB
-bun run test           # unit + integrasi; test:unit, test:integration, test:watch tersedia
-bun run test:coverage  # gate CI: test dengan threshold coverage
-bun run db:generate    # generate Prisma client ke src/generated/prisma
-bun run db:push        # sinkronisasi schema tanpa migration
-bun run db:migrate     # buat dan terapkan dev migration
-bun run db:seed        # seed non-production localhost
-bun run db:seed:prod   # seed production; butuh INITIAL_USER_PASSWORD
-bun run db:studio
+```sh
+bun install --frozen-lockfile
+bun run dev
+bun run db:generate
+bun run typecheck
+bun run lint
+bun run test
+bun run test:coverage
+bun run build
 ```
 
-`bun install` tidak memerlukan token apa pun. Vitest membaca `tests/**/*.test.{ts,tsx}` di
-environment `node` dengan alias `@` → `src`, dalam project `unit` dan
-`integration`. Project integrasi (`*.integration.test.ts`) memakai DB nyata
-`suaraku_<slug>_test` dari `TEST_DATABASE_URL` dan gagal tanpa variabel itu; akun uji dan seed ada di
-[testing](docs/testing.md). `bun run test:e2e` menjalankan smoke matriks
-peran Playwright (Chromium headless) terhadap `next start` di port bebas.
+See `docs/development.md` and `docs/testing.md` for all scripts, migration commands and test database setup. Migration, database push and seeds change data; verify the selected database and authorization. `db:seed` resets a guarded development database; production seed is separate.
 
-Environment penting (`.env.example`; jangan commit nilai riil): `DATABASE_URL` ·
-`AUTH_SECRET` · `NEXTAUTH_URL` (lokal `http://localhost:3003`) · `UPLOAD_DIR`
-(default `./var/uploads`) · `PORT` 3003 · `REMINDER_API_URL`/`REMINDER_API_KEY`
-(format key `nrk_…`) · `REMINDER_WEBHOOK_SECRET` — **harus sama** dengan
-`NOTIFY_WEBHOOK_SECRET` di `new-reminder` · `APP_PUBLIC_URL` base URL yang bisa
-dijangkau worker untuk `callbackUrl`, fallback ke `NEXTAUTH_URL` ·
-`INITIAL_USER_PASSWORD` minimal 8 karakter tanpa default lemah ·
-`MENARA_BASE_URL`/`MENARA_API_KEY` (client `suaraku`, scope `pegawai:read`,
-diterbitkan di Menara) · `MENARA_READ_ONLY` `"true"` mengunci profil user
-tertaut Menara agar hanya berubah lewat sync.
+## Source of truth
 
-## Invariant dan alur
+The working tree, manifests, schema and migrations, active implementation and tests precede documentation. Do not expose real environment values or infer deployed settings from examples.
 
-Modul aktif: `bidang`, `kategori`, `tickets`, `aspirasi`, `forum`, `kb`,
-`anon-feedback`, `feedback-kategori`, `notifications`, `users`, `menara`,
-`webhooks`.
+## Structure / Layers
 
-- Surface **Kritik & Saran** (`/kritik-saran`, `/api/v1/kritik-saran/*`)
-  memetakan ke modul `anon-feedback`. Surface **Forum Aspirasi** (`/forum`)
-  memakai `aspirasi` untuk post dan `forum` untuk comment, vote, serta accepted
-  solution.
-- **`AnonFeedback` adalah kanal zero-knowledge.** Jangan menyimpan atau
-  menambahkan relasi user, IP, maupun device; `createdAt` dibulatkan ke hari.
-  `GetFeedbackReport` menyediakan rekap bulanan + delta month-over-month, hanya
-  untuk `SUPERADMIN`, lewat `GET /kritik-saran/report` dan halaman `/laporan`.
-- Modul `users` menangani multi-role, ganti password mandiri, bulk reset password
-  WhatsApp, create/update/deactivate, dan `mustChangePassword`. Password
-  sementara dibuat `generate-password.ts`; user wajib mengganti password setelah
-  login/reset.
-- Modul `menara` menyinkronkan profil pegawai dari direktori Menara. Untuk user
-  tertaut (`menaraPegawaiId` terisi), **Menara pemilik**
-  `nama`/`nip`/`nipBps`/`unitKerja`/`username`/`nomorWa`/`foto`. Sync boleh
-  **membuat** akun baru berperan `PEGAWAI` dengan `mustChangePassword`; sync
-  **tidak pernah** mengaktifkan kembali akun nonaktif, **tidak pernah**
-  menonaktifkan SUPERADMIN, dan **tidak pernah** menulis
-  `roles`/`passwordHash`/`bidangId`/`inisial`. Panel `/pengguna` (SUPERADMIN
-  saja) menjalankan pratinjau, sync incremental, dan snapshot penuh lewat
-  `GET`/`POST /api/v1/integrations/menara/sync`.
-- Notifikasi tiket dikirim lewat `new-reminder`; audit delivery disimpan di
-  `WaNotification` dan tampil di `/notifikasi`. Analytics tiket di `/analitik`,
-  laporan/export tiket lewat `/tickets/laporan`.
+See `docs/architecture.md`. Maintain the existing domain/application, interface adapter and infrastructure boundaries. `ui_kits/` contains static mockups and must never be imported by the app. Domain entities are immutable: use private constructors and factory validation; updates return new instances. Expected business failures use `Result`; do not swallow errors or silently fall back. Routes do not instantiate repositories or expose Prisma rows.
 
-### Auth dan RBAC
+The BPS design-system components in `src/presentation/components/ui/`, `patterns/`, selected hooks and `src/styles/bps-tokens.css` are vendored shadcn registry copies. Do not edit them locally: fix the upstream design-system and pull the reviewed registry update. Application-specific components belong outside the vendored folders. UI copy and domain names remain Indonesian. Use `AppShell`, `CommandSearch`, `ConfirmDialog`, `Tabs`, and `Modal`/`Drawer` wrappers; do not add legacy `t-modal`, `t-drawer`, `t-notif`, `t-tsearch` or `t-tabs` classes. New list links using BPS row/link/pagination/filter components use `asChild` or `renderLink`.
 
-- Role: `PEGAWAI`, `ADMIN` (scoped ke `bidangId`), `SUPERADMIN`, `PIMPINAN`.
-  User punya himpunan `roles`; session membawa himpunan itu **plus satu active
-  role**.
-- Active role default adalah privilege terendah lewat `lowestRole`. Pergantian
-  active role lewat session update hanya boleh ke role yang ada dalam himpunan
-  user. `roleHome` dan `NAV_BY_ROLE` memakai active role.
-- `mustChangePassword` memaksa ganti password setelah login/reset — jangan
-  memberi akses aplikasi sebelum kewajiban itu selesai.
-- `src/proxy.ts` melindungi semua route kecuali `PUBLIC_PREFIXES` (`/login`,
-  `/lacak`, `/faq`, `/api/auth`, `/api/webhooks`) dan `/`. **Mengubah daftar
-  publik adalah perubahan security-sensitive**, bukan penyesuaian rutin. User
-  terautentikasi yang membuka `/login` diarahkan ke `roleHome`.
-- Server component memakai `requireUser()`/`requireRole()` dan redirect saat
-  gagal. API memakai `requireSession()`/`requireRoles()` yang melempar typed
-  error lalu dipetakan ke 401/403. Jangan menukar kedua semantik itu.
-- Coarse role gate ada di HTTP boundary. **Ownership/row-level authorization ada
-  di use case** lewat `Actor` dan policy murni seperti
-  `canHandleTicket`/`canViewTicket` — jangan menduplikasi check kepemilikan di
-  route.
+## Invariants and flows
 
-## Keamanan dan kontrak
+- `Kritik & Saran` maps to `anon-feedback`; Forum Aspirasi uses `aspirasi` posts and `forum` comments, votes and accepted solutions.
+- `AnonFeedback` is zero-knowledge: no user, IP or device relation, and timestamps round to the day. The monthly report is SUPERADMIN-only.
+- Users may hold multiple roles (`PEGAWAI`, `ADMIN`, `SUPERADMIN`, `PIMPINAN`); a session has one active role, defaulting to lowest privilege. Switching is limited to assigned roles. Enforce required password changes before application access.
+- Server components use `requireUser()`/`requireRole()` redirects; APIs use `requireSession()`/`requireRoles()` typed errors mapped to 401/403. Coarse gates belong at HTTP boundaries; ownership belongs in use-case policies. Changing `src/proxy.ts` public paths is security-sensitive.
+- Menara owns `nama`, `nip`, `nipBps`, `unitKerja`, `username`, `nomorWa` and `foto` for linked users. Sync may create `PEGAWAI` accounts requiring password change, but never reactivates disabled users, disables SUPERADMIN, or writes roles, password hash, bidang or initials.
+- Ticket notifications use new-reminder with delivery audit in `WaNotification`. Maintain upload and report ownership checks.
 
-- Validasi seluruh input di boundary dengan schema; authorization wajib
-  **fail-closed**.
-- Secret (`AUTH_SECRET`, credential database, GitHub token, API key, HMAC
-  secret) hanya lewat environment/secret manager. Jangan menulis nilai riil ke
-  source, fixture, log, atau dokumentasi.
-- Upload tiket/aspirasi wajib memakai policy ukuran/jumlah + allowlist MIME +
-  deteksi magic bytes + penolakan spoofing. Sanitasi nama/storage key dan
-  pastikan `path.resolve` tetap di bawah `UPLOAD_DIR`. Jangan percaya MIME/path
-  dari klien, dan **jangan izinkan SVG inline**.
-- Webhook keluar yang dapat dikonfigurasi wajib melewati **SSRF guard**: larang
-  credential di URL, loopback, link-local, metadata, dan jaringan privat;
-  utamakan HTTPS.
-- Callback masuk `POST /api/webhooks/new-reminder` wajib memverifikasi
-  **HMAC-SHA256 terhadap raw body** memakai `REMINDER_WEBHOOK_SECRET` dengan
-  constant-time comparison, **sebelum** parsing atau proses bisnis apa pun.
-- Pertahankan least privilege active role, zero-knowledge feedback, rate/abuse
-  guard yang sudah ada, dan data minimization pada log/error.
-- `ui_kits/` hanya referensi mockup statis, diabaikan lint, **tidak boleh
-  diimpor** ke aplikasi.
-- Gunakan komponen design system, class `t-*` di
-  `presentation/styles/chrome.css`, dan token HSL. Ikon lewat
-  `presentation/components/icon.tsx`. Provider session/query/tooltip/toaster ada
-  di `src/app/providers.tsx`.
+## Security
 
-Deployment: `next build` menghasilkan bundle standalone, entry production
-`.next/standalone/server.js`. Docker multi-stage `oven/bun:1.3.14-slim` — install
-dependency, Prisma generate/build, migrator `prisma migrate
-deploy`, runner non-root. Nixpacks/Coolify memakai
-`scripts/build-standalone.sh`; **jangan set `NODE_ENV=production` saat build** karena dev
-dependency masih diperlukan.
+Validate all input at the boundary and fail authorization closed. Store credentials in environment/secret management, never source, fixtures, logs or docs. Uploads require size/count limits, MIME allowlist, magic-byte verification, sanitized storage names and path containment under `UPLOAD_DIR`; reject inline SVG and spoofed content. Configurable outbound webhooks require SSRF protection against credentials, loopback, link-local, metadata and private networks; prefer HTTPS. The incoming `/api/webhooks/new-reminder` verifies HMAC-SHA256 of the raw body with constant-time comparison before parsing. Keep existing abuse guards and minimize personal data in logs.
 
-## Cara kerja
+## How to work
 
-- Nyatakan asumsi material dan trade-off bila permintaan ambigu; jangan
-  mengarang konteks.
-- Mulai dari working copy saat ini. Perubahan sekecil mungkin, jangan
-  refactor/rename/reformat di luar permintaan, pertahankan dirty worktree.
-- TDD untuk bug dan fitur: test reproduksi yang gagal → implementasi minimal →
-  refactor. Validasi baru wajib punya negative-path test.
-- Buat object baru dan pertahankan immutability; jangan mutasi entity/state.
-- Validasi input di system boundary, tangani error di setiap layer, dan perbaiki
-  root cause pada jalur yang dipakai semua caller — bukan di satu pemanggil saja.
-- **Jangan mengandalkan ingatan model untuk API framework.** Cocokkan ke
-  manifest, lalu rujuk dokumentasi resmi versi aktif untuk Next.js, Prisma,
-  NextAuth, dan React Query.
-- Pakai pola yang sudah ada di repo sebagai rujukan utama; jangan membuat
-  abstraksi baru hanya karena contoh generik framework berbeda.
-- Review `git status` dan `git diff` sebelum menyatakan selesai.
+If `../../WORKFLOW.md` exists, this repo lives in the owner's workspace: read and follow the relevant workspace rules as an addition. If it does not exist, the instructions in this repo are enough; the absence of workspace docs or tools is not a blocker to developing the project. Preserve concurrent work. Use test-first reproduction for bugs and features, cover validation failures, verify current framework documentation, and review status and diff before handoff. Use the existing design system, `t-*` classes and HSL tokens; icons come through `presentation/components/icon.tsx`. Do not set `NODE_ENV=production` during the standalone build because build dependencies are required.
 
-## Verifikasi
+## Verification
 
-| Perubahan | Verifikasi minimum |
+| Change | Minimum |
 |---|---|
-| Entity, value object, policy, use case | unit test happy path, error domain, authorization/invariant |
-| Prisma repository/schema | unit/integration repository; `bun run db:generate`; review migration |
-| Route `/api/v1` atau webhook | guard, validation, status/envelope, authz, HMAC/SSRF bila relevan |
-| Hook/form/komponen | test logic/state dan alur kritis; jangan hanya snapshot |
-| Auth, upload, anon-feedback, integrasi | negative-path dan regression test wajib |
+| Documentation | Verify claims, links, headings and `git diff --check` |
+| Domain/use case | Happy path, errors and authorization/invariant tests |
+| Schema/repository | Relevant unit/integration tests, Prisma generation and migration review |
+| Route/webhook | Authentication, authorization, validation, status/envelope and HMAC/SSRF negative cases |
+| UI | Relevant behavior/state tests and affected critical flows |
 
-Verifikasi standar: `bun run typecheck` → `bun run lint` → `bun run test`. Jalankan gate
-yang proporsional dengan scope dan laporkan kegagalan apa adanya.
-
-CI (`.github/workflows/ci.yml`) menjalankan `bun install --frozen-lockfile` →
-`db:generate` → `typecheck` → `lint` → `test:coverage`.
-
-Target coverage **>=80% untuk kode baru/berubah**. `vitest.config.ts` menetapkan
-threshold global sebesar baseline terukur (`docs/testing.md`); threshold hanya
-boleh naik. Jangan menyebut angka coverage tanpa hasil alat.
+Run relevant `bun run typecheck`, `bun run lint` and `bun run test`; report actual results. Changed code targets 80% coverage; preserve configured global thresholds and do not claim unmeasured coverage. Use only disposable test databases.
 
 ## Definition of Done
 
-Outcome permintaan bekerja dan perubahan tetap surgical · invariant domain,
-arah dependency, authz, upload boundary, SSRF/HMAC, dan zero-knowledge tetap
-terjaga · test/regresi relevan ditambahkan · `bun run typecheck`, `bun run lint`,
-`bun run test` lulus, atau kegagalan/skip dilaporkan beserta alasannya · coverage
-kode baru/berubah ditargetkan >=80% · diff direview; docs, env example,
-schema/migration, atau deployment diperbarui bila kontraknya berubah.
+Meet the requested scope, preserve invariants and unrelated work, record proportional verification and limitations, and address review feedback. Do not reset, clean or discard unrelated work, overwrite data or migrations, run database push against shared or production databases, or run production seeds without an explicit target and approval. Commit, deploy, publish, change credentials or mutate shared resources only when explicitly authorized.
 
-Jangan reset/clean/delete massal, membuang dirty worktree, menimpa
-migration/data, menjalankan `prisma db push` ke database bersama/produksi, atau
-seed production tanpa target dan persetujuan eksplisit. Jangan commit, push,
-merge, publish, deploy, mengubah credential, atau memodifikasi resource pihak
-ketiga tanpa permintaan eksplisit.
+## References
 
-## Workflow lintas-agent
-
-Jika `../../WORKFLOW.md` ada, repo ini berada di workspace pemilik: baca dan ikuti aturan workspace yang relevan sebagai tambahan. Jika tidak ada, instruksi dalam repo ini sudah cukup; ketiadaan dokumen atau tool workspace bukan penghalang untuk mengembangkan proyek.
-
-Invariant, keamanan, dan verifikasi di file ini tetap berlaku di kedua
-lingkungan. Jika aturan tambahan bertentangan dengan aturan repo, jelaskan
-konfliknya. Jangan melemahkan invariant, keamanan, atau verifikasi.
-
-## Rujukan
-
-[README](README.md), [DESIGN](DESIGN.md), [arsitektur](docs/architecture.md),
-[design](docs/design.md), [testing](docs/testing.md),
-[`docs/agents/`](docs/agents/).
-
-## Agent skills
-
-### Issue tracker
-
-Issue hidup di GitHub Issues (`bpsprovkaltara/suaraku`), dioperasikan lewat `gh`
-CLI. Lihat `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Lima peran triage kanonik dipetakan 1:1 ke label GitHub: `needs-triage`,
-`needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. Lihat
-`docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `CONTEXT.md` + `docs/adr/` di root repo, dibuat lazy oleh
-`/domain-modeling` saat keputusan/istilah benar-benar ter-resolve. Lihat
-`docs/agents/domain.md`.
-
-<!-- SKILL-ROUTING:START -->
-## Skills
-
-Skill khusus repo ini ada di `.claude/skills/` dan otomatis terbaca Claude Code
-maupun OpenCode saat sesi dibuka dari root repo ini. Skill metodologi (Superpowers,
-`documentation-lookup`, dll.) global — tidak diulang di sini.
-
-| Skill | Kondisi Pemicu (Trigger) |
-|---|---|
-| `verify-suaraku` | Buka untuk membuktikan perilaku Suaraku melalui UI dan database uji terisolasi |
-| `impeccable` | Buka sebelum menyentuh file di `src/presentation/components/` atau `src/app/**/page.tsx` yang mengubah tampilan, state kosong, atau hierarki visual |
-| `prisma-cli` | Buka sebelum menjalankan command migrasi, seeding, db push, atau generate Prisma |
-| `prisma-client-api` | Buka sebelum menulis query Prisma apa pun yang menyentuh relasi, `$transaction`, atau tipe hasil — jangan menjawab dari ingatan |
-| `tanstack-query` | Buka sebelum membuat/mengubah hook query di `src/presentation/hooks/`, mutasi, invalidasi cache, atau penanganan server state |
-| `vercel-composition-patterns` | Buka sebelum merancang atau refactoring komponen reusable lintas modul (compound components, render props) |
-| `vercel-react-best-practices` | Buka saat mengoptimalkan performa Server/Client Components, re-render, waterfall data fetching, atau bundle size |
-<!-- SKILL-ROUTING:END -->
+`README.md`, `DESIGN.md`, `docs/architecture.md`, `docs/api.md`, `docs/database.md`, `docs/development.md`, `docs/operations.md`, `docs/testing.md`, `docs/agents/`.

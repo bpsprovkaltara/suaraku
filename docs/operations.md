@@ -1,0 +1,62 @@
+# Operations
+
+## Environment
+
+The repository provides local development through Bun and a Compose deployment with PostgreSQL 17 and an app container. Hostnames, public URLs, environment ownership, and staging configuration are operator-maintained and are not established by the repository. See `.env.example` and `.env.docker.example` for the applicable variables.
+
+## Environment variables
+
+`DATABASE_URL` connects the application and migrator to PostgreSQL; `AUTH_SECRET` is required for authentication and should be generated with `openssl rand -base64 32`. `NEXTAUTH_URL` is the public authentication URL. `APP_PUBLIC_URL` is the callback origin and defaults to `NEXTAUTH_URL` in Compose. `REMINDER_API_URL`, `REMINDER_API_KEY`, and `REMINDER_WEBHOOK_SECRET` configure the optional new-reminder integration. The webhook secret must match its sender's setting. `UPLOAD_DIR` stores uploads; `INITIAL_USER_PASSWORD` is required by the separate production seed. Store real credentials in the deployment secret store and do not commit them.
+
+## Build and image
+
+`Dockerfile` builds dependency, builder, migrator and standalone runner stages from Bun 1.3.14. The runner executes as the `bun` user on port 3003 and includes a migration toolchain. Compose persists PostgreSQL and uploads in separate volumes.
+
+## Deploy procedure
+
+```mermaid
+flowchart LR
+  A[Configure environment and backups] --> B[Build image]
+  B --> C[Start database and app]
+  C --> D[Entrypoint deploys migrations]
+  D --> E[Check application health]
+```
+
+For the repository's Compose configuration, prepare `.env` from `.env.docker.example` with real values and review the database target before running:
+
+```bash
+docker compose build
+docker compose up -d app
+docker compose ps
+docker compose logs --tail=100 app
+```
+
+The app entrypoint applies pending migrations with up to ten attempts before starting the server. Production seeding is separate and deliberate. The operator must verify the target, set `INITIAL_USER_PASSWORD`, and provide the private roster before running the seed:
+
+```sh
+APP_CONTAINER=<container-name-or-id>
+docker exec -u root "$APP_CONTAINER" mkdir -p /migrate/prisma/data/private
+docker cp prisma/data/private/pegawai.ts "$APP_CONTAINER":/migrate/prisma/data/private/pegawai.ts
+docker exec -w /migrate -e INITIAL_USER_PASSWORD="$INITIAL_USER_PASSWORD" "$APP_CONTAINER" bun run db:seed:prod
+```
+
+Inspect the seed and confirm the actual host procedure with its operator before running. Never put roster data or credentials in Git.
+
+## Health check and monitoring
+
+The image checks `/login` through HTTP every 30 seconds. Compose also checks PostgreSQL with `pg_isready`. Review container status and logs for migration failures and application errors; external alerting is operator-maintained.
+
+## Backup and restore
+
+Back up both the PostgreSQL database and the uploads volume before a deployment that changes data. Store backups outside the host with access controls, and regularly test restoration into an isolated environment. Backup location, schedule, retention, and tested recovery procedure are operator-maintained; they cannot be inferred from this repository.
+
+## Rollback
+
+Keep the previous image and verified database/upload backups. Review migration compatibility before rolling back application code; switching images alone does not reverse database migrations. The environment-specific rollback and recovery commands are operator-maintained.
+
+## Incident playbook
+
+- App fails to start: inspect app and database logs, connection settings and migration errors. Avoid manually editing production schema while diagnosing.
+- Login fails: verify `AUTH_SECRET`, `NEXTAUTH_URL`, and database availability without exposing secret values.
+- Notification callbacks fail: verify reachability and matching webhook secrets, then inspect logs without printing payloads or keys.
+- Uploads unavailable: check the configured upload path and persistent volume before attempting recovery.
