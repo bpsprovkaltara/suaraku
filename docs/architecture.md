@@ -1,118 +1,45 @@
-# Kontrak Arsitektur
+# Architecture
 
-Dokumen ini adalah kontrak, bukan penjelasan. Isinya sama di seluruh repo
-Next.js workspace ini; yang berbeda hanya daftar pengecualiannya.
+## Principles
 
-Pasangannya: **dokumen ini untuk manusia, `eslint.config.mjs` untuk mesin.**
-Kalau keduanya berbeda, konfigurasi ESLint yang benar — dokumen yang harus
-diperbaiki. Aturan yang hanya tertulis di sini dan tidak ditegakkan lint akan
-dilanggar, dan itulah sebabnya kontrak ini lahir.
+Keep domain logic independent of delivery and storage. `eslint.config.mjs` enforces dependency boundaries; when this document conflicts with the configuration, inspect and correct the documentation against the working tree.
 
-## Bentuk folder
+## Tech stack
 
-```
-src/
-  core/                  aturan domain murni. Tak boleh tahu Next, Prisma, React.
-    entities/            tipe domain
-    use-cases/<fitur>/   orkestrasi domain yang butuh repository
-    services/<fitur>/    fungsi murni tanpa I/O: policy, validasi, kalkulasi
-    repositories/<fitur>/  antarmuka saja, tanpa implementasi
-    ports/               antarmuka ke dunia luar (notifier, hasher, direktori)
-    errors/
-  application/           orkestrasi
-    composition/<fitur>.ts  satu-satunya tempat infrastruktur dirakit
-    policies/ services/
-  infrastructure/        pelaksana: database, auth, storage, notifikasi, API luar
-  interface-adapters/
-    http/                api-response, unwrap, map-error-to-http, with-error-mapping
-  presentation/
-    components/          komponen dipakai >=2 route
-    components/ui/       komponen design system (dikecualikan max-lines)
-    hooks/ providers/ styles/ lib/
-  shared/                config, constants, lib, utils, validations (skema Zod)
-  shared-kernel/         result.ts, error-code.ts — nol dependensi pustaka
-  app/                   page, layout, route, loading, error + komponen 1-pemakai
+The application uses Next.js, React, TypeScript, Prisma, PostgreSQL and Bun. `package.json` and `bun.lock` are authoritative for dependencies and their resolved versions.
+
+## System context
+
+```mermaid
+flowchart LR
+  User[Users] --> Web[Next.js application]
+  Web --> DB[(PostgreSQL)]
+  Web --> Menara[Menara directory]
+  Web --> Reminder[New Reminder notifications]
 ```
 
-**Kelompokkan per fitur begitu daftar file di satu folder tak lagi bisa dipindai
-sekali lihat.** Sampai saat itu, datar dengan nama yang jelas lebih mudah dibaca
-daripada subfolder berisi satu file. Aturan ini lahir dari lapisan yang
-benar-benar besar — `core/use-cases/` di repo lain menampung 181 file tanpa
-petunjuk fitur — bukan dari kerapian.
+## Structure and layers
 
-`core/services/` vs `core/use-cases/`: kalau fungsinya murni — tanpa repository,
-tanpa I/O — ia **service**, dan UI boleh mengimpornya supaya klien menegakkan
-aturan yang sama dengan server. Begitu ia butuh repository, ia **use case**, dan
-hanya boleh dirakit di `application/composition/`.
+`src/core/` contains entities, use cases, pure services and repository/port interfaces. `src/application/` composes use cases and concrete infrastructure. `src/infrastructure/` implements database, auth, storage, notification and external-service adapters. `src/interface-adapters/http/` maps HTTP responses and errors. `src/presentation/` contains shared UI, hooks, providers and styles. `src/shared/` contains shared configuration and validation; `src/shared-kernel/` contains dependency-free result and error primitives. `src/app/` contains App Router pages, layouts, routes and local components.
 
-## Arah dependensi
+The dependency direction is app/presentation → application/composition → core, with infrastructure implementing core interfaces. Core imports only shared-kernel and allowed shared utilities. Prisma rows stay inside infrastructure. Type-only imports may cross selected boundaries; see the lint configuration.
 
-```
-app/ ─────────► application/composition ─────────► core/
-presentation/ ─┘                    │
-                                    └──► infrastructure/ ──► core/
-```
+## Request flow
 
-- `core/` tidak mengimpor apa pun kecuali `shared-kernel/` dan `shared/utils`.
-- `app/` dan `presentation/` mencapai domain **hanya** lewat
-  `application/composition/`. Impor tipe (DTO, view) boleh menyeberang.
-- `infrastructure/` mengimplementasikan antarmuka milik `core/`, tak pernah
-  sebaliknya. Baris Prisma tidak keluar dari lapisan ini.
+Many existing pages still fetch via React Query and `/api/v1`; new server-rendered page data should call composed use cases directly rather than fetch the app’s own route. Client mutations use thin Server Actions or route handlers. Route handlers also serve external consumers and webhooks. React Query remains appropriate for polling, optimistic updates and autocomplete.
 
-## Entry point — tiga peran
+## Security model
 
-Mengikuti dokumen Next.js (`backend-for-frontend`, `fetching-data`):
+Session and role gates protect server and HTTP entry points; use cases enforce ownership. Inputs are validated at boundaries. Anonymous feedback avoids user, device and IP linkage. Uploads and webhook integrations have separate validation and trust boundaries; see `../AGENTS.md` and `api.md`.
 
-| Kebutuhan | Bentuk |
-|---|---|
-| Baca untuk halaman | Server Component memanggil use case langsung lewat composition. **Bukan** `fetch` ke route handler sendiri: saat build tak ada server yang mendengarkan, dan saat runtime itu satu perjalanan HTTP sia-sia. |
-| Mutasi dari klien | Server Action tipis lewat composition, lalu `revalidatePath`. Haram menyentuh Prisma. |
-| Konsumen di luar aplikasi | Route handler — klien antar-repo, webhook, cron. |
-| Streaming ke komponen klien | Server Component melempar Promise + `<Suspense>`, klien membukanya dengan `use()`. |
-| Kebutuhan klien sejati | React Query — polling, optimistic update, infinite scroll, autocomplete yang bergantung input. **Bukan** data awal halaman. |
+## External integrations
 
-## Pagar yang ditegakkan
+Menara provides employee directory synchronization. New Reminder delivers notifications and sends signed callbacks. The application must handle unavailable services and reject invalid webhook signatures; inspect the relevant adapters and use cases for the active contract.
 
-`eslint.config.mjs`, semuanya level `error`:
+## Lint contract
 
-| Lingkup | Dilarang |
-|---|---|
-| `src/core/**` | `generated`, `infrastructure`, `application`, `presentation`, `interface-adapters`; `next`, `next-auth`, `@prisma/client`, `react`, `react-dom` |
-| `src/app/**` | `infrastructure/database`, `generated`; `@/core/use-cases/**` sebagai nilai (tipe boleh) |
-| `src/presentation/**` | `infrastructure`, `generated`; `@/core/use-cases/**` sebagai nilai (tipe boleh) |
-| `**/actions.ts` | `infrastructure/database`, `generated` |
-| `page.tsx`, `layout.tsx` | `@tanstack/react-query`, `swr` |
-| `src/**` | file >600 baris (kecuali `presentation/components/ui/**` dan `generated/**`) |
+`eslint.config.mjs` blocks prohibited layer imports, database access from actions, client query libraries in page/layout entry points and oversized source files, with explicit exceptions for generated code and design-system UI. `eslint.legacy-allowlist.mjs` caps existing exceptions; cleanup must reduce the corresponding maximum. App Router paths containing glob metacharacters are escaped before matching. Run `bun run lint`, `bun run typecheck`, and relevant tests after changing boundaries.
 
-Setiap aturan di atas harus bisa dijelaskan dalam satu kalimat kepada orang yang
-baru masuk repo ini — alasannya ada di pesan error masing-masing aturan, bukan
-hanya di dokumen ini. **Aturan yang tak bisa dijelaskan harus dicabut, bukan
-diwariskan.** `zod` sempat dilarang di `core/` dan dicabut karena alasannya
-tidak pernah lebih dari selera; skema Zod memang tinggal di
-`shared/validations/`, tapi itu konvensi, bukan batas arsitektur.
+## Design decisions
 
-## Daftar pengecualian
-
-`eslint.legacy-allowlist.mjs` memuat pelanggaran yang sudah ada sebelum pagar
-dinyalakan, masing-masing dengan batas atas `MAX`. Memuat konfigurasi akan gagal
-— sebelum satu file pun dilint — kalau jumlah entri melewati `MAX`.
-
-Artinya menambah pengecualian bukan hal yang bisa dilakukan diam-diam: ia
-menuntut menaikkan `MAX` di diff yang sama, dan itu terlihat saat review.
-**Setiap PR pembersihan wajib menurunkan `MAX`.**
-
-Path route App Router mengandung `(group)` dan `[param]` yang bagi minimatch
-adalah sintaks glob — karena itu setiap entri dilewatkan `escapeGlob()`. Tanpa
-itu, pengecualiannya diam tak berlaku.
-
-Keadaan saat pagar dinyalakan: nol pelanggaran lapisan, 5 file melewati 600
-baris.
-
-## Verifikasi
-
-```bash
-bun run lint          # pagar lapisan, max-lines, batas allowlist
-bun run typecheck     # verifikasi utama untuk perubahan yang memindahkan file
-bun run test
-bun run build
-```
+Pure calculations and policies belong in core services and can be shared with clients; orchestration needing repositories belongs in use cases, assembled through application composition. The boundary prevents domain logic from depending on database or framework implementations.
