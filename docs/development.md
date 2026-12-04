@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Install Bun 1.3.14 or newer and PostgreSQL. Check `bun --version` and `psql --version`; `package.json` and `bun.lock` are the version sources.
+Install Bun 1.4.5 or newer and PostgreSQL. Check `bun --version` and `psql --version`; `package.json` and `bun.lock` are the version sources.
 
 ## Local setup
 

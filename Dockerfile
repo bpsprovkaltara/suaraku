@@ -9,7 +9,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Semua stage memakai Bun; tidak ada Node di image.
-FROM oven/bun:1.3.14-slim AS base
+FROM oven/bun:1.4.5-slim AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN apt-get update -y \
     && apt-get install -y --no-install-recommends openssl ca-certificates \
