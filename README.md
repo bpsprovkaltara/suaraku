@@ -16,8 +16,8 @@ UI and domain terms such as `bidang`, `kategori`, `tiket` and `aspirasi` remain 
 
 | Area | Stack |
 |---|---|
-| Runtime and packages | Bun 1.3.14, as specified in `package.json` |
-| Framework | Next.js 16.3.3 App Router, React 19.2.8, TypeScript 5 |
+| Runtime and packages | Bun 1.4.5, as specified in `package.json` |
+| Framework | Next.js 16.5.0 App Router, React 19.2.8, TypeScript 5 |
 | Database | PostgreSQL, Prisma 7.8 and PostgreSQL adapter |
 | Authentication | NextAuth credentials and Bun password hashing |
 | UI and state | BPS shadcn registry copies, Tailwind CSS 4, React Query 5, React Hook Form, Zod 4 |
@@ -27,7 +27,7 @@ UI and domain terms such as `bidang`, `kategori`, `tiket` and `aspirasi` remain 
 
 ## Quick start
 
-Install Bun 1.3.14 and PostgreSQL. Prepare a disposable local development database, then configure `.env` with `DATABASE_URL` and an `AUTH_SECRET` from `openssl rand -base64 32`. The development seed clears existing tables, so check the target first.
+Install Bun 1.4.5 and PostgreSQL. Prepare a disposable local development database, then configure `.env` with `DATABASE_URL` and an `AUTH_SECRET` from `openssl rand -base64 32`. The development seed clears existing tables, so check the target first.
 
 ```sh
 bun install --frozen-lockfile

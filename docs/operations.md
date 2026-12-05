@@ -10,7 +10,7 @@ The repository provides local development through Bun and a Compose deployment w
 
 ## Build and image
 
-`Dockerfile` builds dependency, builder, migrator and standalone runner stages from Bun 1.3.14. The runner executes as the `bun` user on port 3003 and includes a migration toolchain. Compose persists PostgreSQL and uploads in separate volumes.
+`Dockerfile` builds dependency, builder, migrator and standalone runner stages from Bun 1.4.5. The runner executes as the `bun` user on port 3003 and includes a migration toolchain. Compose persists PostgreSQL and uploads in separate volumes.
 
 ## Deploy procedure
 
