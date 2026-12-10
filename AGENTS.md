@@ -38,9 +38,9 @@ The BPS design-system components in `src/presentation/components/ui/`, `patterns
 - `Kritik & Saran` maps to `anon-feedback`; Forum Aspirasi uses `aspirasi` posts and `forum` comments, votes and accepted solutions.
 - `AnonFeedback` is zero-knowledge: no user, IP or device relation, and timestamps round to the day. The monthly report is SUPERADMIN-only.
 - Users may hold multiple roles (`PEGAWAI`, `ADMIN`, `SUPERADMIN`, `PIMPINAN`); a session has one active role, defaulting to lowest privilege. Switching is limited to assigned roles. Enforce required password changes before application access.
-- Server components use `requireUser()`/`requireRole()` redirects; APIs use `requireSession()`/`requireRoles()` typed errors mapped to 401/403. Coarse gates belong at HTTP boundaries; ownership belongs in use-case policies. Changing `src/proxy.ts` public paths is security-sensitive.
+- Server components use `requireUser()`/`requireRole()` redirects; APIs use `requireSession()`/`requireRoles()` typed errors mapped to 401/403. Coarse gates belong at HTTP boundaries; ownership belongs in use-case policies through `Actor` checks in `src/core/services/tickets/ticket-authorization.ts` (`canHandleTicket`, `canViewTicket`, `canAssignTicket`), never duplicated in routes. `src/proxy.ts` protects every route except `PUBLIC_PREFIXES` (`/login`, `/daftar`, `/lacak`, `/faq`, `/api/auth`, `/api/webhooks`, `/v/s`); changing that list is security-sensitive.
 - Menara owns `nama`, `nip`, `nipBps`, `unitKerja`, `username`, `nomorWa` and `foto` for linked users. Sync may create `PEGAWAI` accounts requiring password change, but never reactivates disabled users, disables SUPERADMIN, or writes roles, password hash, bidang or initials.
-- Ticket notifications use new-reminder with delivery audit in `WaNotification`. Maintain upload and report ownership checks.
+- Ticket notifications use new-reminder with delivery audit in `WaNotification`. `REMINDER_WEBHOOK_SECRET` must equal `NOTIFY_WEBHOOK_SECRET` in new-reminder, or every delivery callback fails HMAC verification. Maintain upload and report ownership checks.
 
 ## Security
 
