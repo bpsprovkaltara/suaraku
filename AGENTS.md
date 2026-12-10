@@ -66,6 +66,15 @@ Run relevant `bun run typecheck`, `bun run lint` and `bun run test`; report actu
 
 Meet the requested scope, preserve invariants and unrelated work, record proportional verification and limitations, and address review feedback. Do not reset, clean or discard unrelated work, overwrite data or migrations, run database push against shared or production databases, or run production seeds without an explicit target and approval. Commit, deploy, publish, change credentials or mutate shared resources only when explicitly authorized.
 
+<!-- SKILL-ROUTING:START -->
+## Skills
+
+| Skill | When to use |
+|---|---|
+| `verify-suaraku` | Optional: headless browser verification of UI flows and database effects on an isolated test instance (`.claude/skills/verify-suaraku/features/`). |
+| `bps-ui-sync` | Pull or update BPS Design System components from the shadcn registry without editing the vendored copies locally. |
+<!-- SKILL-ROUTING:END -->
+
 ## References
 
 `README.md`, `DESIGN.md`, `docs/architecture.md`, `docs/api.md`, `docs/database.md`, `docs/development.md`, `docs/operations.md`, `docs/testing.md`, `docs/agents/`.
