@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import type { Actor } from "@/core/auth/Actor";
 import { ForumComment } from "@/core/entities/ForumComment";

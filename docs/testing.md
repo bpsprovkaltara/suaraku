@@ -9,25 +9,35 @@ Suaraku uses server-bun, E2E and Docker lanes. Server tests run under Bun; Playw
 | Tier | Command | Scope |
 |---|---|---|
 | Fast, no services | `bun run check` | Lint, typecheck and unit tests |
-| Unit | `bun run test:unit` | Vitest `unit`, excluding integration files; no DB/Redis/network |
-| Integration | `bun run test:integration` | `*.integration.test.ts` against worktree test DB |
+| Unit | `bun run test:unit` | Lane `unit` of `scripts/test.ts`: `bun test --isolate` over `tests/`, excluding integration files; no DB/Redis/network |
+| Integration | `bun run test:integration` | Lane `integration`: `*.integration.test.ts` against worktree test DB |
 | Both | `bun run test` | Unit and integration |
-| CI coverage | `bun run test:coverage` | Unit and integration with thresholds |
+| CI coverage | `bun run test:coverage` | Unit and integration with line and function thresholds (`scripts/coverage-gate.ts`) |
 | E2E | `bun run test:e2e` | Role matrix and axe smoke |
 
-Tests using `testDatabaseUrl()` must be named `*.integration.test.ts`; the helper fails inside the unit project. Integration global setup fails without `TEST_DATABASE_URL`; `bun run check` requires no DB. Run Vitest through the scripts or `bun --bun vitest`, because the password adapter uses `Bun.password`, unavailable under Node.
+Tests using `testDatabaseUrl()` must be named `*.integration.test.ts`; the helper fails in the unit lane. The integration lane fails without `TEST_DATABASE_URL`; `bun run check` requires no DB.
+
+## Runner
+
+Suaraku runs `bun test`, like Menara (workspace ADR 0003), not Vitest. Always go through the scripts: `scripts/test.ts` adds what `bun test` lacks. It splits the unit and integration lanes, prepares the worktree test database before the integration lane and passes it on as `SUARAKU_TEST_PROJECT` and `SUARAKU_TEST_DATABASE_URL` (in place of Vitest's `globalSetup` and `inject`), and kills a lane after `SUARAKU_TEST_TIMEOUT_MS` (default 10 minutes), because `bun test` can hang without an error when a mock factory is async.
+
+`--isolate` is required (also set in `bunfig.toml`): `mock.module` otherwise leaks between files.
+
+Bun 1.4.x has no `vi.hoisted`, `vi.mocked`, `vi.stubEnv` or `vi.resetModules`. Use `hoisted`, `mocked`, `stubEnv` and `unstubAllEnvs` from `tests/helpers/bun-compat.ts`, and re-import a module with a query string (`await import("../next.config?muat=1")`) to evaluate it again. Import test APIs from `bun:test`.
 
 ## Coverage
 
-Istanbul is used because Bun lacks the V8 provider's `node:inspector`. `vitest.config.ts` includes `src/`, excluding generated Prisma client and declaration files. Historical measurements from 2026-11-03 were lines 26.66% (threshold 26), functions 17.90% (17), branches 22.55% (22), and statements 26.15% (26), measured identically three times against a worktree DB. Thresholds are floored baselines and may only increase; [issue #14](https://github.com/bpsprovkaltara/suaraku/issues/14) tracks the 80% goal. Do not treat historic values as a current run.
+`scripts/coverage-gate.ts` runs both lanes with `bun test --coverage` and checks only **lines and functions**: Bun reports no branches and does not enforce statements. `scripts/coverage-impor-semua.test.ts` imports every file in scope (`scripts/coverage-scope.ts`: `src/`, excluding the generated Prisma client and declaration files), because Bun otherwise leaves never-imported files out of the total. `src/app/layout.tsx` cannot be imported outside Next (`next/font/local`) and is reported as skipped.
+
+Measured on 2026-12-13 against a local PostgreSQL 16 test DB: lines 22.06% (4440/20129, threshold 22) and functions 27.16% (305/1123, threshold 27) over 380 files. Thresholds in `scripts/coverage-thresholds.json` are floored baselines and may only increase; [issue #14](https://github.com/bpsprovkaltara/suaraku/issues/14) tracks the 80% goal. The Istanbul figures measured under Vitest on 2026-11-03 (lines 26.66%, functions 17.90%) used a different denominator and cannot be compared with these.
 
 ## Test lint rules
 
-`eslint.config.mjs` enables Vitest lint in `tests/`, Playwright lint in `e2e/` and eslint-comment descriptions. Assert `Result` and `safeParse` with `assertOk`, `assertErr` and `assertSuccess` from `tests/helpers/assert-result.ts`; these fail on the wrong branch and narrow types. E2E helpers `expectHome` and `checkAccessibility` count as assertions.
+`eslint.config.mjs` enables `@vitest/eslint-plugin` rules in `tests/` (they also apply to `bun:test`), Playwright lint in `e2e/` and eslint-comment descriptions. Assert `Result` and `safeParse` with `assertOk`, `assertErr` and `assertSuccess` from `tests/helpers/assert-result.ts`; these fail on the wrong branch and narrow types. E2E helpers `expectHome` and `checkAccessibility` count as assertions.
 
 ## Test database
 
-Integration global setup uses `tests/helpers/test-db.ts` to prepare `suaraku_<slug>_tmpl_test` and `suaraku_<slug>_test`. The slug derives from the worktree and may be overridden with `TEST_DB_SLUG`; names must match `^[a-z0-9_]+_test$`. A migration hash controls template rebuild via `prisma migrate deploy`; the run database is recreated from the template each run. `TEST_DATABASE_URL` names only a local server, without database name or `?host=`; application `DATABASE_URL` is never a fallback.
+The integration lane uses `tests/helpers/test-db.ts` to prepare `suaraku_<slug>_tmpl_test` and `suaraku_<slug>_test`. The slug derives from the worktree and may be overridden with `TEST_DB_SLUG`; names must match `^[a-z0-9_]+_test$`. A migration hash controls template rebuild via `prisma migrate deploy`; the run database is recreated from the template each run. `TEST_DATABASE_URL` names only a local server, without database name or `?host=`; application `DATABASE_URL` is never a fallback.
 
 ```sh
 cp .env.test.example .env.test   # set USER

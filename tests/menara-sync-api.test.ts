@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
+import { hoisted } from "./helpers/bun-compat";
 
 import { ConflictError, IntegrationError, ValidationError } from "@/core/errors";
 import { err, ok } from "@/shared-kernel/result";
 
-const mocks = vi.hoisted(() => ({
+const mocks = hoisted(() => ({
   auth: vi.fn(),
   sync: vi.fn(),
   status: vi.fn(),

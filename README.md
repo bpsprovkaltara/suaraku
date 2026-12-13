@@ -21,7 +21,7 @@ UI and domain terms such as `bidang`, `kategori`, `tiket` and `aspirasi` remain 
 | Database | PostgreSQL, Prisma 7.8 and PostgreSQL adapter |
 | Authentication | NextAuth credentials and Bun password hashing |
 | UI and state | BPS shadcn registry copies, Tailwind CSS 4, React Query 5, React Hook Form, Zod 4 |
-| Tests | Vitest 4 under Bun and Playwright |
+| Tests | `bun test` and Playwright |
 
 `bun.lock` and manifests are authoritative for resolved versions. Roles are `PEGAWAI`, area-scoped `ADMIN`, `SUPERADMIN` and `PIMPINAN`; each user has one active role selected from their assigned roles, initially the least privileged.
 

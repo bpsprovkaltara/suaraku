@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+import { hoisted } from "./helpers/bun-compat";
 
 /**
  * Smoke tests proving the raw-HTML → design-system swaps (className="t-textarea",
@@ -24,7 +25,7 @@ function textareaTag(html: string): string {
 }
 
 describe("FeedbackForm — Textarea (Masukan) survives DS swap", () => {
-  const { useSubmitAnonFeedback, useFeedbackKategoriList } = vi.hoisted(() => ({
+  const { useSubmitAnonFeedback, useFeedbackKategoriList } = hoisted(() => ({
     useSubmitAnonFeedback: vi.fn(),
     useFeedbackKategoriList: vi.fn(),
   }));
@@ -55,7 +56,7 @@ describe("AspirasiDiscussion — CommentComposer Textarea survives DS swap", () 
     useMarkSolution,
     useAddForumComment,
     useToggleThreadVote,
-  } = vi.hoisted(() => ({
+  } = hoisted(() => ({
     useForumComments: vi.fn(),
     useToggleCommentVote: vi.fn(),
     useMarkSolution: vi.fn(),
@@ -93,7 +94,7 @@ describe("AspirasiDiscussion — CommentComposer Textarea survives DS swap", () 
 });
 
 describe("PartisipasiPanel — filter Checkbox survives DS swap", () => {
-  const { useVotingPartisipasi } = vi.hoisted(() => ({ useVotingPartisipasi: vi.fn() }));
+  const { useVotingPartisipasi } = hoisted(() => ({ useVotingPartisipasi: vi.fn() }));
   vi.mock("@/presentation/hooks/use-voting", () => ({ useVotingPartisipasi }));
 
   beforeEach(() => {

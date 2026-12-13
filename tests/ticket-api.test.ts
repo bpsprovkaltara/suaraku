@@ -1,8 +1,9 @@
-import { describe, expect, it, beforeEach, vi } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "bun:test";
+import { hoisted } from "./helpers/bun-compat";
 
 import { ok } from "@/shared-kernel/result";
 
-const mocks = vi.hoisted(() => ({
+const mocks = hoisted(() => ({
   auth: vi.fn(),
   countMyActive: vi.fn(),
   countOpenInbox: vi.fn(),

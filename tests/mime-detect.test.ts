@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { detectMimeFromBuffer, resolveTrustedMime } from "@/core/use-cases/tickets/mime-detect";
 import { ALLOWED_ATTACHMENT_MIMES } from "@/core/services/tickets/attachment-policy";

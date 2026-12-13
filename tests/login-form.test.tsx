@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
+import { hoisted } from "./helpers/bun-compat";
 
-const { useSearchParams } = vi.hoisted(() => ({
+const { useSearchParams } = hoisted(() => ({
   useSearchParams: vi.fn(),
 }));
 

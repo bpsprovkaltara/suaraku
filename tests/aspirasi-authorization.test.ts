@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import type { Actor } from "@/core/auth/Actor";
 import { EDIT_WINDOW_MS, isWithinEditWindow } from "@/core/services/edit-window";

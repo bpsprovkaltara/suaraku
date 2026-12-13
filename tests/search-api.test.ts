@@ -1,9 +1,10 @@
-import { describe, expect, it, beforeEach, vi } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "bun:test";
+import { hoisted } from "./helpers/bun-compat";
 import type { NextRequest } from "next/server";
 
 import { ok as okResult } from "@/shared-kernel/result";
 
-const mocks = vi.hoisted(() => ({
+const mocks = hoisted(() => ({
   auth: vi.fn(),
   aggregate: vi.fn(),
 }));

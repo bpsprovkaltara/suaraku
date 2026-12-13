@@ -1,14 +1,15 @@
-import { describe, expect, it, beforeEach, vi } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "bun:test";
+import { hoisted } from "./helpers/bun-compat";
 import { NextRequest } from "next/server";
 
 import { ok, err } from "@/shared-kernel/result";
 import { NotFoundError, ConflictError, ValidationError } from "@/core/errors";
 
 // ---------------------------------------------------------------------------
-// vi.hoisted mocks — must be before any imports from the mocked modules
+// hoisted() mocks — must be before any imports from the mocked modules
 // ---------------------------------------------------------------------------
 
-const mocks = vi.hoisted(() => ({
+const mocks = hoisted(() => ({
   auth: vi.fn(),
   createKategori: vi.fn(),
   getKategori: vi.fn(),

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 
 import { User } from "@/core/entities/User";
 import { WaNotification } from "@/core/entities/WaNotification";

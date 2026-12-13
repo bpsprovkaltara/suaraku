@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { User } from "@/core/entities/User";
 import type { CreateUserDTO, IUserRepository, UpdateUserDTO } from "@/core/repositories/IUserRepository";

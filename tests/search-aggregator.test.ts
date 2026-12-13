@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 
 import type { Actor } from "@/core/auth/Actor";
 import { ok, err } from "@/shared-kernel/result";

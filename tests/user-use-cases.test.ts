@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 
 import type { Bidang } from "@/core/entities/Bidang";
 import { User } from "@/core/entities/User";
@@ -284,7 +284,7 @@ describe("ListUsers", () => {
   });
 
   it("meneruskan filter ke repo", async () => {
-    let capturedFilter: Parameters<IUserRepository["list"]>[0] = undefined;
+    let capturedFilter = undefined as Parameters<IUserRepository["list"]>[0];
     const repo: IUserRepository = {
       ...makeUserRepo(),
       list: async (filter) => {

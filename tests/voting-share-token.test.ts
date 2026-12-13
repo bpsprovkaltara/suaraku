@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
+import { hoisted } from "./helpers/bun-compat";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { NotFoundError } from "@/core/errors";
@@ -73,7 +74,7 @@ describe("ResolveShareToken", () => {
 
 // ── page metadata & render ──────────────────────────────────────────────────
 
-const routeMocks = vi.hoisted(() => ({
+const routeMocks = hoisted(() => ({
 	auth: vi.fn(),
 	resolve: vi.fn(),
 }));

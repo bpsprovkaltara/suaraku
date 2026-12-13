@@ -3,7 +3,7 @@
  * `if (isOk(res)) expect(...)`, yang lulus diam-diam bila hasilnya cabang lain
  * (TESTING.md §5b, `no-conditional-expect`).
  */
-import { expect } from "vitest";
+import { expect } from "bun:test";
 
 export function assertOk<R extends { ok: boolean }>(r: R): asserts r is Extract<R, { ok: true }> {
   expect(r).toMatchObject({ ok: true });

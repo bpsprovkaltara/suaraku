@@ -1,11 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
+import { hoisted } from "./helpers/bun-compat";
 
 import type { NavItem } from "@/application/rbac/nav";
 import { Breadcrumb } from "@/presentation/components/breadcrumb";
 
-const { usePathname } = vi.hoisted(() => ({
+const { usePathname } = hoisted(() => ({
   usePathname: vi.fn(),
 }));
 

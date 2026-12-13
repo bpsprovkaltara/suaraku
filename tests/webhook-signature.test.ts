@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 
 import { verifyWebhookSignature } from "@/infrastructure/notifications/verify-webhook-signature";
 

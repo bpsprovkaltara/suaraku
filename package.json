@@ -18,11 +18,11 @@
     "db:seed": "bun prisma/seed.ts",
     "db:seed:prod": "bun prisma/seed-prod.ts",
     "db:studio": "prisma studio",
-    "test": "bun --bun vitest run",
-    "test:unit": "bun --bun vitest run --project unit",
-    "test:integration": "bun --bun vitest run --project integration",
-    "test:coverage": "bun --bun vitest run --coverage",
-    "test:watch": "bun --bun vitest",
+    "test": "bun scripts/test.ts all",
+    "test:unit": "bun scripts/test.ts unit",
+    "test:integration": "bun scripts/test.ts integration",
+    "test:coverage": "bun scripts/coverage-gate.ts",
+    "test:watch": "bun test --watch --isolate --path-ignore-patterns '**/*.integration.test.ts' tests/",
     "test:e2e": "scripts/browser-slot.sh playwright test",
     "check": "bun run lint && bun run typecheck && bun run test:unit"
   },
@@ -60,14 +60,12 @@
     "@types/node": "^20",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
-    "@vitest/coverage-istanbul": "4.1.8",
     "@vitest/eslint-plugin": "1.6.28",
     "eslint": "^9",
     "eslint-config-next": "16.5.0",
     "eslint-plugin-playwright": "2.12.2",
     "tailwindcss": "^4",
-    "typescript": "^5",
-    "vitest": "^4.1.8"
+    "typescript": "^5"
   },
   "packageManager": "bun@1.4.5",
   "trustedDependencies": [
