@@ -48,7 +48,9 @@ Validate all input at the boundary and fail authorization closed. Store credenti
 
 ## How to work
 
-If `../../WORKFLOW.md` exists, this repo lives in the owner's workspace: read and follow the relevant workspace rules as an addition. If it does not exist, the instructions in this repo are enough; the absence of workspace docs or tools is not a blocker to developing the project. Preserve concurrent work. Use test-first reproduction for bugs and features, cover validation failures, verify current framework documentation, and review status and diff before handoff. Use the existing design system, `t-*` classes and HSL tokens; icons come through `presentation/components/icon.tsx`. Do not set `NODE_ENV=production` during the standalone build because build dependencies are required.
+Follow the workspace rules in `../../WORKFLOW.md` when available. For linked worktrees, resolve the workspace from the main checkout using `git rev-parse --path-format=absolute --git-common-dir`. A standalone clone needs only this repository.
+
+Preserve concurrent work. Use test-first reproduction for bugs and features, cover validation failures, verify current framework documentation, and review status and diff before handoff. Use the existing design system, `t-*` classes and HSL tokens; icons come through `presentation/components/icon.tsx`. Do not set `NODE_ENV=production` during the standalone build because build dependencies are required.
 
 ## Verification
 
