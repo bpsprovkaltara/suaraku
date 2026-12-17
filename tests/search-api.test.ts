@@ -1,23 +1,22 @@
-import { describe, expect, it, beforeEach, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { describe, expect, it, beforeEach, mock } from "bun:test";
 import type { NextRequest } from "next/server";
 
 import { ok as okResult } from "@/shared-kernel/result";
 
-const mocks = hoisted(() => ({
-  auth: vi.fn(),
-  aggregate: vi.fn(),
-}));
+const mocks = {
+  auth: mock(),
+  aggregate: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({
   auth: mocks.auth,
 }));
 
-vi.mock("@/application/composition/search", () => ({
+mock.module("@/application/composition/search", () => ({
   resolveSearchAggregatorUseCase: () => ({ execute: mocks.aggregate }),
 }));
 
-import { GET } from "@/app/api/v1/search/route";
+const { GET } = await import("@/app/api/v1/search/route");
 
 function req(url: string): NextRequest {
   return { nextUrl: new URL(url, "http://localhost") } as unknown as NextRequest;
@@ -25,7 +24,7 @@ function req(url: string): NextRequest {
 
 describe("GET /api/v1/search", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    mock.clearAllMocks();
   });
 
   it("401 saat tidak ada session", async () => {

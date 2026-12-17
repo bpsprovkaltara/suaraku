@@ -1,28 +1,27 @@
-import { describe, expect, it, beforeEach, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { describe, expect, it, beforeEach, mock } from "bun:test";
 import { NextRequest } from "next/server";
 
 import { ok, err } from "@/shared-kernel/result";
 import { NotFoundError, ConflictError, ValidationError } from "@/core/errors";
 
 // ---------------------------------------------------------------------------
-// hoisted() mocks — must be before any imports from the mocked modules
+// Register module mocks before importing the route handlers
 // ---------------------------------------------------------------------------
 
-const mocks = hoisted(() => ({
-  auth: vi.fn(),
-  createKategori: vi.fn(),
-  getKategori: vi.fn(),
-  listKategori: vi.fn(),
-  updateKategori: vi.fn(),
-  deleteKategori: vi.fn(),
-}));
+const mocks = {
+  auth: mock(),
+  createKategori: mock(),
+  getKategori: mock(),
+  listKategori: mock(),
+  updateKategori: mock(),
+  deleteKategori: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({
   auth: mocks.auth,
 }));
 
-vi.mock("@/application/composition/kategori", () => ({
+mock.module("@/application/composition/kategori", () => ({
   resolveCreateKategoriUseCase: () => ({ execute: mocks.createKategori }),
   resolveGetKategoriUseCase: () => ({ execute: mocks.getKategori }),
   resolveListKategoriUseCase: () => ({ execute: mocks.listKategori }),
@@ -31,12 +30,12 @@ vi.mock("@/application/composition/kategori", () => ({
 }));
 
 // Import route handlers AFTER mocks
-import { GET as listKategori, POST as createKategori } from "@/app/api/v1/kategori/route";
-import {
-  GET as getKategori,
-  PATCH as updateKategori,
-  DELETE as deleteKategori,
-} from "@/app/api/v1/kategori/[id]/route";
+const { GET: listKategori, POST: createKategori } = await import("@/app/api/v1/kategori/route");
+const {
+  GET: getKategori,
+  PATCH: updateKategori,
+  DELETE: deleteKategori,
+} = await import("@/app/api/v1/kategori/[id]/route");
 
 // ---------------------------------------------------------------------------
 // Shared sessions
@@ -92,7 +91,7 @@ function makeRequest(
 
 describe("kategori API", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    mock.clearAllMocks();
   });
 
   // -------------------------------------------------------------------------

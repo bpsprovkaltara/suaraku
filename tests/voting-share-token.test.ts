@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { describe, expect, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { NotFoundError } from "@/core/errors";
 import type { IVotingRepository } from "@/core/repositories/IVotingRepository";
 import { ResolveShareToken } from "@/core/use-cases/voting/ResolveShareToken";
 import { generateShareToken } from "@/infrastructure/database/share-token";
+import { assertErr, assertOk } from "./helpers/assert-result";
 import { err, isErr, isOk, ok } from "@/shared-kernel/result";
 
 // ── generator ─────────────────────────────────────────────────────────────
@@ -42,7 +42,7 @@ describe("ResolveShareToken", () => {
 			jumlahKategori: 2,
 		};
 		const repo = {
-			findByShareToken: vi.fn(async () => sampleSummary),
+			findByShareToken: mock(async () => sampleSummary),
 		} as unknown as IVotingRepository;
 		const res = await new ResolveShareToken(repo).execute("tok123");
 		expect(isOk(res)).toBe(true);
@@ -53,7 +53,7 @@ describe("ResolveShareToken", () => {
 
 	it("token tak dikenal → NotFound", async () => {
 		const repo = {
-			findByShareToken: vi.fn(async () => null),
+			findByShareToken: mock(async () => null),
 		} as unknown as IVotingRepository;
 		const res = await new ResolveShareToken(repo).execute("nope");
 		expect(isErr(res)).toBe(true);
@@ -62,7 +62,7 @@ describe("ResolveShareToken", () => {
 	});
 
 	it("token kosong/spasi → NotFound tanpa query DB", async () => {
-		const findByShareToken = vi.fn();
+		const findByShareToken = mock();
 		const repo = { findByShareToken } as unknown as IVotingRepository;
 		const res = await new ResolveShareToken(repo).execute("   ");
 		expect(isErr(res)).toBe(true);
@@ -74,18 +74,17 @@ describe("ResolveShareToken", () => {
 
 // ── page metadata & render ──────────────────────────────────────────────────
 
-const routeMocks = hoisted(() => ({
-	auth: vi.fn(),
-	resolve: vi.fn(),
-}));
+const routeMocks = {
+	auth: mock(),
+	resolve: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({ auth: routeMocks.auth }));
-vi.mock("@/application/composition/voting", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({ auth: routeMocks.auth }));
+mock.module("@/application/composition/voting", () => ({
 	resolveResolveShareTokenUseCase: () => ({ execute: routeMocks.resolve }),
 }));
 
-import ShareVotingPage, { generateMetadata } from "@/app/v/s/[token]/page";
-import { assertErr, assertOk } from "./helpers/assert-result";
+const { default: ShareVotingPage, generateMetadata } = await import("@/app/v/s/[token]/page");
 
 function ctx(token: string) {
 	return { params: Promise.resolve({ token }) };

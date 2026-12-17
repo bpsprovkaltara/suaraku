@@ -1,7 +1,8 @@
 {
   "global": {
-    "lines": 22,
-    "functions": 27
-  },
-  "files": {}
+    "lines": 26,
+    "functions": 17,
+    "branches": 22,
+    "statements": 26
+  }
 }

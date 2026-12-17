@@ -1,23 +1,22 @@
-import { describe, expect, it, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { describe, expect, it, mock } from "bun:test";
 import { NextRequest } from "next/server";
 
 import { ok } from "@/shared-kernel/result";
 
-const mocks = hoisted(() => ({
-  auth: vi.fn(),
-  getAttachment: vi.fn(),
-}));
+const mocks = {
+  auth: mock(),
+  getAttachment: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({
   auth: mocks.auth,
 }));
 
-vi.mock("@/application/composition/tickets", () => ({
+mock.module("@/application/composition/tickets", () => ({
   resolveGetTicketAttachmentUseCase: () => ({ execute: mocks.getAttachment }),
 }));
 
-import { GET } from "@/app/api/v1/tickets/[kode]/attachments/[id]/route";
+const { GET } = await import("@/app/api/v1/tickets/[kode]/attachments/[id]/route");
 
 const user = {
   id: "owner",

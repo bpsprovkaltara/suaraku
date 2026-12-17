@@ -1,20 +1,19 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
-const { usePathname, useRouter, useSession, useGlobalSearch } = hoisted(() => ({
-  usePathname: vi.fn(),
-  useRouter: vi.fn(),
-  useSession: vi.fn(),
-  useGlobalSearch: vi.fn(),
-}));
+const { usePathname, useRouter, useSession, useGlobalSearch } = {
+  usePathname: mock(),
+  useRouter: mock(),
+  useSession: mock(),
+  useGlobalSearch: mock(),
+};
 
-vi.mock("next/navigation", () => ({ usePathname, useRouter }));
-vi.mock("next-auth/react", () => ({ useSession }));
-vi.mock("@/presentation/hooks/use-search", () => ({ useGlobalSearch, MIN_QUERY: 2 }));
+mock.module("next/navigation", () => ({ usePathname, useRouter }));
+mock.module("next-auth/react", () => ({ useSession }));
+mock.module("@/presentation/hooks/use-search", () => ({ useGlobalSearch, MIN_QUERY: 2 }));
 
-import { TopbarSearch, buildSeeAllHref } from "@/presentation/components/topbar-search";
+const { TopbarSearch, buildSeeAllHref } = await import("@/presentation/components/topbar-search");
 
 function render() {
   return renderToStaticMarkup(createElement(TopbarSearch));
@@ -23,7 +22,7 @@ function render() {
 describe("TopbarSearch", () => {
   beforeEach(() => {
     usePathname.mockReturnValue("/tiket-saya");
-    useRouter.mockReturnValue({ push: vi.fn() });
+    useRouter.mockReturnValue({ push: mock() });
     useSession.mockReturnValue({ data: { user: { role: "PEGAWAI", bidangId: null } } });
     useGlobalSearch.mockReturnValue({
       data: undefined,
@@ -32,7 +31,7 @@ describe("TopbarSearch", () => {
     });
   });
   afterEach(() => {
-    vi.clearAllMocks();
+    mock.clearAllMocks();
   });
 
   it("merender input pencarian global dengan placeholder", () => {

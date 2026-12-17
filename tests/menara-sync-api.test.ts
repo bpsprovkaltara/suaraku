@@ -1,23 +1,22 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 
 import { ConflictError, IntegrationError, ValidationError } from "@/core/errors";
 import { err, ok } from "@/shared-kernel/result";
 
-const mocks = hoisted(() => ({
-  auth: vi.fn(),
-  sync: vi.fn(),
-  status: vi.fn(),
-}));
+const mocks = {
+  auth: mock(),
+  sync: mock(),
+  status: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({ auth: mocks.auth }));
-vi.mock("@/application/composition/menara", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({ auth: mocks.auth }));
+mock.module("@/application/composition/menara", () => ({
   resolveSyncPegawaiUseCase: () => ({ execute: mocks.sync }),
   getMenaraSyncStatus: mocks.status,
 }));
 
-import { GET as getStatus, POST as runSync } from "@/app/api/v1/integrations/menara/sync/route";
+const { GET: getStatus, POST: runSync } = await import("@/app/api/v1/integrations/menara/sync/route");
 
 const superadmin = {
   user: { id: "sa-1", role: "SUPERADMIN", bidangId: null, bidangSlug: null, inisial: "SA", name: "Super Admin" },
@@ -41,7 +40,7 @@ function postRequest(body: unknown) {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  mock.clearAllMocks();
 });
 
 describe("GET /api/v1/integrations/menara/sync", () => {

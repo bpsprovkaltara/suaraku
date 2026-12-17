@@ -1,18 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { afterEach, describe, expect, it, mock } from "bun:test";
 
 import type { NavItem } from "@/application/rbac/nav";
-import { Breadcrumb } from "@/presentation/components/breadcrumb";
 
-const { usePathname } = hoisted(() => ({
-  usePathname: vi.fn(),
-}));
+const { usePathname } = {
+  usePathname: mock(),
+};
 
-vi.mock("next/navigation", () => ({
+mock.module("next/navigation", () => ({
   usePathname,
 }));
+
+const { Breadcrumb } = await import("@/presentation/components/breadcrumb");
 
 const nav: NavItem[] = [
   { section: "Layanan" },

@@ -10,30 +10,38 @@ Suaraku uses server-bun, E2E and Docker lanes. Server tests run under Bun; Playw
 |---|---|---|
 | Fast, no services | `bun run check` | Lint, typecheck and unit tests |
 | Unit | `bun run test:unit` | Lane `unit` of `scripts/test.ts`: `bun test --isolate` over `tests/`, excluding integration files; no DB/Redis/network |
-| Integration | `bun run test:integration` | Lane `integration`: `*.integration.test.ts` against worktree test DB |
+| Integration | `bun run test:integration` | Lane `integration`: `*.integration.test.ts` and `*.integration.test.tsx` against worktree test DB |
 | Both | `bun run test` | Unit and integration |
-| CI coverage | `bun run test:coverage` | Unit and integration with line and function thresholds (`scripts/coverage-gate.ts`) |
+| Watch | `bun run test:watch` | Rerun unit tests after changes |
+| CI coverage | `bun run test:coverage` | Unit and integration with line, function, branch and statement thresholds |
 | E2E | `bun run test:e2e` | Role matrix and axe smoke |
 
-Tests using `testDatabaseUrl()` must be named `*.integration.test.ts`; the helper fails in the unit lane. The integration lane fails without `TEST_DATABASE_URL`; `bun run check` requires no DB.
+Tests using `testDatabaseUrl()` belong in files with the `.integration.test.ts` or `.integration.test.tsx` suffix. The helper fails in the unit lane. The integration lane fails without `TEST_DATABASE_URL`. `bun run check` requires no DB.
 
 ## Runner
 
-Suaraku runs `bun test`, like Menara (workspace ADR 0003), not Vitest. Always go through the scripts: `scripts/test.ts` adds what `bun test` lacks. It splits the unit and integration lanes, prepares the worktree test database before the integration lane and passes it on as `SUARAKU_TEST_PROJECT` and `SUARAKU_TEST_DATABASE_URL` (in place of Vitest's `globalSetup` and `inject`), and kills a lane after `SUARAKU_TEST_TIMEOUT_MS` (default 10 minutes), because `bun test` can hang without an error when a mock factory is async.
+The scripts in `package.json` run the two Bun lanes. `scripts/test.ts` discovers each lane's files under `tests/`, prepares the worktree test database for integration and passes its URL to that lane. Set `SUARAKU_TEST_TIMEOUT_MS` to override the 10-minute timeout for a lane. Watch sessions run until stopped.
 
-`--isolate` is required (also set in `bunfig.toml`): `mock.module` otherwise leaks between files.
+To select a file, pass its path or part of its name after `--`. Use `--option=value` for Bun options that accept a value.
 
-Bun 1.4.x has no `vi.hoisted`, `vi.mocked`, `vi.stubEnv` or `vi.resetModules`. Use `hoisted`, `mocked`, `stubEnv` and `unstubAllEnvs` from `tests/helpers/bun-compat.ts`, and re-import a module with a query string (`await import("../next.config?muat=1")`) to evaluate it again. Import test APIs from `bun:test`.
+```sh
+bun run test:unit -- tests/kategori-api.test.ts
+bun run test:integration -- --watch
+```
+
+Import test APIs from `bun:test`. Register module mocks before dynamically importing code that depends on them. `--isolate` gives each test file its own module registry. For tests that change environment variables, use `stubEnv` and restore them with `unstubAllEnvs` from `tests/helpers/bun-compat.ts`. Import a module with a unique query string when a test needs it to read the changed environment at import time.
 
 ## Coverage
 
-`scripts/coverage-gate.ts` runs both lanes with `bun test --coverage` and checks only **lines and functions**: Bun reports no branches and does not enforce statements. `scripts/coverage-impor-semua.test.ts` imports every file in scope (`scripts/coverage-scope.ts`: `src/`, excluding the generated Prisma client and declaration files), because Bun otherwise leaves never-imported files out of the total. `src/app/layout.tsx` cannot be imported outside Next (`next/font/local`) and is reported as skipped.
+`scripts/coverage-gate.ts` runs both Bun lanes with an Istanbul preload. The gate merges the counters from both lanes, maps them to the original TypeScript sources and writes `coverage/coverage-summary.json`. It assigns zero hits to untested source files without importing them. The scope in `scripts/coverage-scope.ts` covers `src/` with exclusions for generated code, declaration files and vendored design-system copies.
 
-Measured on 2026-12-13 against a local PostgreSQL 16 test DB: lines 22.06% (4440/20129, threshold 22) and functions 27.16% (305/1123, threshold 27) over 380 files. Thresholds in `scripts/coverage-thresholds.json` are floored baselines and may only increase; [issue #14](https://github.com/bpsprovkaltara/suaraku/issues/14) tracks the 80% goal. The Istanbul figures measured under Vitest on 2026-11-03 (lines 26.66%, functions 17.90%) used a different denominator and cannot be compared with these.
+The global thresholds in `scripts/coverage-thresholds.json` are 26% for lines, 17% for functions, 22% for branches and 26% for statements. Thresholds may only increase. [Issue #14](https://github.com/bpsprovkaltara/suaraku/issues/14) tracks the 80% goal.
+
+Measured on 2026-12-17 with Bun 1.4.5 and a disposable PostgreSQL 18 database. Lines reached 26.58%, functions 18.19%, branches 22.62% and statements 26.07%.
 
 ## Test lint rules
 
-`eslint.config.mjs` enables `@vitest/eslint-plugin` rules in `tests/` (they also apply to `bun:test`), Playwright lint in `e2e/` and eslint-comment descriptions. Assert `Result` and `safeParse` with `assertOk`, `assertErr` and `assertSuccess` from `tests/helpers/assert-result.ts`; these fail on the wrong branch and narrow types. E2E helpers `expectHome` and `checkAccessibility` count as assertions.
+`eslint.config.mjs` configures `@vitest/eslint-plugin` to lint `bun:test` imports in `tests/`, as well as Playwright lint in `e2e/` and ESLint disable descriptions. Assert `Result` and `safeParse` with `assertOk`, `assertErr` and `assertSuccess` from `tests/helpers/assert-result.ts`. These fail on the wrong branch and narrow types. E2E helpers `expectHome` and `checkAccessibility` count as assertions.
 
 ## Test database
 

@@ -1,16 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { describe, expect, it, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { describe, expect, it, mock } from "bun:test";
 
-const { useSearchParams } = hoisted(() => ({
-  useSearchParams: vi.fn(),
-}));
+const { useSearchParams } = {
+  useSearchParams: mock(),
+};
 
-vi.mock("next/navigation", () => ({ useSearchParams }));
-vi.mock("@/app/login/actions", () => ({ loginAction: vi.fn() }));
+mock.module("next/navigation", () => ({ useSearchParams }));
+mock.module("@/app/login/actions", () => ({ loginAction: mock() }));
 
-import { LoginForm } from "@/app/login/login-form";
+const { LoginForm } = await import("@/app/login/login-form");
 
 function renderWithNext(next: string) {
   useSearchParams.mockReturnValue(new URLSearchParams(next ? { next } : {}));

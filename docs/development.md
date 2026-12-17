@@ -44,7 +44,7 @@ The authoritative commands are in [package.json](../package.json):
 | `test:unit` | `bun scripts/test.ts unit` |
 | `test:integration` | `bun scripts/test.ts integration` |
 | `test:coverage` | `bun scripts/coverage-gate.ts` |
-| `test:watch` | `bun test --watch --isolate --path-ignore-patterns '**/*.integration.test.ts' tests/` |
+| `test:watch` | `bun scripts/test.ts unit --watch` |
 | `test:e2e` | `scripts/browser-slot.sh playwright test` |
 | `check` | `bun run lint && bun run typecheck && bun run test:unit` |
 

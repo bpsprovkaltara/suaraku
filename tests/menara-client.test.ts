@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 
 import {
   MenaraClientError,
@@ -63,7 +63,7 @@ function event(overrides: Record<string, unknown> = {}) {
 
 describe("MenaraDirectoryClient.getChanges", () => {
   it("memetakan envelope ke record core dan mengirim Bearer token", async () => {
-    const fetcher = vi.fn().mockResolvedValue(changesResponse([event()]));
+    const fetcher = mock().mockResolvedValue(changesResponse([event()]));
     const page = await makeClient(fetcher as unknown as typeof fetch).getChanges("0");
 
     expect(page.records).toEqual([
@@ -87,15 +87,13 @@ describe("MenaraDirectoryClient.getChanges", () => {
   });
 
   it("mengabaikan field baru dari Menara tanpa gagal", async () => {
-    const fetcher = vi
-      .fn()
+    const fetcher = mock()
       .mockResolvedValue(changesResponse([event({ pegawai: pegawai({ fieldBaru: "apa pun" }) })]));
     await expect(makeClient(fetcher as unknown as typeof fetch).getChanges("0")).resolves.toBeDefined();
   });
 
   it("menolak foto non-HTTPS", async () => {
-    const fetcher = vi
-      .fn()
+    const fetcher = mock()
       .mockResolvedValue(changesResponse([event({ pegawai: pegawai({ foto: "http://menara.test/f.jpg" }) })]));
     await expect(makeClient(fetcher as unknown as typeof fetch).getChanges("0")).rejects.toMatchObject({
       code: "CONTRACT_ERROR",
@@ -103,7 +101,7 @@ describe("MenaraDirectoryClient.getChanges", () => {
   });
 
   it("menolak kontrak invalid tanpa membocorkan body upstream", async () => {
-    const fetcher = vi.fn().mockResolvedValue(jsonResponse({ success: true, data: [{ rahasia: "bocor" }] }));
+    const fetcher = mock().mockResolvedValue(jsonResponse({ success: true, data: [{ rahasia: "bocor" }] }));
     const error = await makeClient(fetcher as unknown as typeof fetch)
       .getChanges("0")
       .catch((e: MenaraClientError) => e);
@@ -113,8 +111,7 @@ describe("MenaraDirectoryClient.getChanges", () => {
   });
 
   it("menolak action DELETE yang tidak konsisten dengan tombstone", async () => {
-    const fetcher = vi
-      .fn()
+    const fetcher = mock()
       .mockResolvedValue(changesResponse([event({ action: "DELETE", pegawai: pegawai({ deleted: false }) })]));
     await expect(makeClient(fetcher as unknown as typeof fetch).getChanges("0")).rejects.toMatchObject({
       code: "CONTRACT_ERROR",
@@ -122,22 +119,21 @@ describe("MenaraDirectoryClient.getChanges", () => {
   });
 
   it("menolak cursor yang tidak naik", async () => {
-    const fetcher = vi.fn().mockResolvedValue(changesResponse([event({ cursor: "5" })], "5"));
+    const fetcher = mock().mockResolvedValue(changesResponse([event({ cursor: "5" })], "5"));
     await expect(makeClient(fetcher as unknown as typeof fetch).getChanges("10")).rejects.toMatchObject({
       code: "CURSOR_INTEGRITY_ERROR",
     });
   });
 
   it("menolak paginasi yang tidak membuat progres", async () => {
-    const fetcher = vi.fn().mockResolvedValue(changesResponse([], "10", true));
+    const fetcher = mock().mockResolvedValue(changesResponse([], "10", true));
     await expect(makeClient(fetcher as unknown as typeof fetch).getChanges("10")).rejects.toMatchObject({
       code: "NO_PAGINATION_PROGRESS",
     });
   });
 
   it("mencoba ulang pada 500 lalu berhasil", async () => {
-    const fetcher = vi
-      .fn()
+    const fetcher = mock()
       .mockResolvedValueOnce(jsonResponse({ error: "boom" }, 500))
       .mockResolvedValueOnce(changesResponse([], "0"));
     await expect(makeClient(fetcher as unknown as typeof fetch).getChanges("0")).resolves.toBeDefined();
@@ -145,7 +141,7 @@ describe("MenaraDirectoryClient.getChanges", () => {
   });
 
   it("tidak mencoba ulang pada 403 dan tidak menyertakan API key di pesan", async () => {
-    const fetcher = vi.fn().mockResolvedValue(jsonResponse({ error: "forbidden" }, 403));
+    const fetcher = mock().mockResolvedValue(jsonResponse({ error: "forbidden" }, 403));
     const error = await makeClient(fetcher as unknown as typeof fetch)
       .getChanges("0")
       .catch((e: MenaraClientError) => e);
@@ -177,7 +173,7 @@ describe("MenaraDirectoryClient konstruksi", () => {
 
 describe("MenaraDirectoryClient.getSnapshotPage", () => {
   it("menjaga anchor snapshot tetap sama antar halaman", async () => {
-    const fetcher = vi.fn().mockResolvedValue(
+    const fetcher = mock().mockResolvedValue(
       jsonResponse({ success: true, data: [], snapshotCursor: "99", nextAfterId: null, hasMore: false }),
     );
     await expect(

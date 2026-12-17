@@ -1,31 +1,31 @@
-import { beforeEach, describe, expect, it, vi } from "bun:test";
-import { hoisted } from "./helpers/bun-compat";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 import { NextRequest } from "next/server";
 
 import { ok } from "@/shared-kernel/result";
 
-const mocks = hoisted(() => ({
-	auth: vi.fn(),
-	updateVoting: vi.fn(),
-	deleteVoting: vi.fn(),
-	forceCloseVoting: vi.fn(),
-}));
+const mocks = {
+	auth: mock(),
+	updateVoting: mock(),
+	deleteVoting: mock(),
+	forceCloseVoting: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({
 	auth: mocks.auth,
 }));
 
-vi.mock("@/application/composition/voting", () => ({
+mock.module("@/application/composition/voting", () => ({
+	resolveGetVotingUseCase: mock(),
 	resolveUpdateVotingUseCase: () => ({ execute: mocks.updateVoting }),
 	resolveDeleteVotingUseCase: () => ({ execute: mocks.deleteVoting }),
 	resolveForceCloseVotingUseCase: () => ({ execute: mocks.forceCloseVoting }),
 }));
 
-import {
-	DELETE as deleteVoting,
-	PATCH as updateVoting,
-} from "@/app/api/v1/voting/[id]/route";
-import { POST as tutupPaksaVoting } from "@/app/api/v1/voting/[id]/tutup-paksa/route";
+const {
+	DELETE: deleteVoting,
+	PATCH: updateVoting,
+} = await import("@/app/api/v1/voting/[id]/route");
+const { POST: tutupPaksaVoting } = await import("@/app/api/v1/voting/[id]/tutup-paksa/route");
 
 const superadminSession = {
 	user: {
@@ -67,7 +67,7 @@ function makeCtx(id: string) {
 }
 
 beforeEach(() => {
-	vi.clearAllMocks();
+	mock.clearAllMocks();
 });
 
 describe("PATCH /voting/[id] — deskripsi null diteruskan apa adanya", () => {
