@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { Bidang } from "@/core/entities/Bidang";
 import type { CreateBidangDTO, IBidangRepository } from "@/core/repositories/IBidangRepository";

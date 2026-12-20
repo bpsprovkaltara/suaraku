@@ -270,15 +270,16 @@ const eslintConfig = defineConfig([
   // Test yang tak menegaskan apa pun, test fokus/skip, dan tunggu tetap
   // adalah test palsu; aturan ini error, bukan warning.
   {
-    name: "test/vitest",
+    name: "test/bun",
     files: ["tests/**/*.{ts,tsx}"],
     plugins: { vitest },
+    settings: { vitest: { vitestImports: ["bun:test"] } },
     rules: {
       "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*", "assert", "assert.*"] }],
       "vitest/no-focused-tests": "error",
       "vitest/no-disabled-tests": "error",
       "vitest/no-conditional-expect": "error",
-      // Vitest menerima pesan kegagalan sebagai argumen kedua expect().
+      // expect() menerima pesan kegagalan sebagai argumen kedua.
       "vitest/valid-expect": ["error", { maxArgs: 2 }],
       "vitest/no-identical-title": "error",
     },

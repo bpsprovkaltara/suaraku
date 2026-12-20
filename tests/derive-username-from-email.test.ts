@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { deriveUsernameFromEmail } from "@/core/use-cases/users/derive-username-from-email";
 

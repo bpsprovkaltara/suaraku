@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { BcryptPasswordHasher } from "@/infrastructure/auth/BcryptPasswordHasher";
 
 // Dibuat dengan bcryptjs 3 (cost 10) sebelum migrasi ke Bun.password.

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { filterKandidat, type PegawaiRingkas } from "@/app/(app)/voting/kandidat-picker";
 

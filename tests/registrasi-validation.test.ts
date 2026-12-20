@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { registrasiSchema } from "@/shared/validations/registrasi.validation";
 import { assertSuccess } from "./helpers/assert-result";

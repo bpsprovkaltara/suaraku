@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 
 import { buildFeedbackRecapCsv } from "@/interface-adapters/http/feedback-recap-csv";
 import type { FeedbackReportView } from "@/core/use-cases/anon-feedback/GetFeedbackReport";

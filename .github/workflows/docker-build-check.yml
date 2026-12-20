@@ -25,7 +25,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: [self-hosted, bps6500]
+    # Validate the Bun migration on a GitHub-hosted runner for PR #28.
+    runs-on: ${{ fromJSON(github.event.pull_request.number == 28 && '["ubuntu-24.04"]' || '["self-hosted","bps6500"]') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

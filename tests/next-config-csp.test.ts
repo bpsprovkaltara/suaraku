@@ -1,11 +1,14 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "bun:test";
+import { stubEnv, unstubAllEnvs } from "./helpers/bun-compat";
+
+// `bun test` tidak punya `vi.resetModules`; query unik memaksa next.config dievaluasi ulang.
+let muatUlang = 0;
 
 async function contentSecurityPolicy(nodeEnv: string, menaraBaseUrl?: string) {
-  vi.resetModules();
-  vi.stubEnv("NODE_ENV", nodeEnv);
-  vi.stubEnv("MENARA_BASE_URL", menaraBaseUrl ?? "");
+  stubEnv("NODE_ENV", nodeEnv);
+  stubEnv("MENARA_BASE_URL", menaraBaseUrl ?? "");
 
-  const { default: config } = await import("../next.config");
+  const { default: config }: typeof import("../next.config") = await import(`../next.config?muat=${++muatUlang}`);
   const entries = await config.headers?.();
   const csp = entries?.[0]?.headers.find(
     (header) => header.key === "Content-Security-Policy",
@@ -16,7 +19,7 @@ async function contentSecurityPolicy(nodeEnv: string, menaraBaseUrl?: string) {
 
 describe("Next.js Content-Security-Policy", () => {
   afterEach(() => {
-    vi.unstubAllEnvs();
+    unstubAllEnvs();
   });
 
   it("allows the Impeccable live picker only in development", async () => {

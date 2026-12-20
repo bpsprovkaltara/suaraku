@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, mock } from "bun:test";
+import { mocked } from "./helpers/bun-compat";
 
 import { Voting } from "@/core/entities/Voting";
 import type { Actor } from "@/core/auth/Actor";
@@ -107,7 +108,7 @@ describe("CreateVoting", () => {
 	});
 
 	it("jalur sukses meneruskan DTO ke repository", async () => {
-		const create = vi.fn(async () => makeVoting());
+		const create = mock(async () => makeVoting());
 		const res = await new CreateVoting(
 			{ create } as unknown as IVotingRepository,
 			now,
@@ -138,9 +139,9 @@ function repoWith(
 ) {
 	return {
 		findById: async () => voting,
-		update: vi.fn(async () => voting),
-		listKategoriUntukEdit: vi.fn(async () => kategoriEdit),
-		syncKategori: vi.fn(async () => undefined),
+		update: mock(async () => voting),
+		listKategoriUntukEdit: mock(async () => kategoriEdit),
+		syncKategori: mock(async () => undefined),
 	} as unknown as IVotingRepository;
 }
 
@@ -236,7 +237,7 @@ describe("UpdateVoting", () => {
 		});
 		expect(isOk(res)).toBe(true);
 		expect(repo.syncKategori).toHaveBeenCalledOnce();
-		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		const plan = mocked(repo.syncKategori).mock.calls[0]![1];
 		expect(plan.create).toHaveLength(1);
 		expect(plan.update).toHaveLength(0);
 		expect(plan.deleteIds).toHaveLength(0);
@@ -258,7 +259,7 @@ describe("UpdateVoting", () => {
 			],
 		});
 		expect(isOk(res)).toBe(true);
-		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		const plan = mocked(repo.syncKategori).mock.calls[0]![1];
 		expect(plan.update).toEqual([
 			expect.objectContaining({ id: "k-1", label: "Nama Baru" }),
 		]);
@@ -268,7 +269,7 @@ describe("UpdateVoting", () => {
 		const repo = repoWith(berlangsung(), [katEdit()]);
 		const res = await new UpdateVoting(repo).execute("v-1", { kategori: [] });
 		expect(isOk(res)).toBe(true);
-		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		const plan = mocked(repo.syncKategori).mock.calls[0]![1];
 		expect(plan.deleteIds).toEqual(["k-1"]);
 	});
 
@@ -296,7 +297,7 @@ describe("UpdateVoting", () => {
 			],
 		});
 		expect(isOk(res)).toBe(true);
-		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		const plan = mocked(repo.syncKategori).mock.calls[0]![1];
 		expect(plan.create).toEqual([
 			expect.objectContaining({ label: "Kategori Baru" }),
 		]);
@@ -321,7 +322,7 @@ describe("UpdateVoting", () => {
 			],
 		});
 		expect(isOk(res)).toBe(true);
-		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		const plan = mocked(repo.syncKategori).mock.calls[0]![1];
 		expect(plan.update).toEqual([
 			expect.objectContaining({ id: "k-1", label: "Nama Diubah", maxPilih: 2 }),
 		]);
@@ -413,7 +414,7 @@ describe("UpdateVoting", () => {
 			konfirmasiHapusKandidatBersuara: ["u-1"],
 		});
 		expect(isOk(res)).toBe(true);
-		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		const plan = mocked(repo.syncKategori).mock.calls[0]![1];
 		expect(plan.update).toEqual([
 			expect.objectContaining({ id: "k-1", kandidatIds: ["u-2", "u-3"] }),
 		]);
@@ -439,7 +440,7 @@ describe("UpdateVoting", () => {
 			konfirmasiHapusKandidatBersuara: ["u-1"],
 		});
 		expect(isOk(res)).toBe(true);
-		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		const plan = mocked(repo.syncKategori).mock.calls[0]![1];
 		expect(plan.deleteIds).toEqual(["k-1"]);
 	});
 
@@ -497,7 +498,7 @@ describe("UpdateVoting", () => {
 		});
 		expect(isOk(res)).toBe(true);
 		expect(repo.syncKategori).toHaveBeenCalledOnce();
-		const plan = vi.mocked(repo.syncKategori).mock.calls[0]![1];
+		const plan = mocked(repo.syncKategori).mock.calls[0]![1];
 		expect(plan.update).toEqual([
 			expect.objectContaining({ id: "k-a", label: "Bebas Diubah" }),
 		]);
@@ -510,7 +511,7 @@ describe("UpdateVoting", () => {
 
 describe("DeleteVoting", () => {
 	it("TERJADWAL: dihapus", async () => {
-		const del = vi.fn(async () => undefined);
+		const del = mock(async () => undefined);
 		const repo = {
 			findById: async () => terjadwal(),
 			delete: del,
@@ -521,7 +522,7 @@ describe("DeleteVoting", () => {
 	});
 
 	it("BERLANGSUNG: dihapus", async () => {
-		const del = vi.fn(async () => undefined);
+		const del = mock(async () => undefined);
 		const repo = {
 			findById: async () => berlangsung(),
 			delete: del,
@@ -532,7 +533,7 @@ describe("DeleteVoting", () => {
 	});
 
 	it("SELESAI: dihapus", async () => {
-		const del = vi.fn(async () => undefined);
+		const del = mock(async () => undefined);
 		const repo = {
 			findById: async () => selesai(),
 			delete: del,
@@ -566,7 +567,7 @@ function ctx(over: Partial<VotingKategoriContext> = {}): VotingKategoriContext {
 
 function ballotRepo(
 	context: VotingKategoriContext | null,
-	replace = vi.fn(async () => undefined),
+	replace = mock(async () => undefined),
 ) {
 	return {
 		repo: {
@@ -822,7 +823,7 @@ describe("ForceCloseVoting", () => {
 	});
 
 	it("voting BERLANGSUNG berhasil ditutup paksa → repo.forceClose dipanggil", async () => {
-		const forceCloseFn = vi.fn(async (id: string, at?: Date) =>
+		const forceCloseFn = mock(async (id: string, at?: Date) =>
 			makeVoting({ id, ditutupPaksaPada: at ?? NOW }),
 		);
 		const repo = {

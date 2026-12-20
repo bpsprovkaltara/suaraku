@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 
 import type { Bidang } from "@/core/entities/Bidang";
 import { Kategori } from "@/core/entities/Kategori";
@@ -237,7 +237,7 @@ describe("ListKategori", () => {
   });
 
   it("meneruskan filter ke repo", async () => {
-    let capturedFilter: KategoriFilter | undefined = undefined;
+    let capturedFilter = undefined as KategoriFilter | undefined;
     const repo: IKategoriRepository = {
       ...makeKategoriRepo(),
       list: async (filter) => {

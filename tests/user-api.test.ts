@@ -1,27 +1,27 @@
-import { describe, expect, it, beforeEach, vi } from "vitest";
+import { describe, expect, it, beforeEach, mock } from "bun:test";
 import { NextRequest } from "next/server";
 
 import { ok, err } from "@/shared-kernel/result";
 import { NotFoundError, ConflictError, ValidationError } from "@/core/errors";
 
 // ---------------------------------------------------------------------------
-// vi.hoisted mocks — must be before any imports from the mocked modules
+// Register module mocks before importing the route handlers
 // ---------------------------------------------------------------------------
 
-const mocks = vi.hoisted(() => ({
-  auth: vi.fn(),
-  createUser: vi.fn(),
-  getUser: vi.fn(),
-  listUsers: vi.fn(),
-  updateUser: vi.fn(),
-  deactivateUser: vi.fn(),
-}));
+const mocks = {
+  auth: mock(),
+  createUser: mock(),
+  getUser: mock(),
+  listUsers: mock(),
+  updateUser: mock(),
+  deactivateUser: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({
   auth: mocks.auth,
 }));
 
-vi.mock("@/application/composition/users", () => ({
+mock.module("@/application/composition/users", () => ({
   resolveCreateUserUseCase: () => ({ execute: mocks.createUser }),
   resolveGetUserUseCase: () => ({ execute: mocks.getUser }),
   resolveListUsersUseCase: () => ({ execute: mocks.listUsers }),
@@ -30,12 +30,12 @@ vi.mock("@/application/composition/users", () => ({
 }));
 
 // Import route handlers AFTER mocks
-import { GET as listUsers, POST as createUser } from "@/app/api/v1/users/route";
-import {
-  GET as getUser,
-  PATCH as updateUser,
-  DELETE as deleteUser,
-} from "@/app/api/v1/users/[id]/route";
+const { GET: listUsers, POST: createUser } = await import("@/app/api/v1/users/route");
+const {
+  GET: getUser,
+  PATCH: updateUser,
+  DELETE: deleteUser,
+} = await import("@/app/api/v1/users/[id]/route");
 
 // ---------------------------------------------------------------------------
 // Shared sessions
@@ -93,7 +93,7 @@ function makeRequest(
 
 describe("users API", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    mock.clearAllMocks();
   });
 
   // -------------------------------------------------------------------------

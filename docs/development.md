@@ -40,11 +40,11 @@ The authoritative commands are in [package.json](../package.json):
 | `db:seed` | `bun prisma/seed.ts` |
 | `db:seed:prod` | `bun prisma/seed-prod.ts` |
 | `db:studio` | `prisma studio` |
-| `test` | `bun --bun vitest run` |
-| `test:unit` | `bun --bun vitest run --project unit` |
-| `test:integration` | `bun --bun vitest run --project integration` |
-| `test:coverage` | `bun --bun vitest run --coverage` |
-| `test:watch` | `bun --bun vitest` |
+| `test` | `bun scripts/test.ts all` |
+| `test:unit` | `bun scripts/test.ts unit` |
+| `test:integration` | `bun scripts/test.ts integration` |
+| `test:coverage` | `bun scripts/coverage-gate.ts` |
+| `test:watch` | `bun scripts/test.ts unit --watch` |
 | `test:e2e` | `scripts/browser-slot.sh playwright test` |
 | `check` | `bun run lint && bun run typecheck && bun run test:unit` |
 

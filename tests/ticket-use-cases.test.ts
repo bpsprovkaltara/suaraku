@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "bun:test";
 
 import type { Actor } from "@/core/auth/Actor";
 import type { TicketStatus } from "@/core/entities/enums";

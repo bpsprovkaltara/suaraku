@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, mock } from "bun:test";
 
 import type { Actor } from "@/core/auth/Actor";
 import { ok, err } from "@/shared-kernel/result";
@@ -39,15 +39,15 @@ const aspirasiRows = [
 ];
 
 function makeAggregator(overrides: {
-  listMyTickets?: { execute: ReturnType<typeof vi.fn> };
-  listInbox?: { execute: ReturnType<typeof vi.fn> };
-  listAspirasi?: { execute: ReturnType<typeof vi.fn> };
-  listKbArticles?: { execute: ReturnType<typeof vi.fn> };
+  listMyTickets?: { execute: ReturnType<typeof mock> };
+  listInbox?: { execute: ReturnType<typeof mock> };
+  listAspirasi?: { execute: ReturnType<typeof mock> };
+  listKbArticles?: { execute: ReturnType<typeof mock> };
 } = {}) {
-  const listMyTickets = overrides.listMyTickets ?? { execute: vi.fn() };
-  const listInbox = overrides.listInbox ?? { execute: vi.fn() };
-  const listAspirasi = overrides.listAspirasi ?? { execute: vi.fn() };
-  const listKbArticles = overrides.listKbArticles ?? { execute: vi.fn() };
+  const listMyTickets = overrides.listMyTickets ?? { execute: mock() };
+  const listInbox = overrides.listInbox ?? { execute: mock() };
+  const listAspirasi = overrides.listAspirasi ?? { execute: mock() };
+  const listKbArticles = overrides.listKbArticles ?? { execute: mock() };
   return {
     listMyTickets,
     listInbox,
@@ -71,9 +71,9 @@ describe("SearchAggregator", () => {
   });
 
   it("PEGAWAI tanpa bidang memakai ListMyTickets, bukan ListInbox", async () => {
-    const listMyTickets = { execute: vi.fn().mockResolvedValue(ok(ticketRows)) };
-    const listAspirasi = { execute: vi.fn().mockResolvedValue(ok({ items: aspirasiRows, total: 1, page: 1, pageSize: 5, totalPages: 1 })) };
-    const listKbArticles = { execute: vi.fn().mockResolvedValue(ok([])) };
+    const listMyTickets = { execute: mock().mockResolvedValue(ok(ticketRows)) };
+    const listAspirasi = { execute: mock().mockResolvedValue(ok({ items: aspirasiRows, total: 1, page: 1, pageSize: 5, totalPages: 1 })) };
+    const listKbArticles = { execute: mock().mockResolvedValue(ok([])) };
     const { agg } = makeAggregator({ listMyTickets, listAspirasi, listKbArticles });
 
     const result = await agg.execute(actor(), "vpn");
@@ -86,9 +86,9 @@ describe("SearchAggregator", () => {
   });
 
   it("Actor dengan canAccessInbox (ADMIN+bidang) memakai ListInbox", async () => {
-    const listInbox = { execute: vi.fn().mockResolvedValue(ok({ items: ticketRows, total: 1, page: 1, pageSize: 5, totalPages: 1 })) };
-    const listAspirasi = { execute: vi.fn().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
-    const listKbArticles = { execute: vi.fn().mockResolvedValue(ok([])) };
+    const listInbox = { execute: mock().mockResolvedValue(ok({ items: ticketRows, total: 1, page: 1, pageSize: 5, totalPages: 1 })) };
+    const listAspirasi = { execute: mock().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
+    const listKbArticles = { execute: mock().mockResolvedValue(ok([])) };
     const { agg } = makeAggregator({ listInbox, listAspirasi, listKbArticles });
 
     const admin = actor({ id: "admin-1", role: "ADMIN", bidangId: "b1" });
@@ -98,10 +98,10 @@ describe("SearchAggregator", () => {
   });
 
   it("clamp limit ke rentang [1,20]", async () => {
-    const listMyTickets = { execute: vi.fn().mockResolvedValue(ok([])) };
-    const listInbox = { execute: vi.fn().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
-    const listAspirasi = { execute: vi.fn().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 99, totalPages: 0 })) };
-    const listKbArticles = { execute: vi.fn().mockResolvedValue(ok([])) };
+    const listMyTickets = { execute: mock().mockResolvedValue(ok([])) };
+    const listInbox = { execute: mock().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
+    const listAspirasi = { execute: mock().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 99, totalPages: 0 })) };
+    const listKbArticles = { execute: mock().mockResolvedValue(ok([])) };
     const { agg } = makeAggregator({ listMyTickets, listInbox, listAspirasi, listKbArticles });
 
     const admin = actor({ role: "SUPERADMIN" });
@@ -111,10 +111,10 @@ describe("SearchAggregator", () => {
 
   it("isolasi kegagalan: satu modul reject → modul lain tetap dapat hasil", async () => {
     const listMyTickets = {
-      execute: vi.fn().mockResolvedValue(err(new NotFoundError("db hilang"))),
+      execute: mock().mockResolvedValue(err(new NotFoundError("db hilang"))),
     };
-    const listAspirasi = { execute: vi.fn().mockResolvedValue(ok({ items: aspirasiRows, total: 1, page: 1, pageSize: 5, totalPages: 1 })) };
-    const listKbArticles = { execute: vi.fn().mockResolvedValue(ok([])) };
+    const listAspirasi = { execute: mock().mockResolvedValue(ok({ items: aspirasiRows, total: 1, page: 1, pageSize: 5, totalPages: 1 })) };
+    const listKbArticles = { execute: mock().mockResolvedValue(ok([])) };
     const { agg } = makeAggregator({ listMyTickets, listAspirasi, listKbArticles });
 
     const result = await agg.execute(actor(), "vpn");
@@ -125,9 +125,9 @@ describe("SearchAggregator", () => {
   });
 
   it("isolasi kegagalan: satu modul throw (rejected) → tetap ok dengan hasil modul lain", async () => {
-    const listMyTickets = { execute: vi.fn().mockRejectedValue(new Error("connection refused")) };
-    const listAspirasi = { execute: vi.fn().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
-    const listKbArticles = { execute: vi.fn().mockResolvedValue(ok([])) };
+    const listMyTickets = { execute: mock().mockRejectedValue(new Error("connection refused")) };
+    const listAspirasi = { execute: mock().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
+    const listKbArticles = { execute: mock().mockResolvedValue(ok([])) };
     const { agg } = makeAggregator({ listMyTickets, listAspirasi, listKbArticles });
 
     const result = await agg.execute(actor(), "vpn");
@@ -140,9 +140,9 @@ describe("SearchAggregator", () => {
     // mensimulasikan kondisi ideal (semua kosong) dan menegaskan shape hasil
     // tidak pernah membawa data anon.
     const { agg } = makeAggregator({
-      listMyTickets: { execute: vi.fn().mockResolvedValue(ok([])) },
-      listAspirasi: { execute: vi.fn().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) },
-      listKbArticles: { execute: vi.fn().mockResolvedValue(ok([])) },
+      listMyTickets: { execute: mock().mockResolvedValue(ok([])) },
+      listAspirasi: { execute: mock().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) },
+      listKbArticles: { execute: mock().mockResolvedValue(ok([])) },
     });
     const result = await agg.execute(actor(), "dispenser");
     expect(result.ok).toBe(true);
@@ -167,9 +167,9 @@ describe("SearchAggregator", () => {
         }),
       },
     ];
-    const listMyTickets = { execute: vi.fn().mockResolvedValue(ok([])) };
-    const listAspirasi = { execute: vi.fn().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
-    const listKbArticles = { execute: vi.fn().mockResolvedValue(ok(kbRows)) };
+    const listMyTickets = { execute: mock().mockResolvedValue(ok([])) };
+    const listAspirasi = { execute: mock().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
+    const listKbArticles = { execute: mock().mockResolvedValue(ok(kbRows)) };
     const { agg } = makeAggregator({ listMyTickets, listAspirasi, listKbArticles });
 
     const result = await agg.execute(actor(), "password");
@@ -182,9 +182,9 @@ describe("SearchAggregator", () => {
   });
 
   it("data minimization: SearchHit hanya berisi kind/judul/kode/sub/href", async () => {
-    const listMyTickets = { execute: vi.fn().mockResolvedValue(ok(ticketRows)) };
-    const listAspirasi = { execute: vi.fn().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
-    const listKbArticles = { execute: vi.fn().mockResolvedValue(ok([])) };
+    const listMyTickets = { execute: mock().mockResolvedValue(ok(ticketRows)) };
+    const listAspirasi = { execute: mock().mockResolvedValue(ok({ items: [], total: 0, page: 1, pageSize: 5, totalPages: 0 })) };
+    const listKbArticles = { execute: mock().mockResolvedValue(ok([])) };
     const { agg } = makeAggregator({ listMyTickets, listAspirasi, listKbArticles });
 
     const result = await agg.execute(actor(), "vpn");

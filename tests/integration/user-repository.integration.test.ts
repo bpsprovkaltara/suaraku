@@ -2,7 +2,7 @@
  * Integrasi pertama ke DB nyata: PrismaUserRepository terhadap
  * `suaraku_<slug>_test` dari globalSetup (project integration; gagal tanpa TEST_DATABASE_URL).
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "bun:test";
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../../prisma/test-accounts";
 import { testDatabaseUrl } from "../helpers/integration-db";
 import type { PrismaUserRepository } from "@/infrastructure/database/repositories/PrismaUserRepository";

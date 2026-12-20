@@ -1,6 +1,6 @@
 /**
  * Database uji per worktree (TESTING.md workspace §2), tanpa ketergantungan
- * Vitest: dipakai globalSetup Vitest dan, nanti, persiapan E2E.
+ * runner: dipakai lane integrasi `scripts/test.ts` dan, nanti, persiapan E2E.
  *
  * Nama diturunkan dari slug worktree: templat `suaraku_<slug>_tmpl_test`
  * dimigrasikan ulang hanya bila hash migrasi berubah, lalu DB run

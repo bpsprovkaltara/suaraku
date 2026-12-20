@@ -1,28 +1,28 @@
-import { describe, expect, it, beforeEach, vi } from "vitest";
+import { describe, expect, it, beforeEach, mock } from "bun:test";
 
 import { ok } from "@/shared-kernel/result";
 
-const mocks = vi.hoisted(() => ({
-  auth: vi.fn(),
-  countMyActive: vi.fn(),
-  countOpenInbox: vi.fn(),
-  getAnalytics: vi.fn(),
-  getInboxStats: vi.fn(),
-}));
+const mocks = {
+  auth: mock(),
+  countMyActive: mock(),
+  countOpenInbox: mock(),
+  getAnalytics: mock(),
+  getInboxStats: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({
   auth: mocks.auth,
 }));
 
-vi.mock("@/application/composition/tickets", () => ({
+mock.module("@/application/composition/tickets", () => ({
   resolveCountMyActiveTicketsUseCase: () => ({ execute: mocks.countMyActive }),
   resolveCountOpenInboxUseCase: () => ({ execute: mocks.countOpenInbox }),
   resolveGetInboxStatsUseCase: () => ({ execute: mocks.getInboxStats }),
   resolveGetServiceAnalyticsUseCase: () => ({ execute: mocks.getAnalytics }),
 }));
 
-import { GET as getAnalytics } from "@/app/api/v1/tickets/analytics/route";
-import { GET as getStats } from "@/app/api/v1/tickets/stats/route";
+const { GET: getAnalytics } = await import("@/app/api/v1/tickets/analytics/route");
+const { GET: getStats } = await import("@/app/api/v1/tickets/stats/route");
 
 const emptyAnalytics = {
   ringkasan: {
@@ -41,7 +41,7 @@ const emptyAnalytics = {
 
 describe("tickets API", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    mock.clearAllMocks();
   });
 
   it("GET /tickets/stats includes pegawai sidebar badge without requiring handler role", async () => {

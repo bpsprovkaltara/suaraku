@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, mock } from "bun:test";
 
 import type { IMenaraSyncRepository } from "@/core/repositories/IMenaraSyncRepository";
 import type { IMenaraDirectory, MenaraPegawaiRecord } from "@/core/ports/IMenaraDirectory";
@@ -46,38 +46,37 @@ function candidate(overrides: Partial<MenaraLinkCandidate> = {}): MenaraLinkCand
 
 function makeRepo(overrides: Partial<IMenaraSyncRepository> = {}): IMenaraSyncRepository {
   return {
-    beginRun: vi.fn().mockResolvedValue({ token: "tok", cursor: "0" }),
-    renewRun: vi.fn().mockResolvedValue(undefined),
-    findLinkCandidates: vi.fn().mockResolvedValue([]),
-    applyPatches: vi.fn().mockResolvedValue(undefined),
-    deactivateLinkedExcept: vi.fn().mockResolvedValue(0),
-    advanceCursor: vi.fn().mockResolvedValue(undefined),
-    complete: vi.fn().mockResolvedValue(undefined),
-    fail: vi.fn().mockResolvedValue(undefined),
-    readState: vi.fn().mockResolvedValue(null),
+    beginRun: mock().mockResolvedValue({ token: "tok", cursor: "0" }),
+    renewRun: mock().mockResolvedValue(undefined),
+    findLinkCandidates: mock().mockResolvedValue([]),
+    applyPatches: mock().mockResolvedValue(undefined),
+    deactivateLinkedExcept: mock().mockResolvedValue(0),
+    advanceCursor: mock().mockResolvedValue(undefined),
+    complete: mock().mockResolvedValue(undefined),
+    fail: mock().mockResolvedValue(undefined),
+    readState: mock().mockResolvedValue(null),
     ...overrides,
   };
 }
 
 function makeDirectory(overrides: Partial<IMenaraDirectory> = {}): IMenaraDirectory {
   return {
-    getChanges: vi.fn().mockResolvedValue({ records: [], nextCursor: "0", hasMore: false }),
-    getSnapshotPage: vi
-      .fn()
+    getChanges: mock().mockResolvedValue({ records: [], nextCursor: "0", hasMore: false }),
+    getSnapshotPage: mock()
       .mockResolvedValue({ records: [], snapshotCursor: "0", nextAfterId: null, hasMore: false }),
     ...overrides,
   };
 }
 
-function makeCreateUser(execute = vi.fn().mockResolvedValue(ok({ id: "u-baru" }))) {
-  return { execute } as unknown as CreateUser & { execute: ReturnType<typeof vi.fn> };
+function makeCreateUser(execute = mock().mockResolvedValue(ok({ id: "u-baru" }))) {
+  return { execute } as unknown as CreateUser & { execute: ReturnType<typeof mock> };
 }
 
 describe("SyncPegawaiFromMenara — incremental", () => {
   it("menolak bila cursor awal belum ada", async () => {
     const useCase = new SyncPegawaiFromMenara(
       makeDirectory(),
-      makeRepo({ beginRun: vi.fn().mockResolvedValue({ token: "tok", cursor: null }) }),
+      makeRepo({ beginRun: mock().mockResolvedValue({ token: "tok", cursor: null }) }),
       makeCreateUser(),
     );
     const hasil = await useCase.execute({ mode: "incremental" });
@@ -89,7 +88,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
   it("menolak bila sync lain sedang berjalan", async () => {
     const useCase = new SyncPegawaiFromMenara(
       makeDirectory(),
-      makeRepo({ beginRun: vi.fn().mockResolvedValue(null) }),
+      makeRepo({ beginRun: mock().mockResolvedValue(null) }),
       makeCreateUser(),
     );
     const hasil = await useCase.execute({ mode: "incremental" });
@@ -99,9 +98,9 @@ describe("SyncPegawaiFromMenara — incremental", () => {
   });
 
   it("menerapkan patch dan memajukan cursor", async () => {
-    const repo = makeRepo({ findLinkCandidates: vi.fn().mockResolvedValue([candidate()]) });
+    const repo = makeRepo({ findLinkCandidates: mock().mockResolvedValue([candidate()]) });
     const directory = makeDirectory({
-      getChanges: vi.fn().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
+      getChanges: mock().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
       mode: "incremental",
@@ -116,8 +115,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
   });
 
   it("mengikuti seluruh halaman selama hasMore", async () => {
-    const getChanges = vi
-      .fn()
+    const getChanges = mock()
       .mockResolvedValueOnce({ records: [], nextCursor: "10", hasMore: true })
       .mockResolvedValueOnce({ records: [], nextCursor: "20", hasMore: false });
     await new SyncPegawaiFromMenara(makeDirectory({ getChanges }), makeRepo(), makeCreateUser()).execute({
@@ -129,7 +127,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
   it("mencari kandidat memakai username turunan agar tabrakan terlihat", async () => {
     const repo = makeRepo();
     const directory = makeDirectory({
-      getChanges: vi.fn().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
+      getChanges: mock().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
     });
     await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({ mode: "incremental" });
     expect(repo.findLinkCandidates).toHaveBeenCalledWith(expect.any(Array), ["fachri.lazuardi"]);
@@ -138,7 +136,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
   it("membuat akun untuk pegawai baru dengan role dasar dan wajib ganti password", async () => {
     const createUser = makeCreateUser();
     const directory = makeDirectory({
-      getChanges: vi.fn().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
+      getChanges: mock().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, makeRepo(), createUser).execute({
       mode: "incremental",
@@ -164,7 +162,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
   it("tidak pernah memakai password yang sama untuk dua akun baru", async () => {
     const createUser = makeCreateUser();
     const directory = makeDirectory({
-      getChanges: vi.fn().mockResolvedValue({
+      getChanges: mock().mockResolvedValue({
         records: [record(), record({ menaraPegawaiId: "m-2", nip: "199001012015011002", email: "budi.santoso@bps.go.id" })],
         nextCursor: "10",
         hasMore: false,
@@ -177,10 +175,10 @@ describe("SyncPegawaiFromMenara — incremental", () => {
 
   it("kegagalan pembuatan satu akun menjadi konflik, bukan menggagalkan run", async () => {
     const createUser = makeCreateUser(
-      vi.fn().mockResolvedValue(err(new ConflictError('Username "fachri.lazuardi" sudah dipakai.'))),
+      mock().mockResolvedValue(err(new ConflictError('Username "fachri.lazuardi" sudah dipakai.'))),
     );
     const directory = makeDirectory({
-      getChanges: vi.fn().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
+      getChanges: mock().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, makeRepo(), createUser).execute({
       mode: "incremental",
@@ -195,8 +193,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
   it("menghitung skipped untuk pegawai nonaktif yang belum punya akun", async () => {
     const createUser = makeCreateUser();
     const directory = makeDirectory({
-      getChanges: vi
-        .fn()
+      getChanges: mock()
         .mockResolvedValue({ records: [record({ status: "PENSIUN" })], nextCursor: "10", hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, makeRepo(), createUser).execute({
@@ -211,10 +208,10 @@ describe("SyncPegawaiFromMenara — incremental", () => {
 
   it("melaporkan perubahan username secara terpisah", async () => {
     const repo = makeRepo({
-      findLinkCandidates: vi.fn().mockResolvedValue([candidate({ username: "fachri.lama" })]),
+      findLinkCandidates: mock().mockResolvedValue([candidate({ username: "fachri.lama" })]),
     });
     const directory = makeDirectory({
-      getChanges: vi.fn().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
+      getChanges: mock().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
       mode: "incremental",
@@ -226,10 +223,10 @@ describe("SyncPegawaiFromMenara — incremental", () => {
 
   it("mengumpulkan konflik tanpa menulis baris yang bentrok", async () => {
     const repo = makeRepo({
-      findLinkCandidates: vi.fn().mockResolvedValue([candidate({ menaraPegawaiId: "m-lain" })]),
+      findLinkCandidates: mock().mockResolvedValue([candidate({ menaraPegawaiId: "m-lain" })]),
     });
     const directory = makeDirectory({
-      getChanges: vi.fn().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
+      getChanges: mock().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
       mode: "incremental",
@@ -252,9 +249,9 @@ describe("SyncPegawaiFromMenara — incremental", () => {
       menaraUpdatedAt: new Date("2026-08-01T00:00:00.000Z"),
       email: "fachri.lazuardi@bps.go.id",
     });
-    const repo = makeRepo({ findLinkCandidates: vi.fn().mockResolvedValue([sudahSegar]) });
+    const repo = makeRepo({ findLinkCandidates: mock().mockResolvedValue([sudahSegar]) });
     const directory = makeDirectory({
-      getChanges: vi.fn().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
+      getChanges: mock().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
       mode: "incremental",
@@ -269,7 +266,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
   it("menandai run gagal dan mengembalikan err saat upstream error", async () => {
     const repo = makeRepo();
     const directory = makeDirectory({
-      getChanges: vi.fn().mockRejectedValue(Object.assign(new Error("boom"), { code: "NETWORK_ERROR" })),
+      getChanges: mock().mockRejectedValue(Object.assign(new Error("boom"), { code: "NETWORK_ERROR" })),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
       mode: "incremental",
@@ -287,8 +284,7 @@ describe("SyncPegawaiFromMenara — snapshot", () => {
     const repo = makeRepo();
     const createUser = makeCreateUser();
     const directory = makeDirectory({
-      getSnapshotPage: vi
-        .fn()
+      getSnapshotPage: mock()
         .mockResolvedValue({ records: [record()], snapshotCursor: "42", nextAfterId: null, hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, repo, createUser).execute({
@@ -306,10 +302,9 @@ describe("SyncPegawaiFromMenara — snapshot", () => {
   });
 
   it("menonaktifkan user tertaut yang hilang dari snapshot", async () => {
-    const repo = makeRepo({ deactivateLinkedExcept: vi.fn().mockResolvedValue(3) });
+    const repo = makeRepo({ deactivateLinkedExcept: mock().mockResolvedValue(3) });
     const directory = makeDirectory({
-      getSnapshotPage: vi
-        .fn()
+      getSnapshotPage: mock()
         .mockResolvedValue({ records: [record()], snapshotCursor: "42", nextAfterId: null, hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
@@ -326,8 +321,7 @@ describe("SyncPegawaiFromMenara — snapshot", () => {
   it("membatalkan run dan tidak pernah reconcile saat snapshot kosong", async () => {
     const repo = makeRepo();
     const directory = makeDirectory({
-      getSnapshotPage: vi
-        .fn()
+      getSnapshotPage: mock()
         .mockResolvedValue({ records: [], snapshotCursor: "42", nextAfterId: null, hasMore: false }),
     });
     const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
@@ -343,12 +337,11 @@ describe("SyncPegawaiFromMenara — snapshot", () => {
 
   it("tidak menonaktifkan SUPERADMIN, melaporkannya sebagai butuh tinjauan", async () => {
     const repo = makeRepo({
-      findLinkCandidates: vi
-        .fn()
+      findLinkCandidates: mock()
         .mockResolvedValue([candidate({ menaraPegawaiId: "m-1", isSuperAdmin: true })]),
     });
     const directory = makeDirectory({
-      getSnapshotPage: vi.fn().mockResolvedValue({
+      getSnapshotPage: mock().mockResolvedValue({
         records: [record({ status: "PENSIUN" })],
         snapshotCursor: "42",
         nextAfterId: null,
@@ -363,7 +356,7 @@ describe("SyncPegawaiFromMenara — snapshot", () => {
     if (!isOk(hasil)) return;
     expect(hasil.value.needsReview).toBe(1);
     expect(hasil.value.conflicts).toHaveLength(1);
-    const [{ patch }] = (repo.applyPatches as ReturnType<typeof vi.fn>).mock.calls[0][1];
+    const [{ patch }] = (repo.applyPatches as ReturnType<typeof mock>).mock.calls[0][1];
     expect(patch.aktif).toBeUndefined();
   });
 });

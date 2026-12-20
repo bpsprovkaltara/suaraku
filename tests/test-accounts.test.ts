@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { TEST_ACCOUNTS, TEST_PASSWORD, seedRefusalReason } from "../prisma/test-accounts";
 
 describe("akun uji seragam", () => {

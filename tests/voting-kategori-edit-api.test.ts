@@ -1,24 +1,24 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 import { NextRequest } from "next/server";
 
 import { ok } from "@/shared-kernel/result";
 
-const mocks = vi.hoisted(() => ({
-	auth: vi.fn(),
-	getKategoriUntukEdit: vi.fn(),
-}));
+const mocks = {
+	auth: mock(),
+	getKategoriUntukEdit: mock(),
+};
 
-vi.mock("@/infrastructure/auth/auth", () => ({
+mock.module("@/infrastructure/auth/auth", () => ({
 	auth: mocks.auth,
 }));
 
-vi.mock("@/application/composition/voting", () => ({
+mock.module("@/application/composition/voting", () => ({
 	resolveGetVotingKategoriUntukEditUseCase: () => ({
 		execute: mocks.getKategoriUntukEdit,
 	}),
 }));
 
-import { GET as getKategoriEdit } from "@/app/api/v1/voting/[id]/kategori-edit/route";
+const { GET: getKategoriEdit } = await import("@/app/api/v1/voting/[id]/kategori-edit/route");
 
 const superadminSession = {
 	user: {
@@ -37,7 +37,7 @@ function makeCtx(id: string) {
 }
 
 beforeEach(() => {
-	vi.clearAllMocks();
+	mock.clearAllMocks();
 });
 
 describe("GET /voting/[id]/kategori-edit", () => {

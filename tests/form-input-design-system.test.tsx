@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
 /**
  * Smoke tests proving the raw-HTML → design-system swaps (className="t-textarea",
@@ -24,19 +24,19 @@ function textareaTag(html: string): string {
 }
 
 describe("FeedbackForm — Textarea (Masukan) survives DS swap", () => {
-  const { useSubmitAnonFeedback, useFeedbackKategoriList } = vi.hoisted(() => ({
-    useSubmitAnonFeedback: vi.fn(),
-    useFeedbackKategoriList: vi.fn(),
-  }));
+  const { useSubmitAnonFeedback, useFeedbackKategoriList } = {
+    useSubmitAnonFeedback: mock(),
+    useFeedbackKategoriList: mock(),
+  };
 
-  vi.mock("@/presentation/hooks/use-anon-feedback", () => ({ useSubmitAnonFeedback }));
-  vi.mock("@/presentation/hooks/use-feedback-kategori", () => ({ useFeedbackKategoriList }));
+  mock.module("@/presentation/hooks/use-anon-feedback", () => ({ useSubmitAnonFeedback }));
+  mock.module("@/presentation/hooks/use-feedback-kategori", () => ({ useFeedbackKategoriList }));
 
   beforeEach(() => {
-    useSubmitAnonFeedback.mockReturnValue({ mutate: vi.fn(), isPending: false });
+    useSubmitAnonFeedback.mockReturnValue({ mutate: mock(), isPending: false });
     useFeedbackKategoriList.mockReturnValue({ data: [] });
   });
-  afterEach(() => vi.clearAllMocks());
+  afterEach(() => mock.clearAllMocks());
 
   it("merender Textarea DS dengan id ks-isi dan font-size text-sm, bukan textarea mentah", async () => {
     const { FeedbackForm } = await import("@/app/(app)/kritik-saran/feedback-form");
@@ -55,15 +55,15 @@ describe("AspirasiDiscussion — CommentComposer Textarea survives DS swap", () 
     useMarkSolution,
     useAddForumComment,
     useToggleThreadVote,
-  } = vi.hoisted(() => ({
-    useForumComments: vi.fn(),
-    useToggleCommentVote: vi.fn(),
-    useMarkSolution: vi.fn(),
-    useAddForumComment: vi.fn(),
-    useToggleThreadVote: vi.fn(),
-  }));
+  } = {
+    useForumComments: mock(),
+    useToggleCommentVote: mock(),
+    useMarkSolution: mock(),
+    useAddForumComment: mock(),
+    useToggleThreadVote: mock(),
+  };
 
-  vi.mock("@/presentation/hooks/use-forum", () => ({
+  mock.module("@/presentation/hooks/use-forum", () => ({
     useForumComments,
     useToggleCommentVote,
     useMarkSolution,
@@ -73,12 +73,12 @@ describe("AspirasiDiscussion — CommentComposer Textarea survives DS swap", () 
 
   beforeEach(() => {
     useForumComments.mockReturnValue({ data: [], isLoading: false });
-    useToggleCommentVote.mockReturnValue({ mutate: vi.fn() });
-    useMarkSolution.mockReturnValue({ mutate: vi.fn(), isPending: false });
-    useAddForumComment.mockReturnValue({ mutateAsync: vi.fn(), isPending: false });
-    useToggleThreadVote.mockReturnValue({ mutateAsync: vi.fn(), isPending: false });
+    useToggleCommentVote.mockReturnValue({ mutate: mock() });
+    useMarkSolution.mockReturnValue({ mutate: mock(), isPending: false });
+    useAddForumComment.mockReturnValue({ mutateAsync: mock(), isPending: false });
+    useToggleThreadVote.mockReturnValue({ mutateAsync: mock(), isPending: false });
   });
-  afterEach(() => vi.clearAllMocks());
+  afterEach(() => mock.clearAllMocks());
 
   it("merender Textarea DS untuk komentar saat canDiscuss=true", async () => {
     const { AspirasiDiscussion } = await import(
@@ -93,8 +93,8 @@ describe("AspirasiDiscussion — CommentComposer Textarea survives DS swap", () 
 });
 
 describe("PartisipasiPanel — filter Checkbox survives DS swap", () => {
-  const { useVotingPartisipasi } = vi.hoisted(() => ({ useVotingPartisipasi: vi.fn() }));
-  vi.mock("@/presentation/hooks/use-voting", () => ({ useVotingPartisipasi }));
+  const { useVotingPartisipasi } = { useVotingPartisipasi: mock() };
+  mock.module("@/presentation/hooks/use-voting", () => ({ useVotingPartisipasi }));
 
   beforeEach(() => {
     useVotingPartisipasi.mockReturnValue({
@@ -102,7 +102,7 @@ describe("PartisipasiPanel — filter Checkbox survives DS swap", () => {
       isLoading: false,
     });
   });
-  afterEach(() => vi.clearAllMocks());
+  afterEach(() => mock.clearAllMocks());
 
   it("merender Radix Checkbox (button role=checkbox), bukan input type=checkbox mentah yang visible", async () => {
     const { PartisipasiPanel } = await import("@/app/(app)/voting/[id]/partisipasi-panel");

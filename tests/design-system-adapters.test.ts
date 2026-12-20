@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { NAV_BY_ROLE } from "@/application/rbac/nav";
 import {
