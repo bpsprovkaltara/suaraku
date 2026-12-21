@@ -17,7 +17,7 @@ const repo = () => new PrismaUserRepository();
 const hasher = () => new BcryptPasswordHasher();
 const bidangRepo = () => new PrismaBidangRepository();
 
-export const resolveCreateUserUseCase = () => new CreateUser(repo(), hasher(), bidangRepo());
+export const resolveCreateUserUseCase = (users = repo()) => new CreateUser(users, hasher(), bidangRepo());
 export const resolveRegisterVoterUseCase = () => new RegisterVoter(repo(), hasher());
 export const resolveGetUserUseCase = () => new GetUser(repo());
 export const resolveListUsersUseCase = () => new ListUsers(repo());

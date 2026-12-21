@@ -15,8 +15,8 @@ concurrency:
 
 jobs:
   ci:
-    # Validate the Bun migration on a GitHub-hosted runner for PR #28.
-    runs-on: ${{ fromJSON(github.event.pull_request.number == 28 && '["ubuntu-24.04"]' || '["self-hosted","bps6500"]') }}
+    # Use a GitHub-hosted runner for the Menara cron PR while bps6500 is busy.
+    runs-on: ${{ fromJSON(github.event.pull_request.number == 31 && '["ubuntu-24.04"]' || '["self-hosted","bps6500"]') }}
     timeout-minutes: 20
     services:
       postgres:
@@ -90,7 +90,7 @@ jobs:
         run: bun run test:coverage
 
   e2e:
-    runs-on: ${{ fromJSON(github.event.pull_request.number == 28 && '["ubuntu-24.04"]' || '["self-hosted","bps6500"]') }}
+    runs-on: ${{ fromJSON(github.event.pull_request.number == 31 && '["ubuntu-24.04"]' || '["self-hosted","bps6500"]') }}
     timeout-minutes: 20
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble

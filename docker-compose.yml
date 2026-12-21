@@ -61,6 +61,10 @@ services:
       REMINDER_API_URL: ${REMINDER_API_URL:-}
       REMINDER_API_KEY: ${REMINDER_API_KEY:-}
       REMINDER_WEBHOOK_SECRET: ${REMINDER_WEBHOOK_SECRET:-}
+      MENARA_BASE_URL: ${MENARA_BASE_URL:-}
+      MENARA_API_KEY: ${MENARA_API_KEY:-}
+      MENARA_READ_ONLY: ${MENARA_READ_ONLY:-false}
+      CRON_SECRET: ${CRON_SECRET:-}
     volumes:
       - uploads:/app/var/uploads
     ports:

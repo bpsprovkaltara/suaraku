@@ -10,3 +10,4 @@ export {
   parseQuery,
   type SessionUser,
 } from "./guard";
+export { isValidCronSecret, requireCronSecret } from "./cron-auth";

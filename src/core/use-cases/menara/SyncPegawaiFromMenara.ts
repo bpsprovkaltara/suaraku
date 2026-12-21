@@ -8,7 +8,7 @@ import {
   type MenaraCreateDraft,
   type MenaraProfilePatch,
 } from "@/core/use-cases/menara/menara-merge";
-import type { CreateUser } from "@/core/use-cases/users/CreateUser";
+import type { CreateUser, CreateUserInput } from "@/core/use-cases/users/CreateUser";
 import { generateTempPassword } from "@/core/use-cases/users/generate-password";
 import { err, isErr, ok, type Result } from "@/shared-kernel/result";
 
@@ -71,7 +71,9 @@ export class SyncPegawaiFromMenara {
   constructor(
     private readonly directory: IMenaraDirectory,
     private readonly repo: IMenaraSyncRepository,
-    private readonly createUser: CreateUser,
+    private readonly createUser: {
+      execute(input: CreateUserInput, token: string): ReturnType<CreateUser["execute"]>;
+    },
     private readonly leaseTtlMs = 60_000,
   ) {}
 
@@ -110,21 +112,28 @@ export class SyncPegawaiFromMenara {
       throw new ValidationError("Jalankan snapshot awal terlebih dahulu.");
     }
     const tally = emptyTally();
+    const { toCursor, pages } = await this.drainChanges(token, cursor, dryRun, tally);
+    return this.toSummary("incremental", dryRun, cursor, toCursor, pages, tally);
+  }
+
+  private async drainChanges(token: string, cursor: string, dryRun: boolean, tally: Tally) {
     let berjalan = cursor;
     let pages = 0;
 
     for (;;) {
       const page = await this.directory.getChanges(berjalan);
       pages += 1;
-      await this.tallyPage(page.records, tally);
-      await this.flush(token, tally, dryRun);
-      await this.repo.advanceCursor(token, page.nextCursor);
+      // Feed perubahan bisa memuat beberapa versi pegawai pada halaman yang sama.
+      // Cocokkan versi terakhir dengan data tersimpan sebelum memajukan cursor.
+      const latest = new Map(page.records.map((record) => [record.menaraPegawaiId, record]));
+      await this.tallyPage([...latest.values()], tally);
+      await this.flush(token, tally, dryRun, page.nextCursor);
       await this.repo.renewRun(token, this.leaseTtlMs);
       berjalan = page.nextCursor;
       if (!page.hasMore) break;
     }
 
-    return this.toSummary("incremental", dryRun, cursor, berjalan, pages, tally);
+    return { toCursor: berjalan, pages };
   }
 
   private async runSnapshot(
@@ -160,6 +169,17 @@ export class SyncPegawaiFromMenara {
 
     if (!dryRun) {
       tally.deactivated += await this.repo.deactivateLinkedExcept(token, terlihat);
+
+      // Simpan anchor terlebih dahulu sebelum drain changes agar bila drain terputus
+      // di tengah, hasil snapshot tidak hilang dan incremental berikutnya langsung
+      // menyusul dari cursor terakhir yang berhasil.
+      if (anchor !== undefined) {
+        await this.repo.advanceCursor(token, anchor);
+        await this.repo.renewRun(token, this.leaseTtlMs);
+        const drain = await this.drainChanges(token, anchor, false, tally);
+        anchor = drain.toCursor;
+        pages += drain.pages;
+      }
     }
 
     return this.toSummary("snapshot", dryRun, cursor, anchor ?? cursor, pages, tally);
@@ -223,7 +243,12 @@ export class SyncPegawaiFromMenara {
   }
 
   /** Tulis apa yang terkumpul dari satu halaman, lalu kosongkan buffer. */
-  private async flush(token: string, tally: Tally, dryRun: boolean): Promise<void> {
+  private async flush(
+    token: string,
+    tally: Tally,
+    dryRun: boolean,
+    nextCursor?: string,
+  ): Promise<void> {
     if (dryRun) {
       // Pratinjau: hitung saja agar admin melihat dampaknya sebelum menjalankan.
       tally.created += tally.drafts.length;
@@ -232,10 +257,10 @@ export class SyncPegawaiFromMenara {
       return;
     }
 
-    await this.repo.applyPatches(token, tally.patches);
-    tally.patches = [];
-
+    // Simpan akun baru sebelum transaksi patch + cursor agar run berikutnya
+    // dapat mengulang halaman yang terputus dan menemukan akun yang sudah dibuat.
     for (const { draft, nip } of tally.drafts) {
+      await this.repo.renewRun(token, this.leaseTtlMs);
       // Password acak per akun, tak pernah ditampilkan. Akun diaktifkan lewat
       // alur bulk reset password WhatsApp yang sudah ada.
       const hasil = await this.createUser.execute({
@@ -252,7 +277,7 @@ export class SyncPegawaiFromMenara {
         menaraPegawaiId: draft.menaraPegawaiId,
         menaraUpdatedAt: draft.menaraUpdatedAt,
         email: draft.email,
-      });
+      }, token);
 
       if (isErr(hasil)) {
         // Satu akun gagal dibuat bukan alasan membatalkan seluruh run.
@@ -266,6 +291,13 @@ export class SyncPegawaiFromMenara {
       tally.created += 1;
     }
     tally.drafts = [];
+
+    await this.repo.applyPatches(
+      token,
+      tally.patches,
+      nextCursor === undefined ? undefined : { cursor: nextCursor },
+    );
+    tally.patches = [];
   }
 
   private toSummary(

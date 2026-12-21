@@ -39,6 +39,9 @@ function localServer(): { baseURL: string; webServer: PlaywrightTestConfig["webS
         NEXTAUTH_URL: baseURL,
         AUTH_SECRET: process.env.AUTH_SECRET ?? randomBytes(32).toString("base64"),
         AUTH_TRUST_HOST: "true",
+        CRON_SECRET: "cron-e2e-test",
+        MENARA_BASE_URL: "https://menara.example.test",
+        MENARA_API_KEY: "menara-e2e-test",
       },
     },
   };
@@ -58,10 +61,13 @@ function parsePositiveWorkers(raw: string | undefined, fallback: number): number
 
 const external = process.env.E2E_BASE_URL;
 const { baseURL, webServer } = external ? { baseURL: external, webServer: undefined } : localServer();
+const testIgnore = [];
+if (!process.env.VERIFY_DATABASE_URL) testIgnore.push(/verify-suaraku\.spec\.ts/);
+if (external) testIgnore.push(/menara-cron\.spec\.ts/);
 
 export default defineConfig({
   testDir: "e2e",
-  testIgnore: process.env.VERIFY_DATABASE_URL ? undefined : /verify-suaraku\.spec\.ts/,
+  testIgnore,
   forbidOnly: !!process.env.CI,
   // Lulus setelah retry tetap gagal di CI; retry 1 hanya untuk merekam trace (TESTING.md §5).
   failOnFlakyTests: !!process.env.CI,

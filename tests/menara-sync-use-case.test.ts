@@ -61,7 +61,8 @@ function makeRepo(overrides: Partial<IMenaraSyncRepository> = {}): IMenaraSyncRe
 
 function makeDirectory(overrides: Partial<IMenaraDirectory> = {}): IMenaraDirectory {
   return {
-    getChanges: mock().mockResolvedValue({ records: [], nextCursor: "0", hasMore: false }),
+    getChanges: mock()
+      .mockImplementation(async (since: string) => ({ records: [], nextCursor: since, hasMore: false })),
     getSnapshotPage: mock()
       .mockResolvedValue({ records: [], snapshotCursor: "0", nextAfterId: null, hasMore: false }),
     ...overrides,
@@ -97,7 +98,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     expect(hasil.error.code).toBe("CONFLICT");
   });
 
-  it("menerapkan patch dan memajukan cursor", async () => {
+  it("menerapkan patch dan memajukan cursor secara atomik", async () => {
     const repo = makeRepo({ findLinkCandidates: mock().mockResolvedValue([candidate()]) });
     const directory = makeDirectory({
       getChanges: mock().mockResolvedValue({ records: [record()], nextCursor: "10", hasMore: false }),
@@ -109,8 +110,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     expect(isOk(hasil)).toBe(true);
     if (!isOk(hasil)) return;
     expect(hasil.value.linked).toBe(1);
-    expect(repo.applyPatches).toHaveBeenCalledOnce();
-    expect(repo.advanceCursor).toHaveBeenCalledWith("tok", "10");
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", expect.any(Array), { cursor: "10" });
     expect(repo.complete).toHaveBeenCalled();
   });
 
@@ -122,6 +122,46 @@ describe("SyncPegawaiFromMenara — incremental", () => {
       mode: "incremental",
     });
     expect(getChanges).toHaveBeenCalledTimes(2);
+  });
+
+  it("memakai nama terakhir ketika pegawai yang sama muncul dua kali dalam satu halaman", async () => {
+    const linked = candidate({ menaraPegawaiId: "m-1", nama: "Nama Asal" });
+    const repo = makeRepo({ findLinkCandidates: mock().mockResolvedValue([linked]) });
+    const directory = makeDirectory({
+      getChanges: mock().mockResolvedValue({
+        records: [record({ nama: "Nama Sementara" }), record({ nama: linked.nama })],
+        nextCursor: "10",
+        hasMore: false,
+      }),
+    });
+
+    const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
+      mode: "incremental",
+    });
+    expect(isOk(hasil)).toBe(true);
+    const [, patches, options] = (repo.applyPatches as ReturnType<typeof mock>).mock.calls[0];
+    expect(patches).toHaveLength(1);
+    expect(patches[0].patch).not.toHaveProperty("nama");
+    expect(options).toEqual({ cursor: "10" });
+  });
+
+  it("melewati pegawai yang ditambahkan lalu dihapus dalam satu halaman", async () => {
+    const repo = makeRepo();
+    const createUser = makeCreateUser();
+    const directory = makeDirectory({
+      getChanges: mock().mockResolvedValue({
+        records: [record(), record({ deleted: true })],
+        nextCursor: "10",
+        hasMore: false,
+      }),
+    });
+
+    const hasil = await new SyncPegawaiFromMenara(directory, repo, createUser).execute({
+      mode: "incremental",
+    });
+    expect(isOk(hasil)).toBe(true);
+    expect(createUser.execute).not.toHaveBeenCalled();
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "10" });
   });
 
   it("mencari kandidat memakai username turunan agar tabrakan terlihat", async () => {
@@ -235,7 +275,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     expect(isOk(hasil)).toBe(true);
     if (!isOk(hasil)) return;
     expect(hasil.value.conflicts).toHaveLength(1);
-    expect(repo.applyPatches).toHaveBeenCalledWith("tok", []);
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "10" });
   });
 
   it("idempoten: jalan kedua tidak menulis apa pun", async () => {
@@ -260,7 +300,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     expect(isOk(hasil)).toBe(true);
     if (!isOk(hasil)) return;
     expect(hasil.value.unchanged).toBe(1);
-    expect(repo.applyPatches).toHaveBeenCalledWith("tok", []);
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "10" });
   });
 
   it("menandai run gagal dan mengembalikan err saat upstream error", async () => {
@@ -358,5 +398,56 @@ describe("SyncPegawaiFromMenara — snapshot", () => {
     expect(hasil.value.conflicts).toHaveLength(1);
     const [{ patch }] = (repo.applyPatches as ReturnType<typeof mock>).mock.calls[0][1];
     expect(patch.aktif).toBeUndefined();
+  });
+
+  it("menjalankan drain changes pasca-snapshot dan memajukan cursor ke akhir drain", async () => {
+    const repo = makeRepo();
+    const createUser = makeCreateUser();
+    const getChanges = mock()
+      .mockResolvedValueOnce({
+        records: [record({ menaraPegawaiId: "m-2", nip: "199001012015011002", email: "budi.santoso@bps.go.id" })],
+        nextCursor: "45",
+        hasMore: true,
+      })
+      .mockResolvedValueOnce({ records: [], nextCursor: "50", hasMore: false });
+    const directory = makeDirectory({
+      getSnapshotPage: mock()
+        .mockResolvedValue({ records: [record()], snapshotCursor: "42", nextAfterId: null, hasMore: false }),
+      getChanges,
+    });
+
+    const hasil = await new SyncPegawaiFromMenara(directory, repo, createUser).execute({
+      mode: "snapshot",
+    });
+
+    expect(isOk(hasil)).toBe(true);
+    if (!isOk(hasil)) return;
+    expect(repo.advanceCursor).toHaveBeenCalledWith("tok", "42");
+    expect(getChanges).toHaveBeenNthCalledWith(1, "42");
+    expect(getChanges).toHaveBeenNthCalledWith(2, "45");
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "45" });
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "50" });
+    expect(hasil.value.created).toBe(2);
+    expect(hasil.value.toCursor).toBe("50");
+    expect(hasil.value.pages).toBe(3);
+    expect(repo.complete).toHaveBeenCalledWith("tok", expect.objectContaining({ cursor: "50" }));
+  });
+
+  it("menyimpan anchor sebelum drain agar kegagalan tengah drain tetap menjaga cursor snapshot", async () => {
+    const repo = makeRepo();
+    const directory = makeDirectory({
+      getSnapshotPage: mock()
+        .mockResolvedValue({ records: [record()], snapshotCursor: "42", nextAfterId: null, hasMore: false }),
+      getChanges: mock()
+        .mockRejectedValue(Object.assign(new Error("timeout"), { code: "NETWORK_ERROR" })),
+    });
+
+    const hasil = await new SyncPegawaiFromMenara(directory, repo, makeCreateUser()).execute({
+      mode: "snapshot",
+    });
+
+    expect(isErr(hasil)).toBe(true);
+    expect(repo.advanceCursor).toHaveBeenCalledWith("tok", "42");
+    expect(repo.fail).toHaveBeenCalledWith("tok", "NETWORK_ERROR");
   });
 });

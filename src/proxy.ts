@@ -24,6 +24,11 @@ const MUST_CHANGE_PASSWORD_ALLOWLIST = ["/akun", "/api/v1/users/me/password", "/
 export default auth((req) => {
   const { nextUrl } = req;
   const path = nextUrl.pathname;
+  // The cron handler authenticates this machine request before running the sync.
+  if (req.method === "POST" && path === "/api/v1/cron/integrations/menara") {
+    return NextResponse.next();
+  }
+
   // req.auth bisa berupa sesi ber-user undefined (lihat authConfig.callbacks.session:
   // callback "InactiveUser" sengaja meng-undefined-kan user untuk memaksa guard
   // menolak request) — cek .user, bukan sekadar objek sesinya ada.

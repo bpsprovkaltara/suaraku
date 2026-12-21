@@ -46,6 +46,14 @@ Inspect the seed and confirm the actual host procedure with its operator before 
 
 The image checks `/login` through HTTP every 30 seconds. Compose also checks PostgreSQL with `pg_isready`. Review container status and logs for migration failures and application errors; external alerting is operator-maintained.
 
+## Scheduled Menara sync
+
+Set `MENARA_BASE_URL` to the HTTPS directory URL and configure `MENARA_API_KEY` with `pegawai:read`. Store the same `CRON_SECRET` in the app and the scheduler secret store. The scheduler sends `POST /api/v1/cron/integrations/menara` with `x-cron-secret` and an empty body.
+
+Before enabling the schedule, check the cursor using `GET /api/v1/integrations/menara/sync` with a SUPERADMIN session. If no cursor exists, review **Pratinjau** and run **Snapshot Penuh** from **Pengguna → Sinkronisasi Menara**. After enabling the schedule, confirm HTTP `200` and use the status endpoint to verify the cursor and last success timestamp. The cursor can stay the same when Menara has no new changes.
+
+HTTP `409` means another sync owns the run. On `500`, check the app log for the safe error code and use the stored cursor to resume after recovery. Disable the schedule to pause automated runs. The SUPERADMIN panel remains available for manual recovery.
+
 ## Backup and restore
 
 Back up both the PostgreSQL database and the uploads volume before a deployment that changes data. Store backups outside the host with access controls, and regularly test restoration into an isolated environment. Backup location, schedule, retention, and tested recovery procedure are operator-maintained; they cannot be inferred from this repository.
