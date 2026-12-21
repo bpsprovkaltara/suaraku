@@ -30,6 +30,7 @@ export interface IMenaraSyncRepository {
   applyPatches(
     token: string,
     patches: ReadonlyArray<{ userId: string; patch: MenaraProfilePatch }>,
+    options?: { cursor?: string },
   ): Promise<void>;
   /** Nonaktifkan user tertaut yang tak muncul di snapshot. Mengembalikan jumlah baris. */
   deactivateLinkedExcept(token: string, seenMenaraIds: readonly string[]): Promise<number>;

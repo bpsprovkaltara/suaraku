@@ -38,6 +38,7 @@ The following methods are exported by the current v1 route files. Per-method acc
 | `/api/v1/aspirasi` | `GET`, `POST` |
 | `/api/v1/bidang/[id]` | `GET`, `PATCH`, `DELETE` |
 | `/api/v1/bidang` | `GET`, `POST` |
+| `/api/v1/cron/integrations/menara` | `POST` |
 | `/api/v1/forum/comments/[id]/solution` | `POST` |
 | `/api/v1/forum/comments/[id]/vote` | `POST` |
 | `/api/v1/integrations/menara/sync` | `GET`, `POST` |

@@ -1,6 +1,7 @@
 import { resolveCreateUserUseCase } from "@/application/composition/users";
 import { SyncPegawaiFromMenara } from "@/core/use-cases/menara/SyncPegawaiFromMenara";
 import { PrismaMenaraSyncRepository } from "@/infrastructure/database/repositories/PrismaMenaraSyncRepository";
+import { PrismaUserRepository } from "@/infrastructure/database/repositories/PrismaUserRepository";
 import { MenaraDirectoryClient } from "@/infrastructure/menara/MenaraDirectoryClient";
 import { isMenaraReadOnly } from "@/shared/config/menara-feature";
 
@@ -12,11 +13,12 @@ export function resolveSyncPegawaiUseCase(): SyncPegawaiFromMenara {
     baseUrl: process.env.MENARA_BASE_URL ?? "",
     apiKey: process.env.MENARA_API_KEY ?? "",
   });
-  return new SyncPegawaiFromMenara(
-    client,
-    new PrismaMenaraSyncRepository(),
-    resolveCreateUserUseCase(),
-  );
+  const repo = new PrismaMenaraSyncRepository();
+  return new SyncPegawaiFromMenara(client, repo, {
+    execute: (input, token) => repo.withLease(token, (tx) =>
+      resolveCreateUserUseCase(new PrismaUserRepository(tx)).execute(input),
+    ),
+  });
 }
 
 export async function getMenaraSyncStatus() {

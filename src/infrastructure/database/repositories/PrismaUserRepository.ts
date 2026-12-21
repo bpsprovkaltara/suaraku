@@ -6,10 +6,12 @@ import type {
   UpdateUserDTO,
   UserFilter,
 } from "@/core/repositories/IUserRepository";
-import type { User as PrismaUser } from "@/generated/prisma/client";
+import type { Prisma, User as PrismaUser } from "@/generated/prisma/client";
 import { prisma } from "@/infrastructure/database/prisma/client";
 
 export class PrismaUserRepository implements IUserRepository {
+  constructor(private readonly db: Pick<Prisma.TransactionClient, "user"> = prisma) {}
+
   private toDomain(row: PrismaUser): User {
     return User.create({
       id: row.id,
@@ -36,7 +38,7 @@ export class PrismaUserRepository implements IUserRepository {
 
   async create(data: CreateUserDTO): Promise<User> {
     return this.toDomain(
-      await prisma.user.create({
+      await this.db.user.create({
         data: {
           nama: data.nama,
           nipBps: data.nipBps ?? null,
@@ -60,22 +62,22 @@ export class PrismaUserRepository implements IUserRepository {
   }
 
   async findById(id: string): Promise<User | null> {
-    const row = await prisma.user.findUnique({ where: { id } });
+    const row = await this.db.user.findUnique({ where: { id } });
     return row ? this.toDomain(row) : null;
   }
 
   async findByUsername(username: string): Promise<User | null> {
-    const row = await prisma.user.findUnique({ where: { username } });
+    const row = await this.db.user.findUnique({ where: { username } });
     return row ? this.toDomain(row) : null;
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    const row = await prisma.user.findUnique({ where: { email } });
+    const row = await this.db.user.findUnique({ where: { email } });
     return row ? this.toDomain(row) : null;
   }
 
   async list(filter?: UserFilter): Promise<User[]> {
-    const rows = await prisma.user.findMany({
+    const rows = await this.db.user.findMany({
       where: {
         // UserFilter.role = "has this role" filter on the array column.
         roles: filter?.role ? { has: filter.role } : undefined,
@@ -95,7 +97,7 @@ export class PrismaUserRepository implements IUserRepository {
 
   async update(id: string, data: UpdateUserDTO): Promise<User> {
     return this.toDomain(
-      await prisma.user.update({
+      await this.db.user.update({
         where: { id },
         data: {
           nama: data.nama,

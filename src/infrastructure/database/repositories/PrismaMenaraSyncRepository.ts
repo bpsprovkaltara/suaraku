@@ -12,10 +12,8 @@ import { prisma } from "@/infrastructure/database/prisma/client";
 import { logError } from "@/infrastructure/logging/logger";
 
 // Kepemilikan run dijaga compare-and-set pada satu baris MenaraSyncState, plus
-// SELECT ... FOR UPDATE di dalam setiap transaksi tulis: row lock ditahan sampai
-// commit, sehingga beginRun lain terblokir alih-alih mencuri lease di tengah loop.
-// ponytail: satu baris state cukup untuk trigger manual satu instance; naikkan ke
-// fencing token per-write bila nanti ada cron atau deploy multi-instance.
+// SELECT ... FOR UPDATE menjaga perubahan profil dan cursor tetap di bawah
+// kepemilikan run yang sama hingga transaksi selesai.
 
 export class MenaraLeaseLostError extends Error {
   readonly code = "MENARA_LEASE_LOST";
@@ -25,17 +23,30 @@ export class MenaraEmptySnapshotError extends Error {
   readonly code = "MENARA_EMPTY_SNAPSHOT";
 }
 
-/** Mengunci baris state dan memastikan transaksi ini masih pemilik run. */
+/** Mengunci baris state dan memastikan transaksi ini masih pemilik run yang aktif. */
 async function assertLease(tx: Prisma.TransactionClient, token: string): Promise<void> {
   const rows = await tx.$queryRaw<Array<{ runToken: string | null }>>`
-    SELECT "runToken" FROM "MenaraSyncState" WHERE "id" = 'menara' FOR UPDATE
+    SELECT "runToken"
+    FROM "MenaraSyncState"
+    WHERE "id" = 'menara'
+      AND "status" = 'RUNNING'
+      AND "runToken" = ${token}
+      AND "leaseExpiresAt" > (clock_timestamp() AT TIME ZONE 'UTC')
+    FOR UPDATE
   `;
-  if (rows[0]?.runToken !== token) {
+  if (!rows[0]) {
     throw new MenaraLeaseLostError("Lease sinkronisasi Menara hilang.");
   }
 }
 
 export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
+  async withLease<T>(token: string, write: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+    return prisma.$transaction(async (tx) => {
+      await assertLease(tx, token);
+      return write(tx);
+    }, { timeout: 45_000 });
+  }
+
   async beginRun(mode: "snapshot" | "incremental", ttlMs: number): Promise<MenaraSyncRun | null> {
     const now = new Date();
     const token = randomUUID();
@@ -112,17 +123,20 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
   async applyPatches(
     token: string,
     patches: ReadonlyArray<{ userId: string; patch: MenaraProfilePatch }>,
+    options?: { cursor?: string },
   ): Promise<void> {
-    if (patches.length === 0) return;
-    await prisma.$transaction(
-      async (tx) => {
-        await assertLease(tx, token);
-        for (const { userId, patch } of patches) {
-          await tx.user.update({ where: { id: userId }, data: patch });
-        }
-      },
-      { timeout: 45_000 },
-    );
+    if (patches.length === 0 && options?.cursor === undefined) return;
+    await this.withLease(token, async (tx) => {
+      for (const { userId, patch } of patches) {
+        await tx.user.update({ where: { id: userId }, data: patch });
+      }
+      if (options?.cursor !== undefined) {
+        await tx.menaraSyncState.update({
+          where: { id: "menara" },
+          data: { cursor: BigInt(options.cursor) },
+        });
+      }
+    });
   }
 
   async deactivateLinkedExcept(token: string, seenMenaraIds: readonly string[]): Promise<number> {
@@ -131,8 +145,7 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
     if (seenMenaraIds.length === 0) {
       throw new MenaraEmptySnapshotError("Snapshot Menara kosong; reconcile dibatalkan.");
     }
-    return prisma.$transaction(async (tx) => {
-      await assertLease(tx, token);
+    return this.withLease(token, async (tx) => {
       const hasil = await tx.user.updateMany({
         where: {
           menaraPegawaiId: { not: null, notIn: [...seenMenaraIds] },
@@ -198,7 +211,12 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
 
   private async guardedUpdate(token: string, data: Record<string, unknown>): Promise<void> {
     const hasil = await prisma.menaraSyncState.updateMany({
-      where: { id: "menara", runToken: token },
+      where: {
+        id: "menara",
+        status: "RUNNING",
+        runToken: token,
+        leaseExpiresAt: { gt: new Date() },
+      },
       data: data as never,
     });
     if (hasil.count === 0) throw new MenaraLeaseLostError("Lease sinkronisasi Menara hilang.");
