@@ -11,6 +11,7 @@
     "build": "NODE_ENV=production bun --bun next build --webpack",
     "start": "bun --bun next start -p 3003",
     "lint": "eslint",
+    "ui:check": "node scripts/bps-ui.mjs check",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
