@@ -1,0 +1,299 @@
+{
+  "items": {
+    "alert": {
+      "hash": "a764e61c2876d6e4",
+      "files": {
+        "src/presentation/components/ui/alert.tsx": "6a347257aab60e82"
+      }
+    },
+    "app-shell": {
+      "hash": "de4ad88d5d571181",
+      "files": {
+        "src/presentation/components/ui/app-shell.tsx": "04c90847dea01433"
+      }
+    },
+    "app-sidebar": {
+      "hash": "20d26d2b7a543156",
+      "files": {
+        "src/presentation/components/ui/app-sidebar.tsx": "52bcf353dee58cf2"
+      }
+    },
+    "app-topbar": {
+      "hash": "ae476b25869d8949",
+      "files": {
+        "src/presentation/components/ui/app-topbar.tsx": "24c0f05c2b0996e6"
+      }
+    },
+    "avatar": {
+      "hash": "cf595b8029060dfa",
+      "files": {
+        "src/presentation/components/ui/avatar.tsx": "62a47a5c4b41cb5a"
+      }
+    },
+    "badge": {
+      "hash": "ce0755e3860fbb43",
+      "files": {
+        "src/presentation/components/ui/badge.tsx": "d8b5119012ec78f2"
+      }
+    },
+    "bps-tokens": {
+      "hash": "485abb345ae71174",
+      "files": {
+        "src/styles/bps-tokens.css": "485abb345ae71174"
+      }
+    },
+    "bps-ui-sync": {
+      "hash": "7b032dc68397b8c0",
+      "files": {
+        "scripts/bps-ui.mjs": "7b032dc68397b8c0"
+      }
+    },
+    "breadcrumb": {
+      "hash": "6cfd77c8283bda28",
+      "files": {
+        "src/presentation/components/ui/breadcrumb.tsx": "4a8f631e324bffb2"
+      }
+    },
+    "button": {
+      "hash": "c39ef640a6e5044f",
+      "files": {
+        "src/presentation/components/ui/button.tsx": "c6f8785f0c7d8c3e"
+      }
+    },
+    "button-variants": {
+      "hash": "cb5b4a0d00aa4f71",
+      "files": {
+        "src/presentation/components/ui/button-variants.ts": "cb5b4a0d00aa4f71"
+      }
+    },
+    "calendar": {
+      "hash": "b19db273eb047581",
+      "files": {
+        "src/presentation/components/ui/calendar.tsx": "dd547d608a4e4db6"
+      }
+    },
+    "card": {
+      "hash": "da38a207c2fa2fa3",
+      "files": {
+        "src/presentation/components/ui/card.tsx": "46b4bebfb095d170"
+      }
+    },
+    "checkbox": {
+      "hash": "a6be3380ad37fef4",
+      "files": {
+        "src/presentation/components/ui/checkbox.tsx": "8a815b7405c3ce19"
+      }
+    },
+    "command": {
+      "hash": "0b5be42298a714ad",
+      "files": {
+        "src/presentation/components/ui/command.tsx": "2d10ce5f9a3213a6"
+      }
+    },
+    "command-search": {
+      "hash": "0aec457d7b34c440",
+      "files": {
+        "src/presentation/components/ui/command-search.tsx": "c7be8570e2effe10"
+      }
+    },
+    "confirm-action-dialog": {
+      "hash": "74a081278ace09ad",
+      "files": {
+        "src/presentation/components/ui/confirm-action-dialog.tsx": "d90e4c79a656e1ee"
+      }
+    },
+    "date-picker": {
+      "hash": "f54a2c3b4d506d07",
+      "files": {
+        "src/presentation/components/ui/date-picker.tsx": "798e78ed49bf5615"
+      }
+    },
+    "dialog": {
+      "hash": "964ed2826fdc4615",
+      "files": {
+        "src/presentation/components/ui/dialog.tsx": "8f8c484873c09e6a"
+      }
+    },
+    "dropdown-menu": {
+      "hash": "8ecaaa83d4364864",
+      "files": {
+        "src/presentation/components/ui/dropdown-menu.tsx": "c15abb49ffd08f51"
+      }
+    },
+    "empty-state": {
+      "hash": "34b8d08cd2bae31f",
+      "files": {
+        "src/presentation/components/patterns/empty-state.tsx": "0ad709085922e1c6"
+      }
+    },
+    "form-dialog": {
+      "hash": "a4016d1226d28c72",
+      "files": {
+        "src/presentation/components/ui/form-dialog.tsx": "0d0d01ac22211a26"
+      }
+    },
+    "form-sheet": {
+      "hash": "52e799286b4bb2be",
+      "files": {
+        "src/presentation/components/ui/form-sheet.tsx": "ded75c413f199bdd"
+      }
+    },
+    "input": {
+      "hash": "5c1c7d974f0aca6d",
+      "files": {
+        "src/presentation/components/ui/input.tsx": "6caff1753f3a8b0d"
+      }
+    },
+    "kpi-card": {
+      "hash": "0e3f093f96d78140",
+      "files": {
+        "src/presentation/components/ui/kpi-card.tsx": "bbd7aea59c2d7515"
+      }
+    },
+    "label": {
+      "hash": "4e376b31f9830603",
+      "files": {
+        "src/presentation/components/ui/label.tsx": "7f4dbebcf54c3194"
+      }
+    },
+    "link-button": {
+      "hash": "3fbecb7689e39482",
+      "files": {
+        "src/presentation/components/ui/link-button.tsx": "144778abe6a1e683"
+      }
+    },
+    "notification-popover": {
+      "hash": "d55db1882daba032",
+      "files": {
+        "src/presentation/components/ui/notification-popover.tsx": "c3039042ed04ede5"
+      }
+    },
+    "page-header": {
+      "hash": "4384510c428fdbc4",
+      "files": {
+        "src/presentation/components/ui/page-header.tsx": "c23a78e6ec47b38a"
+      }
+    },
+    "page-skeleton": {
+      "hash": "fcd9a90f20174600",
+      "files": {
+        "src/presentation/components/patterns/page-skeleton.tsx": "245d73abc8a89486"
+      }
+    },
+    "pagination": {
+      "hash": "55e823baf55f52f2",
+      "files": {
+        "src/presentation/components/ui/pagination.tsx": "63fa07a0c4421a27"
+      }
+    },
+    "popover": {
+      "hash": "1e9798f004f0b1b7",
+      "files": {
+        "src/presentation/components/ui/popover.tsx": "aa3051b0108596ed"
+      }
+    },
+    "scroll-area": {
+      "hash": "69cdab7dd1717d93",
+      "files": {
+        "src/presentation/components/ui/scroll-area.tsx": "05dca9ccba813699"
+      }
+    },
+    "select": {
+      "hash": "049dd8f925435452",
+      "files": {
+        "src/presentation/components/ui/select.tsx": "838a5d85bd8ebf10"
+      }
+    },
+    "separator": {
+      "hash": "9d24b5dde28d933f",
+      "files": {
+        "src/presentation/components/ui/separator.tsx": "08b0395358b9fe6d"
+      }
+    },
+    "sheet": {
+      "hash": "0c51911c6e51c7d2",
+      "files": {
+        "src/presentation/components/ui/sheet.tsx": "471238cf6789c25f"
+      }
+    },
+    "skeleton": {
+      "hash": "ff3236adec875129",
+      "files": {
+        "src/presentation/components/ui/skeleton.tsx": "c5402c1f974dd3e8"
+      }
+    },
+    "skip-link": {
+      "hash": "40283b49bfddba68",
+      "files": {
+        "src/presentation/components/ui/skip-link.tsx": "e04d7e4488f35766"
+      }
+    },
+    "status-badge": {
+      "hash": "830fa444983dfc22",
+      "files": {
+        "src/presentation/components/ui/status-badge.tsx": "dc5298c3678f560d"
+      }
+    },
+    "table-pagination": {
+      "hash": "ef932412dcffb11c",
+      "files": {
+        "src/presentation/components/ui/table-pagination.tsx": "9b25ba14fd68ad00"
+      }
+    },
+    "tabs": {
+      "hash": "7ce20b25d63143c0",
+      "files": {
+        "src/presentation/components/ui/tabs.tsx": "acf5de9e78ba5040"
+      }
+    },
+    "textarea": {
+      "hash": "3f0f97cfa3e6f293",
+      "files": {
+        "src/presentation/components/ui/textarea.tsx": "9824be4abd6ab8b7"
+      }
+    },
+    "toast": {
+      "hash": "2abb548f52e31c12",
+      "files": {
+        "src/presentation/components/ui/toast.tsx": "4a2c6132e27e50cf"
+      }
+    },
+    "toaster": {
+      "hash": "3e58534efad69700",
+      "files": {
+        "src/presentation/components/ui/toaster.tsx": "1e3895eedfa28c29"
+      }
+    },
+    "tooltip": {
+      "hash": "64ad03b95c1c5636",
+      "files": {
+        "src/presentation/components/ui/tooltip.tsx": "0c135aad62ca3fd0"
+      }
+    },
+    "use-persisted-collapsed": {
+      "hash": "ebcd72827f3cd7c7",
+      "files": {
+        "src/presentation/hooks/use-persisted-collapsed.ts": "ebcd72827f3cd7c7"
+      }
+    },
+    "use-toast": {
+      "hash": "c772f4532ba5477f",
+      "files": {
+        "src/presentation/hooks/use-toast.ts": "3f2b74cdc2911ddc"
+      }
+    },
+    "utils": {
+      "hash": "b9d59fc6d20dff4c",
+      "files": {
+        "src/presentation/lib/utils.ts": "b9d59fc6d20dff4c"
+      }
+    },
+    "year-select": {
+      "hash": "3aaf3820ce423c06",
+      "files": {
+        "src/presentation/components/ui/year-select.tsx": "0ce99c0207eb863a"
+      }
+    }
+  },
+  "forked": {}
+}

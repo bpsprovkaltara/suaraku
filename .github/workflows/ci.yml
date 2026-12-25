@@ -86,6 +86,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Check BPS UI copies
+        run: bun run ui:check
+
       - name: Test with coverage
         run: bun run test:coverage
 
