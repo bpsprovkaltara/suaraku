@@ -33,6 +33,9 @@ import { Drawer } from "@/presentation/components/drawer";
 import { TicketDetailSkeleton } from "@/presentation/components/skeleton";
 import { useDeleteTicket, useTicket, useUpdateTicket } from "@/presentation/hooks/use-tickets";
 import { ApiClientError } from "@/presentation/lib/api-client";
+import { useNewKeys } from "@/presentation/hooks/use-new-keys";
+import { FADE_IN, REVEAL } from "@/presentation/lib/motion-classes";
+import { cn } from "@/presentation/lib/utils";
 
 const PRIORITIES: Priority[] = ["RENDAH", "SEDANG", "TINGGI", "KRITIS"];
 
@@ -71,6 +74,7 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
   const [lokasi, setLokasi] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const isNewEvent = useNewKeys(ticket?.events.map((e) => e.id) ?? [], !!ticket);
 
   if (isLoading) {
     return <TicketDetailSkeleton />;
@@ -171,7 +175,7 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
   }
 
   return (
-    <div>
+    <div className={FADE_IN}>
       <Suspense>
         <TicketCreatedToast kode={ticket.kode} />
       </Suspense>
@@ -189,7 +193,9 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
         >
           {ticket.kode}
         </span>
-        <TStatus status={ticket.status} />
+        <span key={ticket.status} className={cn("inline-flex", FADE_IN)}>
+          <TStatus status={ticket.status} />
+        </span>
         {canEdit && (
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
             <Button variant="ghost" size="sm" onClick={openEdit}>
@@ -331,7 +337,10 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
               }
 
               return (
-                <div className={r.tipe === "KOMENTAR" ? "t-tl t-tl--comment" : "t-tl"} key={r.id}>
+                <div
+                  className={cn(r.tipe === "KOMENTAR" ? "t-tl t-tl--comment" : "t-tl", isNewEvent(r.id) && REVEAL)}
+                  key={r.id}
+                >
                   <span
                     className="t-tl__dot"
                     style={{
@@ -354,7 +363,7 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
                         borderRadius: "12px",
                         padding: "16px",
                         boxShadow: "var(--shadow-xs)",
-                        transition: "all 0.2s ease",
+                        transition: "var(--t-transition-ui-base)",
                       }}
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
@@ -485,7 +494,9 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
         <div className="t-meta-card">
           <div className="t-meta-row">
             <div className="t-meta-row__k">Status</div>
-            <TStatus status={ticket.status} />
+            <span key={ticket.status} className={cn("inline-flex", FADE_IN)}>
+              <TStatus status={ticket.status} />
+            </span>
             <div style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))", marginTop: 6 }}>
               {STATUS_CONFIG[ticket.status].desc}
             </div>

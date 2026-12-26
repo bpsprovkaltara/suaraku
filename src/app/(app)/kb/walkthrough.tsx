@@ -5,6 +5,8 @@ import { Button } from "@/presentation/components/ui/button";
 import type { Role } from "@/core/entities/enums";
 import { StaggerItem, StaggerList } from "@/presentation/components/fade-in";
 import { Icon } from "@/presentation/components/icon";
+import { SwitchReveal } from "@/presentation/components/switch-reveal";
+import { REVEAL } from "@/presentation/lib/motion-classes";
 import { topicsForRole, type WalkthroughTopic } from "./walkthrough-data";
 
 const LS_KEY = "kb-walkthrough-done";
@@ -83,7 +85,7 @@ function StepGuide({
   const isLast = step === totalSteps - 1;
 
   return (
-    <div>
+    <div className={REVEAL}>
       <button type="button" className="t-back" onClick={onBack}>
         <Icon name="arrowLeft" size={16} /> Semua topik
       </button>
@@ -117,35 +119,37 @@ function StepGuide({
 
       {/* Step content */}
       <div className="t-panel" style={{ padding: "22px 24px", marginBottom: 22 }}>
-        <div className="t-eyebrow" style={{ marginBottom: 8 }}>
-          Langkah {step + 1} dari {totalSteps}
-        </div>
-        <h2
-          style={{
-            fontSize: 18,
-            fontWeight: 700,
-            color: "hsl(var(--content-primary))",
-            margin: "0 0 12px",
-          }}
-        >
-          {current.title}
-        </h2>
-        <p
-          style={{
-            fontSize: 14.5,
-            lineHeight: 1.65,
-            color: "hsl(var(--content-secondary))",
-            margin: 0,
-          }}
-        >
-          {current.body}
-        </p>
-        {current.tip && (
-          <div className="t-kbnote" style={{ marginTop: 16 }}>
-            <Icon name="helpCircle" size={15} style={{ flexShrink: 0, marginTop: 1 }} />
-            <span>{current.tip}</span>
+        <SwitchReveal switchKey={step}>
+          <div className="t-eyebrow" style={{ marginBottom: 8 }}>
+            Langkah {step + 1} dari {totalSteps}
           </div>
-        )}
+          <h2
+            style={{
+              fontSize: 18,
+              fontWeight: 700,
+              color: "hsl(var(--content-primary))",
+              margin: "0 0 12px",
+            }}
+          >
+            {current.title}
+          </h2>
+          <p
+            style={{
+              fontSize: 14.5,
+              lineHeight: 1.65,
+              color: "hsl(var(--content-secondary))",
+              margin: 0,
+            }}
+          >
+            {current.body}
+          </p>
+          {current.tip && (
+            <div className="t-kbnote" style={{ marginTop: 16 }}>
+              <Icon name="helpCircle" size={15} style={{ flexShrink: 0, marginTop: 1 }} />
+              <span>{current.tip}</span>
+            </div>
+          )}
+        </SwitchReveal>
       </div>
 
       {/* Navigation */}

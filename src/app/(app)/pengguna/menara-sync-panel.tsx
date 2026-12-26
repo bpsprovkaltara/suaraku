@@ -14,6 +14,7 @@ import {
   type MenaraSyncRequest,
   type MenaraSyncStatusDTO,
 } from "@/presentation/hooks/use-menara-sync";
+import { ALERT_IN, FADE_IN } from "@/presentation/lib/motion-classes";
 
 const STATUS_META: Record<MenaraSyncStatusDTO["status"], { label: string; tone: string }> = {
   IDLE: { label: "Belum pernah jalan", tone: "220 9% 46%" },
@@ -113,6 +114,7 @@ export function MenaraSyncPanel() {
       <div style={{ padding: 18 }}>
         {error && (
           <div
+            className={ALERT_IN}
             style={{
               marginBottom: 12,
               padding: "8px 12px",
@@ -138,7 +140,7 @@ export function MenaraSyncPanel() {
         )}
 
         {summary && (
-          <>
+          <div className={FADE_IN}>
             <div
               style={{
                 display: "grid",
@@ -185,7 +187,7 @@ export function MenaraSyncPanel() {
                 </ul>
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
 

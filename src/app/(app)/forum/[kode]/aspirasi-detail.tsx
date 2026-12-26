@@ -19,6 +19,7 @@ import { useAspirasi, useDeleteAspirasi, useUpdateAspirasi } from "@/presentatio
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { AspirasiAttachments } from "./aspirasi-attachments";
 import { AspirasiDiscussion, ThreadVoteButton } from "./aspirasi-discussion";
+import { FADE_IN } from "@/presentation/lib/motion-classes";
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiClientError) return error.message;
@@ -88,7 +89,7 @@ export function AspirasiDetail({ kode, viewerId }: { kode: string; viewerId: str
   }
 
   return (
-    <div>
+    <div className={FADE_IN}>
       <Link href="/forum" className="t-back">
         <Icon name="arrowLeft" size={16} /> Kembali
       </Link>

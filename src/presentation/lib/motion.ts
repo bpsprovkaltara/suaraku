@@ -1,47 +1,42 @@
-// Shared Framer Motion variants + transitions.
-// Import from here so all motion across the app feels consistent.
+// Shared Motion variants + transitions, aligned with the BPS design-system
+// motion tokens (bps-tokens.css): fast 120ms, base 200ms, slow 320ms and the
+// DS ease-out curve. Import from here so all JS-driven motion matches the CSS.
+// Reduced motion is handled globally by <MotionConfig reducedMotion="user">.
 
 import type { Variants } from "motion/react";
 
-// Scrim / overlay — quick fade (160ms, mirrors t-fade)
-export const scrimVariants: Variants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 },
-};
+/** DS `--motion-ease-out`: cubic-bezier(0.16, 1, 0.3, 1). */
+export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
-// Drawer panel — slides from the right (240ms, mirrors t-drawer-in)
-export const drawerVariants: Variants = {
-  initial: { x: "100%" },
-  animate: { x: 0 },
-  exit: { x: "100%" },
-};
+/** DS motion durations in seconds. */
+export const DURATION = { fast: 0.12, base: 0.2, slow: 0.32 } as const;
 
-// Modal panel — fade + rise + scale (220ms, mirrors t-modal-in)
-export const modalVariants: Variants = {
-  initial: { opacity: 0, y: 12, scale: 0.98 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  exit: { opacity: 0, y: 8, scale: 0.98 },
-};
+/** Motion standard: stagger at most 40ms per item, and only the first 6 items. */
+export const STAGGER_STEP = 0.04;
+export const STAGGER_MAX_ITEMS = 6;
 
-// Content reveal — gentle fade-up for page sections / cards
+/** Capped stagger delay (seconds): items past the sixth start with the sixth. */
+export function cappedStagger(index: number): number {
+  return Math.min(Math.max(index, 0), STAGGER_MAX_ITEMS - 1) * STAGGER_STEP;
+}
+
+// Content reveal: fade + 8px rise for page sections, cards and list items.
 export const fadeInUp: Variants = {
   initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: 4 },
 };
 
-// Container that staggers its children (use with fadeInUp items)
+// Container that staggers its children (use with fadeInUp items).
 export const staggerContainer: Variants = {
   initial: {},
   animate: {
     transition: {
-      staggerChildren: 0.04,
+      delayChildren: cappedStagger,
     },
   },
 };
 
-// Transition presets
-export const transitionFast = { duration: 0.16, ease: "easeOut" } as const;
-export const transitionMedium = { duration: 0.22, ease: "easeOut" } as const;
-export const transitionDrawer = { duration: 0.24, ease: "easeOut" } as const;
+// Transition presets (DS tokens).
+export const transitionFast = { duration: DURATION.fast, ease: EASE_OUT } as const;
+export const transitionMedium = { duration: DURATION.base, ease: EASE_OUT } as const;

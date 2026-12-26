@@ -22,6 +22,7 @@ import {
   useWebhookList,
   type WebhookDTO,
 } from "@/presentation/hooks/use-webhooks";
+import { FADE_IN } from "@/presentation/lib/motion-classes";
 
 const ALL_EVENTS: { id: NotifEvent; label: string }[] = [
   { id: "TIKET_BARU", label: "Tiket baru" },
@@ -164,7 +165,8 @@ export function WebhookManagement() {
         <div className="t-kbnote">Belum ada webhook. Tambahkan endpoint HTTPS.</div>
       )}
 
-      <div className="t-stack" style={{ gap: 8 }}>
+      {/* Kelas animasi ditambahkan saat data siap, jadi daftar memudar masuk setelah skeleton. */}
+      <div className={isLoading ? "t-stack" : `t-stack ${FADE_IN}`} style={{ gap: 8 }}>
         {hooks.map((h) => (
           <div key={h.id} className="t-card" style={{ padding: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>

@@ -79,7 +79,7 @@ E2E_BASE_URL=http://127.0.0.1:3003 bun run test:e2e
 
 By default Playwright starts Next on a free port, recreates and seeds a separate `suaraku_<slug>_e2e_test` DB, builds unless skipped, and generates an `AUTH_SECRET` per run. `E2E_BASE_URL` uses an external server without local webServer/database setup. Auth setup saves ignored storage state. The role matrix checks each home and a denied page: superadmin `/kotak-masuk`; admin `/kotak-masuk` versus `/pengguna`; pimpinan `/analitik` versus `/pengguna`; employees `/tiket-saya` versus `/analitik`. The inactive account must fail login.
 
-Each home is scanned by axe with WCAG 2.0/2.1/2.2 A/AA; serious or critical violations fail, with exclusions documented in `e2e/accessibility.ts`. CI forbids focused tests, retries once for trace collection and still fails flaky tests; local retries are zero. Headless Chromium saves trace, screenshots and video on failure. CI uploads results and reports on failure.
+Each home is scanned by axe with WCAG 2.0/2.1/2.2 A/AA; serious or critical violations fail, with exclusions documented in `e2e/accessibility.ts`. CI forbids focused tests, retries once for trace collection and still fails flaky tests; local retries are zero. Headless Chromium saves trace, screenshots and video on failure. CI uploads results and reports on failure. `e2e/motion-recording.spec.ts` walks the superadmin shell (sidebar navigation, sidebar collapse, confirm dialog, drawer, tabs, select, user menu, phone menu) with video always on; CI uploads those videos as the `motion-recording` artifact (7 days) for motion review.
 
 ## Lane profile
 

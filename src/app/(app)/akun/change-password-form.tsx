@@ -12,6 +12,7 @@ import { roleHome } from "@/application/rbac/home";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { useChangePassword } from "@/presentation/hooks/use-users";
 import type { Role } from "@/core/entities/enums";
+import { ALERT_IN } from "@/presentation/lib/motion-classes";
 
 export function ChangePasswordForm() {
   const router = useRouter();
@@ -92,7 +93,7 @@ export function ChangePasswordForm() {
           autoComplete="new-password"
         />
         {newTooShort && (
-          <div className="t-hintsm" style={{ color: "hsl(var(--feedback-danger))" }}>
+          <div className={`t-hintsm ${ALERT_IN}`} style={{ color: "hsl(var(--feedback-danger))" }}>
             Kata sandi minimal 8 karakter.
           </div>
         )}
@@ -117,7 +118,7 @@ export function ChangePasswordForm() {
           autoComplete="new-password"
         />
         {newMismatch && (
-          <div className="t-hintsm" style={{ color: "hsl(var(--feedback-danger))" }}>
+          <div className={`t-hintsm ${ALERT_IN}`} style={{ color: "hsl(var(--feedback-danger))" }}>
             Konfirmasi kata sandi tidak cocok.
           </div>
         )}
@@ -125,7 +126,7 @@ export function ChangePasswordForm() {
 
       {errorMsg && (
         <div
-          className="t-formerr"
+          className={`t-formerr ${ALERT_IN}`}
           style={{ marginBottom: 16 }}
         >
           {errorMsg}

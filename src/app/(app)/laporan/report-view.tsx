@@ -19,7 +19,7 @@ import {
 import { YearSelect } from "@/presentation/components/ui/year-select";
 
 import { Icon } from "@/presentation/components/icon";
-import { FadeIn } from "@/presentation/components/fade-in";
+import { SwitchReveal } from "@/presentation/components/switch-reveal";
 import { PageSkeleton } from "@/presentation/components/patterns/page-skeleton";
 import { useMonthlyReport } from "@/presentation/hooks/use-tickets";
 import { useFeedbackReport } from "@/presentation/hooks/use-anon-feedback";
@@ -33,6 +33,7 @@ import {
 	BULAN_ID_FULL,
 	currentMonth,
 } from "@/core/services/tickets/analytics-math";
+import { FADE_IN } from "@/presentation/lib/motion-classes";
 
 function fmtDec(n: number): string {
 	return String(n).replace(".", ",");
@@ -271,7 +272,7 @@ function FeedbackSection() {
 	const { current: c, delta } = data;
 
 	return (
-		<>
+		<div className={FADE_IN}>
 			<p style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", margin: "0 0 12px" }}>
 				{data.periode.label} — kanal anonim (tanpa identitas)
 			</p>
@@ -424,7 +425,7 @@ function FeedbackSection() {
 					)}
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }
 
@@ -492,7 +493,7 @@ function TicketReportSection() {
 	}
 
 	return (
-		<>
+		<div className={FADE_IN}>
 			<p style={{ fontSize: 13.5, color: "hsl(var(--content-secondary))", margin: "0 0 12px" }}>
 				{periode.label}
 			</p>
@@ -593,7 +594,7 @@ function TicketReportSection() {
 					jumlahPenilaian={r.jumlahPenilaian}
 				/>
 			</div>
-		</>
+		</div>
 	);
 }
 
@@ -607,7 +608,7 @@ export function ReportView({
 	const [activeTab, setActiveTab] = useState<ReportTab>("tiket");
 
 	return (
-		<FadeIn>
+		<>
 			<div className="mb-[22px]">
 				<PageHeader
 					title="Laporan"
@@ -628,11 +629,13 @@ export function ReportView({
 				</Tabs>
 			)}
 
-			{activeTab === "tiket" || !canSeeFeedback ? (
-				<TicketReportSection />
-			) : (
-				<FeedbackSection />
-			)}
-		</FadeIn>
+			<SwitchReveal switchKey={activeTab}>
+				{activeTab === "tiket" || !canSeeFeedback ? (
+					<TicketReportSection />
+				) : (
+					<FeedbackSection />
+				)}
+			</SwitchReveal>
+		</>
 	);
 }

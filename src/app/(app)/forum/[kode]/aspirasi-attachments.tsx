@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { AspirasiAttachmentDTO } from "@/core/repositories/IAspirasiRepository";
 import { Icon } from "@/presentation/components/icon";
 import { aspirasiAttachmentUrl } from "@/presentation/hooks/use-aspirasi";
+import { EXPAND_IN } from "@/presentation/lib/motion-classes";
 
 function canPreview(mime: string): boolean {
   return mime.startsWith("image/") || mime === "application/pdf";
@@ -128,7 +129,7 @@ export function AspirasiAttachments({
       )}
 
       {preview && previewHref && (
-        <div className="t-attach-preview" aria-live="polite">
+        <div key={preview.id} className={`t-attach-preview ${EXPAND_IN}`} aria-live="polite">
           <div className="t-attach-preview__head">
             <span className="t-attach-preview__title">{preview.namaFile}</span>
             <span style={{ display: "flex", gap: 6 }}>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { TicketAttachmentDTO } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { ticketAttachmentUrl } from "@/presentation/hooks/use-tickets";
+import { EXPAND_IN } from "@/presentation/lib/motion-classes";
 
 function canPreview(mime: string): boolean {
   return mime.startsWith("image/") || mime === "application/pdf";
@@ -130,7 +131,7 @@ export function TicketAttachments({
       )}
 
       {preview && previewHref && (
-        <div className="t-attach-preview" aria-live="polite">
+        <div key={preview.id} className={`t-attach-preview ${EXPAND_IN}`} aria-live="polite">
           <div className="t-attach-preview__head">
             <span className="t-attach-preview__title">{preview.namaFile}</span>
             <span style={{ display: "flex", gap: 6 }}>
