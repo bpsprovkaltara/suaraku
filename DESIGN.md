@@ -228,6 +228,7 @@ Palet mengikuti token semantik design system. Nilai di frontmatter adalah salura
 **Display Font:** Fraunces, lewat `var(--font-fraunces)`, dengan Georgia dan Times New Roman. Hanya untuk display editorial yang benar-benar perlu. Paket memuat weight 400, 500, dan 600.
 **Body Font:** Geist Sans, lewat `var(--font-geist-sans)`, dengan system-ui, -apple-system, dan sans-serif. Ini typeface antarmuka; binding di `globals.css` menimpa IBM Plex milik paket.
 **Label/Mono Font:** Geist Mono, lewat `var(--font-geist-mono)`, dengan ui-monospace, SFMono-Regular, dan monospace. Untuk kode tiket, angka tabular, dan identifier.
+**Landing Font:** Albert Sans, hanya di halaman depan `/` untuk tamu (`src/presentation/components/landing/`). Warnanya di `src/styles/landing.css` dan tidak dipakai di layar aplikasi.
 
 **Character:** Sans untuk kerja yang dipindai. Mono untuk kode. Fraunces tidak masuk sidebar, topbar, card, tabel, atau dialog.
 

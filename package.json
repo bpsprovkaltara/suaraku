@@ -50,6 +50,7 @@
     "react-dom": "19.2.8",
     "react-hook-form": "^7.75.0",
     "tailwind-merge": "^3.5.0",
+    "three": "^0.188.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -64,6 +65,7 @@
     "@types/node": "^20",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
+    "@types/three": "^0.188.0",
     "@vitest/eslint-plugin": "1.6.28",
     "eslint": "^9",
     "eslint-config-next": "16.5.0",

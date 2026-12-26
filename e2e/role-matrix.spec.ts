@@ -56,6 +56,17 @@ for (const row of MATRIX) {
   });
 }
 
+test("tamu melihat halaman depan; halaman lain tetap menuju login", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await expect(page.getByRole("heading", { level: 1, name: "Suara kecil pun sampai." })).toBeVisible();
+  await checkAccessibility(page);
+  await page.getByRole("banner").getByRole("link", { name: "Masuk", exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/tiket-saya");
+  await expect(page).toHaveURL(/\/login\?next=/);
+});
+
 test("akun nonaktif tidak bisa masuk", async ({ page }) => {
   await logIn(page, "nonaktif", TEST_PASSWORD);
   await expect(page.getByText("Username atau kata sandi salah.")).toBeVisible();

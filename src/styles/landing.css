@@ -1,0 +1,81 @@
+/* Halaman depan Suaraku untuk pengunjung yang belum masuk. Warna di sini hanya dipakai halaman itu; gaya lain dibatasi `.landing`. */
+@theme {
+  --color-night: oklch(19% 0.045 240);
+  --color-foam: oklch(88% 0.03 220);
+  --color-voice: oklch(83% 0.145 78);
+}
+
+@layer base {
+  .landing :is(h1, h2, h3) {
+    margin: 0;
+    font-family: var(--font-headline);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  .landing p {
+    text-wrap: pretty;
+  }
+  .landing :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+}
+.landing {
+  width: 100%;
+  overflow-x: clip;
+  font-family: var(--font-body);
+  font-synthesis: none;
+}
+.landing :is(h1, h2, h3) {
+  color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.landing {
+  --font-body: var(--font-albert-sans), system-ui, sans-serif;
+  --font-headline: var(--font-albert-sans), system-ui, sans-serif;
+  --focus: var(--color-voice);
+  color: white;
+  background: var(--color-night);
+}
+.landing ::selection {
+  background: var(--color-voice);
+  color: var(--color-night);
+}
+/* Tulisan yang terapung di atas titik cahaya tetap terbaca. */
+.landing .on-water {
+  text-shadow: 0 0 6px var(--color-night), 0 0 14px var(--color-night), 0 0 28px var(--color-night);
+}
+/* Suara di laut muncul dan reda bergantian. */
+.landing .voice {
+  animation: voice 13s ease-in-out infinite;
+}
+@keyframes voice {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  62% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .voice {
+    animation: none;
+  }
+}
