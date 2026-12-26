@@ -171,18 +171,6 @@ jobs:
           path: test-results/**/video.webm
           if-no-files-found: warn
           retention-days: 7
-      # TEMP (hapus sebelum merge): unduhan artefak diblokir di lingkungan reviewer,
-      # jadi video rekaman motion dicetak base64 ke log.
-      - name: TEMP dump motion recording
-        if: always()
-        run: |
-          find test-results -name '*.webm' -path '*motion*' | while IFS= read -r f; do
-            echo "VID-BEGIN $f"
-            base64 -w 0 "$f" | fold -w 60000
-            echo
-            echo "VID-END $f"
-          done
-
       - name: Upload failure trace
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
