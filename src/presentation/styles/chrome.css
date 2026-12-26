@@ -9,6 +9,22 @@ html {
 	scrollbar-gutter: stable;
 }
 :root {
+	/* Motion standard T1: transisi properti eksplisit (bukan `all`) dengan
+	   token durasi dan easing design system. */
+	--t-transition-ui:
+		color var(--motion-duration-fast) var(--motion-ease-out),
+		background-color var(--motion-duration-fast) var(--motion-ease-out),
+		border-color var(--motion-duration-fast) var(--motion-ease-out),
+		box-shadow var(--motion-duration-fast) var(--motion-ease-out),
+		transform var(--motion-duration-fast) var(--motion-ease-out),
+		opacity var(--motion-duration-fast) var(--motion-ease-out);
+	--t-transition-ui-base:
+		color var(--motion-duration-base) var(--motion-ease-out),
+		background-color var(--motion-duration-base) var(--motion-ease-out),
+		border-color var(--motion-duration-base) var(--motion-ease-out),
+		box-shadow var(--motion-duration-base) var(--motion-ease-out),
+		transform var(--motion-duration-base) var(--motion-ease-out),
+		opacity var(--motion-duration-base) var(--motion-ease-out);
 	/* Override: popovers/dropdowns must be above modal/drawer z-index (400) */
 	--z-dropdown: 450;
 	/* App light-only: memaksa kontrol native (kalender date, picker datetime,
@@ -23,86 +39,6 @@ body {
 }
 button {
 	font-family: inherit;
-}
-
-/* persona switcher */
-.persona {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	background: hsl(var(--surface-raised));
-	border: 1.5px solid hsl(var(--border-default));
-	border-radius: var(--radius-md);
-	padding: 5px 10px;
-	cursor: pointer;
-	font-size: 12.5px;
-	color: hsl(var(--content-primary));
-	position: relative;
-	transition: all 150ms;
-}
-.persona:hover {
-	border-color: hsl(var(--border-strong));
-}
-.persona__dot {
-	width: 7px;
-	height: 7px;
-	border-radius: 50%;
-}
-.persona__lbl {
-	font-weight: 600;
-}
-.persona__menu {
-	position: absolute;
-	top: calc(100% + 6px);
-	right: 0;
-	width: 280px;
-	background: hsl(var(--surface-raised));
-	border: 1px solid hsl(var(--border-default));
-	border-radius: var(--radius-lg);
-	box-shadow: var(--shadow-lg);
-	padding: 6px;
-	z-index: var(--z-dropdown);
-}
-.persona__opt {
-	display: flex;
-	align-items: center;
-	gap: 11px;
-	padding: 9px 11px;
-	border-radius: var(--radius-md);
-	cursor: pointer;
-	transition: background 120ms;
-}
-.persona__opt:hover {
-	background: hsl(var(--surface-sunken));
-}
-.persona__opt.is-active {
-	background: hsl(var(--navy-50));
-}
-.persona__av {
-	width: 30px;
-	height: 30px;
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 11px;
-	font-weight: 700;
-	flex-shrink: 0;
-	color: #fff;
-}
-.persona__nm {
-	font-size: 13px;
-	font-weight: 600;
-	color: hsl(var(--content-primary));
-}
-.persona__rl {
-	font-size: 11px;
-	color: hsl(var(--content-secondary));
-}
-.persona__hint {
-	font-size: 10.5px;
-	color: hsl(var(--content-tertiary));
-	padding: 8px 11px 4px;
 }
 
 /* ---------- Page header ---------- */
@@ -333,7 +269,7 @@ button {
 	border-radius: var(--radius-lg);
 	padding: 22px;
 	cursor: pointer;
-	transition: all 180ms var(--motion-ease-out);
+	transition: var(--t-transition-ui);
 	box-shadow: var(--shadow-xs);
 	display: flex;
 	gap: 16px;
@@ -370,8 +306,8 @@ button {
 	color: hsl(var(--content-tertiary));
 	align-self: center;
 	transition:
-		transform 180ms,
-		color 180ms;
+		transform var(--motion-duration-fast) var(--motion-ease-out),
+		color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-action:hover .t-action__arrow {
 	transform: translateX(3px);
@@ -406,7 +342,7 @@ button {
 	border: 2px solid hsl(var(--border-default));
 	color: hsl(var(--content-tertiary));
 	background: hsl(var(--surface-raised));
-	transition: all 200ms;
+	transition: var(--t-transition-ui-base);
 }
 .t-step.is-active .t-step__num {
 	background: hsl(var(--brand-primary));
@@ -432,6 +368,7 @@ button {
 	height: 2px;
 	background: hsl(var(--border-subtle));
 	margin: 0 12px;
+	transition: background-color var(--motion-duration-slow) var(--motion-ease-in-out);
 }
 .t-step__line.is-done {
 	background: hsl(var(--feedback-success));
@@ -457,7 +394,7 @@ input[type="date" i]::-webkit-calendar-picker-indicator,
 input[type="datetime-local" i]::-webkit-calendar-picker-indicator {
 	cursor: pointer;
 	opacity: 0.7;
-	transition: opacity 150ms;
+	transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
 }
 input[type="date" i]::-webkit-calendar-picker-indicator:hover,
 input[type="datetime-local" i]::-webkit-calendar-picker-indicator:hover {
@@ -484,7 +421,7 @@ input[type="number" i] {
 	border: 1.5px solid hsl(var(--border-default));
 	border-radius: var(--radius-md);
 	cursor: pointer;
-	transition: all 150ms;
+	transition: var(--t-transition-ui);
 	background: hsl(var(--surface-raised));
 	text-align: left;
 }
@@ -535,7 +472,7 @@ input[type="number" i] {
 	font-size: 13px;
 	font-weight: 600;
 	color: hsl(var(--content-secondary));
-	transition: all 150ms;
+	transition: var(--t-transition-ui);
 	background: hsl(var(--surface-raised));
 }
 .t-priochip--compact {
@@ -594,7 +531,7 @@ input[type="number" i] {
 	font-size: 13px;
 	background: hsl(var(--surface-sunken));
 	cursor: pointer;
-	transition: all 150ms;
+	transition: var(--t-transition-ui);
 	display: block;
 }
 .t-dropzone:hover,
@@ -687,7 +624,7 @@ input[type="number" i] {
 	border-radius: var(--radius-lg);
 	padding: 15px 18px;
 	cursor: pointer;
-	transition: all 150ms;
+	transition: var(--t-transition-ui);
 	box-shadow: var(--shadow-xs);
 }
 .t-tkcard:hover {
@@ -741,7 +678,9 @@ input[type="number" i] {
 	height: 32px;
 	border-radius: var(--radius-md);
 	color: hsl(var(--content-tertiary));
-	transition: color 200ms, transform 200ms;
+	transition:
+		color var(--motion-duration-base) var(--motion-ease-out),
+		transform var(--motion-duration-base) var(--motion-ease-out);
 }
 .t-tkcard:hover .t-vtactions__arrow {
 	color: hsl(var(--content-primary));
@@ -780,7 +719,7 @@ input[type="number" i] {
 	padding: 12px 16px;
 	border-bottom: 1px solid hsl(var(--border-subtle));
 	cursor: pointer;
-	transition: background 120ms;
+	transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-issrow:last-child {
 	border-bottom: none;
@@ -830,7 +769,10 @@ input[type="number" i] {
 	cursor: pointer;
 	position: relative;
 	z-index: 1;
-	transition: background 120ms, color 120ms, border-color 120ms;
+	transition:
+		background-color var(--motion-duration-fast) var(--motion-ease-out),
+		color var(--motion-duration-fast) var(--motion-ease-out),
+		border-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-issrow__share:hover {
 	background: hsl(var(--surface-sunken));
@@ -966,8 +908,8 @@ input[type="number" i] {
 	color: hsl(var(--border-strong));
 	cursor: pointer;
 	transition:
-		transform 120ms,
-		color 120ms;
+		transform var(--motion-duration-fast) var(--motion-ease-out),
+		color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-star.is-on {
 	color: hsl(var(--amber-400));
@@ -1057,46 +999,6 @@ input[type="number" i] {
 	max-width: 560px;
 	margin: 0 auto 28px;
 }
-.t-faq {
-	background: hsl(var(--surface-raised));
-	border: 1px solid hsl(var(--border-subtle));
-	border-radius: var(--radius-md);
-	margin-bottom: 9px;
-	overflow: hidden;
-	transition: box-shadow 150ms;
-}
-.t-faq.is-open {
-	box-shadow: var(--shadow-sm);
-}
-.t-faq__q {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 15px 18px;
-	cursor: pointer;
-}
-.t-faq__q h4 {
-	flex: 1;
-	font-size: 14px;
-	font-weight: 600;
-	color: hsl(var(--content-primary));
-	margin: 0;
-}
-.t-faq__chev {
-	color: hsl(var(--content-tertiary));
-	transition: transform 200ms;
-	flex-shrink: 0;
-}
-.t-faq.is-open .t-faq__chev {
-	transform: rotate(180deg);
-}
-.t-faq__a {
-	padding: 0 18px 16px 48px;
-	font-size: 13.5px;
-	color: hsl(var(--content-secondary));
-	line-height: 1.6;
-}
-
 /* ---------- Admin tables (user/cat mgmt) ---------- */
 .t-mtable {
 	width: 100%;
@@ -1128,7 +1030,7 @@ input[type="number" i] {
 	border-bottom: none;
 }
 .t-mtable tbody tr {
-	transition: background var(--motion-duration-base, 150ms);
+	transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-mtable tbody tr[style*="cursor: pointer"]:hover td,
 .t-mtable tbody tr[style*="cursor:pointer"]:hover td {
@@ -1167,10 +1069,10 @@ input[type="number" i] {
 }
 .t-kpi-btn [data-slot="card"] {
 	transition:
-		border-color 150ms var(--motion-ease-out),
-		box-shadow 150ms var(--motion-ease-out),
-		background-color 150ms var(--motion-ease-out),
-		transform 150ms var(--motion-ease-out);
+		border-color var(--motion-duration-fast) var(--motion-ease-out),
+		box-shadow var(--motion-duration-fast) var(--motion-ease-out),
+		background-color var(--motion-duration-fast) var(--motion-ease-out),
+		transform var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-kpi-btn:hover [data-slot="card"] {
 	border-color: hsl(var(--border-strong));
@@ -1217,9 +1119,9 @@ input[type="number" i] {
 	text-decoration: none;
 	color: inherit;
 	transition:
-		border-color 150ms,
-		box-shadow 150ms,
-		background 150ms;
+		border-color var(--motion-duration-fast) var(--motion-ease-out),
+		box-shadow var(--motion-duration-fast) var(--motion-ease-out),
+		background-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-attach-item__link:hover {
 	border-color: hsl(var(--border-strong));
@@ -1286,9 +1188,9 @@ input[type="number" i] {
 	font-weight: 650;
 	cursor: pointer;
 	transition:
-		border-color 150ms,
-		background 150ms,
-		color 150ms;
+		border-color var(--motion-duration-fast) var(--motion-ease-out),
+		background-color var(--motion-duration-fast) var(--motion-ease-out),
+		color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-attach-action:hover {
 	border-color: hsl(var(--border-strong));
@@ -1310,8 +1212,8 @@ input[type="number" i] {
 	cursor: pointer;
 	background: hsl(var(--surface-sunken));
 	transition:
-		border-color 150ms,
-		box-shadow 150ms;
+		border-color var(--motion-duration-fast) var(--motion-ease-out),
+		box-shadow var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-attach-tile:hover {
 	border-color: hsl(var(--border-strong));
@@ -1347,9 +1249,9 @@ input[type="number" i] {
 	text-decoration: none;
 	cursor: pointer;
 	transition:
-		border-color 150ms,
-		background 150ms,
-		color 150ms;
+		border-color var(--motion-duration-fast) var(--motion-ease-out),
+		background-color var(--motion-duration-fast) var(--motion-ease-out),
+		color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-attach-chip:hover {
 	border-color: hsl(var(--border-strong));
@@ -1415,40 +1317,6 @@ input[type="number" i] {
 	}
 }
 
-/* ---------- Toast ---------- */
-.t-toasts {
-	position: fixed;
-	bottom: 22px;
-	right: 22px;
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	z-index: var(--z-toast);
-}
-.t-toast {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	padding: 11px 15px;
-	border-radius: var(--radius-md);
-	background: hsl(var(--surface-inverse));
-	color: #fff;
-	box-shadow: var(--shadow-lg);
-	font-size: 13px;
-	min-width: 250px;
-	animation: t-toast-in 240ms var(--motion-ease-out);
-}
-@keyframes t-toast-in {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
 .t-seg {
 	display: flex;
 	gap: 4px;
@@ -1471,6 +1339,7 @@ input[type="number" i] {
 	align-items: center;
 	justify-content: center;
 	gap: 6px;
+	transition: var(--t-transition-ui);
 }
 .t-seg button.is-on {
 	background: hsl(var(--surface-raised));
@@ -1486,7 +1355,7 @@ input[type="number" i] {
 	border-radius: var(--radius-md);
 	cursor: pointer;
 	margin-bottom: 8px;
-	transition: all 150ms;
+	transition: var(--t-transition-ui);
 }
 .t-kbresult:hover {
 	border-color: hsl(var(--border-strong));
@@ -1855,6 +1724,18 @@ input[type="number" i] {
 	width: 100%;
 	max-width: 384px;
 }
+/* Motion T6: kartu masuk/daftar memudar dan naik 8px saat halaman terbuka. */
+@media (prefers-reduced-motion: no-preference) {
+	.t-login__card {
+		animation: t-card-in var(--motion-duration-slow) var(--motion-ease-out) backwards;
+	}
+}
+@keyframes t-card-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
 .t-login__card h1 {
 	font-family: var(--font-display);
 	font-optical-sizing: auto;
@@ -1908,7 +1789,7 @@ input[type="number" i] {
 	align-items: center;
 	background: hsl(var(--surface-sunken));
 	cursor: pointer;
-	transition: all 150ms;
+	transition: var(--t-transition-ui);
 }
 .t-login__anon:hover {
 	border-color: hsl(262 72% 52%);
@@ -2054,7 +1935,7 @@ input[type="number" i] {
 .t-lc__hovercol {
 	flex: 1;
 	border-radius: 4px;
-	transition: background var(--motion-duration-base, 150ms);
+	transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-lc__hovercol:hover {
 	background: hsl(var(--content-primary) / 0.04);
@@ -2109,7 +1990,7 @@ input[type="number" i] {
 .t-hbar__fill {
 	height: 100%;
 	border-radius: 9999px;
-	transition: width 400ms var(--motion-ease-out);
+	transition: width var(--motion-duration-slow) var(--motion-ease-out);
 }
 .t-donut-wrap {
 	display: flex;
@@ -2246,7 +2127,7 @@ input[type="number" i] {
 	border-radius: 9999px;
 	cursor: pointer;
 	border: 1px solid transparent;
-	transition: all 130ms;
+	transition: var(--t-transition-ui);
 }
 .t-forum-row {
 	display: flex;
@@ -2256,7 +2137,7 @@ input[type="number" i] {
 	border-radius: var(--radius-lg);
 	padding: 16px 18px;
 	cursor: pointer;
-	transition: all 150ms;
+	transition: var(--t-transition-ui);
 	box-shadow: var(--shadow-xs);
 	margin-bottom: 10px;
 }
@@ -2378,9 +2259,9 @@ input[type="number" i] {
 	font-size: 13px;
 	cursor: pointer;
 	transition:
-		border-color 150ms,
-		color 150ms,
-		background 150ms;
+		border-color var(--motion-duration-fast) var(--motion-ease-out),
+		color var(--motion-duration-fast) var(--motion-ease-out),
+		background-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-aspirasi-vote span:first-of-type {
 	font-family: var(--font-mono);
@@ -2423,7 +2304,7 @@ input[type="number" i] {
 	justify-content: center;
 	cursor: pointer;
 	color: hsl(var(--content-secondary));
-	transition: all 150ms;
+	transition: var(--t-transition-ui);
 }
 .t-vote button:hover {
 	border-color: hsl(var(--brand-primary));
@@ -2554,7 +2435,7 @@ input[type="number" i] {
 	border-radius: 9999px;
 	background: hsl(var(--border-strong));
 	cursor: pointer;
-	transition: background 160ms;
+	transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
 	flex-shrink: 0;
 	border: none;
 	padding: 0;
@@ -2572,7 +2453,7 @@ input[type="number" i] {
 	border-radius: 50%;
 	background: #fff;
 	box-shadow: var(--shadow-xs);
-	transition: transform 160ms;
+	transition: transform var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-switch.is-on::after {
 	transform: translateX(16px);
@@ -2689,6 +2570,7 @@ input[type="number" i] {
 	color: hsl(var(--content-accent));
 	font-weight: 600;
 	cursor: pointer;
+	transition: color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-back {
 	display: inline-flex;
@@ -2702,6 +2584,7 @@ input[type="number" i] {
 	border: none;
 	padding: 0;
 	margin-bottom: 16px;
+	transition: var(--t-transition-ui);
 }
 .t-back:hover {
 	color: hsl(var(--content-primary));
@@ -2870,6 +2753,7 @@ input[type="number" i] {
 	cursor: pointer;
 	color: hsl(var(--content-tertiary));
 	padding: 2px;
+	transition: color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-chipcount {
 	margin-left: 5px;
@@ -2890,9 +2774,7 @@ input[type="number" i] {
 	font-size: 12.5px;
 	font-weight: 500;
 	color: hsl(var(--content-secondary));
-	transition:
-		border-color 150ms,
-		color 150ms;
+	transition: var(--t-transition-ui);
 	flex-shrink: 0;
 }
 .t-filterclear:hover {
@@ -2939,7 +2821,7 @@ input[type="number" i] {
 	cursor: pointer;
 	text-align: left;
 	border-radius: var(--radius-sm);
-	transition: background 120ms;
+	transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-distrow:hover {
 	background: hsl(var(--surface-sunken));
@@ -2965,7 +2847,7 @@ input[type="number" i] {
 	height: 100%;
 	background: hsl(var(--brand-primary));
 	border-radius: inherit;
-	transition: width 300ms var(--motion-ease-out);
+	transition: width var(--motion-duration-slow) var(--motion-ease-out);
 }
 .t-distrow__val {
 	font-family: var(--font-mono);
@@ -2986,7 +2868,7 @@ input[type="number" i] {
 	border-radius: var(--radius-lg);
 	box-shadow: var(--shadow-sm);
 	padding: 14px 16px;
-	transition: border-color 150ms;
+	transition: border-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-fcard:hover {
 	border-color: hsl(var(--border-default));
@@ -3101,7 +2983,7 @@ input[type="number" i] {
 	padding: 18px;
 	text-align: left;
 	cursor: pointer;
-	transition: all 180ms var(--motion-ease-out);
+	transition: var(--t-transition-ui);
 	box-shadow: var(--shadow-xs);
 	width: 100%;
 }
@@ -3197,7 +3079,7 @@ input[type="number" i] {
 	gap: 14px;
 	padding: 13px 18px;
 	border-bottom: 1px solid hsl(var(--border-subtle));
-	transition: background 120ms;
+	transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .t-kbmat:last-child {
 	border-bottom: none;
@@ -3685,3 +3567,78 @@ input[type="number" i] {
 	}
 }
 
+/* ---------- Navigation progress (motion T6/T7) ----------
+   Bar 2px di tepi atas selama navigasi klien (navigation-progress.tsx):
+   loading merayap ke 80% (melambat), done menuntaskan ke 100% lalu memudar. */
+.t-navprogress {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 2px;
+	z-index: calc(var(--z-toast) + 1);
+	background: hsl(var(--brand-primary));
+	transform: scaleX(0);
+	transform-origin: left center;
+	opacity: 0;
+	pointer-events: none;
+}
+.t-navprogress[data-state="loading"] {
+	opacity: 1;
+	transform: scaleX(0.8);
+	transition:
+		transform 8s cubic-bezier(0.1, 0.7, 0.2, 1),
+		opacity var(--motion-duration-fast) var(--motion-ease-out);
+}
+.t-navprogress[data-state="done"] {
+	opacity: 0;
+	transform: scaleX(1);
+	transition:
+		transform var(--motion-duration-base) var(--motion-ease-out),
+		opacity var(--motion-duration-base) var(--motion-ease-out) var(--motion-duration-base);
+}
+
+/* ---------- Motion (standard T1/T7) ----------
+   Umpan balik tekan dan pertumbuhan bar. Hanya jika pengguna tidak meminta
+   gerak dikurangi; aturan global `prefers-reduced-motion` di token design
+   system tetap memotong durasi transisi lain. */
+@media (prefers-reduced-motion: no-preference) {
+	/* T1: chip dan tombol pilihan mengecil sedikit saat ditekan. */
+	.t-catopt:active,
+	.t-priochip:active,
+	.t-bidang-chip:active,
+	.t-vote button:active,
+	.t-aspirasi-vote:active,
+	.t-star.is-interactive:active,
+	.t-seg button:active,
+	.t-back:active,
+	.t-filterclear:active {
+		transform: scale(0.97);
+	}
+	/* T1: kartu dan baris yang bisa diklik. */
+	.t-tkcard:active,
+	.t-forum-row:active,
+	.t-kbcard:active,
+	.t-kbresult:active,
+	.t-fcard:active,
+	.t-action:active {
+		transform: scale(0.99);
+	}
+	/* T1: zona unggah sedikit membesar saat berkas diseret di atasnya. */
+	.t-dropzone.is-active {
+		transform: scale(1.01);
+	}
+	/* T7: bar data tumbuh dari kiri saat pertama tampil. */
+	.t-hbar__fill,
+	.t-distrow__fill,
+	.t-sat__fill,
+	.t-bar-grow {
+		transform-origin: left center;
+		animation: t-bar-grow var(--motion-duration-slower) var(--motion-ease-out) backwards;
+	}
+}
+@keyframes t-bar-grow {
+	from {
+		transform: scaleX(0);
+	}
+}

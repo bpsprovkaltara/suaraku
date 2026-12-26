@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { Fragment } from "react";
 
 import { isNavLink, type NavItem } from "@/application/rbac/nav";
+import { FADE_IN } from "@/presentation/lib/motion-classes";
 import { useBreadcrumbDetail } from "@/presentation/providers/breadcrumb-detail-provider";
 
 function findNavHref(nav: NavItem[], href: string): string | null {
@@ -66,8 +67,9 @@ export function Breadcrumb({ nav }: { nav: NavItem[] }) {
       <BreadcrumbList className="m-0 min-w-0 list-none flex-nowrap gap-1 overflow-hidden p-0 text-xs sm:gap-1.5">
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
+          // Crumb terakhir di-mount ulang saat labelnya berganti (key), lalu memudar masuk.
           const className = isLast
-            ? "max-w-[160px] truncate text-xs font-semibold text-foreground md:max-w-[280px]"
+            ? `max-w-[160px] truncate text-xs font-semibold text-foreground md:max-w-[280px] ${FADE_IN}`
             : "max-w-[120px] truncate text-xs font-medium text-content-secondary md:max-w-[200px]";
           return (
             <Fragment key={`${crumb.label}-${index}`}>

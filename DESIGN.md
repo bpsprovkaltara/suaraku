@@ -270,7 +270,16 @@ Kedalaman terutama dari border semantik dan perbedaan canvas, raised, serta sunk
 
 `--elevation-4` dan `--elevation-5` ada di paket untuk lapisan yang lebih tinggi; halaman kerja tidak memakainya sebagai section. Aplikasi menaikkan `--z-dropdown` menjadi 450 agar popover berada di atas modal (400). Skala z design system yang lain tetap: raised 10, dropdown bawaan 100, popover 150, sticky 200, overlay 300, modal 400, toast 500.
 
-Motion: 50ms instant, 120ms fast, 200ms base, 320ms slow, 480ms slower. Easing keluar `cubic-bezier(0.16, 1, 0.3, 1)`, in-out `cubic-bezier(0.65, 0, 0.35, 1)`, spring `cubic-bezier(0.34, 1.56, 0.64, 1)`. Tombol memakai 120ms ease-out. Kartu tiket memakai 150ms, bukan token fast. Lebar sidebar pada komponen bertransisi 300ms ease-in-out, sementara token `--transition-sidebar` adalah 320ms. `prefers-reduced-motion: reduce` pada tokens design system memendekkan animasi dan transisi menjadi 0.01ms. Chrome juga mematikan shimmer skeleton.
+Motion: 50ms instant, 120ms fast, 200ms base, 320ms slow, 480ms slower. Easing keluar `cubic-bezier(0.16, 1, 0.3, 1)`, in-out `cubic-bezier(0.65, 0, 0.35, 1)`, spring `cubic-bezier(0.34, 1.56, 0.64, 1)`. Tombol memakai 120ms ease-out. Lebar sidebar pada komponen bertransisi 300ms ease-in-out, sementara token `--transition-sidebar` adalah 320ms. `prefers-reduced-motion: reduce` pada tokens design system memendekkan animasi dan transisi menjadi 0.01ms. Chrome juga mematikan shimmer skeleton.
+
+Aplikasi mengikuti motion standard BPS Kaltara (T1 sampai T7), dengan animasi masuk/keluar dari `tw-animate-css` yang diimpor token design system:
+
+- **Halaman (T6):** `src/app/(app)/template.tsx` membungkus konten dengan `animate-page-in` (fade + naik 8px, 200ms). Sidebar, topbar, dan breadcrumb di layout tidak ikut beranimasi; tidak ada animasi keluar. Bar tipis `t-navprogress` di tepi atas berjalan sejak tautan internal diklik sampai rute baru tampil.
+- **Panel yang berganti (T6):** isi tab dan langkah wizard memakai `SwitchReveal`, yang menganimasikan isi baru hanya setelah pengguna berpindah, tidak pada render pertama.
+- **Kelas siap pakai:** `src/presentation/lib/motion-classes.ts` (`REVEAL`, `FADE_IN`, `ALERT_IN`, `DISCLOSE_IN`, `EXPAND_IN`, `POP_IN`). Skeleton ke konten memakai `FADE_IN`; pesan galat memakai `ALERT_IN`; item baru di timeline dan diskusi memakai `REVEAL` lewat `useNewKeys`.
+- **Kelas `t-*` (T1):** transisi menyebut properti eksplisit lewat `--t-transition-ui` (120ms ease-out), bukan `all`. Kartu dan chip mengecil sedikit saat ditekan, dan bar data tumbuh dari kiri saat tampil; keduanya hanya bila `prefers-reduced-motion: no-preference`.
+- **Motion (JS):** varian di `src/presentation/lib/motion.ts` memakai durasi dan easing yang sama. Stagger daftar 40ms per item dan berhenti di item keenam. `MotionConfig reducedMotion="user"` di `providers.tsx` menghormati preferensi pengguna.
+- **Batas:** animasikan hanya opacity dan transform; tanpa pantulan pada UI fungsional; keluar lebih singkat daripada masuk.
 
 **The Datar dulu Rule.** Utamakan border semantik dan perbedaan surface. Jangan memberi bayangan pada section halaman. Bayangan hanya untuk kontrol, menu, popover, dialog, dan panel yang memang terangkat.
 

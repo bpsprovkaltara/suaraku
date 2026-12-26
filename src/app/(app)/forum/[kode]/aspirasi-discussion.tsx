@@ -7,6 +7,8 @@ import { Textarea } from "@/presentation/components/ui/textarea";
 import { formatDate, formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";
 import { Avatar } from "@/presentation/components/ticket-atoms";
+import { useNewKeys } from "@/presentation/hooks/use-new-keys";
+import { ALERT_IN, FADE_IN, POP_IN, REVEAL } from "@/presentation/lib/motion-classes";
 import {
   useAddForumComment,
   useForumComments,
@@ -44,7 +46,7 @@ export function ThreadVoteButton({ kode, initialVotes }: { kode: string; initial
       aria-label={`Dukung aspirasi ini (${votes} dukungan)`}
     >
       <Icon name="caretUp" size={16} />
-      <span>{votes}</span>
+      <span key={votes} className={POP_IN}>{votes}</span>
       <span>Dukung</span>
     </button>
   );
@@ -76,7 +78,7 @@ function CommentComposer({ kode, leadingAction }: { kode: string; leadingAction?
         onChange={(event) => setTeks(event.target.value)}
         required
       />
-      {err && <div style={{ fontSize: 12, color: "hsl(var(--feedback-danger))" }}>{err}</div>}
+      {err && <div className={ALERT_IN} style={{ fontSize: 12, color: "hsl(var(--feedback-danger))" }}>{err}</div>}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>{leadingAction}</div>
         <Button type="submit" loading={mutation.isPending}>
@@ -99,6 +101,7 @@ export function AspirasiDiscussion({
   leadingAction?: ReactNode;
 }) {
   const { data: comments = [], isLoading } = useForumComments(kode);
+  const isNewComment = useNewKeys(comments.map((c) => c.id), !isLoading);
   const voteComment = useToggleCommentVote(kode);
   const markSolution = useMarkSolution(kode);
 
@@ -131,16 +134,18 @@ export function AspirasiDiscussion({
           Belum ada komentar. Jadilah yang pertama berdiskusi.
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 18 }}>
+        <div className={FADE_IN} style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 18 }}>
           {comments.map((c) => (
             <div
               key={c.id}
+              className={isNewComment(c.id) ? REVEAL : undefined}
               style={{
                 background: c.solusi ? "hsl(var(--feedback-success-bg))" : "hsl(var(--surface-raised))",
                 border: `1.5px solid ${c.solusi ? "hsl(var(--feedback-success))" : "hsl(var(--border-subtle))"}`,
                 borderRadius: 12,
                 padding: 16,
                 boxShadow: "var(--shadow-xs)",
+                transition: "var(--t-transition-ui-base)",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
@@ -190,6 +195,7 @@ export function AspirasiDiscussion({
                   type="button"
                   onClick={() => voteComment.mutate(c.id)}
                   disabled={voteComment.isPending}
+                  className="transition-[color,transform] duration-fast ease-out motion-safe:active:scale-95"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
@@ -203,7 +209,8 @@ export function AspirasiDiscussion({
                     color: c.hasVoted ? "hsl(var(--brand-primary))" : "hsl(var(--content-tertiary))",
                   }}
                 >
-                  <Icon name="caretUp" size={15} /> {c.votes}
+                  <Icon name="caretUp" size={15} />{" "}
+                  <span key={c.votes} className={POP_IN}>{c.votes}</span>
                 </button>
                 {canMarkSolution && (
                   <button

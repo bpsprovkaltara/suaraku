@@ -16,6 +16,7 @@ import {
   type WaNotificationDTO,
 } from "@/presentation/hooks/use-wa-notifications";
 import { ApiClientError } from "@/presentation/lib/api-client";
+import { FADE_IN } from "@/presentation/lib/motion-classes";
 
 type StatusMeta = { label: string; icon: IconName; tone: string };
 
@@ -143,7 +144,7 @@ export function WaMonitor() {
       )}
 
       {!isLoading && !isError && data && counts && (
-        <>
+        <div className={FADE_IN}>
           <div className="t-kpis">
             <KpiCard title="Total Kiriman" value={String(counts.total)} helper="Sepanjang waktu" />
             <KpiCard title="Terkirim" value={String(counts.SENT)} helper="Sampai ke WhatsApp" />
@@ -258,7 +259,7 @@ export function WaMonitor() {
               ))}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

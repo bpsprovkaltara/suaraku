@@ -37,6 +37,7 @@ import { ApiClientError } from "@/presentation/lib/api-client";
 
 import { PartisipasiPanel } from "./partisipasi-panel";
 import { VotingFormDrawer } from "../voting-form-drawer";
+import { FADE_IN } from "@/presentation/lib/motion-classes";
 
 const DANGER = "hsl(var(--feedback-danger))";
 const BRAND = "hsl(var(--brand-primary))";
@@ -226,7 +227,7 @@ export function VotingDetail({
 	}
 
 	return (
-		<div>
+		<div className={FADE_IN}>
 			<div className="t-pagehead t-vthead">
 				<div
 					style={{
@@ -696,12 +697,13 @@ export function VotingDetail({
 													}}
 												>
 													<div
+														className="t-bar-grow"
 														style={{
 															height: "100%",
 															width: `${maksSuara > 0 ? (h.suara / maksSuara) * 100 : 0}%`,
 															background: h.pemenang ? SUCCESS : BRAND,
 															borderRadius: 9999,
-															transition: "width 200ms",
+															transition: "width var(--motion-duration-base) var(--motion-ease-out)",
 														}}
 													/>
 												</div>

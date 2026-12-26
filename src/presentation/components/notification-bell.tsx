@@ -28,7 +28,7 @@ function NotificationItem({
   }
 
   const className = [
-    "block w-full border-b border-border-subtle px-4 py-3 text-left transition-colors last:border-b-0",
+    "block w-full border-b border-border-subtle px-4 py-3 text-left transition-colors duration-fast ease-out last:border-b-0",
     "hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   ].join(" ");
   const style = item.dibaca

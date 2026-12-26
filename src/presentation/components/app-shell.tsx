@@ -21,13 +21,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 
 import { roleHome } from "@/application/rbac/home";
 import { isNavLink, ROLE_LABEL, type NavItem } from "@/application/rbac/nav";
 import type { Role } from "@/core/entities/enums";
 import { Breadcrumb } from "@/presentation/components/breadcrumb";
 import { Icon, type IconName } from "@/presentation/components/icon";
+import { NavigationProgress } from "@/presentation/components/navigation-progress";
 import { NotificationBell } from "@/presentation/components/notification-bell";
 import { TopbarSearch } from "@/presentation/components/topbar-search";
 import {
@@ -65,7 +66,7 @@ function UserMenu({
 			<DropdownMenuTrigger asChild>
 				<button
 					type="button"
-					className="flex w-full min-w-0 items-center gap-2 rounded-md p-2 text-left text-sidebar-foreground hover:bg-sidebar-accent"
+					className="flex w-full min-w-0 items-center gap-2 rounded-md p-2 text-left text-sidebar-foreground transition-[color,background-color,transform] duration-fast ease-out hover:bg-sidebar-accent motion-safe:active:scale-[0.98]"
 					// Mode lengkap: nama dan peran yang tampil menjadi nama aksesibel (WCAG 2.5.3).
 					aria-label={compact ? "Menu pengguna" : undefined}
 				>
@@ -158,45 +159,50 @@ export function AppShell({
 	}
 
 	return (
-		<DesignSystemAppShell
-			groups={groups}
-			activeId={activeNavId(groups, pathname)}
-			collapsed={collapsed}
-			onCollapsedChange={setCollapsed}
-			renderLink={renderLink}
-			logo={
-				<Image
-					src="/suaraku.svg"
-					alt="Suaraku"
-					width={83}
-					height={40}
-					className="h-10 w-auto max-w-full object-contain"
-					priority
-				/>
-			}
-			collapsedLogo={
-				<Image
-					src="/favicon.svg"
-					alt="Suaraku"
-					width={34}
-					height={34}
-					className="size-[34px] object-contain"
-					priority
-				/>
-			}
-			sidebarFooter={<UserMenu user={user} compact={collapsed} />}
-			mobileSidebarFooter={<UserMenu user={user} />}
-			desktopBreakpoint="md"
-			topbarStart={<TopbarSearch />}
-			topbarEnd={<NotificationBell />}
-			mainClassName="overflow-x-hidden p-4 sm:p-6 lg:p-8"
-		>
-			<div className="mx-auto w-full max-w-[1180px]">
-				<div className="mb-3">
-					<Breadcrumb nav={nav} />
+		<>
+			<Suspense fallback={null}>
+				<NavigationProgress />
+			</Suspense>
+			<DesignSystemAppShell
+				groups={groups}
+				activeId={activeNavId(groups, pathname)}
+				collapsed={collapsed}
+				onCollapsedChange={setCollapsed}
+				renderLink={renderLink}
+				logo={
+					<Image
+						src="/suaraku.svg"
+						alt="Suaraku"
+						width={83}
+						height={40}
+						className="h-10 w-auto max-w-full object-contain"
+						priority
+					/>
+				}
+				collapsedLogo={
+					<Image
+						src="/favicon.svg"
+						alt="Suaraku"
+						width={34}
+						height={34}
+						className="size-[34px] object-contain"
+						priority
+					/>
+				}
+				sidebarFooter={<UserMenu user={user} compact={collapsed} />}
+				mobileSidebarFooter={<UserMenu user={user} />}
+				desktopBreakpoint="md"
+				topbarStart={<TopbarSearch />}
+				topbarEnd={<NotificationBell />}
+				mainClassName="overflow-x-hidden p-4 sm:p-6 lg:p-8"
+			>
+				<div className="mx-auto w-full max-w-[1180px]">
+					<div className="mb-3">
+						<Breadcrumb nav={nav} />
+					</div>
+					{children}
 				</div>
-				{children}
-			</div>
-		</DesignSystemAppShell>
+			</DesignSystemAppShell>
+		</>
 	);
 }

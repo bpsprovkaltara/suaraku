@@ -20,6 +20,7 @@ import {
 } from "@/presentation/components/ui/select";
 
 import { daftarAction, type DaftarState } from "./actions";
+import { ALERT_IN } from "@/presentation/lib/motion-classes";
 
 const INITIAL: DaftarState = { error: null };
 
@@ -36,7 +37,7 @@ export function DaftarForm() {
       </p>
 
       {state.error && (
-        <Alert variant="danger" showIcon className="mb-4">
+        <Alert variant="danger" showIcon className={`mb-4 ${ALERT_IN}`}>
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}

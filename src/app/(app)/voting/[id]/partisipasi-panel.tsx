@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Checkbox } from "@/presentation/components/ui/checkbox";
 
 import { useVotingPartisipasi } from "@/presentation/hooks/use-voting";
+import { FADE_IN } from "@/presentation/lib/motion-classes";
 
 const SUCCESS = "hsl(var(--feedback-success))";
 const WARNING = "hsl(var(--feedback-warning))";
@@ -70,7 +71,7 @@ export function PartisipasiPanel({ votingId }: { votingId: string }) {
 			</div>
 
 			{!isLoading && data && (
-				<>
+				<div className={FADE_IN}>
 					{/* Bar progres partisipasi agregat */}
 					<div
 						style={{
@@ -83,12 +84,13 @@ export function PartisipasiPanel({ votingId }: { votingId: string }) {
 						}}
 					>
 						<div
+							className="t-bar-grow"
 							style={{
 								height: "100%",
 								width: `${totalPemilih > 0 ? (lengkapCount / totalPemilih) * 100 : 0}%`,
 								background: SUCCESS,
 								borderRadius: 9999,
-								transition: "width 200ms",
+								transition: "width var(--motion-duration-base) var(--motion-ease-out)",
 							}}
 						/>
 					</div>
@@ -112,7 +114,7 @@ export function PartisipasiPanel({ votingId }: { votingId: string }) {
 						/>
 						Tampilkan yang belum lengkap saja
 					</label>
-				</>
+				</div>
 			)}
 
 			{isLoading ? (

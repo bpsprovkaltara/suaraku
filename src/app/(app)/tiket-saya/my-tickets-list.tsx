@@ -167,7 +167,8 @@ export function MyTicketsList() {
         )
       ) : (
         <>
-          <StaggerList className="t-tklist">
+          {/* Kunci per filter/halaman: daftar memudar ulang (stagger maks. 6) saat isinya berganti. */}
+          <StaggerList key={`${filter}-${safePage}`} className="t-tklist">
             {shown.map((t) => (
               <StaggerItem key={t.id}>
               <Link href={`/tiket/${t.kode}`} className="t-tkcard">

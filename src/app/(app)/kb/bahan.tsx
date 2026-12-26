@@ -24,6 +24,7 @@ import { ListSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { ApiClientError } from "@/presentation/lib/api-client";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
+import { DISCLOSE_IN, FADE_IN } from "@/presentation/lib/motion-classes";
 import {
   useKbList,
   useKbArticle,
@@ -329,7 +330,8 @@ export function Bahan() {
         </div>
       )}
 
-      <div className="t-stack" style={{ gap: 8 }}>
+      {/* Kelas animasi ditambahkan saat data siap, jadi daftar memudar masuk setelah skeleton. */}
+      <div className={isLoading ? "t-stack" : `t-stack ${FADE_IN}`} style={{ gap: 8 }}>
         {pageItems.map((a) => {
           const open = expandedId === a.id;
           return (
@@ -348,7 +350,12 @@ export function Bahan() {
                 }}
                 onClick={() => setExpandedId(open ? null : a.id)}
               >
-                <Icon name={open ? "chevronDown" : "chevronRight"} size={16} style={{ marginTop: 2 }} />
+                <Icon
+                  name="chevronRight"
+                  size={16}
+                  className={`transition-transform duration-200 ease-out${open ? " rotate-90" : ""}`}
+                  style={{ marginTop: 2 }}
+                />
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600 }}>{a.pertanyaan}</div>
                   <div className="t-hintsm" style={{ marginTop: 4 }}>
@@ -359,7 +366,7 @@ export function Bahan() {
                 </div>
               </button>
               {open && (
-                <div style={{ marginTop: 10, paddingLeft: 26, whiteSpace: "pre-wrap" }}>
+                <div className={DISCLOSE_IN} style={{ marginTop: 10, paddingLeft: 26, whiteSpace: "pre-wrap" }}>
                   {a.jawaban}
                   {manage && (
                     <div style={{ display: "flex", gap: 8, marginTop: 12 }}>

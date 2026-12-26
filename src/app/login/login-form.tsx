@@ -13,6 +13,7 @@ import { Label } from "@/presentation/components/ui/label";
 import { LinkButton } from "@/presentation/components/ui/link-button";
 
 import { loginAction, type LoginState } from "./actions";
+import { ALERT_IN } from "@/presentation/lib/motion-classes";
 
 const INITIAL: LoginState = { error: null };
 
@@ -29,7 +30,7 @@ export function LoginForm() {
       </p>
 
       {state.error && (
-        <Alert variant="danger" showIcon className="mb-4">
+        <Alert variant="danger" showIcon className={`mb-4 ${ALERT_IN}`}>
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}
