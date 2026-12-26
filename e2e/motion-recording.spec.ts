@@ -26,11 +26,13 @@ async function goViaSidebar(page: Page, label: string, path: string): Promise<vo
   await pause();
 }
 
+// Playwright menolak `video` di dalam describe (memaksa worker baru), jadi diatur sekali per berkas.
+test.use({ video: { mode: "on", size: DESKTOP } });
+
 test.describe("rekaman motion: desktop", () => {
   test.use({
     storageState: storageStatePath("superadmin"),
     viewport: DESKTOP,
-    video: { mode: "on", size: DESKTOP },
   });
 
   test("navigasi, sidebar, dialog, drawer, select, dan tab", async ({ page }) => {
@@ -99,7 +101,6 @@ test.describe("rekaman motion: ponsel", () => {
   test.use({
     storageState: storageStatePath("superadmin"),
     viewport: PHONE,
-    video: { mode: "on", size: PHONE },
   });
 
   test("menu navigasi seluler dibuka dan ditutup", async ({ page }) => {
