@@ -145,9 +145,9 @@
       }
     },
     "kpi-card": {
-      "hash": "0e3f093f96d78140",
+      "hash": "61a9c803b03513e3",
       "files": {
-        "src/presentation/components/ui/kpi-card.tsx": "bbd7aea59c2d7515"
+        "src/presentation/components/ui/kpi-card.tsx": "90a5f20f307ce06f"
       }
     },
     "label": {
