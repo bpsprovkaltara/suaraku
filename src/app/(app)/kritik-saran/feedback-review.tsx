@@ -17,6 +17,7 @@ import { Icon } from "@/presentation/components/icon";
 import type { AnonFeedbackDTO } from "@/presentation/hooks/use-anon-feedback";
 import { useAnonFeedbackList } from "@/presentation/hooks/use-anon-feedback";
 import { useFeedbackKategoriList } from "@/presentation/hooks/use-feedback-kategori";
+import { FADE_IN } from "@/presentation/lib/motion-classes";
 
 type SortOrder = "newest" | "oldest";
 type Range = "all" | "7" | "30" | "90";
@@ -168,7 +169,7 @@ export function FeedbackReview() {
       )}
 
       {!isLoading && !isError && data && summary && (
-        <>
+        <div className={FADE_IN}>
           <div className="t-kpis">
             <KpiCard
               title="Total Masukan"
@@ -341,7 +342,7 @@ export function FeedbackReview() {
               ))}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

@@ -20,6 +20,8 @@ import { CategoryGridSkeleton } from "@/presentation/components/skeleton";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
 import { useKategoriList } from "@/presentation/hooks/use-kategori";
 import { uploadTicketAttachmentFile, useCreateTicket } from "@/presentation/hooks/use-tickets";
+import { SwitchReveal } from "@/presentation/components/switch-reveal";
+import { ALERT_IN } from "@/presentation/lib/motion-classes";
 
 const STEPS = ["Kategori", "Detail", "Tinjau"] as const;
 const PRIORITIES: Priority[] = ["RENDAH", "SEDANG", "TINGGI", "KRITIS"];
@@ -257,262 +259,264 @@ export function Wizard() {
         ))}
       </div>
 
-      {/* Step 1 — category */}
-      {step === 0 && (
-        <>
-          {kategoriLoading ? (
-            <CategoryGridSkeleton items={6} />
-          ) : (
-            <div className="t-catgrid">
-              {kategori.map((k) => (
-                <button
-                  key={k.slug}
-                  type="button"
-                  className={`t-catopt${slug === k.slug ? " is-sel" : ""}`}
-                  onClick={() => setSlug(k.slug)}
-                >
+      <SwitchReveal switchKey={step}>
+        {/* Step 1 — category */}
+        {step === 0 && (
+          <>
+            {kategoriLoading ? (
+              <CategoryGridSkeleton items={6} />
+            ) : (
+              <div className="t-catgrid">
+                {kategori.map((k) => (
+                  <button
+                    key={k.slug}
+                    type="button"
+                    className={`t-catopt${slug === k.slug ? " is-sel" : ""}`}
+                    onClick={() => setSlug(k.slug)}
+                  >
+                    <span
+                      className="t-catopt__ico"
+                      style={{
+                        background: `hsl(${k.bidangColor} / .12)`,
+                        color: `hsl(${k.bidangColor})`,
+                      }}
+                    >
+                      {k.icon && <Icon name={k.icon as IconName} size={19} />}
+                    </span>
+                    <div>
+                      <h4>{k.label}</h4>
+                      {k.deskripsi && <p>{k.deskripsi}</p>}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="t-wizard__foot">
+              <span />
+              <Button type="button" disabled={!slug} onClick={() => setStep(1)}>
+                Lanjut <Icon name="chevronRight" size={16} />
+              </Button>
+            </div>
+          </>
+        )}
+
+        {/* Step 2 — detail */}
+        {step === 1 && (
+          <>
+            <div className="t-field">
+              <Label className="text-sm" htmlFor="w-judul">
+                Judul ringkas
+              </Label>
+              <Input
+                id="w-judul"
+                value={judul}
+                onChange={(e) => setJudul(e.target.value)}
+                placeholder="mis. Tidak bisa akses VPN dari rumah"
+              />
+              <div className="t-hintsm">Minimal 5 karakter.</div>
+            </div>
+
+            <div className="t-field">
+              <Label className="text-sm" htmlFor="w-desk">
+                Deskripsi
+              </Label>
+              <Textarea
+                className="text-sm"
+                id="w-desk"
+                value={deskripsi}
+                onChange={(e) => setDeskripsi(e.target.value)}
+                placeholder="Jelaskan kendala atau permintaan Anda selengkap mungkin…"
+              />
+              <div className="t-hintsm">Minimal 15 karakter.</div>
+            </div>
+
+            <div className="t-field">
+              <Label className="text-sm">Prioritas</Label>
+              <div className="t-priorow">
+                {PRIORITIES.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`t-priochip${prioritas === p ? " is-sel" : ""}`}
+                    style={
+                      prioritas === p
+                        ? {
+                            borderColor: `hsl(${PRIORITY_CONFIG[p].hsl})`,
+                            color: `hsl(${PRIORITY_CONFIG[p].hsl})`,
+                            boxShadow: `0 0 0 3px hsl(${PRIORITY_CONFIG[p].hsl} / .1)`,
+                          }
+                        : undefined
+                    }
+                    onClick={() => setPrioritas(p)}
+                  >
+                    {PRIORITY_CONFIG[p].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="t-field">
+              <Label className="text-sm" htmlFor="w-lok">
+                Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
+              </Label>
+              <Input
+                id="w-lok"
+                value={lokasi}
+                onChange={(e) => setLokasi(e.target.value)}
+                placeholder="mis. Lantai 3, ruang pengolahan"
+              />
+            </div>
+
+            <div className="t-field">
+              <Label className="text-sm">
+                Lampiran <span style={{ fontWeight: 400 }}>(opsional)</span>
+              </Label>
+              <label
+                htmlFor="w-attach"
+                className={`t-dropzone${dragOver ? " is-active" : ""}`}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={handleAttachmentDrop}
+              >
+                <input
+                  id="w-attach"
+                  type="file"
+                  multiple
+                  accept={ATTACHMENT_ACCEPT}
+                  className="sr-only"
+                  onChange={handleAttachmentInputChange}
+                />
+                <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
                   <span
-                    className="t-catopt__ico"
                     style={{
-                      background: `hsl(${k.bidangColor} / .12)`,
-                      color: `hsl(${k.bidangColor})`,
+                      width: 40,
+                      height: 40,
+                      borderRadius: "50%",
+                      background: "hsl(var(--brand-primary) / .1)",
+                      color: "hsl(var(--brand-primary))",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
                   >
-                    {k.icon && <Icon name={k.icon as IconName} size={19} />}
+                    <Icon name="paperclip" size={18} />
                   </span>
-                  <div>
-                    <h4>{k.label}</h4>
-                    {k.deskripsi && <p>{k.deskripsi}</p>}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="t-wizard__foot">
-            <span />
-            <Button type="button" disabled={!slug} onClick={() => setStep(1)}>
-              Lanjut <Icon name="chevronRight" size={16} />
-            </Button>
-          </div>
-        </>
-      )}
-
-      {/* Step 2 — detail */}
-      {step === 1 && (
-        <>
-          <div className="t-field">
-            <Label className="text-sm" htmlFor="w-judul">
-              Judul ringkas
-            </Label>
-            <Input
-              id="w-judul"
-              value={judul}
-              onChange={(e) => setJudul(e.target.value)}
-              placeholder="mis. Tidak bisa akses VPN dari rumah"
-            />
-            <div className="t-hintsm">Minimal 5 karakter.</div>
-          </div>
-
-          <div className="t-field">
-            <Label className="text-sm" htmlFor="w-desk">
-              Deskripsi
-            </Label>
-            <Textarea
-              className="text-sm"
-              id="w-desk"
-              value={deskripsi}
-              onChange={(e) => setDeskripsi(e.target.value)}
-              placeholder="Jelaskan kendala atau permintaan Anda selengkap mungkin…"
-            />
-            <div className="t-hintsm">Minimal 15 karakter.</div>
-          </div>
-
-          <div className="t-field">
-            <Label className="text-sm">Prioritas</Label>
-            <div className="t-priorow">
-              {PRIORITIES.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={`t-priochip${prioritas === p ? " is-sel" : ""}`}
-                  style={
-                    prioritas === p
-                      ? {
-                          borderColor: `hsl(${PRIORITY_CONFIG[p].hsl})`,
-                          color: `hsl(${PRIORITY_CONFIG[p].hsl})`,
-                          boxShadow: `0 0 0 3px hsl(${PRIORITY_CONFIG[p].hsl} / .1)`,
-                        }
-                      : undefined
-                  }
-                  onClick={() => setPrioritas(p)}
-                >
-                  {PRIORITY_CONFIG[p].label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="t-field">
-            <Label className="text-sm" htmlFor="w-lok">
-              Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
-            </Label>
-            <Input
-              id="w-lok"
-              value={lokasi}
-              onChange={(e) => setLokasi(e.target.value)}
-              placeholder="mis. Lantai 3, ruang pengolahan"
-            />
-          </div>
-
-          <div className="t-field">
-            <Label className="text-sm">
-              Lampiran <span style={{ fontWeight: 400 }}>(opsional)</span>
-            </Label>
-            <label
-              htmlFor="w-attach"
-              className={`t-dropzone${dragOver ? " is-active" : ""}`}
-              onDragOver={(event) => {
-                event.preventDefault();
-                setDragOver(true);
-              }}
-              onDragLeave={() => setDragOver(false)}
-              onDrop={handleAttachmentDrop}
-            >
-              <input
-                id="w-attach"
-                type="file"
-                multiple
-                accept={ATTACHMENT_ACCEPT}
-                className="sr-only"
-                onChange={handleAttachmentInputChange}
-              />
-              <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                <span
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: "50%",
-                    background: "hsl(var(--brand-primary) / .1)",
-                    color: "hsl(var(--brand-primary))",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Icon name="paperclip" size={18} />
+                  <span style={{ fontWeight: 600, color: "hsl(var(--content-primary))" }}>
+                    Unggah dokumen atau foto
+                  </span>
+                  <span style={{ fontSize: 12, color: "hsl(var(--content-secondary))" }}>
+                    PDF, Word, Excel, atau gambar (JPG/PNG). Maks. 10 MB per berkas.
+                  </span>
                 </span>
-                <span style={{ fontWeight: 600, color: "hsl(var(--content-primary))" }}>
-                  Unggah dokumen atau foto
-                </span>
-                <span style={{ fontSize: 12, color: "hsl(var(--content-secondary))" }}>
-                  PDF, Word, Excel, atau gambar (JPG/PNG). Maks. 10 MB per berkas.
-                </span>
-              </span>
-            </label>
-            {attachmentError && (
-              <div style={{ fontSize: 12, color: "hsl(var(--feedback-danger))", marginTop: 8 }}>
-                {attachmentError}
-              </div>
-            )}
-            {pendingFiles.length > 0 && (
-              <ul className="t-attach-list" style={{ marginTop: 12 }}>
-                {pendingFiles.map((file, index) => (
-                  <li key={`${file.name}-${file.size}-${file.lastModified}`} className="t-attach-item">
-                    <div className="t-attach-item__link" style={{ cursor: "default" }}>
-                      <span className="t-attach-icon">
-                        <Icon name="fileText" size={18} />
-                      </span>
-                      <span className="t-attach-item__meta">
-                        <span className="t-attach-item__name">{file.name}</span>
-                        <span className="t-attach-item__sub">{formatBytes(file.size)}</span>
-                      </span>
-                      <button
-                        type="button"
-                        className="t-attach-action"
-                        aria-label={`Hapus ${file.name}`}
-                        onClick={() => removePendingFile(index)}
-                      >
-                        <Icon name="x" size={14} />
-                        Hapus
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+              </label>
+              {attachmentError && (
+                <div style={{ fontSize: 12, color: "hsl(var(--feedback-danger))", marginTop: 8 }}>
+                  {attachmentError}
+                </div>
+              )}
+              {pendingFiles.length > 0 && (
+                <ul className="t-attach-list" style={{ marginTop: 12 }}>
+                  {pendingFiles.map((file, index) => (
+                    <li key={`${file.name}-${file.size}-${file.lastModified}`} className="t-attach-item">
+                      <div className="t-attach-item__link" style={{ cursor: "default" }}>
+                        <span className="t-attach-icon">
+                          <Icon name="fileText" size={18} />
+                        </span>
+                        <span className="t-attach-item__meta">
+                          <span className="t-attach-item__name">{file.name}</span>
+                          <span className="t-attach-item__sub">{formatBytes(file.size)}</span>
+                        </span>
+                        <button
+                          type="button"
+                          className="t-attach-action"
+                          aria-label={`Hapus ${file.name}`}
+                          onClick={() => removePendingFile(index)}
+                        >
+                          <Icon name="x" size={14} />
+                          Hapus
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-          <div className="t-wizard__foot">
-            <Button type="button" variant="ghost" onClick={() => setStep(0)}>
-              <Icon name="chevronLeft" size={16} /> Kembali
-            </Button>
-            <Button type="button" disabled={!step2Valid} onClick={() => setStep(2)}>
-              Tinjau <Icon name="chevronRight" size={16} />
-            </Button>
-          </div>
-        </>
-      )}
+            <div className="t-wizard__foot">
+              <Button type="button" variant="ghost" onClick={() => setStep(0)}>
+                <Icon name="chevronLeft" size={16} /> Kembali
+              </Button>
+              <Button type="button" disabled={!step2Valid} onClick={() => setStep(2)}>
+                Tinjau <Icon name="chevronRight" size={16} />
+              </Button>
+            </div>
+          </>
+        )}
 
-      {/* Step 3 — review & submit */}
-      {step === 2 && (
-        <form onSubmit={submit}>
-          <div className="t-review">
-            <div className="t-review__row">
-              <span className="t-review__k">Kategori</span>
-              <span className="t-review__v">
-                {cat?.label}{" "}
-                <span style={{ color: "hsl(var(--content-tertiary))", fontWeight: 400 }}>
-                  · ditangani {cat?.bidangLabel}
-                </span>
-              </span>
-            </div>
-            <div className="t-review__row">
-              <span className="t-review__k">Judul</span>
-              <span className="t-review__v">{judul}</span>
-            </div>
-            <div className="t-review__row">
-              <span className="t-review__k">Prioritas</span>
-              <span className="t-review__v">{PRIORITY_CONFIG[prioritas].label}</span>
-            </div>
-            {lokasi.trim() && (
+        {/* Step 3 — review & submit */}
+        {step === 2 && (
+          <form onSubmit={submit}>
+            <div className="t-review">
               <div className="t-review__row">
-                <span className="t-review__k">Lokasi</span>
-                <span className="t-review__v">{lokasi}</span>
-              </div>
-            )}
-            <div className="t-review__row">
-              <span className="t-review__k">Deskripsi</span>
-              <span className="t-review__v" style={{ whiteSpace: "pre-wrap" }}>
-                {deskripsi}
-              </span>
-            </div>
-            {pendingFiles.length > 0 && (
-              <div className="t-review__row t-review__row--stack">
-                <span className="t-review__k">Lampiran</span>
+                <span className="t-review__k">Kategori</span>
                 <span className="t-review__v">
-                  {pendingFiles.length} berkas
-                  <ReviewAttachmentList files={pendingFiles} previewUrls={attachmentPreviewUrls} />
+                  {cat?.label}{" "}
+                  <span style={{ color: "hsl(var(--content-tertiary))", fontWeight: 400 }}>
+                    · ditangani {cat?.bidangLabel}
+                  </span>
                 </span>
               </div>
-            )}
-          </div>
-
-          {error && (
-            <div style={{ marginTop: 12, fontSize: 13, color: "hsl(var(--feedback-danger))" }}>
-              {error}
+              <div className="t-review__row">
+                <span className="t-review__k">Judul</span>
+                <span className="t-review__v">{judul}</span>
+              </div>
+              <div className="t-review__row">
+                <span className="t-review__k">Prioritas</span>
+                <span className="t-review__v">{PRIORITY_CONFIG[prioritas].label}</span>
+              </div>
+              {lokasi.trim() && (
+                <div className="t-review__row">
+                  <span className="t-review__k">Lokasi</span>
+                  <span className="t-review__v">{lokasi}</span>
+                </div>
+              )}
+              <div className="t-review__row">
+                <span className="t-review__k">Deskripsi</span>
+                <span className="t-review__v" style={{ whiteSpace: "pre-wrap" }}>
+                  {deskripsi}
+                </span>
+              </div>
+              {pendingFiles.length > 0 && (
+                <div className="t-review__row t-review__row--stack">
+                  <span className="t-review__k">Lampiran</span>
+                  <span className="t-review__v">
+                    {pendingFiles.length} berkas
+                    <ReviewAttachmentList files={pendingFiles} previewUrls={attachmentPreviewUrls} />
+                  </span>
+                </div>
+              )}
             </div>
-          )}
 
-          <div className="t-wizard__foot">
-            <Button type="button" variant="ghost" onClick={() => setStep(1)} disabled={createTicket.isPending}>
-              <Icon name="chevronLeft" size={16} /> Kembali
-            </Button>
-            <Button type="submit" loading={createTicket.isPending}>
-              <Icon name="send" size={15} /> Kirim Tiket
-            </Button>
-          </div>
-        </form>
-      )}
+            {error && (
+              <div className={ALERT_IN} style={{ marginTop: 12, fontSize: 13, color: "hsl(var(--feedback-danger))" }}>
+                {error}
+              </div>
+            )}
+
+            <div className="t-wizard__foot">
+              <Button type="button" variant="ghost" onClick={() => setStep(1)} disabled={createTicket.isPending}>
+                <Icon name="chevronLeft" size={16} /> Kembali
+              </Button>
+              <Button type="submit" loading={createTicket.isPending}>
+                <Icon name="send" size={15} /> Kirim Tiket
+              </Button>
+            </div>
+          </form>
+        )}
+      </SwitchReveal>
     </div>
   );
 }

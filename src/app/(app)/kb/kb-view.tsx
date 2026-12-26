@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/presentation/components/ui/page-header";
 import { Tabs, TabsList, TabsTrigger } from "@/presentation/components/ui/tabs";
+import { SwitchReveal } from "@/presentation/components/switch-reveal";
 import type { Role } from "@/core/entities/enums";
 import { Bahan } from "./bahan";
 import { Walkthrough } from "./walkthrough";
@@ -32,7 +33,9 @@ export function KbView({ role }: { role: Role }) {
         </TabsList>
       </Tabs>
 
-      {activeTab === "panduan" ? <Walkthrough role={role} /> : <Bahan />}
+      <SwitchReveal switchKey={activeTab}>
+        {activeTab === "panduan" ? <Walkthrough role={role} /> : <Bahan />}
+      </SwitchReveal>
     </div>
   );
 }

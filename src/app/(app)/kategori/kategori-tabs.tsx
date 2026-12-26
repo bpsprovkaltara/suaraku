@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/presentation/components/ui/tabs";
+import { SwitchReveal } from "@/presentation/components/switch-reveal";
 
 import { KategoriManagement } from "./kategori-management";
 import { FeedbackKategoriManagement } from "./feedback-kategori-management";
@@ -20,7 +21,9 @@ export function KategoriTabs() {
         </TabsList>
       </Tabs>
 
-      {activeTab === "tiket" ? <KategoriManagement /> : <FeedbackKategoriManagement />}
+      <SwitchReveal switchKey={activeTab}>
+        {activeTab === "tiket" ? <KategoriManagement /> : <FeedbackKategoriManagement />}
+      </SwitchReveal>
     </div>
   );
 }

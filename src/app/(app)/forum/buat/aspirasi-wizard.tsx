@@ -15,6 +15,8 @@ import {
 } from "@/core/services/tickets/attachment-policy";
 import { Icon } from "@/presentation/components/icon";
 import { uploadAspirasiAttachmentFile, useCreateAspirasi } from "@/presentation/hooks/use-aspirasi";
+import { SwitchReveal } from "@/presentation/components/switch-reveal";
+import { ALERT_IN } from "@/presentation/lib/motion-classes";
 
 const STEPS = ["Detail", "Tinjau"] as const;
 const ATTACHMENT_ACCEPT =
@@ -212,182 +214,184 @@ export function AspirasiWizard() {
         ))}
       </div>
 
-      {/* Step 1 — detail */}
-      {step === 0 && (
-        <>
-          <div className="t-field">
-            <Label className="text-sm" htmlFor="a-judul">
-              Judul ringkas
-            </Label>
-            <Input
-              id="a-judul"
-              value={judul}
-              onChange={(e) => setJudul(e.target.value)}
-              placeholder="mis. Tambah dispenser air di lantai 2"
-            />
-            <div className="t-hintsm">Minimal 5 karakter.</div>
-          </div>
-
-          <div className="t-field">
-            <Label className="text-sm" htmlFor="a-desk">
-              Deskripsi
-            </Label>
-            <Textarea
-              className="text-sm"
-              id="a-desk"
-              value={deskripsi}
-              onChange={(e) => setDeskripsi(e.target.value)}
-              placeholder="Jelaskan aspirasi Anda selengkap mungkin…"
-            />
-            <div className="t-hintsm">Minimal 15 karakter.</div>
-          </div>
-
-          <div className="t-field">
-            <Label className="text-sm" htmlFor="a-lok">
-              Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
-            </Label>
-            <Input
-              id="a-lok"
-              value={lokasi}
-              onChange={(e) => setLokasi(e.target.value)}
-              placeholder="mis. Lantai 2, area pantry"
-            />
-          </div>
-
-          <div className="t-field">
-            <Label className="text-sm">
-              Lampiran <span style={{ fontWeight: 400 }}>(opsional)</span>
-            </Label>
-            <label
-              htmlFor="a-attach"
-              className={`t-dropzone${dragOver ? " is-active" : ""}`}
-              onDragOver={(event) => {
-                event.preventDefault();
-                setDragOver(true);
-              }}
-              onDragLeave={() => setDragOver(false)}
-              onDrop={handleAttachmentDrop}
-            >
-              <input
-                id="a-attach"
-                type="file"
-                multiple
-                accept={ATTACHMENT_ACCEPT}
-                className="sr-only"
-                onChange={handleAttachmentInputChange}
+      <SwitchReveal switchKey={step}>
+        {/* Step 1 — detail */}
+        {step === 0 && (
+          <>
+            <div className="t-field">
+              <Label className="text-sm" htmlFor="a-judul">
+                Judul ringkas
+              </Label>
+              <Input
+                id="a-judul"
+                value={judul}
+                onChange={(e) => setJudul(e.target.value)}
+                placeholder="mis. Tambah dispenser air di lantai 2"
               />
-              <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                <span
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: "50%",
-                    background: "hsl(var(--brand-primary) / .1)",
-                    color: "hsl(var(--brand-primary))",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Icon name="paperclip" size={18} />
-                </span>
-                <span style={{ fontWeight: 600, color: "hsl(var(--content-primary))" }}>
-                  Unggah dokumen atau foto
-                </span>
-                <span style={{ fontSize: 12, color: "hsl(var(--content-secondary))" }}>
-                  PDF, Word, Excel, atau gambar (JPG/PNG). Maks. 10 MB per berkas.
-                </span>
-              </span>
-            </label>
-            {attachmentError && (
-              <div style={{ fontSize: 12, color: "hsl(var(--feedback-danger))", marginTop: 8 }}>
-                {attachmentError}
-              </div>
-            )}
-            {pendingFiles.length > 0 && (
-              <ul className="t-attach-list" style={{ marginTop: 12 }}>
-                {pendingFiles.map((file, index) => (
-                  <li key={fileKey(file)} className="t-attach-item">
-                    <div className="t-attach-item__link" style={{ cursor: "default" }}>
-                      <span className="t-attach-icon">
-                        <Icon name="fileText" size={18} />
-                      </span>
-                      <span className="t-attach-item__meta">
-                        <span className="t-attach-item__name">{file.name}</span>
-                        <span className="t-attach-item__sub">{formatBytes(file.size)}</span>
-                      </span>
-                      <button
-                        type="button"
-                        className="t-attach-action"
-                        aria-label={`Hapus ${file.name}`}
-                        onClick={() => removePendingFile(index)}
-                      >
-                        <Icon name="x" size={14} />
-                        Hapus
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="t-wizard__foot">
-            <span />
-            <Button type="button" disabled={!step1Valid} onClick={() => setStep(1)}>
-              Tinjau <Icon name="chevronRight" size={16} />
-            </Button>
-          </div>
-        </>
-      )}
-
-      {/* Step 2 — review & submit */}
-      {step === 1 && (
-        <form onSubmit={submit}>
-          <div className="t-review">
-            <div className="t-review__row">
-              <span className="t-review__k">Judul</span>
-              <span className="t-review__v">{judul}</span>
+              <div className="t-hintsm">Minimal 5 karakter.</div>
             </div>
-            {lokasi.trim() && (
+
+            <div className="t-field">
+              <Label className="text-sm" htmlFor="a-desk">
+                Deskripsi
+              </Label>
+              <Textarea
+                className="text-sm"
+                id="a-desk"
+                value={deskripsi}
+                onChange={(e) => setDeskripsi(e.target.value)}
+                placeholder="Jelaskan aspirasi Anda selengkap mungkin…"
+              />
+              <div className="t-hintsm">Minimal 15 karakter.</div>
+            </div>
+
+            <div className="t-field">
+              <Label className="text-sm" htmlFor="a-lok">
+                Lokasi <span style={{ fontWeight: 400 }}>(opsional)</span>
+              </Label>
+              <Input
+                id="a-lok"
+                value={lokasi}
+                onChange={(e) => setLokasi(e.target.value)}
+                placeholder="mis. Lantai 2, area pantry"
+              />
+            </div>
+
+            <div className="t-field">
+              <Label className="text-sm">
+                Lampiran <span style={{ fontWeight: 400 }}>(opsional)</span>
+              </Label>
+              <label
+                htmlFor="a-attach"
+                className={`t-dropzone${dragOver ? " is-active" : ""}`}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={handleAttachmentDrop}
+              >
+                <input
+                  id="a-attach"
+                  type="file"
+                  multiple
+                  accept={ATTACHMENT_ACCEPT}
+                  className="sr-only"
+                  onChange={handleAttachmentInputChange}
+                />
+                <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                  <span
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: "50%",
+                      background: "hsl(var(--brand-primary) / .1)",
+                      color: "hsl(var(--brand-primary))",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Icon name="paperclip" size={18} />
+                  </span>
+                  <span style={{ fontWeight: 600, color: "hsl(var(--content-primary))" }}>
+                    Unggah dokumen atau foto
+                  </span>
+                  <span style={{ fontSize: 12, color: "hsl(var(--content-secondary))" }}>
+                    PDF, Word, Excel, atau gambar (JPG/PNG). Maks. 10 MB per berkas.
+                  </span>
+                </span>
+              </label>
+              {attachmentError && (
+                <div style={{ fontSize: 12, color: "hsl(var(--feedback-danger))", marginTop: 8 }}>
+                  {attachmentError}
+                </div>
+              )}
+              {pendingFiles.length > 0 && (
+                <ul className="t-attach-list" style={{ marginTop: 12 }}>
+                  {pendingFiles.map((file, index) => (
+                    <li key={fileKey(file)} className="t-attach-item">
+                      <div className="t-attach-item__link" style={{ cursor: "default" }}>
+                        <span className="t-attach-icon">
+                          <Icon name="fileText" size={18} />
+                        </span>
+                        <span className="t-attach-item__meta">
+                          <span className="t-attach-item__name">{file.name}</span>
+                          <span className="t-attach-item__sub">{formatBytes(file.size)}</span>
+                        </span>
+                        <button
+                          type="button"
+                          className="t-attach-action"
+                          aria-label={`Hapus ${file.name}`}
+                          onClick={() => removePendingFile(index)}
+                        >
+                          <Icon name="x" size={14} />
+                          Hapus
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="t-wizard__foot">
+              <span />
+              <Button type="button" disabled={!step1Valid} onClick={() => setStep(1)}>
+                Tinjau <Icon name="chevronRight" size={16} />
+              </Button>
+            </div>
+          </>
+        )}
+
+        {/* Step 2 — review & submit */}
+        {step === 1 && (
+          <form onSubmit={submit}>
+            <div className="t-review">
               <div className="t-review__row">
-                <span className="t-review__k">Lokasi</span>
-                <span className="t-review__v">{lokasi}</span>
+                <span className="t-review__k">Judul</span>
+                <span className="t-review__v">{judul}</span>
               </div>
-            )}
-            <div className="t-review__row">
-              <span className="t-review__k">Deskripsi</span>
-              <span className="t-review__v" style={{ whiteSpace: "pre-wrap" }}>
-                {deskripsi}
-              </span>
-            </div>
-            {pendingFiles.length > 0 && (
-              <div className="t-review__row t-review__row--stack">
-                <span className="t-review__k">Lampiran</span>
-                <span className="t-review__v">
-                  {pendingFiles.length} berkas
-                  <ReviewAttachmentList files={pendingFiles} previewUrls={attachmentPreviewUrls} />
+              {lokasi.trim() && (
+                <div className="t-review__row">
+                  <span className="t-review__k">Lokasi</span>
+                  <span className="t-review__v">{lokasi}</span>
+                </div>
+              )}
+              <div className="t-review__row">
+                <span className="t-review__k">Deskripsi</span>
+                <span className="t-review__v" style={{ whiteSpace: "pre-wrap" }}>
+                  {deskripsi}
                 </span>
               </div>
-            )}
-          </div>
-
-          {error && (
-            <div style={{ marginTop: 12, fontSize: 13, color: "hsl(var(--feedback-danger))" }}>
-              {error}
+              {pendingFiles.length > 0 && (
+                <div className="t-review__row t-review__row--stack">
+                  <span className="t-review__k">Lampiran</span>
+                  <span className="t-review__v">
+                    {pendingFiles.length} berkas
+                    <ReviewAttachmentList files={pendingFiles} previewUrls={attachmentPreviewUrls} />
+                  </span>
+                </div>
+              )}
             </div>
-          )}
 
-          <div className="t-wizard__foot">
-            <Button type="button" variant="ghost" onClick={() => setStep(0)} disabled={createAspirasi.isPending}>
-              <Icon name="chevronLeft" size={16} /> Kembali
-            </Button>
-            <Button type="submit" loading={createAspirasi.isPending}>
-              <Icon name="send" size={15} /> Kirim Aspirasi
-            </Button>
-          </div>
-        </form>
-      )}
+            {error && (
+              <div className={ALERT_IN} style={{ marginTop: 12, fontSize: 13, color: "hsl(var(--feedback-danger))" }}>
+                {error}
+              </div>
+            )}
+
+            <div className="t-wizard__foot">
+              <Button type="button" variant="ghost" onClick={() => setStep(0)} disabled={createAspirasi.isPending}>
+                <Icon name="chevronLeft" size={16} /> Kembali
+              </Button>
+              <Button type="submit" loading={createAspirasi.isPending}>
+                <Icon name="send" size={15} /> Kirim Aspirasi
+              </Button>
+            </div>
+          </form>
+        )}
+      </SwitchReveal>
     </div>
   );
 }
