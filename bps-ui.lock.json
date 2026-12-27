@@ -234,6 +234,12 @@
         "src/presentation/components/ui/status-badge.tsx": "dc5298c3678f560d"
       }
     },
+    "switch": {
+      "hash": "8d7023cdea6cdcc4",
+      "files": {
+        "src/presentation/components/ui/switch.tsx": "b980a52105198d99"
+      }
+    },
     "table-pagination": {
       "hash": "ef932412dcffb11c",
       "files": {

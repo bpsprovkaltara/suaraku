@@ -35,9 +35,11 @@ export default auth((req) => {
   const isLoggedIn = !!req.auth?.user;
   const isApi = path.startsWith("/api/");
 
+  // Tamu melihat halaman depan; hanya path persis "/" yang terbuka.
   if (path === "/") {
-    const dest = isLoggedIn ? roleHome(req.auth!.user.role) : "/login";
-    return NextResponse.redirect(new URL(dest, nextUrl));
+    return isLoggedIn
+      ? NextResponse.redirect(new URL(roleHome(req.auth!.user.role), nextUrl))
+      : NextResponse.next();
   }
 
   const isPublic = PUBLIC_PREFIXES.some(
