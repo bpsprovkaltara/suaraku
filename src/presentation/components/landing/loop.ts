@@ -16,7 +16,7 @@ export function createLoop(
   container: HTMLElement,
   frame: (time: number, delta: number) => void,
   resize: (width: number, height: number) => void,
-  { pixelRatio = 2, antialias = true } = {},
+  { pixelRatio = 2, antialias = true, onUsable }: { pixelRatio?: number; antialias?: boolean; onUsable?(usable: boolean): void } = {},
 ): Loop {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new WebGLRenderer({ antialias });
@@ -25,6 +25,26 @@ export function createLoop(
   renderer.domElement.setAttribute("aria-hidden", "true");
   renderer.domElement.className = "absolute inset-0 size-full";
   container.append(renderer.domElement);
+
+  // Kanvas hanya terlihat setelah berhasil menggambar; selain itu gambar diam di bawahnya yang tampak.
+  let usable = true;
+  let shown: boolean | undefined;
+  const show = (visible: boolean) => {
+    if (visible === shown) return;
+    shown = visible;
+    renderer.domElement.style.visibility = visible ? "" : "hidden";
+    onUsable?.(visible);
+  };
+  renderer.domElement.style.visibility = "hidden";
+  renderer.debug.onShaderError = (gl, program) => {
+    usable = false;
+    console.error("Shader halaman depan gagal:", gl.getProgramInfoLog(program));
+  };
+  renderer.domElement.addEventListener("webglcontextlost", () => show((usable = false)));
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
+    usable = true;
+    pending = 2;
+  });
 
   let pending = 2;
   let last = performance.now();
@@ -49,6 +69,7 @@ export function createLoop(
       measure();
     }
     frame(still ? 0 : time / 1000, still ? 60 : delta);
+    show(usable);
   };
   const sizes = new ResizeObserver(measure);
   sizes.observe(container);

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { approach, createLoop } from "./loop";
+import { approach, createLoop, type Loop } from "./loop";
+import { aim, FOCAL, pin, type Label } from "./view";
 
 const DROPS = 8;
 const SOURCES = 6;
@@ -233,13 +234,13 @@ void main() {
   gl_FragColor = vec4(tint * shine * round, 1.0);
 }`;
 
-const FOCAL = 1.25;
-
 interface WaterProps {
   pool: Pool;
   /** Setiap perubahan `count` menjatuhkan satu tetes pada titik `at`. */
   drop: { count: number; at: Spot; strength: number };
-  labels: { spot: Spot; element: HTMLElement | null }[];
+  labels: Label[];
+  /** Adegan mulai tergambar (`true`) atau gagal digambar (`false`). */
+  onUsable(usable: boolean): void;
 }
 
 export default function Water(props: WaterProps) {
@@ -308,82 +309,76 @@ export default function Water(props: WaterProps) {
     const now = { height: 0, pitch: 0, x: 0, z: 0, voice: 0, dawn: 0, lap: -1, placed: false };
     let next = 0;
     const fall = (at: Spot, strength: number) => uniforms.drops.value[next++ % DROPS].set(at[0], at[1], uniforms.time.value, strength);
-    const loop = createLoop(
-      root,
-      (time, delta) => {
-        const { pool, labels } = latest.current;
-        const clock = loop.still ? 40 : time;
-        const step = now.placed ? delta : 60;
-        now.placed = true;
-        now.height = approach(now.height, pool.height, 1.3, step);
-        now.pitch = approach(now.pitch, pool.pitch, 1.3, step);
-        now.x = approach(now.x, pool.center[0], 1.3, step);
-        now.z = approach(now.z, pool.center[1], 1.3, step);
-        now.voice = approach(now.voice, pool.visible ? 1 : 0, 2.2, step);
-        now.dawn = approach(now.dawn, pool.dawn, 0.9, step);
-        const pitch = THREE.MathUtils.degToRad(now.pitch);
-        // Layar sempit melihat dari lebih tinggi supaya lingkarannya tetap muat.
-        const height = now.height * Math.max(1, Math.min(1.7, 1.15 / (root.clientWidth / root.clientHeight)));
-        uniforms.time.value = clock;
-        uniforms.dawn.value = now.dawn;
-        const { quiet } = uniforms;
-        quiet.value.set(
-          approach(quiet.value.x, pool.quiet === "left" ? 1 : 0, 1.6, step),
-          approach(quiet.value.y, pool.quiet === "top" ? 1 : 0, 1.6, step),
-          approach(quiet.value.z, pool.below ?? 0.02, 1.6, step),
-        );
-        const { print, melt } = uniforms;
-        if (pool.print) print.value.set(...pool.print.at, pool.print.scale, print.value.w);
-        print.value.w = approach(print.value.w, pool.print ? 1 : 0, 2.4, step);
-        melt.value = approach(melt.value, pool.print?.melted ? 1 : 0, 1.6, step);
-        uniforms.eye.value.set(now.x, height, now.z - height / Math.tan(pitch));
-        uniforms.tilt.value.set(Math.sin(pitch), Math.cos(pitch));
-        uniforms.voice.value.set(...pool.voice, now.voice);
-        for (const [slots, goals] of [
-          [uniforms.sources.value, pool.sources],
-          [uniforms.lights.value, pool.lights],
-        ] as const)
-          slots.forEach((slot, index) => {
-            // Slot cahaya terakhir milik suara yang sedang berjalan.
-            if (slots === uniforms.lights.value && index === LIGHTS - 1) return;
-            const goal = goals[index];
-            if (goal && slot.z < 0.004) slot.set(goal[0], goal[1], slot.z);
-            const same = goal && Math.hypot(slot.x - goal[0], slot.y - goal[1]) < 0.01;
-            slot.z = approach(slot.z, same ? goal[2] : 0, 1.6, step);
-            if (goal && loop.still) slot.set(goal[0], goal[1], goal[2]);
-          });
-        const courier = uniforms.lights.value[LIGHTS - 1];
-        if (pool.courier) {
-          const [from, to] = pool.courier;
-          const lap = loop.still ? 0.27 : clock / 5.2;
-          const way = Math.min(1, (lap % 1) / 0.5);
-          const eased = way * way * (3 - 2 * way);
-          courier.set(from[0] + (to[0] - from[0]) * eased, from[1] + (to[1] - from[1]) * eased, 1.1 * Math.min(1, way * 8) * (way < 1 ? 1 : 0));
-          if (way === 1 && now.lap !== Math.floor(lap)) {
-            now.lap = Math.floor(lap);
-            fall(to, 0.3);
-          }
-        } else courier.z = approach(courier.z, 0, 3, step);
-        loop.renderer.render(scene, camera);
-
-        const { clientWidth, clientHeight } = root;
-        for (const { spot, element } of labels) {
-          if (!element) continue;
-          const x = spot[0] - uniforms.eye.value.x;
-          const y = -uniforms.eye.value.y;
-          const z = spot[1] - uniforms.eye.value.z;
-          const { x: sin, y: cos } = uniforms.tilt.value;
-          const depth = z * cos - y * sin;
-          const scale = (FOCAL / depth) * clientHeight;
-          element.style.transform = `translate(${clientWidth / 2 + x * scale}px, ${clientHeight / 2 - (y * cos + z * sin) * scale}px) translate(-50%, 0.9rem)`;
-        }
-      },
-      (width, height) => {
-        sow(width, height);
-        loop.renderer.getDrawingBufferSize(uniforms.size.value);
-      },
-      { pixelRatio: 1.5, antialias: false },
-    );
+    let loop: Loop;
+    try {
+      loop = createLoop(
+        root,
+        (time, delta) => {
+          const { pool, labels } = latest.current;
+          const clock = loop.still ? 40 : time;
+          const step = now.placed ? delta : 60;
+          now.placed = true;
+          now.height = approach(now.height, pool.height, 1.3, step);
+          now.pitch = approach(now.pitch, pool.pitch, 1.3, step);
+          now.x = approach(now.x, pool.center[0], 1.3, step);
+          now.z = approach(now.z, pool.center[1], 1.3, step);
+          now.voice = approach(now.voice, pool.visible ? 1 : 0, 2.2, step);
+          now.dawn = approach(now.dawn, pool.dawn, 0.9, step);
+          const { clientWidth, clientHeight } = root;
+          const view = aim(now.height, now.pitch, now.x, now.z, clientWidth / clientHeight);
+          uniforms.time.value = clock;
+          uniforms.dawn.value = now.dawn;
+          const { quiet } = uniforms;
+          quiet.value.set(
+            approach(quiet.value.x, pool.quiet === "left" ? 1 : 0, 1.6, step),
+            approach(quiet.value.y, pool.quiet === "top" ? 1 : 0, 1.6, step),
+            approach(quiet.value.z, pool.below ?? 0.02, 1.6, step),
+          );
+          const { print, melt } = uniforms;
+          if (pool.print) print.value.set(...pool.print.at, pool.print.scale, print.value.w);
+          print.value.w = approach(print.value.w, pool.print ? 1 : 0, 2.4, step);
+          melt.value = approach(melt.value, pool.print?.melted ? 1 : 0, 1.6, step);
+          uniforms.eye.value.set(...view.eye);
+          uniforms.tilt.value.set(...view.tilt);
+          uniforms.voice.value.set(...pool.voice, now.voice);
+          for (const [slots, goals] of [
+            [uniforms.sources.value, pool.sources],
+            [uniforms.lights.value, pool.lights],
+          ] as const)
+            slots.forEach((slot, index) => {
+              // Slot cahaya terakhir milik suara yang sedang berjalan.
+              if (slots === uniforms.lights.value && index === LIGHTS - 1) return;
+              const goal = goals[index];
+              if (goal && slot.z < 0.004) slot.set(goal[0], goal[1], slot.z);
+              const same = goal && Math.hypot(slot.x - goal[0], slot.y - goal[1]) < 0.01;
+              slot.z = approach(slot.z, same ? goal[2] : 0, 1.6, step);
+              if (goal && loop.still) slot.set(goal[0], goal[1], goal[2]);
+            });
+          const courier = uniforms.lights.value[LIGHTS - 1];
+          if (pool.courier) {
+            const [from, to] = pool.courier;
+            const lap = loop.still ? 0.27 : clock / 5.2;
+            const way = Math.min(1, (lap % 1) / 0.5);
+            const eased = way * way * (3 - 2 * way);
+            courier.set(from[0] + (to[0] - from[0]) * eased, from[1] + (to[1] - from[1]) * eased, 1.1 * Math.min(1, way * 8) * (way < 1 ? 1 : 0));
+            if (way === 1 && now.lap !== Math.floor(lap)) {
+              now.lap = Math.floor(lap);
+              fall(to, 0.3);
+            }
+          } else courier.z = approach(courier.z, 0, 3, step);
+          loop.renderer.render(scene, camera);
+          pin(labels, view, clientWidth, clientHeight);
+        },
+        (width, height) => {
+          sow(width, height);
+          loop.renderer.getDrawingBufferSize(uniforms.size.value);
+        },
+        { pixelRatio: 1.5, antialias: false, onUsable: (usable) => latest.current.onUsable(usable) },
+      );
+    } catch {
+      latest.current.onUsable(false);
+      return; // Konteks WebGL gagal dibuat; gambar diam tetap tampak.
+    }
     api.current = {
       redraw: loop.redraw,
       drop: (at, strength) => {
