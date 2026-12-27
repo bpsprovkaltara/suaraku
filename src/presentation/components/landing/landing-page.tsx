@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import { Button } from "@/presentation/components/ui/button";
 import { Label } from "@/presentation/components/ui/label";
 import { Switch } from "@/presentation/components/ui/switch";
@@ -10,6 +10,7 @@ import { useWebGL } from "./use-webgl";
 import { useStep } from "./use-step";
 import Image from "next/image";
 import type { Pool, Spot } from "./water";
+import { aim, pin } from "./view";
 
 const Water = lazy(() => import("./water"));
 
@@ -111,7 +112,10 @@ const watchShape = (update: () => void) => {
 };
 const readShape = () => (matchMedia(TALL).matches ? "tall" : matchMedia(SLIM).matches ? "slim" : "wide");
 
-/** Tulisan di air menunggu di luar layar sampai adegannya menempatkannya. */
+/** Gambar diam tiap bab, diambil dari adegannya; `2b` adalah bab identitas setelah namanya hilang. */
+const STILLS = ["0", "1", "2", "2b", "3", "4", "5"];
+
+/** Tulisan di air menunggu di luar layar sampai letaknya dihitung. */
 const OFFSCREEN = { transform: "translateX(-200vw)" };
 
 const cta = "h-14 rounded-full bg-voice px-9 text-lg font-semibold text-night hover:bg-white";
@@ -133,6 +137,9 @@ export function LandingPage() {
   const { tall, slim, VOICES, DESKS, aside, HERE, DAWN, AROUND, START, TOPICS, SHELF, INBOX } = SHAPES[shape];
   const step = useStep();
   const ready = useWebGL();
+  const [running, setRunning] = useState<boolean>();
+  /** Tanpa WebGL, tiap bab memakai gambar diamnya sendiri; selain itu cukup gambar pembuka selama adegan dimuat. */
+  const still = ready === false || running === false;
   const [desk, setDesk] = useState(0);
   const [nameless, setNameless] = useState(false);
   const [supported, setSupported] = useState<number[]>([]);
@@ -236,6 +243,14 @@ export function LandingPage() {
       })),
     [VOICES, DESKS, TOPICS, SHELF],
   );
+  useEffect(() => {
+    if (running) return;
+    const place = () => pin(labels, aim(pool.height, pool.pitch, ...pool.center, innerWidth / innerHeight), innerWidth, innerHeight);
+    place();
+    addEventListener("resize", place);
+    return () => removeEventListener("resize", place);
+  }, [running, pool, labels]);
+  const current = !still ? "0" : step === 2 && nameless ? "2b" : String(step);
   const ripple = (at: Spot, strength: number) => setDrop((last) => ({ count: last.count + 1, at, strength }));
 
   const send = (event: FormEvent) => {
@@ -259,7 +274,18 @@ export function LandingPage() {
   return (
     <div onPointerDown={touch} className="text-white">
       <div className="fixed inset-0 bg-night">
-        <Suspense>{ready && <Water pool={pool} drop={drop} labels={labels} />}</Suspense>
+        {(still ? STILLS : ["0"]).map((name) => (
+          <picture key={name}>
+            <source media={TALL} srcSet={`/landing/air-${name}-tegak.webp`} />
+            <source media={SLIM} srcSet={`/landing/air-${name}-sedang.webp`} />
+            <img
+              src={`/landing/air-${name}-lebar.webp`}
+              alt=""
+              className={cn("absolute inset-0 size-full object-cover transition-opacity duration-700", name !== current && "opacity-0")}
+            />
+          </picture>
+        ))}
+        <Suspense>{ready && <Water pool={pool} drop={drop} labels={labels} onUsable={setRunning} />}</Suspense>
       </div>
       <div className="pointer-events-none fixed inset-0 z-10 overflow-clip">
         {VOICES.map(({ text }, index) => (
@@ -318,7 +344,7 @@ export function LandingPage() {
               style={OFFSCREEN}
               ref={(element) => void (marks.current[VOICES.length + DESKS.length + index] = element)}
               aria-pressed={on}
-              inert={step !== 3 || !ready}
+              inert={step !== 3}
               onClick={() => support(index)}
               className={cn(
                 "on-water pointer-events-auto absolute top-0 left-0 flex min-h-11 w-36 cursor-pointer flex-col items-center border-0 bg-transparent p-2 text-base leading-tight text-white transition-opacity duration-700 sm:w-max sm:text-xl",

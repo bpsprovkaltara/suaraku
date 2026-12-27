@@ -12,5 +12,5 @@ const check = () => {
 };
 const subscribe = () => () => {};
 
-/** `false` di server; terpisah dari `loop.ts` supaya three.js hanya terunduh bersama adegannya. */
-export const useWebGL = () => useSyncExternalStore(subscribe, check, () => false);
+/** `undefined` di server, sebelum dukungannya diketahui; terpisah dari `loop.ts` supaya three.js hanya terunduh bersama adegannya. */
+export const useWebGL = () => useSyncExternalStore<boolean | undefined>(subscribe, check, () => undefined);
