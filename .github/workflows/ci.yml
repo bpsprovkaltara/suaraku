@@ -15,8 +15,8 @@ concurrency:
 
 jobs:
   ci:
-    # Use a GitHub-hosted runner for the Menara cron PR while bps6500 is busy.
-    runs-on: ${{ fromJSON(github.event.pull_request.number == 31 && '["ubuntu-24.04"]' || '["self-hosted","bps6500"]') }}
+    # Repo publik: runner kantor (bps6500) tidak boleh menjalankan kode dari PR.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -93,7 +93,7 @@ jobs:
         run: bun run test:coverage
 
   e2e:
-    runs-on: ${{ fromJSON(github.event.pull_request.number == 31 && '["ubuntu-24.04"]' || '["self-hosted","bps6500"]') }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
