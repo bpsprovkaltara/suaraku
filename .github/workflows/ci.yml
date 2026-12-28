@@ -171,17 +171,6 @@ jobs:
           path: test-results/ui-screenshots/*.png
           if-no-files-found: warn
           retention-days: 7
-      # Sementara untuk review PR: artefak tidak bisa diunduh dari sandbox agen. Hapus sebelum merge.
-      - name: Print UI screenshots (sementara)
-        if: always()
-        run: |
-          for f in test-results/ui-screenshots/*.png; do
-            [ -f "$f" ] || continue
-            echo "BEGIN $(basename "$f")"
-            base64 -w 0 "$f"
-            echo
-            echo "END $(basename "$f")"
-          done
       - name: Upload motion recording
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
