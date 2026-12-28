@@ -28,6 +28,7 @@ import {
   StatusControls,
 } from "./ticket-actions";
 import { TicketAttachments } from "./ticket-attachments";
+import { SlaBadge } from "@/presentation/components/sla-badge";
 import { TicketCreatedToast } from "./ticket-created-toast";
 import { Drawer } from "@/presentation/components/drawer";
 import { TicketDetailSkeleton } from "@/presentation/components/skeleton";
@@ -501,6 +502,22 @@ export function TicketDetail({ kode, viewer }: { kode: string; viewer: Viewer })
               {STATUS_CONFIG[ticket.status].desc}
             </div>
           </div>
+          {ticket.sla && (
+            <div className="t-meta-row">
+              <div className="t-meta-row__k">Target penyelesaian</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 13, fontWeight: 500 }}>
+                  {formatDate(ticket.sla.tenggatAt, true)}
+                </span>
+                <SlaBadge status={ticket.status} sla={ticket.sla} />
+              </div>
+              {ticket.status === "TERTUNDA" && (
+                <div style={{ fontSize: 11.5, color: "hsl(var(--content-tertiary))", marginTop: 6 }}>
+                  Waktu berhenti selama tiket tertunda; tenggat bergeser saat dilanjutkan.
+                </div>
+              )}
+            </div>
+          )}
           <div className="t-meta-row">
             <div className="t-meta-row__k">Pelapor</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

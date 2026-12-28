@@ -29,6 +29,7 @@ function makeKategori(overrides: Partial<Parameters<typeof Kategori.create>[0]> 
     deskripsi: null,
     icon: null,
     aktif: true,
+    slaJam: null,
     bidangId: "b-1",
     createdAt: new Date(),
     updatedAt: new Date(),

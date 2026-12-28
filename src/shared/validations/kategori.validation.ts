@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { SLA_JAM_MAKS } from "@/core/services/tickets/sla-policy";
+
 export const createKategoriSchema = z.object({
   slug: z
     .string()
@@ -11,6 +13,12 @@ export const createKategoriSchema = z.object({
   deskripsi: z.string().trim().max(400).nullish(),
   icon: z.string().trim().max(40).nullish(),
   aktif: z.boolean().optional(),
+  slaJam: z
+    .number()
+    .int("Target SLA harus bilangan bulat (jam).")
+    .min(1, "Target SLA minimal 1 jam.")
+    .max(SLA_JAM_MAKS, `Target SLA maksimal ${SLA_JAM_MAKS} jam (90 hari).`)
+    .nullish(),
   bidangId: z.string().trim().min(1, "Pilih bidang penanggung jawab."),
 });
 

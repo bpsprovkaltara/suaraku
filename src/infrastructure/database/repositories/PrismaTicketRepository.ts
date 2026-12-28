@@ -17,6 +17,7 @@ import type {
   TicketMineFilter,
   PaginatedResult,
   TicketRowDTO,
+  TicketSlaDTO,
   UpdateTicketDTO,
 } from "@/core/repositories/ITicketRepository";
 import { Prisma } from "@/generated/prisma/client";
@@ -28,6 +29,7 @@ import {
   countByMonth,
   lastNMonths,
 } from "@/core/services/tickets/analytics-math";
+import type { SlaPatch } from "@/core/services/tickets/sla-policy";
 
 const KATEGORI_SELECT = {
   select: { slug: true, label: true, icon: true, bidang: { select: { color: true } } },
@@ -45,6 +47,10 @@ const ROW_SELECT = {
   prioritas: true,
   updatedAt: true,
   rating: true,
+  createdAt: true,
+  tenggatAt: true,
+  tertundaSejak: true,
+  diselesaikanAt: true,
   kategori: KATEGORI_SELECT,
   assignee: ASSIGNEE_SELECT,
 } as const;
@@ -69,9 +75,28 @@ type RawRow = {
   prioritas: string;
   updatedAt: Date;
   rating: number | null;
+  createdAt: Date;
+  tenggatAt: Date | null;
+  tertundaSejak: Date | null;
+  diselesaikanAt: Date | null;
   kategori: RawKategori;
   assignee: RawAssignee;
 };
+
+function mapSla(t: {
+  createdAt: Date;
+  tenggatAt: Date | null;
+  tertundaSejak: Date | null;
+  diselesaikanAt: Date | null;
+}): TicketSlaDTO | null {
+  if (!t.tenggatAt) return null;
+  return {
+    mulaiAt: t.createdAt.toISOString(),
+    tenggatAt: t.tenggatAt.toISOString(),
+    tertundaSejak: t.tertundaSejak?.toISOString() ?? null,
+    diselesaikanAt: t.diselesaikanAt?.toISOString() ?? null,
+  };
+}
 
 function mapRow(t: RawRow): TicketRowDTO {
   return {
@@ -84,6 +109,7 @@ function mapRow(t: RawRow): TicketRowDTO {
     rating: t.rating,
     kategori: mapKategori(t.kategori),
     assignee: mapAssignee(t.assignee),
+    sla: mapSla(t),
   };
 }
 
@@ -157,6 +183,7 @@ export class PrismaTicketRepository implements ITicketRepository {
         lokasi: data.lokasi,
         kategoriId: data.kategoriId,
         pelaporId: data.pelaporId,
+        tenggatAt: data.tenggatAt,
         events: { create: { tipe: "BUAT", teks: "Tiket dibuat.", userId: data.pelaporId } },
       },
     });
@@ -186,6 +213,9 @@ export class PrismaTicketRepository implements ITicketRepository {
     pelaporId: true,
     assigneeId: true,
     createdAt: true,
+    tenggatAt: true,
+    tertundaSejak: true,
+    diselesaikanAt: true,
     kategori: { select: { bidangId: true } },
   } as const;
 
@@ -196,6 +226,9 @@ export class PrismaTicketRepository implements ITicketRepository {
     pelaporId: string;
     assigneeId: string | null;
     createdAt: Date;
+    tenggatAt: Date | null;
+    tertundaSejak: Date | null;
+    diselesaikanAt: Date | null;
     kategori: { bidangId: string };
   }): TicketContext {
     return {
@@ -206,6 +239,9 @@ export class PrismaTicketRepository implements ITicketRepository {
       assigneeId: t.assigneeId,
       bidangId: t.kategori.bidangId,
       createdAt: t.createdAt,
+      tenggatAt: t.tenggatAt,
+      tertundaSejak: t.tertundaSejak,
+      diselesaikanAt: t.diselesaikanAt,
     };
   }
 
@@ -219,9 +255,14 @@ export class PrismaTicketRepository implements ITicketRepository {
     return t ? this.toContext(t) : null;
   }
 
-  async applyStatusChange(id: string, next: TicketStatus, event: TicketEventInput): Promise<void> {
+  async applyStatusChange(
+    id: string,
+    next: TicketStatus,
+    event: TicketEventInput,
+    sla: SlaPatch = {},
+  ): Promise<void> {
     await prisma.$transaction([
-      prisma.ticket.update({ where: { id }, data: { status: next } }),
+      prisma.ticket.update({ where: { id }, data: { status: next, ...sla } }),
       prisma.ticketEvent.create({ data: { ticketId: id, ...event } }),
     ]);
   }
@@ -360,6 +401,9 @@ export class PrismaTicketRepository implements ITicketRepository {
         prioritas: true,
         updatedAt: true,
         createdAt: true,
+        tenggatAt: true,
+        tertundaSejak: true,
+        diselesaikanAt: true,
         rating: true,
         ulasan: true,
         deskripsi: true,
@@ -441,6 +485,7 @@ export class PrismaTicketRepository implements ITicketRepository {
         bidangColor: t.kategori.bidang.color,
       },
       assignee: mapAssignee(t.assignee),
+      sla: mapSla(t),
       pelapor: { nama: t.pelapor.nama, inisial: t.pelapor.inisial },
       attachments: t.attachments.map((a) => ({
         id: a.id,

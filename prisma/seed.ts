@@ -57,13 +57,13 @@ const BIDANG = [
 ];
 
 const KATEGORI = [
-  { slug: "ti", label: "Gangguan TI", bidang: "ipds", icon: "monitor", deskripsi: "Perangkat, jaringan, sistem internal" },
-  { slug: "aplikasi", label: "Permintaan Aplikasi", bidang: "ipds", icon: "wifi", deskripsi: "Akun, akses, pengembangan aplikasi" },
-  { slug: "pengadaan", label: "Pengadaan", bidang: "umum", icon: "package", deskripsi: "Permintaan barang & jasa" },
-  { slug: "sarpras", label: "Sarana & Prasarana", bidang: "umum", icon: "building", deskripsi: "Gedung, ruang, fasilitas kantor" },
-  { slug: "keuangan", label: "Keuangan & SPPD", bidang: "keuangan", icon: "wallet", deskripsi: "Perjalanan dinas, reimbursement, honor" },
-  { slug: "kepegawaian", label: "Cuti & Kepegawaian", bidang: "kepegawaian", icon: "calendar", deskripsi: "Cuti, mutasi, SK, administrasi pegawai" },
-  { slug: "data", label: "Permintaan Data", bidang: "layanan", icon: "database", deskripsi: "Layanan data statistik & rekomendasi" },
+  { slug: "ti", label: "Gangguan TI", bidang: "ipds", icon: "monitor", deskripsi: "Perangkat, jaringan, sistem internal", slaJam: 24 },
+  { slug: "aplikasi", label: "Permintaan Aplikasi", bidang: "ipds", icon: "wifi", deskripsi: "Akun, akses, pengembangan aplikasi", slaJam: 72 },
+  { slug: "pengadaan", label: "Pengadaan", bidang: "umum", icon: "package", deskripsi: "Permintaan barang & jasa", slaJam: 168 },
+  { slug: "sarpras", label: "Sarana & Prasarana", bidang: "umum", icon: "building", deskripsi: "Gedung, ruang, fasilitas kantor", slaJam: 48 },
+  { slug: "keuangan", label: "Keuangan & SPPD", bidang: "keuangan", icon: "wallet", deskripsi: "Perjalanan dinas, reimbursement, honor", slaJam: 72 },
+  { slug: "kepegawaian", label: "Cuti & Kepegawaian", bidang: "kepegawaian", icon: "calendar", deskripsi: "Cuti, mutasi, SK, administrasi pegawai", slaJam: 72 },
+  { slug: "data", label: "Permintaan Data", bidang: "layanan", icon: "database", deskripsi: "Layanan data statistik & rekomendasi", slaJam: 72 },
 ];
 
 const FEEDBACK_KATEGORI = [
@@ -347,6 +347,8 @@ async function main() {
         label: k.label,
         deskripsi: k.deskripsi,
         icon: k.icon,
+        // Contoh target SLA (jam). Tiket demo lama dibuat sebelum SLA, jadi tanpa tenggat.
+        slaJam: k.slaJam,
         bidangId: bidangBySlug.get(k.bidang)!,
       },
     });

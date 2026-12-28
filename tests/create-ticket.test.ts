@@ -15,6 +15,7 @@ function makeKategori(overrides: Partial<ReturnType<Kategori["toJSON"]>> = {}) {
     deskripsi: null,
     icon: null,
     aktif: true,
+    slaJam: null,
     bidangId: "b-1",
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -88,5 +89,27 @@ describe("CreateTicket", () => {
       pelaporId: "u-1",
     });
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
+  });
+  it("mencatat tenggat dari SLA kategori, dan null bila kategori tanpa SLA", async () => {
+    const katRepo = new FakeKategoriRepo();
+    katRepo.bySlug.set("jaringan", makeKategori({ slaJam: 24 }));
+    katRepo.bySlug.set("umum", makeKategori({ id: "kat-2", slug: "umum" }));
+    const ticketRepo = new FakeTicketRepo();
+    const now = new Date("2026-12-28T01:00:00.000Z");
+    const uc = new CreateTicket(
+      ticketRepo as unknown as ITicketRepository,
+      katRepo as unknown as IKategoriRepository,
+      () => now,
+    );
+    const input = {
+      judul: "Wifi mati",
+      deskripsi: "Lantai 2 tidak ada sinyal",
+      prioritas: "SEDANG" as const,
+      pelaporId: "u-1",
+    };
+    await uc.execute({ ...input, kategoriSlug: "jaringan" });
+    await uc.execute({ ...input, kategoriSlug: "umum" });
+    expect(ticketRepo.created[0]?.tenggatAt?.toISOString()).toBe("2026-12-29T01:00:00.000Z");
+    expect(ticketRepo.created[1]?.tenggatAt).toBeNull();
   });
 });

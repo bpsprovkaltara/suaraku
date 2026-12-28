@@ -17,3 +17,13 @@ const seed = spawnSync("bun", ["prisma/seed.ts"], {
   stdio: ["ignore", "ignore", "inherit"],
 });
 if (seed.status !== 0) throw new Error("seed DB E2E gagal");
+
+// Screenshot UI (workflow ui-screenshots): tambah tiket uji ber-SLA.
+if (process.env.E2E_SCREENSHOTS === "1") {
+  const tanam = spawnSync("bun", ["e2e/tanam-sla.ts"], {
+    cwd: path.resolve(__dirname, ".."),
+    env: { ...process.env, NODE_ENV: "test" },
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  if (tanam.status !== 0) throw new Error("tanam data SLA E2E gagal");
+}

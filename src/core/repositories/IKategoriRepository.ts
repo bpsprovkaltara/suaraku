@@ -6,6 +6,7 @@ export type CreateKategoriDTO = {
   deskripsi?: string | null;
   icon?: string | null;
   aktif?: boolean;
+  slaJam?: number | null;
   bidangId: string;
 };
 

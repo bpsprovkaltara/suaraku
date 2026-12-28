@@ -33,6 +33,7 @@ import {
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
+import { SlaBadge } from "@/presentation/components/sla-badge";
 import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
@@ -361,7 +362,10 @@ export function InboxTable({
                   <TPriority level={t.prioritas} />
                 </td>
                 <td>
-                  <TStatus status={t.status} size="sm" />
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+                    <TStatus status={t.status} size="sm" />
+                    <SlaBadge status={t.status} sla={t.sla} onlyAttention />
+                  </div>
                 </td>
                 <td>
                   <Avatar
