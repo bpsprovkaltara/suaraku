@@ -10,6 +10,7 @@ import type { InboxStats } from "@/core/repositories/ITicketRepository";
 const EMPTY_STATS: InboxStats = {
   baru: 0,
   diproses: 0,
+  tertunda: 0,
   belumDitugaskan: 0,
   selesai: 0,
   ditutup: 0,

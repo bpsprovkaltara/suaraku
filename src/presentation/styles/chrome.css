@@ -1096,6 +1096,200 @@ input[type="number" i] {
 		var(--shadow-sm);
 }
 
+/* ---------- Ringkasan Kotak Masuk (angka sebagai filter) ---------- */
+.t-sum-dot,
+.t-sum-ring {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	flex-shrink: 0;
+}
+.t-sum-dot {
+	background: var(--sum-tone);
+}
+.t-sum-ring {
+	border: 1.5px solid var(--sum-tone);
+}
+
+/* Varian garis: deret angka sebaris, dipisah garis rambut, tanpa kartu. */
+.t-sumstrip {
+	display: flex;
+	margin-bottom: 22px;
+}
+.t-sumstrip__item {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 2px 20px 4px;
+	background: none;
+	border: none;
+	border-left: 1px solid hsl(var(--border-subtle));
+	text-align: left;
+	cursor: pointer;
+	color: hsl(var(--content-secondary));
+	outline: none;
+}
+.t-sumstrip__item:first-child {
+	border-left: none;
+	padding-left: 0;
+}
+.t-sumstrip__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 13px;
+	line-height: 18px;
+}
+.t-sumstrip__value {
+	font-family: var(--font-sans);
+	font-variant-numeric: tabular-nums;
+	font-size: 28px;
+	line-height: 34px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: hsl(var(--content-primary));
+	transition: color var(--motion-duration-fast) var(--motion-ease-out);
+}
+.t-sumstrip__item:hover .t-sumstrip__value,
+.t-sumstrip__item.is-active .t-sumstrip__value {
+	color: var(--sum-tone);
+}
+.t-sumstrip__item.is-active .t-sumstrip__label {
+	color: hsl(var(--content-primary));
+	font-weight: 600;
+}
+.t-sumstrip__item:focus-visible .t-sumstrip__value {
+	text-decoration: underline;
+	text-underline-offset: 6px;
+	text-decoration-thickness: 2px;
+}
+
+/* Varian kalimat: satu kalimat ringkas, angka bisa diklik. */
+.t-sumtext {
+	margin: -6px 0 18px;
+	font-size: 15px;
+	line-height: 1.75;
+	color: hsl(var(--content-secondary));
+}
+.t-sumtext__link {
+	display: inline;
+	padding: 1px 3px;
+	margin: 0 -1px;
+	background: none;
+	border: none;
+	border-bottom: 1px dashed hsl(var(--border-strong));
+	border-radius: 4px 4px 0 0;
+	font: inherit;
+	color: hsl(var(--content-primary));
+	cursor: pointer;
+	outline: none;
+}
+.t-sumtext__link strong {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.t-sumtext__link:hover,
+.t-sumtext__link:focus-visible {
+	border-bottom-color: hsl(var(--brand-primary));
+}
+.t-sumtext__link.is-active {
+	background: hsl(var(--brand-primary) / 0.08);
+	border-bottom: 1px solid hsl(var(--brand-primary));
+}
+.t-sumtext__muted,
+.t-sumtext__muted .t-sumtext__link {
+	color: hsl(var(--content-tertiary));
+}
+
+/* Varian bilah: bilah komposisi tipis + legenda yang bisa diklik. */
+.t-sumbar {
+	margin-bottom: 22px;
+}
+.t-sumbar__head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+.t-sumbar__total {
+	font-family: var(--font-sans);
+	font-variant-numeric: tabular-nums;
+	font-size: 26px;
+	line-height: 32px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: hsl(var(--content-primary));
+}
+.t-sumbar__caption {
+	font-size: 13px;
+	color: hsl(var(--content-secondary));
+}
+.t-sumbar__track {
+	display: flex;
+	gap: 2px;
+	height: 6px;
+	margin: 10px 0 8px;
+	border-radius: 999px;
+	overflow: hidden;
+	background: hsl(var(--surface-sunken));
+}
+.t-sumbar__seg {
+	flex-basis: 0;
+	min-width: 4px;
+}
+.t-sumbar__legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 10px;
+	margin-left: -8px;
+}
+.t-sumbar__key {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 4px 8px;
+	background: none;
+	border: none;
+	border-radius: 6px;
+	font-size: 13px;
+	color: hsl(var(--content-secondary));
+	cursor: pointer;
+	outline: none;
+}
+.t-sumbar__key.is-static {
+	cursor: default;
+}
+.t-sumbar__n {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: hsl(var(--content-primary));
+}
+.t-sumbar__key:not(.is-static):hover,
+.t-sumbar__key:focus-visible {
+	background: hsl(var(--surface-sunken));
+}
+.t-sumbar__key.is-active {
+	background: hsl(var(--navy-50) / 0.7);
+	color: hsl(var(--content-primary));
+}
+
+@media (max-width: 640px) {
+	.t-sumstrip {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		row-gap: 14px;
+	}
+	.t-sumstrip__item:nth-child(odd) {
+		border-left: none;
+		padding-left: 0;
+	}
+	.t-sumstrip__value {
+		font-size: 24px;
+		line-height: 30px;
+	}
+}
+
 /* ---------- Ticket attachments ---------- */
 .t-attach-list {
 	list-style: none;

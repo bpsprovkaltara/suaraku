@@ -100,7 +100,7 @@ describe("tickets API", () => {
       },
     });
     mocks.getInboxStats.mockResolvedValue(
-      ok({ baru: 1, diproses: 2, belumDitugaskan: 1, selesai: 4, ditutup: 2 }),
+      ok({ baru: 1, diproses: 2, tertunda: 3, belumDitugaskan: 1, selesai: 4, ditutup: 2 }),
     );
     mocks.countOpenInbox.mockResolvedValue(ok(5));
 
@@ -111,6 +111,7 @@ describe("tickets API", () => {
     expect(body.data).toMatchObject({
       baru: 1,
       diproses: 2,
+      tertunda: 3,
       belumDitugaskan: 1,
       selesai: 4,
       badges: { myActive: null, inboxOpen: 5 },

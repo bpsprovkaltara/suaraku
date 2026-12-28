@@ -622,14 +622,15 @@ export class PrismaTicketRepository implements ITicketRepository {
 
   async inboxStats(bidangId: string | null): Promise<InboxStats> {
     const scope = bidangScope(bidangId);
-    const [baru, diproses, belumDitugaskan, selesai, ditutup] = await Promise.all([
+    const [baru, diproses, tertunda, belumDitugaskan, selesai, ditutup] = await Promise.all([
       prisma.ticket.count({ where: { ...scope, status: "BARU" } }),
       prisma.ticket.count({ where: { ...scope, status: "DIPROSES" } }),
+      prisma.ticket.count({ where: { ...scope, status: "TERTUNDA" } }),
       prisma.ticket.count({ where: { ...scope, assigneeId: null, status: { not: "DITUTUP" } } }),
       prisma.ticket.count({ where: { ...scope, status: { in: ["SELESAI", "DITUTUP"] } } }),
       prisma.ticket.count({ where: { ...scope, status: "DITUTUP" } }),
     ]);
-    return { baru, diproses, belumDitugaskan, selesai, ditutup };
+    return { baru, diproses, tertunda, belumDitugaskan, selesai, ditutup };
   }
 
   async analyticsOverview(bidangId: string | null): Promise<AnalyticsOverview> {

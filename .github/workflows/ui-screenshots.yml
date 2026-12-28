@@ -86,7 +86,14 @@ jobs:
       - name: Screenshot
         env:
           E2E_SCREENSHOTS: "1"
-        run: bun run test:e2e e2e/auth.setup.ts e2e/sla-screenshot.spec.ts
+        run: bun run test:e2e e2e/auth.setup.ts e2e/ringkasan-screenshot.spec.ts
+
+      - name: Cetak screenshot ke log (sementara, prototipe)
+        if: always()
+        run: |
+          for f in test-results/ui-screenshots/*.png; do
+            echo "==BEGIN $(basename "$f")=="; base64 -w0 "$f"; echo; echo "==END=="
+          done
 
       - name: Upload screenshots
         if: always()

@@ -91,6 +91,7 @@ export type TicketContext = {
 export type InboxStats = {
   baru: number;
   diproses: number;
+  tertunda: number;
   belumDitugaskan: number;
   selesai: number;
   ditutup: number;
