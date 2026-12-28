@@ -70,8 +70,8 @@ export function MobileTicketDetail({
           <span className="font-mono text-xs text-content-secondary">{ticket.kode}</span>
           <TStatus status={ticket.status} />
         </div>
-        <h1 className="text-xl font-semibold text-content-primary">{ticket.judul}</h1>
-        <p className="text-sm text-content-secondary">
+        <h1 className="m-0 text-xl font-semibold text-content-primary">{ticket.judul}</h1>
+        <p className="m-0 text-sm text-content-secondary">
           {ticket.kategori.label} · ditangani {ticket.bidangLabel}
         </p>
       </header>

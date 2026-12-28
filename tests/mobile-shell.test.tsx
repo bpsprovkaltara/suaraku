@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { createElement } from "react";
+import { createElement, type FC, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
 const usePathname = mock();
@@ -11,6 +11,8 @@ mock.module("@/presentation/hooks/use-notifications", () => ({ useNotifications 
 mock.module("@/presentation/hooks/use-tickets", () => ({ useMyTickets }));
 
 const { MobileShell } = await import("@/presentation/components/mobile/mobile-shell");
+// createElement menerima children sebagai argumen ketiga; tipe props MobileShell mewajibkannya di props.
+const Shell = MobileShell as unknown as FC<{ webHref: string; children?: ReactNode }>;
 const { notificationBellLabel } = await import("@/presentation/components/mobile/mobile-notification-bell");
 const { MobileBeranda, urutkanLaporan } = await import("@/presentation/components/mobile/mobile-beranda");
 
@@ -37,7 +39,7 @@ describe("MobileShell", () => {
 
   it("menandai tab aktif dan menampilkan jumlah notifikasi", () => {
     const html = renderToStaticMarkup(
-      createElement(MobileShell, { webHref: "/tiket-saya", children: createElement("p", null, "isi") }),
+      createElement(Shell, { webHref: "/tiket-saya" }, createElement("p", null, "isi")),
     );
     expect(html).toContain('aria-label="Navigasi utama"');
     expect(html).toMatch(/aria-current="page"[^>]*href="\/m\/lapor"|href="\/m\/lapor"[^>]*aria-current="page"/);

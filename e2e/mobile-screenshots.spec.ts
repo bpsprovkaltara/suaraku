@@ -17,9 +17,17 @@ const LAPORAN = {
   lokasi: "Lantai 2, ruang rapat",
 };
 
+/**
+ * Viewport setinggi halaman, bukan `fullPage`: header sticky dan tab bawah fixed
+ * ikut tergulung di `fullPage`, sehingga tampak di tengah gambar.
+ */
 async function potret(page: Page, nama: string): Promise<void> {
   await tungguAnimasi(page);
-  await page.screenshot({ path: path.join(DIR, `${nama}.png`), fullPage: true });
+  const tinggi = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: PHONE.width, height: Math.max(PHONE.height, tinggi) });
+  await tungguAnimasi(page);
+  await page.screenshot({ path: path.join(DIR, `${nama}.png`) });
+  await page.setViewportSize(PHONE);
 }
 
 test.describe.configure({ mode: "serial" });
@@ -81,5 +89,9 @@ test("screenshot notifikasi petugas", async ({ browser }) => {
     await expect(notif).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await potret(page, "04-notifikasi");
+
+  // Kembalikan akun uji admin tanpa notifikasi belum dibaca untuk spec lain.
+  await page.getByRole("button", { name: "Tandai semua dibaca" }).click();
+  await expect(page.getByRole("button", { name: "Tandai semua dibaca" })).toBeHidden();
   await context.close();
 });
