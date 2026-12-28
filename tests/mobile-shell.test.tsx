@@ -37,7 +37,7 @@ describe("MobileShell", () => {
 
   it("menandai tab aktif dan menampilkan jumlah notifikasi", () => {
     const html = renderToStaticMarkup(
-      createElement(MobileShell, { webHref: "/tiket-saya" }, createElement("p", null, "isi")),
+      createElement(MobileShell, { webHref: "/tiket-saya", children: createElement("p", null, "isi") }),
     );
     expect(html).toContain('aria-label="Navigasi utama"');
     expect(html).toMatch(/aria-current="page"[^>]*href="\/m\/lapor"|href="\/m\/lapor"[^>]*aria-current="page"/);
