@@ -43,6 +43,8 @@ test.describe("admin bidang", () => {
     await expect(lewat.getByText(/^Lewat \d+ jam$/)).toBeVisible();
     const dekat = page.getByRole("row").filter({ hasText: "Printer lantai tiga macet terus" });
     await expect(dekat.getByText(/^Sisa \d+ (jam|menit)$/)).toBeVisible();
+    // Baris masuk dengan animasi bertahap: tunggu baris terakhir selesai muncul.
+    await expect(page.getByRole("row").last()).toHaveCSS("opacity", "1");
     await page.screenshot({ path: `${OUT}/03-kotak-masuk.png`, fullPage: true });
   });
 
@@ -61,7 +63,7 @@ test.describe("admin bidang", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/tiket/TKT-UJI-9002");
     const target = page.getByText("Target penyelesaian");
-    await target.scrollIntoViewIfNeeded();
+    await target.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await expect(page.getByText(/^Sisa \d+ (jam|menit)$/)).toBeVisible();
     await page.screenshot({ path: `${OUT}/06-detail-sempit.png` });
   });
