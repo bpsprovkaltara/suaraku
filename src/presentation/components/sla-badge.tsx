@@ -21,13 +21,13 @@ export function toTicketSla(dto: TicketSlaDTO): TicketSla {
   };
 }
 
-/** "35 menit", "5 jam", "3 hari" — dibulatkan ke atas agar tidak terkesan longgar. */
+/** "35 menit", "5 jam", "3 hari" — dibulatkan ke bawah (satuan penuh yang sudah/masih tersisa). */
 export function labelSelisih(ms: number): string {
-  const menit = Math.max(1, Math.ceil(Math.abs(ms) / 60_000));
+  const menit = Math.max(1, Math.floor(Math.abs(ms) / 60_000));
   if (menit < 60) return `${menit} menit`;
-  const jam = Math.ceil(menit / 60);
+  const jam = Math.floor(menit / 60);
   if (jam < 48) return `${jam} jam`;
-  return `${Math.ceil(jam / 24)} hari`;
+  return `${Math.floor(jam / 24)} hari`;
 }
 
 export function slaLabel(status: TicketStatus, sla: TicketSla, now: Date): { status: SlaStatus; label: string } {

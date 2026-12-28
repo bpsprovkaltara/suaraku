@@ -1,6 +1,7 @@
 /**
  * Screenshot tampilan SLA untuk tinjauan PR (bukan uji regresi visual).
- * Hanya jalan dengan E2E_SCREENSHOTS=1 (workflow ui-screenshots), memakai
+ * Hanya jalan dengan E2E_SCREENSHOTS=1 (playwright.config mengabaikannya bila
+ * tidak; workflow ui-screenshots menyalakannya), memakai
  * data uji sintetis dari e2e/tanam-sla.ts. Hasil: test-results/ui-screenshots/.
  */
 import { expect, test } from "@playwright/test";
@@ -9,7 +10,6 @@ import { storageStatePath } from "./steps";
 
 const OUT = "test-results/ui-screenshots";
 
-test.skip(process.env.E2E_SCREENSHOTS !== "1", "Hanya untuk workflow ui-screenshots.");
 test.beforeAll(async () => {
   await mkdir(OUT, { recursive: true });
 });
@@ -42,7 +42,7 @@ test.describe("admin bidang", () => {
     const lewat = page.getByRole("row").filter({ hasText: "Server pengolahan tidak bisa diakses" });
     await expect(lewat.getByText(/^Lewat \d+ jam$/)).toBeVisible();
     const dekat = page.getByRole("row").filter({ hasText: "Printer lantai tiga macet terus" });
-    await expect(dekat.getByText(/^Sisa \d+ jam$/)).toBeVisible();
+    await expect(dekat.getByText(/^Sisa \d+ (jam|menit)$/)).toBeVisible();
     await page.screenshot({ path: `${OUT}/03-kotak-masuk.png`, fullPage: true });
   });
 
@@ -60,7 +60,9 @@ test.describe("admin bidang", () => {
   test("detail tiket layar sempit", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/tiket/TKT-UJI-9002");
-    await expect(page.getByText(/^Sisa \d+ jam$/)).toBeVisible();
-    await page.screenshot({ path: `${OUT}/06-detail-sempit.png`, fullPage: true });
+    const target = page.getByText("Target penyelesaian");
+    await target.scrollIntoViewIfNeeded();
+    await expect(page.getByText(/^Sisa \d+ (jam|menit)$/)).toBeVisible();
+    await page.screenshot({ path: `${OUT}/06-detail-sempit.png` });
   });
 });
