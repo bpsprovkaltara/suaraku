@@ -96,3 +96,14 @@ jobs:
           path: test-results/ui-screenshots/
           if-no-files-found: warn
           retention-days: 14
+
+      # SEMENTARA: cetak PNG ke log agar bisa diambil untuk tinjauan PR; dihapus sebelum siap.
+      - name: Print screenshots (sementara)
+        if: always()
+        run: |
+          for f in test-results/ui-screenshots/*.png; do
+            [ -f "$f" ] || continue
+            echo "BEGIN-PNG $(basename "$f")"
+            base64 -w 0 "$f"; echo
+            echo "END-PNG"
+          done
