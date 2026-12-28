@@ -17,6 +17,8 @@ export class PrismaWaNotificationRepository implements IWaNotificationRepository
       id: row.id,
       reminderId: row.reminderId,
       phone: row.phone,
+      menaraPegawaiId: row.menaraPegawaiId,
+      topic: row.topic,
       message: row.message,
       status: row.status as WaStatus,
       idempotencyKey: row.idempotencyKey,
@@ -34,6 +36,8 @@ export class PrismaWaNotificationRepository implements IWaNotificationRepository
       await prisma.waNotification.create({
         data: {
           phone: data.phone,
+          menaraPegawaiId: data.menaraPegawaiId,
+          topic: data.topic,
           message: data.message,
           idempotencyKey: data.idempotencyKey,
           ticketId: data.ticketId ?? null,
@@ -102,6 +106,7 @@ export class PrismaWaNotificationRepository implements IWaNotificationRepository
           ? {
               OR: [
                 { phone: { contains: search, mode: "insensitive" } },
+                { recipientUser: { is: { nama: { contains: search, mode: "insensitive" } } } },
                 { ticket: { is: { kode: { contains: search, mode: "insensitive" } } } },
               ],
             }
@@ -112,6 +117,7 @@ export class PrismaWaNotificationRepository implements IWaNotificationRepository
       select: {
         id: true,
         phone: true,
+        menaraPegawaiId: true,
         status: true,
         lastError: true,
         sentAt: true,
@@ -123,6 +129,7 @@ export class PrismaWaNotificationRepository implements IWaNotificationRepository
     return rows.map((r) => ({
       id: r.id,
       phone: r.phone,
+      viaMenara: !!r.menaraPegawaiId,
       status: r.status as WaStatus,
       ticketKode: r.ticket?.kode ?? null,
       recipientNama: r.recipientUser?.nama ?? null,

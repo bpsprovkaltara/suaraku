@@ -1,8 +1,11 @@
 import type { WaStatus } from "@/core/entities/enums";
 import type { WaNotification } from "@/core/entities/WaNotification";
 
+// Tepat satu alamat terisi: ID Menara (akun tertaut) atau nomor (akun lokal).
 export type CreateWaNotificationDTO = {
-  phone: string;
+  phone: string | null;
+  menaraPegawaiId: string | null;
+  topic: string;
   message: string;
   idempotencyKey: string;
   ticketId?: string | null;
@@ -17,14 +20,15 @@ export type WaDeliveryUpdate = {
 
 export type WaNotificationFilter = {
   status?: WaStatus;
-  search?: string; // cocok pada nomor atau kode tiket
+  search?: string; // cocok pada nomor, nama penerima atau kode tiket
   take?: number; // batas baris (default 100)
 };
 
 // Proyeksi baca untuk dashboard pemantauan — flat + join ringan (tanpa entity).
 export type WaNotificationListItem = {
   id: string;
-  phone: string;
+  phone: string | null; // null bila dialamatkan dengan ID Menara
+  viaMenara: boolean;
   status: WaStatus;
   ticketKode: string | null;
   recipientNama: string | null;

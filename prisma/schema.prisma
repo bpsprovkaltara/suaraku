@@ -318,16 +318,20 @@ model LoginThrottle {
 
 // Jejak audit notifikasi WhatsApp keluar via layanan new-reminder.
 model WaNotification {
-  id             String   @id @default(cuid())
-  reminderId     String? // id notifikasi di new-reminder, di-set setelah enqueue
-  phone          String
-  message        String
-  status         WaStatus @default(QUEUED)
-  idempotencyKey String   @unique
-  lastError      String?
-  sentAt         DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id              String    @id @default(cuid())
+  reminderId      String? // id notifikasi di new-reminder, di-set setelah enqueue
+  // Alamat penerima: tepat satu terisi. Akun tertaut Menara dialamatkan dengan
+  // ID Menara tanpa menyimpan nomor; nomor hanya untuk akun lokal.
+  phone           String?
+  menaraPegawaiId String?
+  topic           String? // header pesan, mis. "Layanan Tiket"
+  message         String
+  status          WaStatus  @default(QUEUED)
+  idempotencyKey  String    @unique
+  lastError       String?
+  sentAt          DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   ticketId String?
   ticket   Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)

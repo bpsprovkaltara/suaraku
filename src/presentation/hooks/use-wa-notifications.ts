@@ -7,7 +7,8 @@ import { api, qs } from "@/presentation/lib/api-client";
 
 export type WaNotificationDTO = {
   id: string;
-  phone: string;
+  phone: string | null; // null bila dialamatkan dengan ID Menara
+  viaMenara: boolean;
   status: WaStatus;
   ticketKode: string | null;
   recipientNama: string | null;

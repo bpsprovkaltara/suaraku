@@ -20,7 +20,7 @@ export async function notifyAfterTicketCreated(input: {
       prioritas: input.prioritas,
     });
     if (notif.ok && notif.value.recipients === 0) {
-      logError("Notifikasi WA dilewati: tidak ada admin bernomor", {
+      logError("Notifikasi WA dilewati: tidak ada penanggung jawab yang bisa dihubungi", {
         ticketId: input.ticketId,
       });
     }

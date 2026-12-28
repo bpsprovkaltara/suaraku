@@ -1,10 +1,15 @@
-import { WaStatus } from "@/core/entities/enums";
 import type { DomainError } from "@/core/errors";
 import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
 import type { IWaNotificationRepository } from "@/core/repositories/IWaNotificationRepository";
 import type { INotifier } from "@/core/ports/INotifier";
+import {
+  deliverWa,
+  WA_TOPIC,
+  waCallbackUrl,
+  waTargetFor,
+} from "@/core/services/notifications/wa-delivery";
 import { ok, type Result } from "@/shared-kernel/result";
 
 export type ReporterEvent = "ASSIGNED" | "DIPROSES" | "SELESAI";
@@ -40,8 +45,8 @@ export class NotifyTicketReporter {
     if (!ctx) return ok({ sent: false, skipped: "no-ticket" });
 
     const pelapor = await this.userRepo.findById(ctx.pelaporId);
-    const phone = pelapor?.nomorWa?.trim();
-    if (!phone) return ok({ sent: false, skipped: "no-phone" });
+    const to = pelapor ? waTargetFor(pelapor) : null;
+    if (!to) return ok({ sent: false, skipped: "no-phone" });
 
     // ASSIGNED dikunci per penerima agar re-delegasi ke orang lain tetap memicu
     // ulang; transisi status dikunci sekali per status.
@@ -52,24 +57,19 @@ export class NotifyTicketReporter {
 
     const bidang = await this.bidangRepo.findById(ctx.bidangId);
     const message = this.buildMessage(input, ctx.kode, bidang?.label ?? "-");
-    const callbackUrl = `${this.appPublicUrl}/api/webhooks/new-reminder`;
-
-    const record = await this.waRepo.create({
-      phone,
-      message,
-      idempotencyKey,
-      ticketId: input.ticketId,
-      recipientUserId: ctx.pelaporId,
-    });
-
-    try {
-      const res = await this.notifier.send({ phone, message, idempotencyKey, callbackUrl });
-      await this.waRepo.setReminderId(record.id, res.id, coerceStatus(res.status));
-      return ok({ sent: true, skipped: null });
-    } catch (e) {
-      await this.waRepo.markFailed(record.id, e instanceof Error ? e.message : String(e));
-      return ok({ sent: false, skipped: null });
-    }
+    const sent = await deliverWa(
+      { waRepo: this.waRepo, notifier: this.notifier },
+      {
+        to,
+        message,
+        topic: WA_TOPIC.TIKET,
+        priority: "urgent",
+        idempotencyKey,
+        callbackUrl: waCallbackUrl(this.appPublicUrl),
+        ticketId: input.ticketId,
+      },
+    );
+    return ok({ sent, skipped: null });
   }
 
   private buildMessage(input: NotifyReporterInput, kode: string, bidangLabel: string): string {
@@ -102,10 +102,4 @@ export class NotifyTicketReporter {
         ].join("\n");
     }
   }
-}
-
-function coerceStatus(value: string): WaStatus {
-  return (Object.values(WaStatus) as string[]).includes(value)
-    ? (value as WaStatus)
-    : WaStatus.QUEUED;
 }

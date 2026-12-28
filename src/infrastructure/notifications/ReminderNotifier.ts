@@ -4,55 +4,68 @@ import type {
   SendNotificationResult,
 } from "@/core/ports/INotifier";
 import { logError } from "@/infrastructure/logging/logger";
+import {
+  readNewReminderSendConfig,
+  type NewReminderSendConfig,
+} from "@/infrastructure/notifications/new-reminder-config";
+
+// Kode galat new-reminder berbentuk snake_case pendek. Selain itu tidak
+// diteruskan, agar isi respons asing tidak masuk ke log atau baris audit.
+function errorCode(value: unknown, status: number): string {
+  return typeof value === "string" && /^[a-z0-9_]{1,64}$/.test(value) ? value : `HTTP ${status}`;
+}
 
 // Adapter ke REST API new-reminder (POST /api/v1/notifications). Hanya
 // meng-enqueue; pengiriman WhatsApp aktual dilakukan worker new-reminder.
 export class ReminderNotifier implements INotifier {
-  private readonly baseUrl: string;
-  private readonly apiKey: string;
-
   constructor(
-    baseUrl = process.env.REMINDER_API_URL ?? "",
-    apiKey = process.env.REMINDER_API_KEY ?? "",
-  ) {
-    this.baseUrl = baseUrl.replace(/\/+$/, "");
-    this.apiKey = apiKey;
-  }
+    private readonly config: NewReminderSendConfig | null = readNewReminderSendConfig(),
+    private readonly fetchImpl: typeof fetch = fetch,
+    private readonly timeoutMs = 15_000,
+  ) {}
 
   async send(input: SendNotificationInput): Promise<SendNotificationResult> {
-    if (!this.baseUrl || !this.apiKey) {
-      throw new Error("REMINDER_API_URL / REMINDER_API_KEY belum dikonfigurasi.");
+    if (!this.config) {
+      throw new Error("NEW_REMINDER_BASE_URL / NEW_REMINDER_API_KEY belum dikonfigurasi.");
     }
 
     let res: Response;
     try {
-      res = await fetch(`${this.baseUrl}/api/v1/notifications`, {
+      res = await this.fetchImpl(`${this.config.baseUrl}/api/v1/notifications`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${this.apiKey}`,
+          Authorization: `Bearer ${this.config.apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          phone: input.phone,
+          recipient: input.recipient,
           message: input.message,
+          topic: input.topic,
+          priority: input.priority,
           idempotencyKey: input.idempotencyKey,
           callbackUrl: input.callbackUrl,
         }),
+        signal: AbortSignal.timeout(this.timeoutMs),
+        // Jangan ikuti redirect: header Authorization tidak boleh pindah host.
+        redirect: "error",
+        cache: "no-store",
       });
     } catch (e) {
-      logError("Gagal menghubungi layanan reminder", { phone: input.phone }, e);
-      throw e instanceof Error ? e : new Error(String(e));
+      // Tanpa nomor atau isi pesan: cukup kunci idempotensi untuk menelusuri.
+      logError("Gagal menghubungi layanan reminder", { idempotencyKey: input.idempotencyKey }, e);
+      throw new Error("Enqueue notifikasi gagal: gateway_unreachable");
     }
 
     const json = (await res.json().catch(() => null)) as
-      | { ok?: boolean; error?: string; notification?: { id: string; status: string } }
+      | { ok?: boolean; error?: unknown; notification?: { id?: unknown; status?: unknown } }
       | null;
+    const id = json?.notification?.id;
+    const status = json?.notification?.status;
 
-    if (!res.ok || !json?.ok || !json.notification) {
-      const reason = json?.error ?? `HTTP ${res.status}`;
-      throw new Error(`Enqueue notifikasi gagal: ${reason}`);
+    if (!res.ok || !json?.ok || typeof id !== "string" || !id) {
+      throw new Error(`Enqueue notifikasi gagal: ${errorCode(json?.error, res.status)}`);
     }
 
-    return { id: json.notification.id, status: json.notification.status };
+    return { id, status: typeof status === "string" ? status : "QUEUED" };
   }
 }

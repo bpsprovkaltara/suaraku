@@ -14,6 +14,7 @@ import { WaNotification } from "@/core/entities/WaNotification";
 import { NotifyNewTicketAdmins } from "@/core/use-cases/notifications/NotifyNewTicketAdmins";
 import { isOk } from "@/shared-kernel/result";
 import { assertOk } from "./helpers/assert-result";
+import { menaraIdOf, phoneOf } from "./helpers/wa-recipient";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -32,6 +33,7 @@ function makeHandler(
   role: "ADMIN" | "PEGAWAI",
   nomorWa: string | null,
   aktif = true,
+  menaraPegawaiId: string | null = null,
 ): User {
   return User.create({
     id,
@@ -48,7 +50,7 @@ function makeHandler(
     aktif,
     bidangId: "b-1",
     foto: null,
-    menaraPegawaiId: null,
+    menaraPegawaiId,
     email: null,
     jenisKelamin: null,
     createdAt: new Date(),
@@ -121,6 +123,8 @@ function makeWaRepo(existing: string[] = []): WaRepoSpy {
         id: `wa-${seq}`,
         reminderId: null,
         phone: data.phone,
+        menaraPegawaiId: data.menaraPegawaiId,
+        topic: data.topic,
         message: data.message,
         status: "QUEUED",
         idempotencyKey: data.idempotencyKey,
@@ -138,6 +142,8 @@ function makeWaRepo(existing: string[] = []): WaRepoSpy {
             id: "wa-existing",
             reminderId: "rem-existing",
             phone: "62800",
+            menaraPegawaiId: null,
+            topic: null,
             message: "x",
             status: "QUEUED",
             idempotencyKey: key,
@@ -155,6 +161,8 @@ function makeWaRepo(existing: string[] = []): WaRepoSpy {
         id,
         reminderId: null,
         phone: "62800",
+        menaraPegawaiId: null,
+        topic: null,
         message: "x",
         status: "QUEUED",
         idempotencyKey,
@@ -187,7 +195,7 @@ function makeNotifier(opts: { failOn?: string } = {}): {
   const notifier: INotifier = {
     send: async (input) => {
       sent.push(input);
-      if (opts.failOn && input.phone === opts.failOn) throw new Error("unknown_user");
+      if (opts.failOn && phoneOf(input) === opts.failOn) throw new Error("unknown_user");
       n += 1;
       return { id: `rem-${n}`, status: "QUEUED" };
     },
@@ -220,7 +228,7 @@ describe("NotifyNewTicketAdmins", () => {
     expect(isOk(res)).toBe(true);
     assertOk(res);
     expect(res.value).toEqual({ recipients: 2, queued: 2, failed: 0 });
-    expect(sent.map((s) => s.phone)).toEqual(["081111", "6282222"]);
+    expect(sent.map((s) => phoneOf(s))).toEqual(["081111", "6282222"]);
     expect(sent.map((s) => s.idempotencyKey)).toEqual([
       "suaraku:tiket:t-1:a1",
       "suaraku:tiket:t-1:a2",
@@ -248,7 +256,7 @@ describe("NotifyNewTicketAdmins", () => {
     expect(isOk(res)).toBe(true);
     assertOk(res);
     expect(res.value).toEqual({ recipients: 2, queued: 2, failed: 0 });
-    expect(sent.map((s) => s.phone)).toEqual(["081111", "082222"]);
+    expect(sent.map((s) => phoneOf(s))).toEqual(["081111", "082222"]);
     expect(sent.map((s) => s.idempotencyKey)).toEqual([
       "suaraku:tiket:t-1:a1",
       "suaraku:tiket:t-1:p2",
@@ -277,7 +285,7 @@ describe("NotifyNewTicketAdmins", () => {
     expect(isOk(res)).toBe(true);
     assertOk(res);
     expect(res.value).toEqual({ recipients: 1, queued: 1, failed: 0 });
-    expect(sent.map((s) => s.phone)).toEqual(["081111"]);
+    expect(sent.map((s) => phoneOf(s))).toEqual(["081111"]);
   });
 
   it("tanpa admin bernomor: tidak kirim, tidak throw", async () => {
@@ -342,7 +350,7 @@ describe("NotifyNewTicketAdmins", () => {
     expect(isOk(res)).toBe(true);
     assertOk(res);
     expect(res.value).toEqual({ recipients: 2, queued: 1, failed: 0 });
-    expect(sent.map((s) => s.phone)).toEqual(["6282222"]);
+    expect(sent.map((s) => phoneOf(s))).toEqual(["6282222"]);
   });
 
   it("tiket tidak ditemukan: aman, recipients 0", async () => {
@@ -362,5 +370,58 @@ describe("NotifyNewTicketAdmins", () => {
     expect(isOk(res)).toBe(true);
     assertOk(res);
     expect(res.value.recipients).toBe(0);
+  });
+
+  it("akun tertaut Menara dialamatkan dengan ID Menara tanpa menyimpan nomor", async () => {
+    const admins = [
+      makeHandler("a1", "ADMIN", "081111", true, "peg-1"),
+      makeHandler("a2", "ADMIN", null, true, "peg-2"), // nomor hanya ada di Menara
+      makeAdmin("a3", "083333"), // akun lokal: tetap lewat nomor
+    ];
+    const wa = makeWaRepo();
+    const { notifier, sent } = makeNotifier();
+    const uc = new NotifyNewTicketAdmins(
+      makeTicketRepo(),
+      makeUserRepo(admins),
+      makeBidangRepo(),
+      wa.repo,
+      notifier,
+      APP_URL,
+    );
+
+    const res = await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "SEDANG" });
+
+    assertOk(res);
+    expect(res.value).toEqual({ recipients: 3, queued: 3, failed: 0 });
+    expect(sent.map((s) => s.recipient)).toEqual([
+      { menaraPegawaiId: "peg-1" },
+      { menaraPegawaiId: "peg-2" },
+      { phone: "083333" },
+    ]);
+    expect(menaraIdOf(sent[0])).toBe("peg-1");
+    expect(wa.created.map((c) => [c.menaraPegawaiId, c.phone])).toEqual([
+      ["peg-1", null],
+      ["peg-2", null],
+      [null, "083333"],
+    ]);
+  });
+
+  it("memakai topik Layanan Tiket dan antrean normal untuk banyak penerima", async () => {
+    const wa = makeWaRepo();
+    const { notifier, sent } = makeNotifier();
+    const uc = new NotifyNewTicketAdmins(
+      makeTicketRepo(),
+      makeUserRepo([makeAdmin("a1", "081111")]),
+      makeBidangRepo(),
+      wa.repo,
+      notifier,
+      APP_URL,
+    );
+
+    await uc.execute({ ticketId: "t-1", judul: "Tes", prioritas: "SEDANG" });
+
+    expect(sent[0].topic).toBe("Layanan Tiket");
+    expect(sent[0].priority).toBe("normal");
+    expect(wa.created[0].topic).toBe("Layanan Tiket");
   });
 });

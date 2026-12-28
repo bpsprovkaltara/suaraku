@@ -6,7 +6,7 @@ The repository provides local development through Bun and a Compose deployment w
 
 ## Environment variables
 
-`DATABASE_URL` connects the application and migrator to PostgreSQL; `AUTH_SECRET` is required for authentication and should be generated with `openssl rand -base64 32`. `NEXTAUTH_URL` is the public authentication URL. `APP_PUBLIC_URL` is the callback origin and defaults to `NEXTAUTH_URL` in Compose. `REMINDER_API_URL`, `REMINDER_API_KEY`, and `REMINDER_WEBHOOK_SECRET` configure the optional new-reminder integration. The webhook secret must match its sender's setting. `UPLOAD_DIR` stores uploads; `INITIAL_USER_PASSWORD` is required by the separate production seed. Store real credentials in the deployment secret store and do not commit them.
+`DATABASE_URL` connects the application and migrator to PostgreSQL; `AUTH_SECRET` is required for authentication and should be generated with `openssl rand -base64 32`. `NEXTAUTH_URL` is the public authentication URL. `APP_PUBLIC_URL` is the callback origin and defaults to `NEXTAUTH_URL` in Compose. `NEW_REMINDER_BASE_URL`, `NEW_REMINDER_API_KEY`, and `NEW_REMINDER_WEBHOOK_SECRET` configure the optional new-reminder integration with the `suaraku` application profile (`appCode` `suaraku`, `appLabel` `SUARAKU`, scopes `read` and `write`). During the cutover the legacy `REMINDER_API_URL` and `REMINDER_API_KEY` are read when the new names are empty, and callbacks signed with the legacy `REMINDER_WEBHOOK_SECRET` are still accepted; clear the legacy names once the old key is revoked. `UPLOAD_DIR` stores uploads; `INITIAL_USER_PASSWORD` is required by the separate production seed. Store real credentials in the deployment secret store and do not commit them.
 
 ## Build and image
 

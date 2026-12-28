@@ -84,7 +84,7 @@ The following methods are exported by the current v1 route files. Per-method acc
 
 ## Webhook
 
-`POST /api/webhooks/new-reminder` reads the raw body and checks the `x-signature` header against `REMINDER_WEBHOOK_SECRET` before parsing JSON. Invalid signatures return 401; invalid JSON or schema return 400. A valid payload requires a nonempty `id` and a status of `QUEUED`, `SENT`, `FAILED`, or `EXPIRED`; `phone`, `event`, `sentAt`, `error`, and `timestamp` are optional. On success the endpoint returns `{ "ok": true }`; persistence failure returns 500 for retry. See `src/app/api/webhooks/new-reminder/route.ts` and `src/shared/validations/notification.validation.ts`.
+`POST /api/webhooks/new-reminder` reads the raw body and checks the `x-signature` header against `NEW_REMINDER_WEBHOOK_SECRET` or, during the cutover, the legacy `REMINDER_WEBHOOK_SECRET` before parsing JSON. Invalid signatures return 401; invalid JSON or schema return 400. A valid payload requires a nonempty `id` and a status of `QUEUED`, `SENT`, `FAILED`, or `EXPIRED`; `phone`, `event`, `sentAt`, `error`, and `timestamp` are optional. On success the endpoint returns `{ "ok": true }`; persistence failure returns 500 for retry. See `src/app/api/webhooks/new-reminder/route.ts` and `src/shared/validations/notification.validation.ts`.
 
 ## References
 

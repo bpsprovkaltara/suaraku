@@ -1,9 +1,9 @@
-import { WaStatus } from "@/core/entities/enums";
 import type { DomainError } from "@/core/errors";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
 import type { IWaNotificationRepository } from "@/core/repositories/IWaNotificationRepository";
 import type { INotifier } from "@/core/ports/INotifier";
 import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
+import { deliverWa, WA_TOPIC, waCallbackUrl, waTargetFor } from "@/core/services/notifications/wa-delivery";
 import { ok, type Result } from "@/shared-kernel/result";
 import { generateTempPassword } from "./generate-password";
 
@@ -16,7 +16,7 @@ export type BulkResetSummary = {
   terkirim: number;
   /** Notifikasi WA yang gagal dikirim (dicatat di WaNotification). */
   gagal: number;
-  /** User aktif tanpa nomorWa — dilewati, tidak direset. */
+  /** User aktif yang tidak bisa dihubungi lewat WA — dilewati, tidak direset. */
   dilewati: number;
 };
 
@@ -44,20 +44,23 @@ export class BulkResetPasswords {
     const allActive = await this.userRepo.list({ aktif: true });
     const candidates = allActive.filter((u) => u.id !== actorId);
 
-    const targets = candidates.filter((u) => !!u.nomorWa && u.nomorWa.trim().length > 0);
+    const targets = candidates.flatMap((user) => {
+      const to = waTargetFor(user);
+      return to ? [{ user, to }] : [];
+    });
     const dilewati = candidates.length - targets.length;
     const total = candidates.length;
 
     // Setiap invokasi mendapat batch ID unik sehingga idempotency key berbeda
     // antar-run (berbeda dengan notif tiket yang idempoten per tiket).
     const batchId = Date.now().toString(36);
-    const callbackUrl = `${this.appPublicUrl}/api/webhooks/new-reminder`;
+    const callbackUrl = waCallbackUrl(this.appPublicUrl);
 
     let reset = 0;
     let terkirim = 0;
     let gagal = 0;
 
-    for (const u of targets) {
+    for (const { user: u, to } of targets) {
       // 1. Reset password dan paksa ganti di login berikutnya.
       const plain = this.genPassword();
       const passwordHash = await this.hasher.hash(plain);
@@ -65,25 +68,19 @@ export class BulkResetPasswords {
       reset++;
 
       // 2. Kirim notifikasi WA — best-effort, tidak pernah throw keluar loop.
-      const phone = u.nomorWa!;
-      const message = this.buildMessage(u.nama, plain);
-      const idempotencyKey = `suaraku:reset:${batchId}:${u.id}`;
-
-      const rec = await this.waRepo.create({
-        phone,
-        message,
-        idempotencyKey,
-        recipientUserId: u.id,
-      });
-
-      try {
-        const res = await this.notifier.send({ phone, message, idempotencyKey, callbackUrl });
-        await this.waRepo.setReminderId(rec.id, res.id, coerceStatus(res.status));
-        terkirim++;
-      } catch (e) {
-        await this.waRepo.markFailed(rec.id, e instanceof Error ? e.message : String(e));
-        gagal++;
-      }
+      const sent = await deliverWa(
+        { waRepo: this.waRepo, notifier: this.notifier },
+        {
+          to,
+          message: this.buildMessage(u.nama, plain),
+          topic: WA_TOPIC.AKUN,
+          priority: "normal",
+          idempotencyKey: `suaraku:reset:${batchId}:${u.id}`,
+          callbackUrl,
+        },
+      );
+      if (sent) terkirim++;
+      else gagal++;
     }
 
     return ok({ total, reset, terkirim, gagal, dilewati });
@@ -100,10 +97,4 @@ export class BulkResetPasswords {
     }
     return lines.join("\n");
   }
-}
-
-function coerceStatus(value: string): WaStatus {
-  return (Object.values(WaStatus) as string[]).includes(value)
-    ? (value as WaStatus)
-    : WaStatus.QUEUED;
 }

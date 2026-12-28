@@ -12,3 +12,13 @@ export function verifyWebhookSignature(
   if (signatureHeader.length !== expected.length) return false;
   return timingSafeEqual(Buffer.from(signatureHeader), Buffer.from(expected));
 }
+
+// Cocok bila tanda tangan sah untuk salah satu secret. Dipakai selama
+// peralihan dari secret global lama ke secret profil aplikasi Suaraku.
+export function verifyWebhookSignatureAny(
+  rawBody: string,
+  signatureHeader: string | null,
+  secrets: readonly string[],
+): boolean {
+  return secrets.some((secret) => verifyWebhookSignature(rawBody, signatureHeader, secret));
+}

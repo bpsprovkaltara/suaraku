@@ -114,7 +114,7 @@ export function WaMonitor() {
     if (!needle) return items;
     return items.filter(
       (i) =>
-        i.phone.toLowerCase().includes(needle) ||
+        (i.phone?.toLowerCase().includes(needle) ?? false) ||
         (i.ticketKode?.toLowerCase().includes(needle) ?? false) ||
         (i.recipientNama?.toLowerCase().includes(needle) ?? false),
     );
@@ -217,7 +217,8 @@ export function WaMonitor() {
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 13 }}>
                     <span>
-                      <Icon name="message" size={12} /> {item.phone}
+                      <Icon name="message" size={12} />{" "}
+                      {item.viaMenara ? "Nomor dari Menara" : (item.phone ?? "-")}
                     </span>
                     {item.recipientNama && (
                       <span>
