@@ -9,6 +9,7 @@ import { useToast } from "@/presentation/hooks/use-toast";
 import type { JenisKelamin, Role } from "@/core/entities/enums";
 import { Drawer } from "@/presentation/components/drawer";
 import { ApiClientError } from "@/presentation/lib/api-client";
+import { useMenaraSyncStatus } from "@/presentation/hooks/use-menara-sync";
 import { useCreateUser, useUpdateUser, type UserDTO } from "@/presentation/hooks/use-users";
 import type { BidangDTO } from "@/presentation/hooks/use-bidang";
 import { ROLE_META } from "./users-manager";
@@ -112,8 +113,14 @@ function reducer(state: FormState, action: FormAction): FormState {
   }
 }
 
-export function isValid(s: FormState, mode: "create" | "edit"): boolean {
-  if (!s.nama.trim() || s.nama.trim().length > 120) return false;
+/** `profilMenara`: kolom milik Menara tidak bisa diubah di sini, jadi kekosongannya tidak menahan Simpan. */
+export function isValid(s: FormState, mode: "create" | "edit", profilMenara = false): boolean {
+  if (!profilMenara) {
+    if (!s.nama.trim() || s.nama.trim().length > 120) return false;
+    if (!s.nipBps.trim()) return false;
+    if (!s.nip.trim()) return false;
+    if (!s.nomorWa.trim() || !NOMOR_WA_REGEX.test(s.nomorWa.trim())) return false;
+  }
   if (mode === "create") {
     if (s.username.trim().length < 3 || s.username.trim().length > 40) return false;
     if (!USERNAME_REGEX.test(s.username.trim())) return false;
@@ -124,9 +131,6 @@ export function isValid(s: FormState, mode: "create" | "edit"): boolean {
   if (s.roles.length === 0) return false;
   if (roleRequiresBidang(s.roles) && !s.bidangId) return false;
   if (s.inisial.trim().length > 4) return false;
-  if (!s.nipBps.trim()) return false;
-  if (!s.nip.trim()) return false;
-  if (!s.nomorWa.trim() || !NOMOR_WA_REGEX.test(s.nomorWa.trim())) return false;
   if (mode === "create" && !s.jenisKelamin) return false;
   return true;
 }
@@ -149,7 +153,10 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, user?.id, mode]);
 
-  const valid = isValid(state, mode);
+  const { data: sync } = useMenaraSyncStatus(mode === "edit");
+  const profilMenara = mode === "edit" && sync?.readOnly === true && Boolean(user?.menaraPegawaiId);
+
+  const valid = isValid(state, mode, profilMenara);
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   async function handleSubmit() {
@@ -227,12 +234,19 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
 
   return (
     <Drawer open={open} onClose={onClose} icon="users" title={title} desc={desc} footer={footer}>
+      {profilMenara && (
+        <div className="t-hintsm">
+          Nama, NIP, NIP BPS, nomor WhatsApp, dan unit kerja dikelola di Menara. Ubah di Menara; data di sini
+          mengikuti dalam sekitar 10 menit.
+        </div>
+      )}
       <div className="t-field">
         <Label className="text-sm" htmlFor="uf-nama">
           Nama Lengkap
         </Label>
         <Input
           id="uf-nama"
+          disabled={profilMenara}
           value={state.nama}
           onChange={(e) => dispatch({ type: "set_field", field: "nama", value: e.target.value })}
           placeholder="Nama lengkap"
@@ -444,6 +458,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         </Label>
         <Input
           id="uf-nip"
+          disabled={profilMenara}
           value={state.nip}
           onChange={(e) => dispatch({ type: "set_field", field: "nip", value: e.target.value })}
           placeholder="Nomor Induk Pegawai (nasional)"
@@ -458,6 +473,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         </Label>
         <Input
           id="uf-nipbps"
+          disabled={profilMenara}
           value={state.nipBps}
           onChange={(e) => dispatch({ type: "set_field", field: "nipBps", value: e.target.value })}
           placeholder="NIP khusus BPS"
@@ -472,6 +488,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         </Label>
         <Input
           id="uf-nomorwa"
+          disabled={profilMenara}
           value={state.nomorWa}
           onChange={(e) => dispatch({ type: "set_field", field: "nomorWa", value: e.target.value })}
           placeholder="08xxxxxxxxxx"
@@ -504,6 +521,7 @@ export function UserFormDrawer({ open, onClose, mode, bidangList, user }: Props)
         </Label>
         <Input
           id="uf-unitkerja"
+          disabled={profilMenara}
           value={state.unitKerja}
           onChange={(e) => dispatch({ type: "set_field", field: "unitKerja", value: e.target.value })}
           placeholder="Nama unit kerja"

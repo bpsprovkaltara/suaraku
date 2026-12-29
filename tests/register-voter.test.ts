@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
+import type { Role } from "@/core/entities/enums";
 import { User } from "@/core/entities/User";
 import type { CreateUserDTO, IUserRepository, UpdateUserDTO } from "@/core/repositories/IUserRepository";
 import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
@@ -96,25 +97,30 @@ describe("RegisterVoter", () => {
     expect(createCalls[0].nipBps).toBeUndefined();
   });
 
-  it("email cocok akun hasil pendaftaran mandiri (menaraPegawaiId null) → hanya rotasi password, profil tidak disentuh, tanpa akun baru", async () => {
-    const existing = userFrom({
-      id: "u-old",
-      username: "budi.lama",
-      email: "budi.santoso@gmail.com",
-      menaraPegawaiId: null,
-    });
-    const { useCase, createCalls, updateCalls } = makeUseCase({ byEmail: existing });
-    const res = await useCase.execute(baseInput({ nama: "Budi Santoso Updated" }));
-    expect(isOk(res)).toBe(true);
-    if (!isOk(res)) return;
-    expect(res.value.username).toBe("budi.lama");
-    expect(createCalls).toHaveLength(0);
-    expect(updateCalls).toHaveLength(1);
-    expect(updateCalls[0].id).toBe("u-old");
-    // Regresi Finding 3: update HANYA berisi passwordHash, tidak ada nama/nomorWa/nip.
-    expect(updateCalls[0].data).toEqual({ passwordHash: expect.any(String) });
-    expect(updateCalls[0].data.passwordHash).toBeTruthy();
-  });
+  // Regresi ambil alih akun: /daftar publik dan email tidak diverifikasi, jadi
+  // tahu email saja tidak boleh memberi sesi atau mengganti password akun lama.
+  it.each([
+    ["hasil pendaftaran mandiri", ["PEGAWAI"]],
+    ["admin lokal", ["PEGAWAI", "ADMIN"]],
+    ["superadmin lokal", ["SUPERADMIN"]],
+  ] as Array<[string, Role[]]>)(
+    "email cocok akun aktif tanpa tautan Menara (%s) → CONFLICT, tidak menyentuh data",
+    async (_label, roles) => {
+      const existing = userFrom({
+        id: "u-old",
+        username: "budi.lama",
+        email: "budi.santoso@gmail.com",
+        menaraPegawaiId: null,
+        roles,
+        bidangId: roles.includes("ADMIN") ? "b-1" : null,
+      });
+      const { useCase, createCalls, updateCalls } = makeUseCase({ byEmail: existing });
+      const res = await useCase.execute(baseInput());
+      expect(isErr(res) && res.error.code).toBe("CONFLICT");
+      expect(createCalls).toHaveLength(0);
+      expect(updateCalls).toHaveLength(0);
+    },
+  );
 
   it("email cocok akun dinonaktifkan → CONFLICT, tidak menyentuh data (Finding 4)", async () => {
     const existing = userFrom({

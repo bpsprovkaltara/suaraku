@@ -72,6 +72,7 @@ The migration directories present in this revision, in order:
 - `20260813000000_voting_ditutup_paksa`
 - `20260814000000_login_throttle`
 - `20260815102758_add_user_jenis_kelamin`
+- `20261229000000_menara_konflik_reaktivasi`
 
 Create a development migration with `bun run db:migrate` against an explicitly selected development database. Deployment uses `prisma migrate deploy`; see the Docker migrator configuration. Never point migration or test setup at a shared database unintentionally.
 

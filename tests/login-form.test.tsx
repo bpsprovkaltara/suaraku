@@ -34,4 +34,11 @@ describe("LoginForm", () => {
     expect(html).toContain("Daftar di sini");
     expect(html).toContain('href="/daftar?next=%2Ftiket-saya"');
   });
+
+  it("menyediakan tombol berlabel untuk menampilkan kata sandi", () => {
+    const html = renderWithNext("");
+    const input = html.match(/<input[^>]*id="password"[^>]*>/)?.[0];
+    expect(input).toContain('type="password"');
+    expect(html).toMatch(/<button type="button" aria-label="Tampilkan kata sandi"/);
+  });
 });
