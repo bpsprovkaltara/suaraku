@@ -163,16 +163,6 @@ jobs:
       - name: E2E
         run: bun run test:e2e
 
-      # SEMENTARA: host artefak tidak terjangkau dari sandbox review; hapus setelah rekaman diambil.
-      - name: Cetak rekaman halaman depan (sementara)
-        if: always()
-        run: |
-          for f in $(find test-results/rekaman-halaman-depan -name video.webm -not -path '*/mentah/*' 2>/dev/null) test-results/ui-screenshots/depan-*.png; do
-            [ -f "$f" ] || continue
-            echo "BEGIN-B64 $f"
-            base64 -w 1000 "$f"
-            echo "END-B64 $f"
-          done
       - name: Upload UI screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
