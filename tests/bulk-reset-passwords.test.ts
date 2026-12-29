@@ -11,6 +11,7 @@ import type { INotifier, SendNotificationInput } from "@/core/ports/INotifier";
 import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
 import { BulkResetPasswords } from "@/core/use-cases/users/BulkResetPasswords";
 import { isOk } from "@/shared-kernel/result";
+import { menaraIdOf, phoneOf } from "./helpers/wa-recipient";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -21,6 +22,7 @@ function makeUser(
   nomorWa: string | null,
   aktif = true,
   roles: ("PEGAWAI" | "ADMIN" | "SUPERADMIN" | "PIMPINAN")[] = ["PEGAWAI"],
+  menaraPegawaiId: string | null = null,
 ): User {
   return User.create({
     id,
@@ -37,7 +39,7 @@ function makeUser(
     aktif,
     bidangId: null,
     foto: null,
-    menaraPegawaiId: null,
+    menaraPegawaiId,
     email: null,
     jenisKelamin: null,
     createdAt: new Date(),
@@ -92,6 +94,8 @@ function makeWaRepo(): WaRepoSpy {
         id: `wa-${seq}`,
         reminderId: null,
         phone: data.phone,
+        menaraPegawaiId: data.menaraPegawaiId,
+        topic: data.topic,
         message: data.message,
         status: "QUEUED",
         idempotencyKey: data.idempotencyKey,
@@ -110,6 +114,8 @@ function makeWaRepo(): WaRepoSpy {
         id,
         reminderId: null,
         phone: "62800",
+        menaraPegawaiId: null,
+        topic: null,
         message: "x",
         status: "QUEUED",
         idempotencyKey,
@@ -149,7 +155,7 @@ function makeNotifier(opts: { failOn?: string } = {}): {
   const notifier: INotifier = {
     send: async (input) => {
       sent.push(input);
-      if (opts.failOn && input.phone === opts.failOn) throw new Error("send_failed");
+      if (opts.failOn && phoneOf(input) === opts.failOn) throw new Error("send_failed");
       n += 1;
       return { id: `rem-${n}`, status: "QUEUED" };
     },
@@ -292,5 +298,24 @@ describe("BulkResetPasswords", () => {
     expect(total).toBe(3);
     expect(reset + dilewati).toBe(total);
     expect(terkirim + gagal).toBe(reset);
+  });
+
+  it("(g) user tertaut Menara tanpa nomor lokal tetap direset dan dikirimi lewat ID Menara", async () => {
+    const users = [makeUser("u1", null, true, ["PEGAWAI"], "peg-1")];
+    const { repo, updates } = makeUserRepo(users);
+    const wa = makeWaRepo();
+    const { notifier, sent } = makeNotifier();
+
+    const uc = new BulkResetPasswords(repo, makeHasher(), wa.repo, notifier, APP_URL, GEN_PASSWORD);
+    const res = await uc.execute("actor-x");
+
+    expect(isOk(res)).toBe(true);
+    if (!isOk(res)) return;
+    expect(res.value).toMatchObject({ reset: 1, terkirim: 1, dilewati: 0 });
+    expect(updates[0].id).toBe("u1");
+    expect(sent[0].recipient).toEqual({ menaraPegawaiId: "peg-1" });
+    expect(menaraIdOf(sent[0])).toBe("peg-1");
+    expect(sent[0].topic).toBe("Akun Suaraku");
+    expect(wa.created[0].phone).toBeNull();
   });
 });

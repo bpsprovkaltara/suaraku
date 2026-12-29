@@ -1,9 +1,20 @@
-// INotifier — port keluar untuk mengirim notifikasi teks (mis. WhatsApp) lewat
-// layanan eksternal. Implementasi konkret hidup di infrastructure.
+// INotifier — port keluar untuk mengirim notifikasi teks (WhatsApp) lewat
+// new-reminder. Implementasi konkret hidup di infrastructure.
+
+// Penerima dialamatkan dengan ID pegawai Menara. Nomor telepon hanya untuk
+// akun lokal yang tidak tertaut ke Menara.
+export type NotificationRecipient = { menaraPegawaiId: string } | { phone: string };
+
+// `urgent` langsung dikirim; `normal` diantrekan new-reminder per gelombang
+// 5 menit agar nomor bot tidak diblokir saat banyak penerima sekaligus.
+export type NotificationPriority = "urgent" | "normal";
 
 export type SendNotificationInput = {
-  phone: string;
+  recipient: NotificationRecipient;
   message: string;
+  // Ditampilkan new-reminder sebagai header `*[SUARAKU · <topic>]*`.
+  topic: string;
+  priority: NotificationPriority;
   idempotencyKey: string;
   callbackUrl?: string;
 };
@@ -14,5 +25,6 @@ export type SendNotificationResult = {
 };
 
 export interface INotifier {
+  // Melempar Error berisi kode galat saja bila enqueue gagal.
   send(input: SendNotificationInput): Promise<SendNotificationResult>;
 }

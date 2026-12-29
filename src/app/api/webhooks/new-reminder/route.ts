@@ -2,18 +2,19 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { resolveRecordWaDeliveryStatusUseCase } from "@/application/composition/notifications";
 import type { WaStatus } from "@/core/entities/enums";
-import { verifyWebhookSignature } from "@/infrastructure/notifications/verify-webhook-signature";
+import { readNewReminderWebhookSecrets } from "@/infrastructure/notifications/new-reminder-config";
+import { verifyWebhookSignatureAny } from "@/infrastructure/notifications/verify-webhook-signature";
 import { logError, logWarn } from "@/infrastructure/logging/logger";
 import { waWebhookSchema } from "@/shared/validations/notification.validation";
 
 // Public webhook (lihat PUBLIC_PREFIXES di proxy.ts). Callback status pengiriman
 // WA dari worker new-reminder. Verifikasi HMAC atas raw body sebelum diproses.
 export async function POST(req: NextRequest) {
-  const secret = process.env.REMINDER_WEBHOOK_SECRET ?? "";
+  const secrets = readNewReminderWebhookSecrets();
   const raw = await req.text();
   const signature = req.headers.get("x-signature");
 
-  if (!verifyWebhookSignature(raw, signature, secret)) {
+  if (!verifyWebhookSignatureAny(raw, signature, secrets)) {
     logWarn("Webhook new-reminder ditolak: signature tidak valid");
     return NextResponse.json({ error: "invalid signature" }, { status: 401 });
   }

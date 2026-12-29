@@ -14,6 +14,7 @@ import type { INotifier, SendNotificationInput } from "@/core/ports/INotifier";
 import { NotifyTicketReporter } from "@/core/use-cases/notifications/NotifyTicketReporter";
 import { isOk } from "@/shared-kernel/result";
 import { assertOk } from "./helpers/assert-result";
+import { menaraIdOf, phoneOf } from "./helpers/wa-recipient";
 
 const APP_URL = "https://suaraku.test";
 
@@ -27,7 +28,7 @@ const CONTEXT: TicketContext = {
   createdAt: new Date("2026-01-01T00:00:00.000Z"),
 };
 
-function makePelapor(nomorWa: string | null): User {
+function makePelapor(nomorWa: string | null, menaraPegawaiId: string | null = null): User {
   return User.create({
     id: "p-1",
     nama: "Pelapor Satu",
@@ -43,7 +44,7 @@ function makePelapor(nomorWa: string | null): User {
     aktif: true,
     bidangId: null,
     foto: null,
-    menaraPegawaiId: null,
+    menaraPegawaiId,
     email: null,
     jenisKelamin: null,
     createdAt: new Date(),
@@ -96,6 +97,8 @@ function makeWaRepo(existing: string[] = []): WaRepoSpy {
         id: `wa-${seq}`,
         reminderId: null,
         phone: data.phone,
+        menaraPegawaiId: data.menaraPegawaiId,
+        topic: data.topic,
         message: data.message,
         status: "QUEUED",
         idempotencyKey: data.idempotencyKey,
@@ -113,6 +116,8 @@ function makeWaRepo(existing: string[] = []): WaRepoSpy {
             id: "wa-existing",
             reminderId: "rem-existing",
             phone: "62800",
+            menaraPegawaiId: null,
+            topic: null,
             message: "x",
             status: "QUEUED",
             idempotencyKey: key,
@@ -130,6 +135,8 @@ function makeWaRepo(existing: string[] = []): WaRepoSpy {
         id,
         reminderId: null,
         phone: "62800",
+        menaraPegawaiId: null,
+        topic: null,
         message: "x",
         status: "QUEUED",
         idempotencyKey,
@@ -194,7 +201,7 @@ describe("NotifyTicketReporter", () => {
     assertOk(res);
     expect(res.value).toEqual({ sent: true, skipped: null });
     expect(notifier.sent).toHaveLength(1);
-    expect(notifier.sent[0].phone).toBe("081234");
+    expect(phoneOf(notifier.sent[0])).toBe("081234");
     expect(notifier.sent[0].idempotencyKey).toBe("suaraku:tiket:t-1:pelapor:DIPROSES");
     expect(notifier.sent[0].callbackUrl).toBe(`${APP_URL}/api/webhooks/new-reminder`);
     expect(notifier.sent[0].message).toContain("sedang diproses");
@@ -259,5 +266,19 @@ describe("NotifyTicketReporter", () => {
     assertOk(res);
     expect(res.value.skipped).toBe("no-ticket");
     expect(notifier.sent).toHaveLength(0);
+  });
+
+  it("pelapor tertaut Menara: dialamatkan dengan ID Menara, urgent, tanpa nomor", async () => {
+    const { uc, wa, notifier } = build(makePelapor(null, "peg-9"));
+    const res = await uc.execute({ ticketId: "t-1", event: "SELESAI", judul: "AC rusak" });
+
+    assertOk(res);
+    expect(res.value).toEqual({ sent: true, skipped: null });
+    expect(notifier.sent[0].recipient).toEqual({ menaraPegawaiId: "peg-9" });
+    expect(menaraIdOf(notifier.sent[0])).toBe("peg-9");
+    expect(notifier.sent[0].priority).toBe("urgent");
+    expect(notifier.sent[0].topic).toBe("Layanan Tiket");
+    expect(wa.created[0].phone).toBeNull();
+    expect(wa.created[0].menaraPegawaiId).toBe("peg-9");
   });
 });

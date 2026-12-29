@@ -25,7 +25,7 @@ try {
   const result = spawnSync("bun", ["run", "test:e2e", "e2e/verify-suaraku.spec.ts", "--project=chromium", "--no-deps"], {
     stdio: "inherit",
     env: { ...env, CI: "", E2E_BASE_URL: "", E2E_SKIP_BUILD: "", TEST_DB_SLUG: slug,
-      REMINDER_API_URL: "", REMINDER_API_KEY: "", MENARA_BASE_URL: "", MENARA_API_KEY: "",
+      NEW_REMINDER_BASE_URL: "", NEW_REMINDER_API_KEY: "", REMINDER_API_URL: "", REMINDER_API_KEY: "", MENARA_BASE_URL: "", MENARA_API_KEY: "",
       VERIFY_DATABASE_URL: databaseUrl(server, names.run) },
   });
   if (result.error) throw result.error;

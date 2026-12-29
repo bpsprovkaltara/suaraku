@@ -7,7 +7,11 @@ import type { WaStatus } from "@/core/entities/enums";
 export type WaNotificationProps = {
   id: string;
   reminderId: string | null;
-  phone: string;
+  // Tepat satu alamat terisi. Baris lama (sebelum migrasi profil aplikasi)
+  // hanya punya nomor.
+  phone: string | null;
+  menaraPegawaiId: string | null;
+  topic: string | null;
   message: string;
   status: WaStatus;
   idempotencyKey: string;
@@ -29,7 +33,8 @@ export class WaNotification {
   }
 
   private validate(): void {
-    if (!this.props.phone.trim()) throw new ValidationError("Nomor tujuan wajib diisi.");
+    if (!this.props.phone?.trim() && !this.props.menaraPegawaiId?.trim())
+      throw new ValidationError("Penerima (ID Menara atau nomor) wajib diisi.");
     if (!this.props.message.trim()) throw new ValidationError("Isi pesan wajib diisi.");
     if (!this.props.idempotencyKey.trim())
       throw new ValidationError("idempotencyKey wajib diisi.");

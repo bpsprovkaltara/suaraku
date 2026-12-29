@@ -4,8 +4,13 @@ import {
   type DomainError,
 } from "@/core/errors";
 import type { IWaNotificationRepository } from "@/core/repositories/IWaNotificationRepository";
-import type { INotifier } from "@/core/ports/INotifier";
+import type { INotifier, NotificationRecipient } from "@/core/ports/INotifier";
 import type { WaStatus } from "@/core/entities/enums";
+import {
+  coerceWaStatus,
+  WA_TOPIC,
+  waCallbackUrl,
+} from "@/core/services/notifications/wa-delivery";
 import { err, ok, type Result } from "@/shared-kernel/result";
 
 export type RetryWaResult = {
@@ -34,20 +39,24 @@ export class RetryWaNotification {
     }
 
     const props = existing.toJSON();
+    // Alamat yang sama dengan pengiriman pertama. Baris lama hanya punya nomor.
+    const recipient: NotificationRecipient = props.menaraPegawaiId
+      ? { menaraPegawaiId: props.menaraPegawaiId }
+      : { phone: props.phone ?? "" };
     const idempotencyKey = `${props.idempotencyKey}:retry:${Date.now()}`;
     const reset = await this.repo.resetForRetry(id, idempotencyKey);
 
     try {
-      const callbackUrl = this.appPublicUrl
-        ? `${this.appPublicUrl.replace(/\/+$/, "")}/api/webhooks/new-reminder`
-        : undefined;
       const sent = await this.notifier.send({
-        phone: props.phone,
+        recipient,
         message: props.message,
+        topic: props.topic ?? WA_TOPIC.TIKET,
+        // Dikirim ulang atas permintaan superadmin: jangan tunggu gelombang.
+        priority: "urgent",
         idempotencyKey,
-        callbackUrl,
+        callbackUrl: waCallbackUrl(this.appPublicUrl),
       });
-      const nextStatus = (sent.status.toUpperCase() as WaStatus) || "QUEUED";
+      const nextStatus = coerceWaStatus(sent.status);
       await this.repo.setReminderId(reset.id, sent.id, nextStatus);
       return ok({ id: reset.id, status: nextStatus, reminderId: sent.id });
     } catch (e) {

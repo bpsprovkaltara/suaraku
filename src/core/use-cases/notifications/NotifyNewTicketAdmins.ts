@@ -1,10 +1,16 @@
-import { WaStatus, type Priority } from "@/core/entities/enums";
+import type { Priority } from "@/core/entities/enums";
 import type { DomainError } from "@/core/errors";
 import type { IBidangRepository } from "@/core/repositories/IBidangRepository";
 import type { ITicketRepository } from "@/core/repositories/ITicketRepository";
 import type { IUserRepository } from "@/core/repositories/IUserRepository";
 import type { IWaNotificationRepository } from "@/core/repositories/IWaNotificationRepository";
 import type { INotifier } from "@/core/ports/INotifier";
+import {
+  deliverWa,
+  WA_TOPIC,
+  waCallbackUrl,
+  waTargetFor,
+} from "@/core/services/notifications/wa-delivery";
 import { ok, type Result } from "@/shared-kernel/result";
 
 export type NotifyNewTicketInput = {
@@ -15,13 +21,13 @@ export type NotifyNewTicketInput = {
 
 // Ringkasan hasil — dikembalikan agar lapisan delivery dapat mencatat log.
 export type NotifySummary = {
-  recipients: number; // penanggung jawab bernomor yang ditargetkan
+  recipients: number; // penanggung jawab yang bisa dihubungi lewat WA
   queued: number; // berhasil di-enqueue ke layanan pengirim
   failed: number; // gagal enqueue (sudah dicatat di baris WaNotification)
 };
 
-// Best-effort: kirim notifikasi WA ke setiap penanggung jawab aktif (bernomor)
-// dari bidang pemilik tiket — yaitu ADMIN dan PEGAWAI yang di-scope ke bidang
+// Best-effort: kirim notifikasi WA ke setiap penanggung jawab aktif yang bisa
+// dihubungi (tertaut Menara atau punya nomor lokal) dari bidang pemilik tiket — yaitu ADMIN dan PEGAWAI yang di-scope ke bidang
 // tersebut. Tidak pernah throw karena masalah pengiriman — kegagalan tercatat
 // di tabel WaNotification dan terangkum di NotifySummary.
 export class NotifyNewTicketAdmins {
@@ -41,10 +47,11 @@ export class NotifyNewTicketAdmins {
     const bidang = await this.bidangRepo.findById(ctx.bidangId);
     // Penanggung jawab bidang = siapa pun yang di-scope ke bidang ini (ADMIN +
     // PEGAWAI bidang). SUPERADMIN/PIMPINAN/pelapor punya bidangId null → terkecuali.
-    const admins = (await this.userRepo.list({ bidangId: ctx.bidangId, aktif: true }))
-      .filter((a) => !!a.nomorWa && a.nomorWa.trim().length > 0);
+    const targets = (await this.userRepo.list({ bidangId: ctx.bidangId, aktif: true }))
+      .map((a) => waTargetFor(a))
+      .filter((t) => t !== null);
 
-    if (admins.length === 0) return ok({ recipients: 0, queued: 0, failed: 0 });
+    if (targets.length === 0) return ok({ recipients: 0, queued: 0, failed: 0 });
 
     const message = this.buildMessage({
       kode: ctx.kode,
@@ -52,40 +59,33 @@ export class NotifyNewTicketAdmins {
       prioritas: input.prioritas,
       bidangLabel: bidang?.label ?? "-",
     });
-    const callbackUrl = `${this.appPublicUrl}/api/webhooks/new-reminder`;
+    const callbackUrl = waCallbackUrl(this.appPublicUrl);
 
     let queued = 0;
     let failed = 0;
-    for (const admin of admins) {
-      const idempotencyKey = `suaraku:tiket:${input.ticketId}:${admin.id}`;
-      // Idempoten: lewati bila percobaan untuk admin ini sudah pernah dibuat.
-      const existing = await this.waRepo.findByIdempotencyKey(idempotencyKey);
-      if (existing) continue;
+    for (const to of targets) {
+      const idempotencyKey = `suaraku:tiket:${input.ticketId}:${to.userId}`;
+      // Idempoten: lewati bila percobaan untuk penerima ini sudah pernah dibuat.
+      if (await this.waRepo.findByIdempotencyKey(idempotencyKey)) continue;
 
-      const record = await this.waRepo.create({
-        phone: admin.nomorWa!,
-        message,
-        idempotencyKey,
-        ticketId: input.ticketId,
-        recipientUserId: admin.id,
-      });
-
-      try {
-        const res = await this.notifier.send({
-          phone: admin.nomorWa!,
+      // Banyak penerima sekaligus: biarkan new-reminder mengatur jeda kirim.
+      const sent = await deliverWa(
+        { waRepo: this.waRepo, notifier: this.notifier },
+        {
+          to,
           message,
+          topic: WA_TOPIC.TIKET,
+          priority: "normal",
           idempotencyKey,
           callbackUrl,
-        });
-        await this.waRepo.setReminderId(record.id, res.id, coerceStatus(res.status));
-        queued += 1;
-      } catch (e) {
-        await this.waRepo.markFailed(record.id, e instanceof Error ? e.message : String(e));
-        failed += 1;
-      }
+          ticketId: input.ticketId,
+        },
+      );
+      if (sent) queued += 1;
+      else failed += 1;
     }
 
-    return ok({ recipients: admins.length, queued, failed });
+    return ok({ recipients: targets.length, queued, failed });
   }
 
   private buildMessage(args: {
@@ -103,10 +103,4 @@ export class NotifyNewTicketAdmins {
       `${this.appPublicUrl}/tiket/${args.kode}`,
     ].join("\n");
   }
-}
-
-function coerceStatus(value: string): WaStatus {
-  return (Object.values(WaStatus) as string[]).includes(value)
-    ? (value as WaStatus)
-    : WaStatus.QUEUED;
 }
