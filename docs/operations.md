@@ -60,7 +60,33 @@ HTTP `409` means another sync owns the run. On `500`, check the app log for the 
 
 ## Scheduled ticket SLA reminders
 
-Use the same `CRON_SECRET`. The scheduler sends `POST /api/v1/cron/tickets/sla` with `x-cron-secret` and an empty body; every 15–60 minutes is enough. Each run looks at open `BARU`/`DIPROSES` tickets that have a deadline and sends, at most once each, an in-app notice when 20% of the SLA window remains and when the deadline passes. Each passed deadline also triggers the `SLA_TERLAMPAUI` outbound webhook. While a ticket stays overdue, it sends a reminder every 24 hours, at most three times. Notices go to the assignee, or to every active user of the owning bidang when the ticket is unassigned. The response reports counts only. Repeated or overlapping runs do not send duplicates.
+Use the same `CRON_SECRET`. The scheduler sends `POST /api/v1/cron/tickets/sla` with `x-cron-secret` and an empty body; every 15–60 minutes is enough. Each run looks at open `BARU`/`DIPROSES` tickets that have a deadline and acts at most once per stage. When 20% of the SLA window remains it sends an in-app notice and a push. When the deadline passes it sends an in-app notice and a push, a WhatsApp message to the assignee and the bidang admins, and the `SLA_TERLAMPAUI` outbound webhook. While a ticket stays overdue, it adds an in-app reminder every 24 hours, at most three times. Notices go to the assignee, or to every active user of the owning bidang when the ticket is unassigned. The response reports counts only. Repeated or overlapping runs do not send duplicates.
+
+## Notifications: outbox, push and WhatsApp
+
+Every ticket event goes through one pipeline. The in-app `Notification` is written at once. Push and WhatsApp deliveries are queued in `KirimanNotifikasi` (one row per recipient and channel, with a unique `kunci`) and sent after the HTTP response. `POST /api/v1/cron/notifikasi` with `x-cron-secret` and an empty body is the safety net and must run every minute. It also sends WhatsApp follow-ups for replies that are still unread after 60 minutes, reminds the reporter on day 3 after `SELESAI`, and closes still-unconfirmed tickets on day 7 without a rating. Overlapping runs do not send duplicates. Rules live in `src/core/services/notifications/aturan-notifikasi.ts`.
+
+| Event | Recipients | Channels |
+|---|---|---|
+| New ticket | Bidang staff | In-app and push; WhatsApp to bidang admins only |
+| Assigned | Reporter / new assignee | In-app and push / plus WhatsApp |
+| `DIPROSES`, `TERTUNDA` | Reporter | In-app and push |
+| `SELESAI` | Reporter | In-app, push and WhatsApp |
+| Reply | The other party (assignee, or bidang admins when unassigned) | In-app and push; WhatsApp after 60 minutes if unread |
+| Closed with rating | Assignee; bidang admins when rating is 1–2 | In-app; push for low ratings |
+| Day 3 / day 7 after `SELESAI` | Reporter (and assignee on close) | Reminder: in-app, push, WhatsApp / close: in-app |
+
+WhatsApp and push texts carry the ticket code, category and link, never the ticket title. Users may turn WhatsApp off on `/m/notifikasi`; new assignments, SLA notices and account messages are still sent. Password-reset messages are sent with new-reminder's `sensitive` flag and their text is not stored in `WaNotification`.
+
+Push uses Firebase Cloud Messaging and is optional. To enable it:
+
+1. Create a Firebase project and add a Web app.
+2. Under **Project settings → Cloud Messaging → Web Push certificates**, generate a key pair; its public key is `FIREBASE_VAPID_KEY`.
+3. From the Web app config, set `FIREBASE_WEB_API_KEY`, `FIREBASE_WEB_APP_ID`, `FIREBASE_MESSAGING_SENDER_ID` and `FIREBASE_PROJECT_ID`.
+4. Under **Service accounts**, generate a private key and store `client_email` as `FIREBASE_CLIENT_EMAIL` and `private_key` as `FIREBASE_PRIVATE_KEY` in the secret store.
+5. Schedule `POST /api/v1/cron/notifikasi` every minute and deploy the migration.
+
+All Firebase values are read at runtime, so no rebuild is needed. Users enable push per device on `/m/notifikasi`. On iPhone and iPad, web push only works after the user adds `/m` to the Home Screen and opens it from there. Without these variables push deliveries are skipped and in-app and WhatsApp keep working.
 
 SLA targets are set per category by a SUPERADMIN under **Kategori**. Categories have no target until one is set, and existing tickets keep the deadline they were created with.
 

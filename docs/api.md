@@ -39,6 +39,7 @@ The following methods are exported by the current v1 route files. Per-method acc
 | `/api/v1/bidang/[id]` | `GET`, `PATCH`, `DELETE` |
 | `/api/v1/bidang` | `GET`, `POST` |
 | `/api/v1/cron/integrations/menara` | `POST` |
+| `/api/v1/cron/notifikasi` | `POST` |
 | `/api/v1/cron/tickets/sla` | `POST` |
 | `/api/v1/forum/comments/[id]/solution` | `POST` |
 | `/api/v1/forum/comments/[id]/vote` | `POST` |
@@ -55,6 +56,8 @@ The following methods are exported by the current v1 route files. Per-method acc
 | `/api/v1/notifications/[id]/read` | `POST` |
 | `/api/v1/notifications/read-all` | `POST` |
 | `/api/v1/notifications` | `GET` |
+| `/api/v1/perangkat-push/konfigurasi` | `GET` |
+| `/api/v1/perangkat-push` | `POST`, `DELETE` |
 | `/api/v1/search` | `GET` |
 | `/api/v1/tickets/[kode]/assign` | `POST` |
 | `/api/v1/tickets/[kode]/assignees` | `GET` |
@@ -68,6 +71,7 @@ The following methods are exported by the current v1 route files. Per-method acc
 | `/api/v1/tickets` | `GET`, `POST` |
 | `/api/v1/tickets/stats` | `GET` |
 | `/api/v1/users/[id]` | `GET`, `PATCH`, `DELETE` |
+| `/api/v1/users/me/notifikasi` | `GET`, `PATCH` |
 | `/api/v1/users/me/password` | `POST` |
 | `/api/v1/users/reset-passwords` | `POST` |
 | `/api/v1/users` | `GET`, `POST` |
