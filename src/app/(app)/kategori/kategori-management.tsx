@@ -34,6 +34,7 @@ import {
   type KategoriDTO,
 } from "@/presentation/hooks/use-kategori";
 import { useBidangList } from "@/presentation/hooks/use-bidang";
+import { labelDurasiJam, SLA_JAM_MAKS } from "@/core/services/tickets/sla-policy";
 
 // ─── Slug derivation ────────────────────────────────────────────────────────
 
@@ -55,6 +56,7 @@ type FormState = {
   bidangId: string;
   deskripsi: string;
   icon: string;
+  slaJam: string;
   aktif: boolean;
   errorMsg: string | null;
 };
@@ -67,6 +69,7 @@ type FormAction =
   | { type: "set_bidangId"; value: string }
   | { type: "set_deskripsi"; value: string }
   | { type: "set_icon"; value: string }
+  | { type: "set_slaJam"; value: string }
   | { type: "set_aktif"; value: boolean }
   | { type: "set_error"; msg: string | null };
 
@@ -78,6 +81,7 @@ function emptyForm(): FormState {
     bidangId: "",
     deskripsi: "",
     icon: "",
+    slaJam: "",
     aktif: true,
     errorMsg: null,
   };
@@ -95,6 +99,7 @@ function formReducer(state: FormState, action: FormAction): FormState {
         bidangId: action.payload.bidangId,
         deskripsi: action.payload.deskripsi ?? "",
         icon: action.payload.icon ?? "",
+        slaJam: action.payload.slaJam === null ? "" : String(action.payload.slaJam),
         aktif: action.payload.aktif,
         errorMsg: null,
       };
@@ -117,6 +122,8 @@ function formReducer(state: FormState, action: FormAction): FormState {
       return { ...state, deskripsi: action.value, errorMsg: null };
     case "set_icon":
       return { ...state, icon: action.value, errorMsg: null };
+    case "set_slaJam":
+      return { ...state, slaJam: action.value, errorMsg: null };
     case "set_aktif":
       return { ...state, aktif: action.value };
     case "set_error":
@@ -136,7 +143,17 @@ function isFormValid(s: FormState): boolean {
   if (!s.bidangId) return false;
   if (s.deskripsi.length > 400) return false;
   if (s.icon.length > 40) return false;
+  if (parseSlaJam(s.slaJam) === undefined) return false;
   return true;
+}
+
+/** "" → null (tanpa SLA); bilangan bulat 1..maks → angka; selain itu undefined (tidak sah). */
+function parseSlaJam(raw: string): number | null | undefined {
+  const v = raw.trim();
+  if (!v) return null;
+  if (!/^\d+$/.test(v)) return undefined;
+  const n = Number(v);
+  return n >= 1 && n <= SLA_JAM_MAKS ? n : undefined;
 }
 
 // ─── Main component ──────────────────────────────────────────────────────────
@@ -222,6 +239,7 @@ export function KategoriManagement() {
       bidangId: form.bidangId,
       deskripsi: form.deskripsi.trim() || null,
       icon: form.icon.trim() || null,
+      slaJam: parseSlaJam(form.slaJam) ?? null,
       aktif: form.aktif,
     };
     try {
@@ -262,6 +280,8 @@ export function KategoriManagement() {
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
+
+  const slaParsed = parseSlaJam(form.slaJam);
 
   const isPendingSave =
     modalMode === "create"
@@ -318,6 +338,7 @@ export function KategoriManagement() {
               <th>Label</th>
               <th>Slug</th>
               <th>Bidang</th>
+              <th>Target SLA</th>
               <th>Status</th>
               <th>Aksi</th>
             </tr>
@@ -346,6 +367,16 @@ export function KategoriManagement() {
 
                   {/* BIDANG */}
                   <td>{bidangMap.get(row.bidangId) ?? row.bidangId}</td>
+
+                  {/* TARGET SLA */}
+                  <td
+                    style={{
+                      whiteSpace: "nowrap",
+                      color: row.slaJam === null ? "hsl(var(--content-tertiary))" : undefined,
+                    }}
+                  >
+                    {row.slaJam === null ? "Tanpa SLA" : labelDurasiJam(row.slaJam)}
+                  </td>
 
                   {/* STATUS — clickable toggle pill */}
                   <td>
@@ -509,6 +540,33 @@ export function KategoriManagement() {
             placeholder="Keterangan singkat tentang kategori ini…"
             maxLength={400}
           />
+        </div>
+
+        {/* Target SLA */}
+        <div className="t-field">
+          <Label className="text-sm" htmlFor="kf-sla">
+            Target penyelesaian (jam, opsional)
+          </Label>
+          <Input
+            id="kf-sla"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={SLA_JAM_MAKS}
+            step={1}
+            value={form.slaJam}
+            onChange={(e) => dispatch({ type: "set_slaJam", value: e.target.value })}
+            placeholder="mis. 24"
+            aria-invalid={slaParsed === undefined}
+          />
+          <div className="t-hintsm">
+            {slaParsed === undefined
+              ? `Isi bilangan bulat 1–${SLA_JAM_MAKS} jam (maksimal 90 hari).`
+              : slaParsed === null
+                ? "Kosongkan bila kategori tanpa SLA."
+                : `${labelDurasiJam(slaParsed)}. Petugas diingatkan saat tenggat dekat dan sesudah terlewat.`}{" "}
+            Perubahan hanya berlaku untuk tiket baru.
+          </div>
         </div>
 
         {/* Icon */}

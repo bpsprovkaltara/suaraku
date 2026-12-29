@@ -17,6 +17,10 @@ const PUBLIC_PREFIXES = [
   "/v/s",
 ];
 
+// Exact machine endpoints (POST only) that skip the session gate; each handler
+// enforces `x-cron-secret` fail-closed. Keep this list exact — no prefixes.
+const CRON_PATHS = new Set(["/api/v1/cron/integrations/menara", "/api/v1/cron/tickets/sla"]);
+
 // Paths exempt from the mustChangePassword redirect. The user must be able to
 // reach their account page, change-password API, auth endpoints, and sign-out.
 const MUST_CHANGE_PASSWORD_ALLOWLIST = ["/akun", "/api/v1/users/me/password", "/api/auth"];
@@ -24,8 +28,8 @@ const MUST_CHANGE_PASSWORD_ALLOWLIST = ["/akun", "/api/v1/users/me/password", "/
 export default auth((req) => {
   const { nextUrl } = req;
   const path = nextUrl.pathname;
-  // The cron handler authenticates this machine request before running the sync.
-  if (req.method === "POST" && path === "/api/v1/cron/integrations/menara") {
+  // Cron handlers authenticate these machine requests (x-cron-secret) themselves.
+  if (req.method === "POST" && CRON_PATHS.has(path)) {
     return NextResponse.next();
   }
 

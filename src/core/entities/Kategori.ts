@@ -1,4 +1,5 @@
 import { ValidationError } from "@/core/errors";
+import { SLA_JAM_MAKS } from "@/core/services/tickets/sla-policy";
 
 // Kategori — a request category owned by exactly one Bidang.
 
@@ -9,6 +10,8 @@ export type KategoriProps = {
   deskripsi: string | null;
   icon: string | null;
   aktif: boolean;
+  /** Target penyelesaian (jam kalender); null = tanpa SLA. */
+  slaJam: number | null;
   bidangId: string;
   createdAt: Date;
   updatedAt: Date;
@@ -30,6 +33,9 @@ export class Kategori {
     if (!this.props.label.trim()) throw new ValidationError("Label kategori wajib diisi.");
     if (!this.props.bidangId.trim())
       throw new ValidationError("Kategori harus terhubung ke sebuah bidang.");
+    const sla = this.props.slaJam ?? null;
+    if (sla !== null && (!Number.isInteger(sla) || sla < 1 || sla > SLA_JAM_MAKS))
+      throw new ValidationError(`Target SLA harus 1–${SLA_JAM_MAKS} jam.`);
   }
 
   get id(): string {
@@ -49,6 +55,9 @@ export class Kategori {
   }
   get aktif(): boolean {
     return this.props.aktif;
+  }
+  get slaJam(): number | null {
+    return this.props.slaJam;
   }
   get bidangId(): string {
     return this.props.bidangId;

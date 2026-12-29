@@ -16,6 +16,7 @@ function baseKategoriProps(overrides: Partial<Parameters<typeof Kategori.create>
     deskripsi: null,
     icon: null,
     aktif: true,
+    slaJam: null,
     bidangId: "b-1",
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -259,5 +260,35 @@ describe("updateKategoriSchema — semua field optional", () => {
 
   it("aktif: boolean false → ok", () => {
     expect(updateKategoriSchema.safeParse({ aktif: false }).success).toBe(true);
+  });
+});
+
+describe("Kategori — target SLA", () => {
+  it("entity menerima null dan bilangan bulat 1–2160 jam", () => {
+    expect(Kategori.create(baseKategoriProps({ slaJam: null })).slaJam).toBeNull();
+    expect(Kategori.create(baseKategoriProps({ slaJam: 1 })).slaJam).toBe(1);
+    expect(Kategori.create(baseKategoriProps({ slaJam: 2160 })).slaJam).toBe(2160);
+  });
+
+  it("entity menolak 0, negatif, pecahan, dan di atas 90 hari", () => {
+    for (const slaJam of [0, -4, 1.5, 2161]) {
+      expect(() => Kategori.create(baseKategoriProps({ slaJam }))).toThrow(ValidationError);
+    }
+  });
+
+  it("update tanpa slaJam mempertahankan nilai lama", () => {
+    const kat = Kategori.create(baseKategoriProps({ slaJam: 48 }));
+    expect(kat.update({ label: "Label baru" }).slaJam).toBe(48);
+  });
+
+  it("schema: slaJam opsional, null untuk menghapus, harus bulat dalam rentang", () => {
+    const base = { slug: "uji", label: "Uji", bidangId: "b-1" };
+    expect(createKategoriSchema.safeParse(base).success).toBe(true);
+    expect(createKategoriSchema.safeParse({ ...base, slaJam: 24 }).success).toBe(true);
+    expect(updateKategoriSchema.safeParse({ slaJam: null }).success).toBe(true);
+    expect(createKategoriSchema.safeParse({ ...base, slaJam: 0 }).success).toBe(false);
+    expect(createKategoriSchema.safeParse({ ...base, slaJam: 2.5 }).success).toBe(false);
+    expect(createKategoriSchema.safeParse({ ...base, slaJam: 2161 }).success).toBe(false);
+    expect(createKategoriSchema.safeParse({ ...base, slaJam: "24" }).success).toBe(false);
   });
 });

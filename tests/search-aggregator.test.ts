@@ -19,6 +19,7 @@ const ticketRows = [
     prioritas: "SEDANG" as const,
     updatedAt: "2026-01-01T00:00:00.000Z",
     rating: null,
+    sla: null,
     kategori: { slug: "ti", label: "TI", icon: null, bidangColor: "0 0% 0%" },
     assignee: null,
   },

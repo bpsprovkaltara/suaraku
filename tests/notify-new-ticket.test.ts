@@ -66,6 +66,9 @@ const CONTEXT: TicketContext = {
   assigneeId: null,
   bidangId: "b-1",
   createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  tenggatAt: null,
+  tertundaSejak: null,
+  diselesaikanAt: null,
 };
 
 function makeBidang(): Bidang {

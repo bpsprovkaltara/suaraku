@@ -29,6 +29,7 @@ import type { IFileStorage } from "@/core/repositories/IFileStorage";
 import { GetTicketDetail } from "@/core/use-cases/tickets/GetTicketDetail";
 import { isErr, isOk } from "@/shared-kernel/result";
 import { assertOk } from "./helpers/assert-result";
+import type { SlaPatch } from "@/core/services/tickets/sla-policy";
 
 function ctx(overrides: Partial<TicketContext> = {}): TicketContext {
   return {
@@ -39,6 +40,9 @@ function ctx(overrides: Partial<TicketContext> = {}): TicketContext {
     assigneeId: null,
     bidangId: "b-1",
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
+    tenggatAt: null,
+    tertundaSejak: null,
+    diselesaikanAt: null,
     ...overrides,
   };
 }
@@ -52,6 +56,7 @@ function detail(overrides: Partial<TicketDetailDTO> = {}): TicketDetailDTO {
     prioritas: "SEDANG",
     updatedAt: "2026-01-01T00:00:00.000Z",
     rating: null,
+    sla: null,
     kategori: { slug: "ti", label: "TI", icon: null, bidangColor: "0 0% 0%" },
     assignee: null,
     deskripsi: "Deskripsi panjang yang valid.",
@@ -74,6 +79,7 @@ class FakeTicketRepo implements ITicketRepository {
   detailRow: TicketDetailDTO | null = detail();
   events: TicketEventInput[] = [];
   statusChanges: { id: string; next: TicketStatus }[] = [];
+  slaPatches: (SlaPatch | undefined)[] = [];
   closed: { id: string; rating: number; ulasan: string | null }[] = [];
   handlerReply = false;
 
@@ -86,8 +92,14 @@ class FakeTicketRepo implements ITicketRepository {
   async findContextById(): Promise<TicketContext | null> {
     return this.context;
   }
-  async applyStatusChange(id: string, next: TicketStatus, event: TicketEventInput): Promise<void> {
+  async applyStatusChange(
+    id: string,
+    next: TicketStatus,
+    event: TicketEventInput,
+    sla?: SlaPatch,
+  ): Promise<void> {
     this.statusChanges.push({ id, next });
+    this.slaPatches.push(sla);
     this.events.push(event);
   }
   async assign(_id: string, _assigneeId: string, event: TicketEventInput): Promise<void> {
@@ -222,6 +234,25 @@ describe("ChangeTicketStatus", () => {
     const res = await new ChangeTicketStatus(repo).execute(admin, "TKT-2026-0001", "DIPROSES");
     expect(isOk(res)).toBe(true);
     expect(repo.statusChanges).toEqual([{ id: "t-1", next: "DIPROSES" }]);
+  });
+
+  it("menjeda jam SLA saat TERTUNDA lalu menggeser tenggat saat dilanjutkan", async () => {
+    const jeda = new Date("2026-01-02T00:00:00.000Z");
+    repo.context = ctx({ status: "DIPROSES", tenggatAt: new Date("2026-01-03T00:00:00.000Z") });
+    await new ChangeTicketStatus(repo, () => jeda).execute(admin, "TKT-2026-0001", "TERTUNDA");
+    expect(repo.slaPatches.at(-1)).toEqual({ tertundaSejak: jeda });
+
+    repo.context = ctx({
+      status: "TERTUNDA",
+      tenggatAt: new Date("2026-01-03T00:00:00.000Z"),
+      tertundaSejak: jeda,
+    });
+    const lanjut = new Date("2026-01-02T06:00:00.000Z");
+    await new ChangeTicketStatus(repo, () => lanjut).execute(admin, "TKT-2026-0001", "DIPROSES");
+    expect(repo.slaPatches.at(-1)).toEqual({
+      tenggatAt: new Date("2026-01-03T06:00:00.000Z"),
+      tertundaSejak: null,
+    });
   });
 
   it("admin bidang lain → AUTHORIZATION", async () => {

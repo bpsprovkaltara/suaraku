@@ -58,6 +58,12 @@ Before enabling the schedule, check the cursor using `GET /api/v1/integrations/m
 
 HTTP `409` means another sync owns the run. On `500`, check the app log for the safe error code and use the stored cursor to resume after recovery. Disable the schedule to pause automated runs. The SUPERADMIN panel remains available for manual recovery.
 
+## Scheduled ticket SLA reminders
+
+Use the same `CRON_SECRET`. The scheduler sends `POST /api/v1/cron/tickets/sla` with `x-cron-secret` and an empty body; every 15–60 minutes is enough. Each run looks at open `BARU`/`DIPROSES` tickets that have a deadline and sends, at most once each, an in-app notice when 20% of the SLA window remains and when the deadline passes. Each passed deadline also triggers the `SLA_TERLAMPAUI` outbound webhook. While a ticket stays overdue, it sends a reminder every 24 hours, at most three times. Notices go to the assignee, or to every active user of the owning bidang when the ticket is unassigned. The response reports counts only. Repeated or overlapping runs do not send duplicates.
+
+SLA targets are set per category by a SUPERADMIN under **Kategori**. Categories have no target until one is set, and existing tickets keep the deadline they were created with.
+
 ## Backup and restore
 
 Back up both the PostgreSQL database and the uploads volume before a deployment that changes data. Store backups outside the host with access controls, and regularly test restoration into an isolated environment. Backup location, schedule, retention, and tested recovery procedure are operator-maintained; they cannot be inferred from this repository.

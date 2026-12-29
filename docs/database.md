@@ -44,6 +44,10 @@ The schema defines these models. Consult the schema for fields, primary keys, un
 - `VotingKandidat`
 - `VotingSuara`
 
+### Ticket SLA
+
+`Kategori.slaJam` is the optional resolution target in calendar hours (1–2160; `null` means no SLA). When a ticket is created, `Ticket.tenggatAt` is set to the creation time plus that target, so a later change to the category only affects new tickets. The clock pauses while a ticket is `TERTUNDA`: `tertundaSejak` records the start and the deadline moves by the paused duration when the ticket resumes. `diselesaikanAt` records the first `SELESAI` transition and decides whether the target was met. The reminder job writes `slaMendekatiAt`, `slaTerlampauiAt`, `slaPengingatKe` and `slaPengingatAt` so each notice is sent once. Rules live in `src/core/services/tickets/sla-policy.ts`.
+
 ## Enums
 
 `Role`, `TicketStatus`, `Priority`, `TicketEventType`, `NotifEvent`, `WaStatus`, `JenisKelamin`, `MenaraSyncStatus`. Their values are defined in the schema.

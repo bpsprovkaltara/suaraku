@@ -85,6 +85,9 @@ model Kategori {
   deskripsi String?
   icon      String? // lucide icon name
   aktif     Boolean  @default(true)
+  // Target penyelesaian dalam jam kalender. null = kategori tanpa SLA.
+  // Dicatat ke tiket saat dibuat; perubahan hanya berlaku untuk tiket baru.
+  slaJam    Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -161,6 +164,17 @@ model Ticket {
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
+  // ── SLA ─────────────────────────────────────────────────────────────────
+  // tenggatAt = createdAt + Kategori.slaJam saat tiket dibuat. Selama status
+  // TERTUNDA jam berhenti (tertundaSejak); tenggat digeser saat tiket lanjut.
+  tenggatAt       DateTime?
+  tertundaSejak   DateTime?
+  diselesaikanAt  DateTime? // saat pertama ditandai SELESAI
+  slaMendekatiAt  DateTime? // peringatan "mendekati tenggat" sudah dikirim
+  slaTerlampauiAt DateTime? // pertama kali terdeteksi lewat tenggat
+  slaPengingatKe  Int       @default(0) // jumlah pengingat lewat tenggat terkirim
+  slaPengingatAt  DateTime?
+
   kategoriId String
   kategori   Kategori @relation(fields: [kategoriId], references: [id])
 
@@ -179,6 +193,7 @@ model Ticket {
   @@index([pelaporId])
   @@index([assigneeId])
   @@index([status])
+  @@index([status, tenggatAt])
 }
 
 // Forum Aspirasi — pos publik pegawai untuk didukung & didiskusikan.

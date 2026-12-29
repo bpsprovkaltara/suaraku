@@ -5,6 +5,7 @@ import type {
   TicketStatus,
 } from "@/core/entities/enums";
 import type { Ticket } from "@/core/entities/Ticket";
+import type { SlaPatch } from "@/core/services/tickets/sla-policy";
 
 // ── Read models (CQRS-lite) ──────────────────────────────────────────────────
 // Rich, join-shaped projections for list/detail views. Kept separate from the
@@ -20,6 +21,15 @@ export type TicketRowDTO = {
   rating: number | null;
   kategori: { slug: string; label: string; icon: string | null; bidangColor: string };
   assignee: { inisial: string | null; nama: string; bidangColor: string | null } | null;
+  /** Snapshot SLA (ISO); null bila kategorinya tanpa SLA saat tiket dibuat. */
+  sla: TicketSlaDTO | null;
+};
+
+export type TicketSlaDTO = {
+  mulaiAt: string;
+  tenggatAt: string;
+  tertundaSejak: string | null;
+  diselesaikanAt: string | null;
 };
 
 export type TicketDetailDTO = TicketRowDTO & {
@@ -73,6 +83,9 @@ export type TicketContext = {
   assigneeId: string | null;
   bidangId: string;
   createdAt: Date;
+  tenggatAt: Date | null;
+  tertundaSejak: Date | null;
+  diselesaikanAt: Date | null;
 };
 
 export type InboxStats = {
@@ -190,6 +203,7 @@ export type CreateTicketDTO = {
   lokasi: string | null;
   kategoriId: string;
   pelaporId: string;
+  tenggatAt: Date | null;
 };
 
 export type UpdateTicketDTO = {
@@ -213,7 +227,12 @@ export interface ITicketRepository {
   create(data: CreateTicketDTO): Promise<Ticket>;
   findContextByKode(kode: string): Promise<TicketContext | null>;
   findContextById(id: string): Promise<TicketContext | null>;
-  applyStatusChange(id: string, next: TicketStatus, event: TicketEventInput): Promise<void>;
+  applyStatusChange(
+    id: string,
+    next: TicketStatus,
+    event: TicketEventInput,
+    sla?: SlaPatch,
+  ): Promise<void>;
   assign(id: string, assigneeId: string, event: TicketEventInput): Promise<void>;
   addEvent(id: string, event: TicketEventInput): Promise<string>;
   hasHandlerReply(ticketId: string, pelaporId: string): Promise<boolean>;

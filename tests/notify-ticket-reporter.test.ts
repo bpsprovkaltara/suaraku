@@ -26,6 +26,9 @@ const CONTEXT: TicketContext = {
   assigneeId: "a-1",
   bidangId: "b-1",
   createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  tenggatAt: null,
+  tertundaSejak: null,
+  diselesaikanAt: null,
 };
 
 function makePelapor(nomorWa: string | null, menaraPegawaiId: string | null = null): User {
