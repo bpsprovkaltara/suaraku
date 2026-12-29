@@ -1,6 +1,6 @@
 import type { Role } from "@/core/entities/enums";
 import { ConflictError, IntegrationError, ValidationError, type DomainError } from "@/core/errors";
-import type { IMenaraSyncRepository } from "@/core/repositories/IMenaraSyncRepository";
+import type { IMenaraSyncRepository, MenaraSyncConflict } from "@/core/repositories/IMenaraSyncRepository";
 import type { IMenaraDirectory, MenaraPegawaiRecord } from "@/core/ports/IMenaraDirectory";
 import {
   deriveUsername,
@@ -11,8 +11,6 @@ import {
 import type { CreateUser, CreateUserInput } from "@/core/use-cases/users/CreateUser";
 import { generateTempPassword } from "@/core/use-cases/users/generate-password";
 import { err, isErr, ok, type Result } from "@/shared-kernel/result";
-
-export type MenaraSyncConflict = { menaraPegawaiId: string; nip: string; alasan: string };
 
 export type MenaraSyncSummary = {
   mode: "snapshot" | "incremental";
@@ -25,6 +23,8 @@ export type MenaraSyncSummary = {
   linked: number;
   updated: number;
   deactivated: number;
+  /** Akun yang dulu dinonaktifkan sync dan kini aktif lagi di Menara. */
+  reactivated: number;
   unchanged: number;
   /** Pegawai nonaktif/terhapus yang memang tak perlu akun Suaraku. */
   skipped: number;
@@ -41,11 +41,15 @@ const PANJANG_PASSWORD = 12;
 
 type Tally = Pick<
   MenaraSyncSummary,
-  "created" | "linked" | "updated" | "deactivated" | "unchanged" | "skipped" | "usernameChanged" | "needsReview"
+  "created" | "linked" | "updated" | "deactivated" | "reactivated" | "unchanged" | "skipped" | "usernameChanged" | "needsReview"
 > & {
   conflicts: MenaraSyncConflict[];
   patches: Array<{ userId: string; patch: MenaraProfilePatch }>;
   drafts: Array<{ draft: MenaraCreateDraft; nip: string }>;
+  /** Pegawai pada halaman yang belum di-flush. */
+  pageIds: string[];
+  /** Jumlah `conflicts` yang sudah tersimpan oleh flush sebelumnya. */
+  savedConflicts: number;
 };
 
 function emptyTally(): Tally {
@@ -54,6 +58,7 @@ function emptyTally(): Tally {
     linked: 0,
     updated: 0,
     deactivated: 0,
+    reactivated: 0,
     unchanged: 0,
     skipped: 0,
     usernameChanged: 0,
@@ -61,6 +66,8 @@ function emptyTally(): Tally {
     conflicts: [],
     patches: [],
     drafts: [],
+    pageIds: [],
+    savedConflicts: 0,
   };
 }
 
@@ -187,6 +194,7 @@ export class SyncPegawaiFromMenara {
 
   private async tallyPage(records: readonly MenaraPegawaiRecord[], tally: Tally): Promise<void> {
     if (records.length === 0) return;
+    tally.pageIds.push(...records.map((r) => r.menaraPegawaiId));
 
     // Username turunan ikut dicari agar tabrakan terdeteksi sebagai konflik,
     // bukan sebagai unique-constraint error di tengah transaksi tulis.
@@ -201,7 +209,8 @@ export class SyncPegawaiFromMenara {
         (c) =>
           c.menaraPegawaiId === record.menaraPegawaiId ||
           c.nip === record.nip ||
-          (username !== null && c.username === username),
+          (username !== null && c.username === username) ||
+          c.email === record.email.trim().toLowerCase(),
       );
       const action = resolveMenaraAction(record, relevan);
 
@@ -227,6 +236,7 @@ export class SyncPegawaiFromMenara {
           if (action.kind === "link") tally.linked += 1;
           else tally.updated += 1;
           if (action.deactivates) tally.deactivated += 1;
+          if (action.reactivates) tally.reactivated += 1;
           if (action.usernameChanged) tally.usernameChanged += 1;
           if (action.blockedDeactivation) {
             tally.needsReview += 1;
@@ -254,6 +264,7 @@ export class SyncPegawaiFromMenara {
       tally.created += tally.drafts.length;
       tally.patches = [];
       tally.drafts = [];
+      tally.pageIds = [];
       return;
     }
 
@@ -292,12 +303,13 @@ export class SyncPegawaiFromMenara {
     }
     tally.drafts = [];
 
-    await this.repo.applyPatches(
-      token,
-      tally.patches,
-      nextCursor === undefined ? undefined : { cursor: nextCursor },
-    );
+    await this.repo.applyPatches(token, tally.patches, {
+      cursor: nextCursor,
+      reviewed: { ids: tally.pageIds, conflicts: tally.conflicts.slice(tally.savedConflicts) },
+    });
     tally.patches = [];
+    tally.pageIds = [];
+    tally.savedConflicts = tally.conflicts.length;
   }
 
   private toSummary(
@@ -318,6 +330,7 @@ export class SyncPegawaiFromMenara {
       linked: tally.linked,
       updated: tally.updated,
       deactivated: tally.deactivated,
+      reactivated: tally.reactivated,
       unchanged: tally.unchanged,
       skipped: tally.skipped,
       usernameChanged: tally.usernameChanged,

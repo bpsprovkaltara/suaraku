@@ -31,32 +31,14 @@ export class RegisterVoter {
 
     const existing = await this.repo.findByEmail(email);
     if (existing) {
-      // Akun pegawai tetap asli tertaut Menara: tolak fail-closed, cegah klaim
-      // identitas oleh siapa pun yang sekadar tahu emailnya.
-      if (existing.menaraPegawaiId !== null) {
-        return err(
-          new ConflictError(
-            "Email ini sudah terdaftar sebagai akun pegawai BPS. Silakan masuk lewat halaman login.",
-          ),
-        );
-      }
-
-      // Akun dinonaktifkan admin: tolak fail-closed, jangan sentuh datanya —
-      // siapa pun yang sekadar tahu emailnya tidak boleh membangkitkan akun ini.
-      if (!existing.aktif) {
-        return err(
-          new ConflictError("Akun dengan email ini dinonaktifkan. Hubungi admin Suaraku."),
-        );
-      }
-
-      // Akun hasil pendaftaran mandiri sebelumnya: rotasi password saja,
-      // langsung reauth ke akun yang sama — bukan akun baru. Profil (nama,
-      // nomorWa, dll.) tidak disentuh: siapa pun yang tahu email tidak boleh
-      // menimpa data pemilik akun asli.
-      const password = generateTempPassword(PANJANG_PASSWORD);
-      const passwordHash = await this.hasher.hash(password);
-      await this.repo.update(existing.id, { passwordHash });
-      return ok({ username: existing.username, password });
+      // /daftar publik dan email tidak diverifikasi: tahu email bukan bukti
+      // kepemilikan, jadi akun yang sudah ada (apa pun asal, peran, atau
+      // statusnya) tidak pernah disentuh maupun diberi sesi dari sini.
+      return err(
+        new ConflictError(
+          "Email ini sudah terdaftar. Silakan masuk lewat halaman login, atau hubungi admin Suaraku untuk mengatur ulang kata sandi.",
+        ),
+      );
     }
 
     const username = deriveUsernameFromEmail(email);

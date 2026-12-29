@@ -31,6 +31,8 @@ export type UserDTO = {
   foto: string | null;
   /** Lokal murni Suaraku (bukan dari Menara). Null = belum diisi (user lama). */
   jenisKelamin: JenisKelamin | null;
+  /** Terisi bila pegawai ini berasal dari Menara. */
+  menaraPegawaiId: string | null;
   createdAt: string;
   updatedAt: string;
 };

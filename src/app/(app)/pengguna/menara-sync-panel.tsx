@@ -66,7 +66,8 @@ export function MenaraSyncPanel() {
 
   const meta = STATUS_META[status.status];
   const summary = status.summary;
-  const conflicts = summary?.conflicts ?? [];
+  // Pratinjau tidak menyimpan konflik, jadi hasilnya dibaca dari ringkasannya sendiri.
+  const conflicts = summary?.dryRun ? summary.conflicts : status.conflicts;
 
   return (
     <div className="t-panel" style={{ marginBottom: 16 }}>
@@ -153,6 +154,7 @@ export function MenaraSyncPanel() {
               <SummaryStat label="Tertaut" value={summary.linked} />
               <SummaryStat label="Diperbarui" value={summary.updated} />
               <SummaryStat label="Dinonaktifkan" value={summary.deactivated} />
+              <SummaryStat label="Diaktifkan lagi" value={summary.reactivated ?? 0} />
               <SummaryStat label="Tidak berubah" value={summary.unchanged} />
               <SummaryStat label="Dilewati" value={summary.skipped} />
               <SummaryStat label="Username berubah" value={summary.usernameChanged} />

@@ -120,6 +120,9 @@ model User {
   // Tautan ke direktori kepegawaian Menara. Null = user lokal murni.
   menaraPegawaiId String?   @unique
   menaraUpdatedAt DateTime?
+  // true = `aktif: false` ditulis sync Menara; hanya akun ini yang boleh
+  // diaktifkan kembali oleh sync. Perubahan `aktif` oleh admin mengosongkannya.
+  dinonaktifkanMenara Boolean @default(false)
   // Email untuk login mandiri (pendaftaran magang/PPPK) & pencocokan identitas
   // Menara. Nullable: akun lama (sebelum kolom ini ada) belum punya email.
   email           String?   @unique
@@ -397,6 +400,7 @@ model MenaraSyncState {
   lastFailureAt  DateTime?
   lastError      String?
   summary        Json?
+  conflicts      Json             @default("[]")
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 }

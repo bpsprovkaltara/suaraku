@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { Albert_Sans } from "next/font/google";
 
 import { LandingPage } from "@/presentation/components/landing/landing-page";
 
-const albertSans = Albert_Sans({
-  subsets: ["latin"],
-  variable: "--font-albert-sans",
-  display: "swap",
-});
+import { albertSans } from "./landing-font";
 
 export const metadata: Metadata = {
   title: { absolute: "Suaraku, BPS Provinsi Kalimantan Utara" },
