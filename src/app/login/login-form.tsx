@@ -19,7 +19,7 @@ const INITIAL: LoginState = { error: null };
 
 /** Kolom bergaris bawah seperti kolom tulis di halaman depan. */
 const field =
-  "h-12 rounded-none border-0 border-b-2 border-white/50 px-0 text-lg text-white shadow-none placeholder:text-foam/70 hover:border-white focus-visible:border-voice focus-visible:ring-0 focus-visible:ring-offset-0";
+  "h-12 rounded-none border-0 border-b-2 border-white/50 px-0 text-lg text-white shadow-none placeholder:text-foam/70 hover:border-white focus-visible:border-voice focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none!";
 
 export function LoginForm() {
   const params = useSearchParams();

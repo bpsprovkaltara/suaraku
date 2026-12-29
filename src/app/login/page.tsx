@@ -10,7 +10,7 @@ import { LoginForm } from "./login-form";
 /** Halaman masuk seirama dengan halaman depan: warna `landing.css`, logo di sudut yang sama, dan air malamnya. */
 export default function LoginPage() {
   return (
-    <div className={`landing ${albertSans.variable} grid min-h-dvh lg:grid-cols-[clamp(28rem,44vw,40rem)_minmax(0,1fr)]`}>
+    <div className={`landing ${albertSans.variable} login grid min-h-dvh lg:grid-cols-[clamp(28rem,44vw,40rem)_minmax(0,1fr)]`}>
       <div className="flex flex-col px-6 sm:px-10">
         <header className="flex h-20 items-center">
           <Link href="/" aria-label="Suaraku, ke halaman depan">

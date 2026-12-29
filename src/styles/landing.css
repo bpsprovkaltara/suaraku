@@ -49,6 +49,10 @@
   color: white;
   background: var(--color-night);
 }
+/* Cincin fokus global di bps-tokens.css berwarna navy dan tidak terlihat di atas warna malam, jadi halaman masuk memakai kuningnya. */
+.landing.login {
+  --ring: 37 96% 64%;
+}
 .landing ::selection {
   background: var(--color-voice);
   color: var(--color-night);
