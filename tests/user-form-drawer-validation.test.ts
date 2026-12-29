@@ -38,3 +38,17 @@ describe("UserFormDrawer isValid — jenisKelamin", () => {
     expect(isValid(baseState({ jenisKelamin: "PEREMPUAN" }), "edit")).toBe(true);
   });
 });
+
+describe("UserFormDrawer isValid — profil milik Menara", () => {
+  const tanpaNomor = baseState({ nomorWa: "", nipBps: "" });
+
+  it("pegawai Menara tanpa nomor WhatsApp tetap bisa disimpan (mis. ganti peran)", () => {
+    expect(isValid(tanpaNomor, "edit", true)).toBe(true);
+    expect(isValid(tanpaNomor, "edit")).toBe(false);
+  });
+
+  it("kolom milik Suaraku tetap diperiksa", () => {
+    expect(isValid(baseState({ roles: [] }), "edit", true)).toBe(false);
+    expect(isValid(baseState({ roles: ["ADMIN"], bidangId: "" }), "edit", true)).toBe(false);
+  });
+});
