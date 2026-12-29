@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, LazyMotion, MotionConfig, type Transition, type Variants } from "motion/react";
+import { AnimatePresence, LazyMotion, MotionConfig, useReducedMotion, type Transition, type Variants } from "motion/react";
 import * as m from "motion/react-m";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useMemo, type ReactNode } from "react";
 
 /** Fitur animasi Motion diunduh terpisah, setelah halaman tampil. */
 const loadFeatures = () => import("./motion-features").then((module) => module.default);
@@ -25,12 +25,42 @@ export function MotionRoot({ children }: { children: ReactNode }) {
   );
 }
 
-/** Naik pelan dari bawah permukaan sambil memudar masuk. */
-export const rise: Variants = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0 } };
-/** Seperti `rise`, dengan jarak lebih pendek untuk butir daftar. */
-export const nudge: Variants = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } };
-/** Hanya memudar. */
-export const fade: Variants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 1.2, ease: EASE } } };
+/** Geser ke bawah sejauh `px`, sebagai `transform` utuh. */
+const turun = (px: number) => `translateY(${px}px)`;
+
+/**
+ * Varian gerak halaman depan. Pergeseran ditulis sebagai `transform` utuh, bukan `y`, supaya Motion
+ * menjalankannya lewat Web Animations di compositor; `y` dihitung ulang di JavaScript setiap frame.
+ * Karena `reducedMotion="user"` hanya menahan kunci posisi seperti `y`, pergeseran di sini dibuat
+ * instan sendiri bagi pengunjung yang meminta gerak dikurangi; teks tetap memudar.
+ */
+export function buatGerak(kurangi: boolean) {
+  const geser = (transition: Transition) => ({ ...transition, transform: kurangi ? { duration: 0 } : transition }) as Transition;
+  const pendek: Transition = { duration: 0.6, ease: EASE };
+  /** Naik pelan dari bawah permukaan sambil memudar masuk. */
+  const rise: Variants = { hidden: { opacity: 0, transform: turun(28) }, show: { opacity: 1, transform: "none", transition: geser(settle) } };
+  /** Seperti `rise`, dengan jarak lebih pendek untuk butir daftar. */
+  const nudge: Variants = { hidden: { opacity: 0, transform: turun(12) }, show: { opacity: 1, transform: "none", transition: geser(pendek) } };
+  /** Hanya memudar. */
+  const fade: Variants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 1.2, ease: EASE } } };
+  /** Isi baru pada `Swap`: naik masuk; isi lama memudar keluar ke atas. */
+  const swap: Variants = {
+    hidden: { opacity: 0, transform: turun(10) },
+    show: { opacity: 1, transform: "none", transition: geser({ duration: 0.45, ease: EASE }) },
+    gone: { opacity: 0, transform: turun(-10), transition: geser({ duration: 0.2, ease: "easeIn" }) },
+  };
+  return { rise, nudge, fade, swap };
+}
+
+const GERAK = buatGerak(false);
+const GERAK_DIKURANGI = buatGerak(true);
+
+/** Varian yang sesuai preferensi gerak pengunjung. */
+export function useGerak() {
+  const kurangi = useReducedMotion() ?? false;
+  return useMemo(() => (kurangi ? GERAK_DIKURANGI : GERAK), [kurangi]);
+}
+
 /** Menjalankan anak-anaknya bergiliran. */
 export const group = (stagger = 0.1, delay = 0): Variants => ({
   hidden: {},
@@ -41,6 +71,7 @@ export const inView = (amount = 0.3) => ({ initial: "hidden", whileInView: "show
 
 /** Kalimat yang kata-katanya naik bergiliran; pembaca layar tetap membaca satu kalimat utuh. */
 export function Words({ text }: { text: string }) {
+  const { rise } = useGerak();
   return (
     <>
       <span className="sr-only">{text}</span>
@@ -63,18 +94,13 @@ export function Words({ text }: { text: string }) {
  * `id` menandai isi mana yang sedang tampil; `block` untuk isi berupa paragraf.
  */
 export function Swap({ id, children, block = false }: { id: string | number; children: ReactNode; block?: boolean }) {
+  const { swap } = useGerak();
   const Wrap = block ? "div" : "span";
   const Item = block ? m.div : m.span;
   return (
     <Wrap className="grid">
       <AnimatePresence initial={false}>
-        <Item
-          key={id}
-          className="block [grid-area:1/1]"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } }}
-          exit={{ opacity: 0, y: -10, transition: { duration: 0.2, ease: "easeIn" } }}
-        >
+        <Item key={id} className="block [grid-area:1/1]" variants={swap} initial="hidden" animate="show" exit="gone">
           {children}
         </Item>
       </AnimatePresence>

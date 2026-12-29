@@ -5,10 +5,9 @@ import {
   EASE_OUT,
   STAGGER_MAX_ITEMS,
   STAGGER_STEP,
-  fadeInUp,
-  staggerIn,
   transitionMedium,
 } from "@/presentation/lib/motion";
+import { STAGGER_IN, staggerDelay } from "@/presentation/lib/motion-classes";
 
 describe("motion tokens", () => {
   test("mengikuti token motion design system", () => {
@@ -27,14 +26,12 @@ describe("motion tokens", () => {
   });
 });
 
-describe("staggerIn", () => {
-  test("butir daftar memudar naik dengan jeda bergiliran yang dibatasi", () => {
-    const first = staggerIn(0);
-    expect(first.variants).toBe(fadeInUp);
-    expect(first.initial).toBe("initial");
-    expect(first.animate).toBe("animate");
-    expect(first.transition).toEqual({ ...transitionMedium, delay: 0 });
-    expect(staggerIn(2).transition.delay).toBeCloseTo(2 * STAGGER_STEP);
-    expect(staggerIn(40).transition.delay).toBeCloseTo((STAGGER_MAX_ITEMS - 1) * STAGGER_STEP);
+describe("STAGGER_IN", () => {
+  test("butir daftar masuk bergiliran dengan CSS, jeda dibatasi enam butir", () => {
+    expect(STAGGER_IN).toContain("animate-in");
+    expect(STAGGER_IN).toContain("[animation-fill-mode:backwards]");
+    expect(staggerDelay(0)).toEqual({ animationDelay: "0ms" });
+    expect(staggerDelay(2)).toEqual({ animationDelay: "80ms" });
+    expect(staggerDelay(40)).toEqual({ animationDelay: `${Math.round((STAGGER_MAX_ITEMS - 1) * STAGGER_STEP * 1000)}ms` });
   });
 });

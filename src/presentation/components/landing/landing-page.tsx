@@ -12,7 +12,7 @@ import Image from "next/image";
 import * as m from "motion/react-m";
 import type { Pool, Spot } from "./water";
 import { aim, pin } from "./view";
-import { fade, group, inView, MotionRoot, nudge, rise, Swap, Words } from "./motion";
+import { group, inView, MotionRoot, Swap, useGerak, Words } from "./motion";
 
 const Water = lazy(() => import("./water"));
 
@@ -126,6 +126,7 @@ const field = "h-14 w-full border-0 border-b border-white/50 bg-transparent text
 
 /** Satu bab cerita: judul, kalimat, lalu contohnya naik bergiliran ketika babnya mulai terlihat. */
 function Chapter({ title, text, className, children }: { title: ReactNode; text: string; className?: string; children?: ReactNode }) {
+  const { rise } = useGerak();
   return (
     <m.section
       data-step
@@ -145,6 +146,7 @@ function Chapter({ title, text, className, children }: { title: ReactNode; text:
 }
 
 export function LandingPage() {
+  const { rise, nudge, fade } = useGerak();
   const shape = useSyncExternalStore<keyof typeof SHAPES>(watchShape, readShape, () => "wide");
   const { tall, slim, VOICES, DESKS, aside, HERE, DAWN, AROUND, START, TOPICS, SHELF, INBOX } = SHAPES[shape];
   const step = useStep();
