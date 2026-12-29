@@ -19,7 +19,7 @@ describe("InboxSummary", () => {
     expect(html).toContain('aria-label="Ringkasan tiket"');
     expect(html.match(/<button/g)).toHaveLength(4);
     expect(html).not.toContain('data-slot="card"');
-    for (const item of INBOX_SUMMARY_ITEMS) expect(html).toContain(item.label);
+    for (const item of INBOX_SUMMARY_ITEMS) expect(html).toContain(item.label.replace("&", "&amp;"));
     expect(html).toContain("Selesai &amp; ditutup");
     for (const n of ["3", "5", "2", "11"]) {
       expect(html).toContain(`<span class="t-sumstrip__value">${n}</span>`);
