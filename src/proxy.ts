@@ -19,7 +19,11 @@ const PUBLIC_PREFIXES = [
 
 // Exact machine endpoints (POST only) that skip the session gate; each handler
 // enforces `x-cron-secret` fail-closed. Keep this list exact — no prefixes.
-const CRON_PATHS = new Set(["/api/v1/cron/integrations/menara", "/api/v1/cron/tickets/sla"]);
+const CRON_PATHS = new Set([
+  "/api/v1/cron/integrations/menara",
+  "/api/v1/cron/tickets/sla",
+  "/api/v1/cron/notifikasi",
+]);
 
 // Paths exempt from the mustChangePassword redirect. The user must be able to
 // reach their account page, change-password API, auth endpoints, and sign-out.

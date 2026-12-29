@@ -49,6 +49,10 @@ export function coerceWaStatus(value: string): WaStatus {
     : WaStatus.QUEUED;
 }
 
+// Isi yang disimpan di baris audit untuk pesan sensitif. Pesan seperti ini
+// tidak bisa dikirim ulang dari halaman pemantauan.
+export const PESAN_DISEMBUNYIKAN = "[isi pesan disembunyikan]";
+
 export type DeliverWaInput = {
   to: WaTarget;
   message: string;
@@ -57,6 +61,8 @@ export type DeliverWaInput = {
   idempotencyKey: string;
   callbackUrl?: string;
   ticketId?: string | null;
+  // true = isi pesan tidak disimpan, baik di sini maupun di new-reminder.
+  sensitive?: boolean;
 };
 
 // Catat baris audit WaNotification, lalu enqueue ke new-reminder. Tidak pernah
@@ -70,7 +76,7 @@ export async function deliverWa(
     phone: input.to.phone,
     menaraPegawaiId: input.to.menaraPegawaiId,
     topic: input.topic,
-    message: input.message,
+    message: input.sensitive ? PESAN_DISEMBUNYIKAN : input.message,
     idempotencyKey: input.idempotencyKey,
     ticketId: input.ticketId ?? null,
     recipientUserId: input.to.userId,
@@ -84,6 +90,7 @@ export async function deliverWa(
       priority: input.priority,
       idempotencyKey: input.idempotencyKey,
       callbackUrl: input.callbackUrl,
+      ...(input.sensitive ? { sensitive: true } : {}),
     });
     await deps.waRepo.setReminderId(record.id, res.id, coerceWaStatus(res.status));
     return true;

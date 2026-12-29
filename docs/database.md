@@ -36,6 +36,8 @@ The schema defines these models. Consult the schema for fields, primary keys, un
 - `Webhook`
 - `LoginThrottle`
 - `WaNotification`
+- `PerangkatPush`
+- `KirimanNotifikasi`
 - `ForumComment`
 - `ForumVote`
 - `MenaraSyncState`

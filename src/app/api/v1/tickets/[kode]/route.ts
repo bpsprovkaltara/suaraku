@@ -7,12 +7,8 @@ import {
   resolveGetTicketDetailUseCase,
   resolveUpdateTicketUseCase,
 } from "@/application/composition/tickets";
-import {
-  resolveNotifyTicketReporterUseCase,
-  resolveNotifyTicketReporterInternalUseCase,
-} from "@/application/composition/notifications";
+import { kabarkanTiket } from "@/application/notifications/kabarkan";
 import { notifyAfterTicketStatusChanged } from "@/application/tickets/notify-after-status-change";
-import { logError } from "@/infrastructure/logging/logger";
 import { changeStatusSchema, updateTicketSchema } from "@/shared/validations/ticket.validation";
 
 type Ctx = { params: Promise<{ kode: string }> };
@@ -33,27 +29,11 @@ export const PATCH = withErrorMapping(async (req: NextRequest, { params }: Ctx) 
   unwrap(await resolveChangeTicketStatusUseCase().execute(user, kode, status));
   const detail = unwrap(await resolveGetTicketDetailUseCase().execute(user, kode));
 
-  // Best-effort: beri tahu pelapor saat tiket mulai diproses / diselesaikan.
-  if (status === "DIPROSES" || status === "SELESAI") {
-    try {
-      await resolveNotifyTicketReporterUseCase().execute({
-        ticketId: detail.id,
-        event: status,
-        judul: detail.judul,
-      });
-    } catch (e) {
-      logError("Gagal kirim notifikasi WA status ke pelapor", { kode, status }, e);
-    }
-
-    try {
-      await resolveNotifyTicketReporterInternalUseCase().execute({
-        ticketId: detail.id,
-        event: status,
-        judul: detail.judul,
-      });
-    } catch (e) {
-      logError("Gagal buat notifikasi in-app status ke pelapor", { kode, status }, e);
-    }
+  // Best-effort: kabari pelapor saat tiket diproses, ditunda atau diselesaikan.
+  if (status === "DIPROSES" || status === "TERTUNDA" || status === "SELESAI") {
+    await kabarkanTiket("perubahan status", { ticketId: detail.id }, (k) =>
+      k.statusBerubah(detail.id, status),
+    );
   }
 
   await notifyAfterTicketStatusChanged({

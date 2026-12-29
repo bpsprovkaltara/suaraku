@@ -18,6 +18,7 @@ import {
   type NotificationDTO,
 } from "@/presentation/hooks/use-notifications";
 import { mobileNotificationHref } from "@/presentation/lib/mobile";
+import { PengaturanNotifikasi } from "@/presentation/components/mobile/pengaturan-notifikasi";
 import { cn } from "@/presentation/lib/utils";
 
 export function MobileNotifikasi() {
@@ -49,6 +50,8 @@ export function MobileNotifikasi() {
           </Button>
         ) : null}
       </div>
+
+      <PengaturanNotifikasi />
 
       {query.isLoading ? (
         <p role="status" className="text-sm text-content-secondary">

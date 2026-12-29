@@ -16,6 +16,8 @@ export type SendNotificationInput = {
   topic: string;
   priority: NotificationPriority;
   idempotencyKey: string;
+  // true = new-reminder tidak menyimpan isi pesan (mis. password sementara).
+  sensitive?: boolean;
   callbackUrl?: string;
 };
 

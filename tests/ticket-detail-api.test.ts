@@ -9,8 +9,8 @@ const mocks = {
   getDetail: mock(),
   changeStatus: mock(),
   deleteTicket: mock(),
-  notifyReporter: mock(),
-  notifyReporterInternal: mock(),
+  kabarkanTiket: mock(),
+  statusBerubah: mock(),
   notifyAfterStatusChange: mock(),
 };
 
@@ -25,9 +25,8 @@ mock.module("@/application/composition/tickets", () => ({
   resolveUpdateTicketUseCase: mock(),
 }));
 
-mock.module("@/application/composition/notifications", () => ({
-  resolveNotifyTicketReporterUseCase: () => ({ execute: mocks.notifyReporter }),
-  resolveNotifyTicketReporterInternalUseCase: () => ({ execute: mocks.notifyReporterInternal }),
+mock.module("@/application/notifications/kabarkan", () => ({
+  kabarkanTiket: mocks.kabarkanTiket,
 }));
 
 mock.module("@/application/tickets/notify-after-status-change", () => ({
@@ -105,12 +104,32 @@ describe("PATCH /tickets/[kode]", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).data.status).toBe("DIPROSES");
     expect(mocks.changeStatus).toHaveBeenCalledWith(expect.objectContaining({ id: "owner" }), detail.kode, "DIPROSES");
-    const notification = { ticketId: detail.id, event: "DIPROSES", judul: detail.judul };
-    expect(mocks.notifyReporter).toHaveBeenCalledWith(notification);
-    expect(mocks.notifyReporterInternal).toHaveBeenCalledWith(notification);
+    expect(mocks.kabarkanTiket).toHaveBeenCalledWith("perubahan status", { ticketId: detail.id }, expect.any(Function));
+    // Fungsi yang dioper memanggil KabarkanKejadianTiket.statusBerubah dengan status baru.
+    const fn = mocks.kabarkanTiket.mock.calls[0]![2] as (k: { statusBerubah: typeof mocks.statusBerubah }) => unknown;
+    await fn({ statusBerubah: mocks.statusBerubah });
+    expect(mocks.statusBerubah).toHaveBeenCalledWith(detail.id, "DIPROSES");
     expect(mocks.notifyAfterStatusChange).toHaveBeenCalledWith({
       ticketId: detail.id, kode: detail.kode, judul: detail.judul, status: "DIPROSES",
     });
+  });
+});
+
+describe("PATCH /tickets/[kode] ke BARU", () => {
+  it("tidak mengabari pelapor untuk status yang tidak dikabarkan", async () => {
+    mocks.kabarkanTiket.mockClear();
+    mocks.auth.mockResolvedValue(session);
+    mocks.getDetail.mockResolvedValue(ok({ ...sampleDetail, status: "BARU" }));
+    mocks.changeStatus.mockResolvedValue(ok(undefined));
+
+    const response = await PATCH(new NextRequest(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "BARU" }),
+    }), { params: Promise.resolve({ kode: sampleDetail.kode }) });
+
+    expect(response.status).toBe(200);
+    expect(mocks.kabarkanTiket).not.toHaveBeenCalled();
   });
 });
 

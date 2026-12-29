@@ -254,6 +254,10 @@ describe("BulkResetPasswords", () => {
     expect(wa.reminderIds).toHaveLength(2);
     expect(wa.reminderIds[0]).toMatch(/^wa-1:rem-1$/);
     expect(wa.reminderIds[1]).toMatch(/^wa-2:rem-2$/);
+    // Password sementara tidak disimpan, di sini maupun di new-reminder.
+    expect(sent.every((s) => s.sensitive === true)).toBe(true);
+    expect(sent[0].message).toContain(GEN_PASSWORD());
+    expect(wa.created.every((c) => c.message === "[isi pesan disembunyikan]")).toBe(true);
   });
 
   it("(e) notifier throw → gagal++ dan markFailed dipanggil, execute tidak throw", async () => {

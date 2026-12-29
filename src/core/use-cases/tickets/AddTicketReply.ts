@@ -11,7 +11,7 @@ export class AddTicketReply {
     actor: Actor,
     kode: string,
     teks: string,
-  ): Promise<Result<{ eventId: string }, DomainError>> {
+  ): Promise<Result<{ eventId: string; ticketId: string }, DomainError>> {
     const body = teks.trim();
     if (!body) return err(new ValidationError("Balasan tidak boleh kosong."));
 
@@ -28,6 +28,6 @@ export class AddTicketReply {
       teks: body,
       userId: actor.id,
     });
-    return ok({ eventId });
+    return ok({ eventId, ticketId: ticket.id });
   }
 }

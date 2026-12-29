@@ -12,3 +12,17 @@ export const waWebhookSchema = z.object({
 });
 
 export type WaWebhookPayload = z.infer<typeof waWebhookSchema>;
+
+// Pendaftaran perangkat push dari /m (Firebase Installation ID).
+export const perangkatPushSchema = z.object({
+  fid: z.string().trim().min(10).max(256),
+  platform: z.enum(["WEB", "ANDROID", "IOS"]).default("WEB"),
+});
+
+export const hapusPerangkatPushSchema = z.object({
+  fid: z.string().trim().min(10).max(256),
+});
+
+export const preferensiNotifikasiSchema = z.object({
+  waDimatikan: z.boolean(),
+});

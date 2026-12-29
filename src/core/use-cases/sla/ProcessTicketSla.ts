@@ -1,18 +1,16 @@
 import type { NotifEvent } from "@/core/entities/enums";
-import type { User } from "@/core/entities/User";
-import type { INotifier } from "@/core/ports/INotifier";
 import type { DomainError } from "@/core/errors";
-import type { INotificationRepository } from "@/core/repositories/INotificationRepository";
+import type { INotifikasiTiketRepository } from "@/core/repositories/INotifikasiTiketRepository";
 import type { ITicketSlaRepository, SlaCandidate } from "@/core/repositories/ITicketSlaRepository";
-import type { IUserRepository } from "@/core/repositories/IUserRepository";
-import type { IWaNotificationRepository } from "@/core/repositories/IWaNotificationRepository";
 import {
-  deliverWa,
-  WA_TOPIC,
-  waCallbackUrl,
-  waTargetFor,
-} from "@/core/services/notifications/wa-delivery";
+  rencanaSlaMendekati,
+  rencanaSlaPengingat,
+  rencanaSlaTerlampaui,
+  type KonteksAturan,
+  type RencanaNotifikasi,
+} from "@/core/services/notifications/aturan-notifikasi";
 import { aksiPengingat, JAM_MS, type SlaAksi } from "@/core/services/tickets/sla-policy";
+import type { TerbitkanNotifikasi } from "@/core/use-cases/notifications/TerbitkanNotifikasi";
 import { ok, type Result } from "@/shared-kernel/result";
 
 export type SlaRunSummary = {
@@ -21,8 +19,8 @@ export type SlaRunSummary = {
   terlampaui: number;
   pengingat: number;
   notifikasi: number;
-  waDiantrekan: number;
-  waGagal: number;
+  push: number;
+  wa: number;
 };
 
 /** Port keluar untuk peristiwa webhook; implementasi best-effort (tidak melempar). */
@@ -32,23 +30,20 @@ export type SlaEventPublisher = (event: NotifEvent, data: Record<string, unknown
 export const SLA_BATCH = 500;
 
 // Dijalankan terjadwal (cron). Untuk setiap tiket BARU/DIPROSES ber-SLA:
-//  - sekali "mendekati tenggat" saat sisa waktu ≤ 20% jendela SLA;
-//  - sekali "lewat tenggat" + webhook SLA_TERLAMPAUI;
-//  - pengingat ulang tiap 24 jam selama belum selesai, paling banyak 3 kali.
-// Penerima: penanggung jawab tiket; bila belum ditugaskan, semua pengguna aktif
-// bidang pemilik kategori. Tiap penerima mendapat notifikasi di aplikasi dan,
-// bila bisa dihubungi, WhatsApp lewat new-reminder (wa-delivery). Setiap aksi
-// diklaim atomik dulu sehingga dua jalan cron yang tumpang tindih tidak
-// mengirim notifikasi ganda; kunci idempotensi WA menjaga hal yang sama di
-// sisi new-reminder.
+//  - sekali "mendekati tenggat" saat sisa waktu ≤ 20% jendela SLA (aplikasi + push);
+//  - sekali "lewat tenggat" + webhook SLA_TERLAMPAUI (aplikasi + push, WA wajib
+//    ke penanggung jawab dan admin bidang);
+//  - pengingat ulang tiap 24 jam selama belum selesai, paling banyak 3 kali
+//    (aplikasi saja).
+// Penerima dan kanal diatur aturan-notifikasi.ts; pengiriman lewat outbox.
+// Setiap aksi diklaim atomik dulu sehingga dua jalan cron yang tumpang tindih
+// tidak mengirim notifikasi ganda; kunci outbox menjaga hal yang sama.
 export class ProcessTicketSla {
   constructor(
     private readonly slaRepo: ITicketSlaRepository,
-    private readonly userRepo: IUserRepository,
-    private readonly notifRepo: INotificationRepository,
-    private readonly waRepo: IWaNotificationRepository,
-    private readonly notifier: INotifier,
-    private readonly appPublicUrl: string,
+    private readonly tiketRepo: INotifikasiTiketRepository,
+    private readonly terbitkan: TerbitkanNotifikasi,
+    private readonly ctx: KonteksAturan,
     private readonly publish: SlaEventPublisher,
     private readonly now: () => Date = () => new Date(),
   ) {}
@@ -61,10 +56,9 @@ export class ProcessTicketSla {
       terlampaui: 0,
       pengingat: 0,
       notifikasi: 0,
-      waDiantrekan: 0,
-      waGagal: 0,
+      push: 0,
+      wa: 0,
     };
-    const callbackUrl = waCallbackUrl(this.appPublicUrl);
     const candidates = await this.slaRepo.listCandidates(SLA_BATCH);
 
     for (const t of candidates) {
@@ -77,34 +71,11 @@ export class ProcessTicketSla {
       else if (aksi === "TERLAMPAUI") summary.terlampaui += 1;
       else summary.pengingat += 1;
 
-      const pesan = buildMessage(t, aksi, now);
-      const users = await this.recipients(t);
-      const waMessage = [`⏰ *${pesan.judul}*`, pesan.teks, "", `${this.ticketUrl(t.kode)}`].join("\n");
-      const tahap = aksi === "PENGINGAT" ? `pengingat-${t.slaPengingatKe + 1}` : aksi.toLowerCase();
-      for (const user of users) {
-        await this.notifRepo.create({ ...pesan, userId: user.id, ticketId: t.id });
-        summary.notifikasi += 1;
-
-        const to = waTargetFor(user);
-        if (!to) continue;
-        const idempotencyKey = `suaraku:sla:${t.id}:${tahap}:${user.id}`;
-        if (await this.waRepo.findByIdempotencyKey(idempotencyKey)) continue;
-        const sent = await deliverWa(
-          { waRepo: this.waRepo, notifier: this.notifier },
-          {
-            to,
-            message: waMessage,
-            topic: WA_TOPIC.TIKET,
-            // Satu penanggung jawab: kirim segera; banyak penerima: biar new-reminder mengatur jeda.
-            priority: users.length === 1 ? "urgent" : "normal",
-            idempotencyKey,
-            callbackUrl,
-            ticketId: t.id,
-          },
-        );
-        if (sent) summary.waDiantrekan += 1;
-        else summary.waGagal += 1;
-      }
+      const petugas = await this.tiketRepo.petugasBidang(t.bidangId);
+      const hasil = await this.terbitkan.execute(this.rencana(t, aksi, petugas, now));
+      summary.notifikasi += hasil.notifikasi;
+      summary.push += hasil.push;
+      summary.wa += hasil.wa;
 
       if (aksi === "TERLAMPAUI") {
         await this.publish("SLA_TERLAMPAUI", {
@@ -122,37 +93,18 @@ export class ProcessTicketSla {
     return ok(summary);
   }
 
-  private async recipients(t: SlaCandidate): Promise<User[]> {
-    if (t.assigneeId) {
-      const assignee = await this.userRepo.findById(t.assigneeId);
-      if (assignee?.aktif) return [assignee];
+  private rencana(
+    t: SlaCandidate,
+    aksi: Exclude<SlaAksi, null>,
+    petugas: Awaited<ReturnType<INotifikasiTiketRepository["petugasBidang"]>>,
+    now: Date,
+  ): RencanaNotifikasi[] {
+    if (aksi === "MENDEKATI") {
+      const sisaJam = Math.max(1, Math.ceil((t.tenggatAt.getTime() - now.getTime()) / JAM_MS));
+      return rencanaSlaMendekati(t, petugas, sisaJam);
     }
-    return this.userRepo.list({ bidangId: t.bidangId, aktif: true });
+    if (aksi === "TERLAMPAUI") return rencanaSlaTerlampaui(this.ctx, t, petugas);
+    const hari = Math.max(1, Math.floor((now.getTime() - t.tenggatAt.getTime()) / (24 * JAM_MS)));
+    return rencanaSlaPengingat(t, petugas, t.slaPengingatKe + 1, hari);
   }
-
-  private ticketUrl(kode: string): string {
-    const base = this.appPublicUrl.trim().replace(/\/+$/, "");
-    return base ? `${base}/tiket/${kode}` : `/tiket/${kode}`;
-  }
-}
-
-function buildMessage(t: SlaCandidate, aksi: Exclude<SlaAksi, null>, now: Date) {
-  if (aksi === "MENDEKATI") {
-    const sisaJam = Math.max(1, Math.ceil((t.tenggatAt.getTime() - now.getTime()) / JAM_MS));
-    return {
-      judul: `Tenggat tiket ${t.kode} segera tiba`,
-      teks: `"${t.judul}" perlu diselesaikan dalam sekitar ${sisaJam} jam lagi.`,
-    };
-  }
-  if (aksi === "TERLAMPAUI") {
-    return {
-      judul: `Tiket ${t.kode} melewati tenggat`,
-      teks: `"${t.judul}" belum selesai dan sudah melewati target penyelesaian. Mohon segera ditindaklanjuti.`,
-    };
-  }
-  const hari = Math.max(1, Math.floor((now.getTime() - t.tenggatAt.getTime()) / (24 * JAM_MS)));
-  return {
-    judul: `Pengingat: tiket ${t.kode} masih lewat tenggat`,
-    teks: `"${t.judul}" sudah ${hari} hari melewati target penyelesaian dan belum selesai.`,
-  };
 }
