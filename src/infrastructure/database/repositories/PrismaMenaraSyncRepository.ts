@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import type {
   IMenaraSyncRepository,
+  MenaraReviewedPage,
+  MenaraSyncConflict,
   MenaraSyncRun,
   MenaraSyncStateSnapshot,
 } from "@/core/repositories/IMenaraSyncRepository";
@@ -37,6 +39,21 @@ async function assertLease(tx: Prisma.TransactionClient, token: string): Promise
   if (!rows[0]) {
     throw new MenaraLeaseLostError("Lease sinkronisasi Menara hilang.");
   }
+}
+
+/** Baris state sudah terkunci oleh `assertLease`, jadi baca-ubah-tulis ini aman. */
+async function replaceConflicts(
+  tx: Prisma.TransactionClient,
+  replace: (open: MenaraSyncConflict[]) => MenaraSyncConflict[],
+): Promise<void> {
+  const state = await tx.menaraSyncState.findUniqueOrThrow({
+    where: { id: "menara" },
+    select: { conflicts: true },
+  });
+  await tx.menaraSyncState.update({
+    where: { id: "menara" },
+    data: { conflicts: replace(state.conflicts as MenaraSyncConflict[]) },
+  });
 }
 
 export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
@@ -91,9 +108,10 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
         OR: [
           { menaraPegawaiId: { in: records.map((r) => r.menaraPegawaiId) } },
           { nip: { in: records.map((r) => r.nip) } },
-          // Tanpa cabang ini, tabrakan username baru terdeteksi sebagai error
-          // unique constraint di tengah transaksi tulis, bukan sebagai konflik.
+          // Tanpa dua cabang ini, tabrakan username atau email baru terdeteksi sebagai
+          // error unique constraint di tengah transaksi tulis, bukan sebagai konflik.
           { username: { in: [...usernames] } },
+          { email: { in: records.map((r) => r.email.trim().toLowerCase()) } },
         ],
       },
       // Urutan eksplisit agar pencocokan fallback dapat direproduksi.
@@ -109,6 +127,7 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
         nomorWa: true,
         foto: true,
         aktif: true,
+        dinonaktifkanMenara: true,
         roles: true,
         menaraUpdatedAt: true,
         email: true,
@@ -123,12 +142,20 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
   async applyPatches(
     token: string,
     patches: ReadonlyArray<{ userId: string; patch: MenaraProfilePatch }>,
-    options?: { cursor?: string },
+    options?: { cursor?: string; reviewed?: MenaraReviewedPage },
   ): Promise<void> {
-    if (patches.length === 0 && options?.cursor === undefined) return;
+    const reviewed = options?.reviewed;
+    if (patches.length === 0 && options?.cursor === undefined && !reviewed?.ids.length) return;
     await this.withLease(token, async (tx) => {
       for (const { userId, patch } of patches) {
         await tx.user.update({ where: { id: userId }, data: patch });
+      }
+      if (reviewed?.ids.length) {
+        const ids = new Set(reviewed.ids);
+        await replaceConflicts(tx, (open) => [
+          ...open.filter((c) => !ids.has(c.menaraPegawaiId)),
+          ...reviewed.conflicts,
+        ]);
       }
       if (options?.cursor !== undefined) {
         await tx.menaraSyncState.update({
@@ -154,8 +181,25 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
           // UpdateUser; jalur sync tidak melewatinya.
           NOT: { roles: { has: "SUPERADMIN" } },
         },
-        data: { aktif: false },
+        data: { aktif: false, dinonaktifkanMenara: true },
       });
+      // Konflik pegawai yang hilang dari Menara hanya boleh dibuang bila akunnya sudah
+      // tak aktif; kalau tidak, admin kehilangan satu-satunya peringatan (mis. SUPERADMIN).
+      const terlihat = new Set(seenMenaraIds);
+      const masihAktif = await tx.user.findMany({
+        where: {
+          aktif: true,
+          OR: [{ menaraPegawaiId: null }, { menaraPegawaiId: { notIn: [...seenMenaraIds] } }],
+        },
+        select: { menaraPegawaiId: true, nip: true },
+      });
+      await replaceConflicts(tx, (open) =>
+        open.filter(
+          (c) =>
+            terlihat.has(c.menaraPegawaiId) ||
+            masihAktif.some((u) => (u.menaraPegawaiId ? u.menaraPegawaiId === c.menaraPegawaiId : u.nip === c.nip)),
+        ),
+      );
       return hasil.count;
     });
   }
@@ -206,6 +250,7 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
       lastFailureAt: state.lastFailureAt,
       lastError: state.lastError,
       summary: state.summary,
+      conflicts: state.conflicts as MenaraSyncConflict[],
     };
   }
 

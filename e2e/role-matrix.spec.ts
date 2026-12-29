@@ -63,6 +63,8 @@ test("tamu melihat halaman depan; halaman lain tetap menuju login", async ({ pag
   await checkAccessibility(page);
   await page.getByRole("banner").getByRole("link", { name: "Masuk", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Masuk ke Suaraku" })).toBeVisible();
+  await checkAccessibility(page);
   await page.goto("/tiket-saya");
   await expect(page).toHaveURL(/\/login\?next=/);
 });

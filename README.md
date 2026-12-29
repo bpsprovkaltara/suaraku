@@ -5,6 +5,7 @@ Suaraku is an internal BPS North Kalimantan platform for service tickets, anonym
 ## Features
 
 - Guided ticket submission, triage, assignment, replies, status changes, analytics and exports.
+- Phone app at `/m`: employees report a problem with photos taken on the spot (photos are shrunk to 1920 px and stripped of GPS and other metadata in the browser), follow their reports and read notifications from a bell.
 - Zero-knowledge Kritik & Saran: no user, IP or device relation; timestamps round to the day. Monthly reporting is SUPERADMIN-only.
 - Aspirations forum with comments, votes and accepted solutions; a knowledge base for help articles.
 - WhatsApp notifications through new-reminder with delivery audit.

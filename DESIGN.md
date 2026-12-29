@@ -228,7 +228,7 @@ Palet mengikuti token semantik design system. Nilai di frontmatter adalah salura
 **Display Font:** Fraunces, lewat `var(--font-fraunces)`, dengan Georgia dan Times New Roman. Hanya untuk display editorial yang benar-benar perlu. Paket memuat weight 400, 500, dan 600.
 **Body Font:** Geist Sans, lewat `var(--font-geist-sans)`, dengan system-ui, -apple-system, dan sans-serif. Ini typeface antarmuka; binding di `globals.css` menimpa IBM Plex milik paket.
 **Label/Mono Font:** Geist Mono, lewat `var(--font-geist-mono)`, dengan ui-monospace, SFMono-Regular, dan monospace. Untuk kode tiket, angka tabular, dan identifier.
-**Landing Font:** Albert Sans, hanya di halaman depan `/` untuk tamu (`src/presentation/components/landing/`). Warnanya di `src/styles/landing.css` dan tidak dipakai di layar aplikasi.
+**Landing Font:** Albert Sans, hanya di halaman depan `/` untuk tamu (`src/presentation/components/landing/`) dan halaman masuk `/login`, yang memakai logo, air malam, dan judul halaman depan. Warnanya di `src/styles/landing.css` dan tidak dipakai di layar aplikasi.
 
 **Character:** Sans untuk kerja yang dipindai. Mono untuk kode. Fraunces tidak masuk sidebar, topbar, card, tabel, atau dialog.
 
@@ -279,6 +279,9 @@ Aplikasi mengikuti motion standard BPS Kaltara (T1 sampai T7), dengan animasi ma
 - **Kelas siap pakai:** `src/presentation/lib/motion-classes.ts` (`REVEAL`, `FADE_IN`, `ALERT_IN`, `DISCLOSE_IN`, `EXPAND_IN`, `POP_IN`). Skeleton ke konten memakai `FADE_IN`; pesan galat memakai `ALERT_IN`; item baru di timeline dan diskusi memakai `REVEAL` lewat `useNewKeys`.
 - **Kelas `t-*` (T1):** transisi menyebut properti eksplisit lewat `--t-transition-ui` (120ms ease-out), bukan `all`. Kartu dan chip mengecil sedikit saat ditekan, dan bar data tumbuh dari kiri saat tampil; keduanya hanya bila `prefers-reduced-motion: no-preference`.
 - **Motion (JS):** varian di `src/presentation/lib/motion.ts` memakai durasi dan easing yang sama. Stagger daftar 40ms per item dan berhenti di item keenam. `MotionConfig reducedMotion="user"` di `providers.tsx` menghormati preferensi pengguna.
+- **Daftar di `/m`:** laporan di beranda dan notifikasi masuk bergiliran dengan CSS, `STAGGER_IN` + `staggerDelay(index)` (40ms per butir, berhenti di butir keenam), supaya runtime Motion tidak ikut dimuat di aplikasi ponsel.
+- **Halaman masuk/daftar:** selain kartu form (`t-card-in`), panel merek tampil bergiliran (logo, judul, kalimat, angka, kaki) lewat `t-brand-in`, 480ms, hanya bila `prefers-reduced-motion: no-preference`.
+- **Halaman depan (`/`):** memakai Motion lewat `src/presentation/components/landing/motion.tsx` (`LazyMotion` strict, fitur `domAnimation` diunduh terpisah), dengan kurva sendiri `[0.2, 0.8, 0.2, 1]` dan durasi lebih panjang (0,9 detik) karena halaman ini bercerita, bukan UI kerja. Judul pembuka naik kata demi kata; tiap bab (judul, kalimat, contoh) naik bergiliran sekali saat mulai terlihat; balasan bidang dan judul bab tanpa nama berganti dengan `Swap` (lama memudar ke atas, baru naik masuk); panduan yang cocok muncul lagi dengan naik pendek; penutup naik saat terlihat. Pergeseran ditulis sebagai `transform` utuh (bukan `y`) agar berjalan di compositor lewat Web Animations, bukan dihitung JavaScript tiap frame; karena itu `useGerak()` membuat pergeserannya instan sendiri bila pengunjung meminta gerak dikurangi, sehingga teks hanya memudar.
 - **Batas:** animasikan hanya opacity dan transform; tanpa pantulan pada UI fungsional; keluar lebih singkat daripada masuk.
 
 **The Datar dulu Rule.** Utamakan border semantik dan perbedaan surface. Jangan memberi bayangan pada section halaman. Bayangan hanya untuk kontrol, menu, popover, dialog, dan panel yang memang terangkat.

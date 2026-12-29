@@ -1,63 +1,51 @@
-import "@/presentation/styles/chrome.css";
+import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 
+import { LoginWater } from "@/presentation/components/landing/login-water";
+
+import { albertSans } from "../landing-font";
 import { LoginForm } from "./login-form";
 
-const STATS = [
-  { value: "5", label: "Bidang penanganan" },
-  { value: "7", label: "Kategori layanan" },
-  { value: "1.8 hr", label: "Rata-rata tuntas" },
-];
-
+/** Halaman masuk seirama dengan halaman depan: warna `landing.css`, logo di sudut yang sama, dan air malamnya. */
 export default function LoginPage() {
   return (
-    <div className="t-login">
-      <aside className="t-login__brand">
-        <div className="t-login__texture" />
-        <div className="t-login__aurora" aria-hidden />
+    <div className={`landing ${albertSans.variable} login grid min-h-dvh lg:grid-cols-[clamp(28rem,44vw,40rem)_minmax(0,1fr)]`}>
+      <div className="flex flex-col px-6 sm:px-10">
+        <header className="flex h-20 items-center">
+          <Link href="/" aria-label="Suaraku, ke halaman depan">
+            <Image src="/suaraku-putih.svg" alt="" width={99} height={48} className="h-12 w-auto" />
+          </Link>
+        </header>
 
-        <div className="t-login__brandtop">
-          <div className="t-login__logo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/suaraku.svg"
-              alt="Suaraku"
-              style={{ height: 64, width: "auto" }}
-            />
+        <main className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-10 lg:mx-0">
+          <Suspense fallback={null}>
+            <LoginForm />
+          </Suspense>
+        </main>
+      </div>
+
+      <aside className="flex flex-col">
+        <div className="relative min-h-44 flex-1 overflow-clip">
+          {/* Di bawah lg wadah adegan lebih tinggi dari pitanya supaya riaknya tetap memenuhi lebar. */}
+          <div className="absolute inset-x-0 top-1/2 h-[max(100%,60vw)] -translate-y-1/2 lg:h-full">
+            <LoginWater />
           </div>
+          {/* Tepi air larut ke warna halaman, seperti satu permukaan. */}
+          <div aria-hidden className="absolute inset-x-0 top-0 h-16 bg-linear-to-b from-night to-transparent lg:hidden" />
+          <div aria-hidden className="absolute inset-y-0 left-0 hidden w-1/4 bg-linear-to-r from-night to-transparent lg:block" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-night to-transparent lg:h-24" />
         </div>
-
-        <div className="t-login__hero">
-          <h2>
-            Tempat untuk semua <br />
-            <em>keluhan &amp; masukan</em>.
-          </h2>
-          <p>
-            Laporkan kendala, lacak penanganannya, dan sampaikan masukan secara
-            terbuka maupun anonim.
+        <div className="px-6 pt-6 pb-10 sm:px-10 lg:pt-4 lg:pb-12">
+          <p className="m-0 hidden text-[clamp(2.5rem,4.4vw,4.5rem)] leading-[1.02] font-light tracking-[-0.05em] lg:block">
+            Suara kecil pun sampai.
+          </p>
+          <p className="m-0 text-sm leading-relaxed text-foam lg:mt-6">
+            Tempat pegawai BPS Kalimantan Utara melapor, bertanya, dan berpendapat.
+            <span className="mt-1 block">&copy; 2026 Badan Pusat Statistik Provinsi Kalimantan Utara</span>
           </p>
         </div>
-
-        <div className="t-login__brandfoot">
-          <div className="t-login__stats">
-            {STATS.map((s) => (
-              <div key={s.label} className="stat">
-                <b>{s.value}</b>
-                <span>{s.label}</span>
-              </div>
-            ))}
-          </div>
-          <div className="t-login__foot">
-            © {2026} Badan Pusat Statistik Provinsi Kalimantan Utara.
-          </div>
-        </div>
       </aside>
-
-      <div className="t-login__form">
-        <Suspense fallback={null}>
-          <LoginForm />
-        </Suspense>
-      </div>
     </div>
   );
 }
