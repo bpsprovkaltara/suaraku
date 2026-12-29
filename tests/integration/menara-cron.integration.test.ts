@@ -205,6 +205,38 @@ describe("Cron Menara dengan database uji", () => {
     }
   });
 
+  it("snapshot mempertahankan peringatan selama akun yang bermasalah masih aktif", async () => {
+    const jalankan = async (mode: string, respons: Response[]) => {
+      const palsu = spyOn(globalThis, "fetch");
+      for (const r of respons) palsu.mockResolvedValueOnce(r);
+      const url = `http://localhost/api/v1/cron/integrations/menara?mode=${mode}`;
+      const res = await runCron(new NextRequest(url, { method: "POST", headers: { "x-cron-secret": secret } }));
+      expect(res.status).toBe(200);
+    };
+    const kosong = () => Response.json({ success: true, data: [], nextCursor: "20", hasMore: false });
+    const lainnya = {
+      id: "pegawai-lain-test", nip: "000000000000000004", namaLengkap: "Lain Uji", email: "lain.uji.test@bps.go.id",
+      status: "AKTIF", deleted: false, updatedAt: "2026-08-01T00:00:00.000Z",
+    };
+    const snapshot = () =>
+      Response.json({ success: true, data: [lainnya], snapshotCursor: "20", nextAfterId: null, hasMore: false });
+    try {
+      await prisma.user.update({ where: { username }, data: { roles: ["SUPERADMIN"], aktif: true } });
+      await jalankan("incremental", [feed([{ cursor: "11", pegawai: { status: "PENSIUN" } }])]);
+      expect((await state()).conflicts).toMatchObject([{ menaraPegawaiId: id }]);
+      await jalankan("snapshot", [snapshot(), kosong()]);
+      expect((await user()).aktif).toBe(true);
+      expect((await state()).conflicts).toMatchObject([{ menaraPegawaiId: id }]);
+
+      await prisma.user.update({ where: { username }, data: { aktif: false } });
+      await jalankan("snapshot", [snapshot(), kosong()]);
+      expect((await state()).conflicts).toEqual([]);
+    } finally {
+      await prisma.user.deleteMany({ where: { menaraPegawaiId: lainnya.id } });
+      await prisma.user.update({ where: { username }, data: { roles: ["PIMPINAN"], aktif: true } });
+    }
+  });
+
   it("menolak penulisan profil dan cursor setelah lease run kedaluwarsa", async () => {
     const fetchExpired = Object.assign(async () => {
       await prisma.menaraSyncState.update({

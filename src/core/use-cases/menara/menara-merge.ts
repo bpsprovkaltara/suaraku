@@ -153,16 +153,17 @@ export function resolveMenaraAction(
   if (!bySource && target.menaraPegawaiId !== null) {
     return conflict(record, "NIP sudah tertaut ke ID Menara lain.");
   }
-  const masalahUsername =
-    username === null
+  // Akun yang ditutup tak perlu username atau email baru, jadi pencabutan akses tak pernah tertahan keduanya.
+  const masalahUsername = harusNonaktif
+    ? null
+    : username === null
       ? `Email "${record.email}" bukan alamat ${DOMAIN}; username tak dapat diturunkan.`
       : candidates.some((c) => c.username === username && c.id !== target.id)
         ? `Username "${username}" sudah dipakai pengguna Suaraku lain.`
         : candidates.some((c) => c.email === email && c.id !== target.id)
           ? `Email "${email}" sudah dipakai pengguna Suaraku lain.`
           : null;
-  // Pencabutan akses akun yang sudah tertaut tak boleh tertahan masalah email.
-  if (masalahUsername !== null && !(bySource && harusNonaktif)) {
+  if (masalahUsername !== null) {
     return conflict(record, masalahUsername);
   }
 
@@ -184,7 +185,7 @@ export function resolveMenaraAction(
   }
   if (record.nomorWa !== undefined && record.nomorWa !== target.nomorWa) patch.nomorWa = record.nomorWa;
   if (record.foto !== undefined && record.foto !== target.foto) patch.foto = record.foto;
-  if (masalahUsername === null && username !== null) {
+  if (!harusNonaktif && username !== null) {
     if (username !== target.username) patch.username = username;
     if (email !== target.email) patch.email = email;
   }

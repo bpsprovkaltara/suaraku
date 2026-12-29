@@ -173,8 +173,6 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
       throw new MenaraEmptySnapshotError("Snapshot Menara kosong; reconcile dibatalkan.");
     }
     return this.withLease(token, async (tx) => {
-      const terlihat = new Set(seenMenaraIds);
-      await replaceConflicts(tx, (open) => open.filter((c) => terlihat.has(c.menaraPegawaiId)));
       const hasil = await tx.user.updateMany({
         where: {
           menaraPegawaiId: { not: null, notIn: [...seenMenaraIds] },
@@ -185,6 +183,23 @@ export class PrismaMenaraSyncRepository implements IMenaraSyncRepository {
         },
         data: { aktif: false, dinonaktifkanMenara: true },
       });
+      // Konflik pegawai yang hilang dari Menara hanya boleh dibuang bila akunnya sudah
+      // tak aktif; kalau tidak, admin kehilangan satu-satunya peringatan (mis. SUPERADMIN).
+      const terlihat = new Set(seenMenaraIds);
+      const masihAktif = await tx.user.findMany({
+        where: {
+          aktif: true,
+          OR: [{ menaraPegawaiId: null }, { menaraPegawaiId: { notIn: [...seenMenaraIds] } }],
+        },
+        select: { menaraPegawaiId: true, nip: true },
+      });
+      await replaceConflicts(tx, (open) =>
+        open.filter(
+          (c) =>
+            terlihat.has(c.menaraPegawaiId) ||
+            masihAktif.some((u) => (u.menaraPegawaiId ? u.menaraPegawaiId === c.menaraPegawaiId : u.nip === c.nip)),
+        ),
+      );
       return hasil.count;
     });
   }

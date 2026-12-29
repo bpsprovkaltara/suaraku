@@ -206,6 +206,19 @@ describe("resolveMenaraAction — penautan dan pembaruan", () => {
     expect(pensiun.patch.email).toBeUndefined();
   });
 
+  it("menutup akun yang baru cocok lewat NIP walau emailnya di luar BPS, tanpa mengklaim username baru", () => {
+    const luar = resolveMenaraAction(makeRecord({ status: "PENSIUN", email: "orang@luar.test" }), [makeCandidate()]);
+    if (luar.kind !== "link") throw new Error("expected link");
+    expect(luar.patch.aktif).toBe(false);
+
+    const dihapus = resolveMenaraAction(makeRecord({ deleted: true, email: "nama.baru@bps.go.id" }), [
+      makeCandidate({ menaraPegawaiId: "m-1" }),
+    ]);
+    if (dihapus.kind !== "update") throw new Error("expected update");
+    expect(dihapus.patch.username).toBeUndefined();
+    expect(dihapus.patch.email).toBeUndefined();
+  });
+
   it("menonaktifkan pada tombstone", () => {
     const action = resolveMenaraAction(makeRecord({ deleted: true }), [
       makeCandidate({ menaraPegawaiId: "m-1" }),
