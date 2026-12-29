@@ -7,6 +7,7 @@ import {
   STAGGER_STEP,
   transitionMedium,
 } from "@/presentation/lib/motion";
+import { STAGGER_IN, staggerDelay } from "@/presentation/lib/motion-classes";
 
 describe("motion tokens", () => {
   test("mengikuti token motion design system", () => {
@@ -22,5 +23,15 @@ describe("motion tokens", () => {
     expect(cappedStagger(STAGGER_MAX_ITEMS - 1)).toBeCloseTo(max);
     expect(cappedStagger(24)).toBeCloseTo(max);
     expect(cappedStagger(-3)).toBe(0);
+  });
+});
+
+describe("STAGGER_IN", () => {
+  test("butir daftar masuk bergiliran dengan CSS, jeda dibatasi enam butir", () => {
+    expect(STAGGER_IN).toContain("animate-in");
+    expect(STAGGER_IN).toContain("[animation-fill-mode:backwards]");
+    expect(staggerDelay(0)).toEqual({ animationDelay: "0ms" });
+    expect(staggerDelay(2)).toEqual({ animationDelay: "80ms" });
+    expect(staggerDelay(40)).toEqual({ animationDelay: `${Math.round((STAGGER_MAX_ITEMS - 1) * STAGGER_STEP * 1000)}ms` });
   });
 });

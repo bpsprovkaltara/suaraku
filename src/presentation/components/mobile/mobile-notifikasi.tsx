@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";
 import { Button } from "@/presentation/components/ui/button";
+import { STAGGER_IN, staggerDelay } from "@/presentation/lib/motion-classes";
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -67,8 +68,8 @@ export function MobileNotifikasi() {
         <p className="text-sm text-content-secondary">Belum ada notifikasi.</p>
       ) : (
         <ul className="m-0 flex list-none *:mt-0 flex-col gap-2 p-0">
-          {items.map((item) => (
-            <li key={item.id}>
+          {items.map((item, index) => (
+            <li key={item.id} className={STAGGER_IN} style={staggerDelay(index)}>
               <button
                 type="button"
                 onClick={() => void buka(item)}
