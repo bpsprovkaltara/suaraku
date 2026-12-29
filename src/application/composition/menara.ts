@@ -34,6 +34,7 @@ export async function getMenaraSyncStatus() {
       lastFailureAt: null,
       lastError: null,
       summary: null,
+      conflicts: [],
       isStale: true,
       readOnly,
     };

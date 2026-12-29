@@ -86,6 +86,15 @@ describe("MenaraDirectoryClient.getChanges", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${FAKE_MENARA_CREDENTIAL}`);
   });
 
+  it("membedakan field absen dari null", async () => {
+    const minimal = pegawai({ nomorHp: null });
+    for (const field of ["nipBps", "foto", "unitKerja"]) delete (minimal as Record<string, unknown>)[field];
+    const fetcher = mock().mockResolvedValue(changesResponse([event({ pegawai: minimal })]));
+    const [hasil] = (await makeClient(fetcher as unknown as typeof fetch).getChanges("0")).records;
+    expect(hasil.nomorWa).toBeNull();
+    for (const field of ["nipBps", "foto", "unitKerja"]) expect(hasil).not.toHaveProperty(field);
+  });
+
   it("mengabaikan field baru dari Menara tanpa gagal", async () => {
     const fetcher = mock()
       .mockResolvedValue(changesResponse([event({ pegawai: pegawai({ fieldBaru: "apa pun" }) })]));

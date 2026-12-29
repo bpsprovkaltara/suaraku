@@ -115,6 +115,9 @@ export class PrismaUserRepository implements IUserRepository {
           foto: data.foto === undefined ? undefined : data.foto,
           bidangId: data.bidangId ?? undefined,
           aktif: data.aktif,
+          // Keputusan admin menggantikan penanda sync, sehingga akun yang dimatikan
+          // manual tak dihidupkan lagi oleh Menara.
+          dinonaktifkanMenara: data.aktif === undefined ? undefined : false,
           email: data.email === undefined ? undefined : data.email,
           jenisKelamin: data.jenisKelamin === undefined ? undefined : data.jenisKelamin,
         },

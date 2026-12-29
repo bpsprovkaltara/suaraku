@@ -48,7 +48,11 @@ The image checks `/login` through HTTP every 30 seconds. Compose also checks Pos
 
 ## Scheduled Menara sync
 
-Set `MENARA_BASE_URL` to the HTTPS directory URL and configure `MENARA_API_KEY` with `pegawai:read`. Store the same `CRON_SECRET` in the app and the scheduler secret store. The scheduler sends `POST /api/v1/cron/integrations/menara` with `x-cron-secret` and an empty body.
+Set `MENARA_BASE_URL` to the HTTPS directory URL and configure `MENARA_API_KEY` with `pegawai:read`. Store the same `CRON_SECRET` in the app and the scheduler secret store. The scheduler sends `POST /api/v1/cron/integrations/menara` with `x-cron-secret` and an empty body, every 10 minutes.
+
+Add a second, daily schedule for `POST /api/v1/cron/integrations/menara?mode=snapshot`. It compares every pegawai again, so a conflict that was fixed in Suaraku disappears without waiting for a new change in Menara. Unresolved conflicts stay visible in **Pengguna → Sinkronisasi Menara** until then.
+
+When Menara marks a pegawai `PENSIUN`, `PINDAH` or `NON_AKTIF`, the sync turns the account off. It turns the account on again when the pegawai returns, but only if the sync was what turned it off. An account turned off by an admin stays off. A SUPERADMIN is never turned off by the sync.
 
 Before enabling the schedule, check the cursor using `GET /api/v1/integrations/menara/sync` with a SUPERADMIN session. If no cursor exists, review **Pratinjau** and run **Snapshot Penuh** from **Pengguna → Sinkronisasi Menara**. After enabling the schedule, confirm HTTP `200` and use the status endpoint to verify the cursor and last success timestamp. The cursor can stay the same when Menara has no new changes.
 
