@@ -12,6 +12,7 @@ import type { TicketRowDTO } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
 import { TStatus } from "@/presentation/components/ticket-atoms";
 import { Button } from "@/presentation/components/ui/button";
+import { STAGGER_IN, staggerDelay } from "@/presentation/lib/motion-classes";
 import { useMyTickets } from "@/presentation/hooks/use-tickets";
 import { MOBILE_LAPOR_PATH, mobileTicketHref } from "@/presentation/lib/mobile";
 
@@ -70,8 +71,8 @@ export function MobileBeranda({ namaDepan }: { namaDepan: string }) {
           <p className="text-sm text-content-secondary">Belum ada laporan. Laporan yang Anda kirim tampil di sini.</p>
         ) : (
           <ul className="m-0 flex list-none *:mt-0 flex-col gap-2 p-0">
-            {laporan.map((t) => (
-              <li key={t.id}>
+            {laporan.map((t, index) => (
+              <li key={t.id} className={STAGGER_IN} style={staggerDelay(index)}>
                 <Link
                   href={mobileTicketHref(t.kode)}
                   className="flex flex-col gap-1.5 rounded-xl border border-border-subtle bg-surface-raised p-3 transition-colors duration-fast ease-out hover:bg-surface-sunken"
