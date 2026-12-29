@@ -5,6 +5,7 @@ import {
   resolveCloseTicketUseCase,
   resolveGetTicketDetailUseCase,
 } from "@/application/composition/tickets";
+import { kabarkanTiket } from "@/application/notifications/kabarkan";
 import { closeTicketSchema } from "@/shared/validations/ticket.validation";
 
 type Ctx = { params: Promise<{ kode: string }> };
@@ -15,5 +16,10 @@ export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) =
   const { kode } = await params;
   const { rating, ulasan } = await parseBody(req, closeTicketSchema);
   unwrap(await resolveCloseTicketUseCase().execute(user, kode, rating, ulasan ?? null));
-  return ok(unwrap(await resolveGetTicketDetailUseCase().execute(user, kode)));
+  const detail = unwrap(await resolveGetTicketDetailUseCase().execute(user, kode));
+
+  // Best-effort: kabari penanggung jawab; penilaian 1–2 juga ke admin bidang.
+  await kabarkanTiket("tiket ditutup", { ticketId: detail.id }, (k) => k.ditutup(detail.id, rating));
+
+  return ok(detail);
 });

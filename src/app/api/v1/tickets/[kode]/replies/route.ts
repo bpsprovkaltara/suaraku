@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 
 import { created, parseBody, requireSession, unwrap, withErrorMapping } from "@/interface-adapters/http";
 import { resolveAddTicketReplyUseCase } from "@/application/composition/tickets";
+import { kabarkanTiket } from "@/application/notifications/kabarkan";
 import { replySchema } from "@/shared/validations/ticket.validation";
 
 type Ctx = { params: Promise<{ kode: string }> };
@@ -12,6 +13,10 @@ export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) =
   const user = await requireSession();
   const { kode } = await params;
   const { teks } = await parseBody(req, replySchema);
-  const { eventId } = unwrap(await resolveAddTicketReplyUseCase().execute(user, kode, teks));
+  const { eventId, ticketId } = unwrap(await resolveAddTicketReplyUseCase().execute(user, kode, teks));
+
+  // Best-effort: kabari pihak lain di tiket (push segera, WA bila belum dibaca).
+  await kabarkanTiket("balasan", { ticketId }, (k) => k.balasan(ticketId, eventId, user.id));
+
   return created({ eventId });
 });

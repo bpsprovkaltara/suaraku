@@ -8,6 +8,7 @@ import type { INotifier, NotificationRecipient } from "@/core/ports/INotifier";
 import type { WaStatus } from "@/core/entities/enums";
 import {
   coerceWaStatus,
+  PESAN_DISEMBUNYIKAN,
   WA_TOPIC,
   waCallbackUrl,
 } from "@/core/services/notifications/wa-delivery";
@@ -39,6 +40,11 @@ export class RetryWaNotification {
     }
 
     const props = existing.toJSON();
+    if (props.message === PESAN_DISEMBUNYIKAN) {
+      return err(
+        new ConflictError("Pesan sensitif tidak disimpan sehingga tidak bisa dikirim ulang. Ulangi prosesnya dari awal."),
+      );
+    }
     // Alamat yang sama dengan pengiriman pertama. Baris lama hanya punya nomor.
     const recipient: NotificationRecipient = props.menaraPegawaiId
       ? { menaraPegawaiId: props.menaraPegawaiId }

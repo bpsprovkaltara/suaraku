@@ -77,6 +77,8 @@ export class BulkResetPasswords {
           priority: "normal",
           idempotencyKey: `suaraku:reset:${batchId}:${u.id}`,
           callbackUrl,
+          // Berisi password sementara: jangan simpan isinya.
+          sensitive: true,
         },
       );
       if (sent) terkirim++;

@@ -12,6 +12,8 @@ import { MobileShell } from "@/presentation/components/mobile/mobile-shell";
 export const metadata: Metadata = {
   title: { default: "Suaraku", template: "%s · Suaraku" },
   appleWebApp: { capable: true, title: "Suaraku", statusBarStyle: "default" },
+  manifest: "/manifest.webmanifest",
+  icons: { apple: "/ikon/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

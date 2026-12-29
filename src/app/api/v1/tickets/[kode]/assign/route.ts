@@ -5,12 +5,7 @@ import {
   resolveAssignTicketUseCase,
   resolveGetTicketDetailUseCase,
 } from "@/application/composition/tickets";
-import {
-  resolveNotifyTicketReporterUseCase,
-  resolveNotifyTicketReporterInternalUseCase,
-  resolveNotifyTicketAssigneeInternalUseCase,
-} from "@/application/composition/notifications";
-import { logError } from "@/infrastructure/logging/logger";
+import { kabarkanTiket } from "@/application/notifications/kabarkan";
 import { assignTicketSchema } from "@/shared/validations/ticket.validation";
 
 type Ctx = { params: Promise<{ kode: string }> };
@@ -24,39 +19,9 @@ export const POST = withErrorMapping(async (req: NextRequest, { params }: Ctx) =
   unwrap(await resolveAssignTicketUseCase().execute(user, kode, assigneeId));
   const detail = unwrap(await resolveGetTicketDetailUseCase().execute(user, kode));
 
-  // Best-effort: beri tahu pelapor bahwa tiketnya telah ditugaskan.
-  try {
-    await resolveNotifyTicketReporterUseCase().execute({
-      ticketId: detail.id,
-      event: "ASSIGNED",
-      judul: detail.judul,
-      assigneeName: detail.assignee?.nama,
-      assigneeId,
-    });
-  } catch (e) {
-    logError("Gagal kirim notifikasi WA penugasan ke pelapor", { kode }, e);
-  }
-
-  try {
-    await resolveNotifyTicketReporterInternalUseCase().execute({
-      ticketId: detail.id,
-      event: "ASSIGNED",
-      judul: detail.judul,
-      assigneeName: detail.assignee?.nama,
-    });
-  } catch (e) {
-    logError("Gagal buat notifikasi in-app penugasan ke pelapor", { kode }, e);
-  }
-
-  try {
-    await resolveNotifyTicketAssigneeInternalUseCase().execute({
-      ticketId: detail.id,
-      judul: detail.judul,
-      assigneeId,
-    });
-  } catch (e) {
-    logError("Gagal buat notifikasi in-app penugasan ke PIC", { kode, assigneeId }, e);
-  }
+  // Best-effort: kabari pelapor (aplikasi + push) dan penanggung jawab baru
+  // (aplikasi + push + WA).
+  await kabarkanTiket("penugasan", { ticketId: detail.id }, (k) => k.ditugaskan(detail.id, assigneeId));
 
   return ok(detail);
 });

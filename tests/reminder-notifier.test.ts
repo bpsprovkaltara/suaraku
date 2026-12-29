@@ -108,4 +108,13 @@ describe("ReminderNotifier", () => {
     );
     expect(calls).toHaveLength(0);
   });
+
+  it("pesan sensitif meneruskan sensitive: true; pesan biasa tidak membawa kolom itu", async () => {
+    const { fetchImpl, calls } = fakeFetch(() => json({ ok: true, notification: { id: "n-1", status: "QUEUED" } }));
+    const notifier = new ReminderNotifier(CONFIG, fetchImpl);
+    await notifier.send({ ...INPUT, sensitive: true });
+    await notifier.send(INPUT);
+    expect(JSON.parse(String(calls[0]!.init.body)).sensitive).toBe(true);
+    expect("sensitive" in JSON.parse(String(calls[1]!.init.body))).toBe(false);
+  });
 });

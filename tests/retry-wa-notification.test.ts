@@ -94,4 +94,12 @@ describe("WaNotification", () => {
     expect(() => row({ menaraPegawaiId: null, phone: null })).toThrow("Penerima");
     expect(() => row({ menaraPegawaiId: "  ", phone: "" })).toThrow("Penerima");
   });
+
+  it("pesan sensitif yang tidak disimpan tidak bisa dikirim ulang", async () => {
+    const { uc, sent } = build(row({ message: "[isi pesan disembunyikan]" }));
+    const res = await uc.execute("wa-1");
+    assertErr(res);
+    expect(res.error.message).toContain("sensitif");
+    expect(sent).toHaveLength(0);
+  });
 });

@@ -18,6 +18,10 @@ function menaraImgSrc(): string {
   }
 }
 
+// Firebase Cloud Messaging di /m mendaftarkan perangkat lewat dua API Google ini.
+const firebaseConnectSrc =
+  " https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com";
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -34,7 +38,8 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: blob:${menaraImgSrc()}`,
       "font-src 'self' data:",
-      `connect-src 'self'${impeccableLiveDev}`,
+      `connect-src 'self'${impeccableLiveDev}${firebaseConnectSrc}`,
+      "worker-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

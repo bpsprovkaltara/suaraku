@@ -44,6 +44,7 @@ export class ReminderNotifier implements INotifier {
           priority: input.priority,
           idempotencyKey: input.idempotencyKey,
           callbackUrl: input.callbackUrl,
+          ...(input.sensitive ? { sensitive: true } : {}),
         }),
         signal: AbortSignal.timeout(this.timeoutMs),
         // Jangan ikuti redirect: header Authorization tidak boleh pindah host.
