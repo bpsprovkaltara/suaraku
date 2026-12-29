@@ -37,6 +37,7 @@ function candidate(overrides: Partial<MenaraLinkCandidate> = {}): MenaraLinkCand
     nomorWa: null,
     foto: null,
     aktif: true,
+    dinonaktifkanMenara: false,
     isSuperAdmin: false,
     menaraUpdatedAt: null,
     email: null,
@@ -110,7 +111,10 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     expect(isOk(hasil)).toBe(true);
     if (!isOk(hasil)) return;
     expect(hasil.value.linked).toBe(1);
-    expect(repo.applyPatches).toHaveBeenCalledWith("tok", expect.any(Array), { cursor: "10" });
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", expect.any(Array), {
+      cursor: "10",
+      reviewed: { ids: ["m-1"], conflicts: [] },
+    });
     expect(repo.complete).toHaveBeenCalled();
   });
 
@@ -142,7 +146,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     const [, patches, options] = (repo.applyPatches as ReturnType<typeof mock>).mock.calls[0];
     expect(patches).toHaveLength(1);
     expect(patches[0].patch).not.toHaveProperty("nama");
-    expect(options).toEqual({ cursor: "10" });
+    expect(options).toMatchObject({ cursor: "10" });
   });
 
   it("melewati pegawai yang ditambahkan lalu dihapus dalam satu halaman", async () => {
@@ -161,7 +165,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     });
     expect(isOk(hasil)).toBe(true);
     expect(createUser.execute).not.toHaveBeenCalled();
-    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "10" });
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], expect.objectContaining({ cursor: "10" }));
   });
 
   it("mencari kandidat memakai username turunan agar tabrakan terlihat", async () => {
@@ -275,7 +279,10 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     expect(isOk(hasil)).toBe(true);
     if (!isOk(hasil)) return;
     expect(hasil.value.conflicts).toHaveLength(1);
-    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "10" });
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], {
+      cursor: "10",
+      reviewed: { ids: ["m-1"], conflicts: [expect.objectContaining({ menaraPegawaiId: "m-1" })] },
+    });
   });
 
   it("idempoten: jalan kedua tidak menulis apa pun", async () => {
@@ -300,7 +307,7 @@ describe("SyncPegawaiFromMenara — incremental", () => {
     expect(isOk(hasil)).toBe(true);
     if (!isOk(hasil)) return;
     expect(hasil.value.unchanged).toBe(1);
-    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "10" });
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], expect.objectContaining({ cursor: "10" }));
   });
 
   it("menandai run gagal dan mengembalikan err saat upstream error", async () => {
@@ -425,8 +432,8 @@ describe("SyncPegawaiFromMenara — snapshot", () => {
     expect(repo.advanceCursor).toHaveBeenCalledWith("tok", "42");
     expect(getChanges).toHaveBeenNthCalledWith(1, "42");
     expect(getChanges).toHaveBeenNthCalledWith(2, "45");
-    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "45" });
-    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], { cursor: "50" });
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], expect.objectContaining({ cursor: "45" }));
+    expect(repo.applyPatches).toHaveBeenCalledWith("tok", [], expect.objectContaining({ cursor: "50" }));
     expect(hasil.value.created).toBe(2);
     expect(hasil.value.toCursor).toBe("50");
     expect(hasil.value.pages).toBe(3);

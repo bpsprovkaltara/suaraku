@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/presentation/components/patterns/empty-state";
 import { Input } from "@/presentation/components/ui/input";
-import { KpiCard } from "@/presentation/components/ui/kpi-card";
 import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
   Tabs,
@@ -33,6 +32,10 @@ import {
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
+import {
+  InboxSummary,
+  type InboxSummaryFilter,
+} from "@/presentation/components/inbox-summary";
 import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
@@ -44,51 +47,9 @@ import {
 } from "@/presentation/hooks/use-tickets";
 
 type TabId = "terbuka" | "ditutup";
-type StatusCardFilter =
-  | "semua"
-  | "baru"
-  | "diproses"
-  | "belumDitugaskan"
-  | "selesai";
+type StatusCardFilter = InboxSummaryFilter;
 
 const PAGE_SIZE = DEFAULT_PAGE_SIZE;
-
-const KPI_CARDS: {
-  id: StatusCardFilter;
-  title: string;
-  helper: string;
-  borderColor: string;
-  statKey: "baru" | "diproses" | "belumDitugaskan" | "selesai";
-}[] = [
-  {
-    id: "baru",
-    title: "Tiket Baru",
-    helper: "Perlu ditinjau",
-    borderColor: `hsl(${STATUS_CONFIG.BARU.hsl})`,
-    statKey: "baru",
-  },
-  {
-    id: "diproses",
-    title: "Sedang Diproses",
-    helper: "Sedang dikerjakan",
-    borderColor: `hsl(${STATUS_CONFIG.DIPROSES.hsl})`,
-    statKey: "diproses",
-  },
-  {
-    id: "belumDitugaskan",
-    title: "Belum Ditugaskan",
-    helper: "Menunggu penugasan",
-    borderColor: "hsl(var(--content-primary))",
-    statKey: "belumDitugaskan",
-  },
-  {
-    id: "selesai",
-    title: "Selesai & Ditutup",
-    helper: "Sudah selesai",
-    borderColor: `hsl(${STATUS_CONFIG.SELESAI.hsl})`,
-    statKey: "selesai",
-  },
-];
 
 function buildInboxFilter(
   tab: TabId,
@@ -208,30 +169,12 @@ export function InboxTable({
         <PageHeader title="Kotak Masuk Tiket" description={subtitle} />
       </div>
 
-      <div className="t-kpis">
-        {KPI_CARDS.map((card) => {
-          const active = statusCardFilter === card.id;
-
-          return (
-            <button
-              key={card.id}
-              type="button"
-              className={`t-kpi-btn${active ? " is-active" : ""}`}
-              aria-pressed={active}
-              onClick={() => toggleStatusCard(card.id)}
-            >
-              <KpiCard
-                title={card.title}
-                value={
-                  statsLoading ? "..." : String(stats?.[card.statKey] ?? 0)
-                }
-                helper={card.helper}
-                style={{ borderLeftColor: card.borderColor }}
-              />
-            </button>
-          );
-        })}
-      </div>
+      <InboxSummary
+        stats={stats}
+        loading={statsLoading}
+        active={statusCardFilter}
+        onToggle={toggleStatusCard}
+      />
 
       <div className="t-filterbar">
         <Tabs value={tab} onValueChange={(value) => handleTabChange(value as "terbuka" | "ditutup")}>

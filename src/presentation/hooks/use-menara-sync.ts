@@ -14,6 +14,8 @@ export type MenaraSyncSummaryDTO = {
   linked: number;
   updated: number;
   deactivated: number;
+  /** Absen pada ringkasan yang tersimpan sebelum field ini ada. */
+  reactivated?: number;
   unchanged: number;
   skipped: number;
   usernameChanged: number;
@@ -30,6 +32,7 @@ export type MenaraSyncStatusDTO = {
   lastFailureAt: string | null;
   lastError: string | null;
   summary: MenaraSyncSummaryDTO | null;
+  conflicts: MenaraSyncConflict[];
   isStale: boolean;
   readOnly: boolean;
 };

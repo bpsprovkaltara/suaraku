@@ -16,10 +16,10 @@ const { POST: runCron } = await import("@/app/api/v1/cron/integrations/menara/ro
 const URL_CRON = "http://localhost:3003/api/v1/cron/integrations/menara";
 const originalSecret = process.env.CRON_SECRET;
 
-function cronRequest(secret?: string) {
+function cronRequest(secret?: string, query = "") {
   const headers: Record<string, string> = {};
   if (secret !== undefined) headers["x-cron-secret"] = secret;
-  return new NextRequest(URL_CRON, { method: "POST", headers });
+  return new NextRequest(URL_CRON + query, { method: "POST", headers });
 }
 
 beforeEach(() => {
@@ -77,6 +77,15 @@ describe("POST /api/v1/cron/integrations/menara", () => {
     expect(body.data).toMatchObject({ mode: "incremental", updated: 3, conflictCount: 1 });
     expect(body.data).not.toHaveProperty("conflicts");
     expect(sync).toHaveBeenCalledWith({ mode: "incremental", dryRun: false });
+  });
+
+  it("menjalankan snapshot lewat ?mode=snapshot dan menolak mode lain", async () => {
+    process.env.CRON_SECRET = "rahasia";
+    sync.mockResolvedValue(ok({ conflicts: [] }));
+    expect((await runCron(cronRequest("rahasia", "?mode=snapshot"))).status).toBe(200);
+    expect(sync).toHaveBeenCalledWith({ mode: "snapshot", dryRun: false });
+    expect((await runCron(cronRequest("rahasia", "?mode=hapus"))).status).toBe(400);
+    expect(sync).toHaveBeenCalledTimes(1);
   });
 
   it("memetakan sync yang sedang berjalan ke 409", async () => {
