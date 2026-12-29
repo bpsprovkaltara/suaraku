@@ -55,7 +55,8 @@ async function gulirKe(page: Page, target: Locator, langkah = 140): Promise<void
   await pause(900);
 }
 
-test.describe.configure({ mode: "serial" });
+// Guliran roda tetikus sengaja pelan supaya gerak terlihat di video, jadi batas waktunya lebih longgar.
+test.describe.configure({ mode: "serial", timeout: 120_000 });
 
 test("rekaman halaman depan dan halaman masuk: desktop", async ({ browser }) => {
   const { context, page } = await rekam(browser, DESKTOP);
