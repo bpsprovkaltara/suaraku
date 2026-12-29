@@ -2,7 +2,7 @@
 
 import { lazy, Suspense } from "react";
 
-import { useWebGL } from "./use-webgl";
+import { useSmoothWebGL } from "./use-webgl";
 import type { Pool, Spot } from "./water";
 
 const Water = lazy(() => import("./water"));
@@ -33,7 +33,7 @@ const ignore = () => {};
 
 /** Air bergerak di atas gambar diamnya, sehingga peramban tanpa WebGL tetap menampilkan airnya. */
 export function LoginWater() {
-  const ready = useWebGL();
+  const ready = useSmoothWebGL();
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
