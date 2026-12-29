@@ -39,29 +39,25 @@ async function simpanVideo(context: BrowserContext, page: Page, nama: string): P
 }
 
 async function potret(page: Page, nama: string): Promise<void> {
-  await tungguAnimasi(page);
+  // Gambar diam untuk review saja: jangan menunggu lebih dari 3 detik bila ada animasi yang belum selesai.
+  await Promise.race([tungguAnimasi(page), pause(3000)]);
   await page.screenshot({ path: path.join(SHOTS, `depan-${nama}.png`) });
 }
 
 /**
- * Menggulir dengan roda tetikus sampai `target` berada di sepertiga atas layar, supaya bab muncul
- * seperti saat dibaca. Berhenti juga di dasar halaman, ketika guliran tidak lagi bergerak.
+ * Menggulir halus sampai `target` berada di atas layar (atau sampai dasar halaman), lalu memberi
+ * waktu bab di sana muncul. Satu perintah gulir, bukan banyak putaran roda tetikus: di runner CI
+ * air 3D membuat setiap perintah ke browser lambat.
  */
-async function gulirKe(page: Page, target: Locator, langkah = 140): Promise<void> {
-  const tinggi = page.viewportSize()?.height ?? 720;
-  for (let i = 0; i < 60; i++) {
-    const kotak = await target.boundingBox();
-    if (kotak && kotak.y < tinggi * 0.3) break;
-    const sebelum = await page.evaluate(() => scrollY);
-    await page.mouse.wheel(0, langkah);
-    await pause(70);
-    if ((await page.evaluate(() => scrollY)) === sebelum && i > 0) break;
-  }
-  await pause(900);
+async function gulirKe(page: Page, target: Locator): Promise<void> {
+  await target.evaluate((el) =>
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.22, behavior: "smooth" }),
+  );
+  await pause(1800);
 }
 
-// Guliran roda tetikus sengaja pelan supaya gerak terlihat di video, jadi batas waktunya lebih longgar.
-test.describe.configure({ mode: "serial", timeout: 120_000 });
+// Video ini berjalan bersama air 3D yang berat di runner tanpa GPU, jadi batas waktunya longgar.
+test.describe.configure({ mode: "serial", timeout: 180_000 });
 
 test("rekaman halaman depan dan halaman masuk: desktop", async ({ browser }) => {
   const { context, page } = await rekam(browser, DESKTOP);
@@ -112,11 +108,11 @@ test("rekaman halaman depan: ponsel", async ({ browser }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Suara kecil pun sampai." })).toBeVisible();
   await pause(1600);
   await potret(page, "08-ponsel-pembuka");
-  await gulirKe(page, page.getByRole("heading", { level: 2, name: "Sampai ke bidang yang tepat." }), 110);
+  await gulirKe(page, page.getByRole("heading", { level: 2, name: "Sampai ke bidang yang tepat." }));
   await page.getByRole("button", { name: "Gangguan TI" }).click();
   await pause(1100);
   await potret(page, "09-ponsel-bidang");
-  await gulirKe(page, page.getByRole("heading", { level: 2, name: "Boleh tanpa nama." }), 110);
+  await gulirKe(page, page.getByRole("heading", { level: 2, name: "Boleh tanpa nama." }));
   await page.getByRole("switch", { name: "Kirim tanpa nama" }).click();
   await pause(1300);
   await simpanVideo(context, page, "ponsel-depan");
