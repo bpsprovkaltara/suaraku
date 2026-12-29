@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -10,36 +10,45 @@ import {
 import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
-import { LinkButton } from "@/presentation/components/ui/link-button";
+import { Icon } from "@/presentation/components/icon";
 
 import { loginAction, type LoginState } from "./actions";
 import { ALERT_IN } from "@/presentation/lib/motion-classes";
 
 const INITIAL: LoginState = { error: null };
 
+/** Kolom bergaris bawah seperti kolom tulis di halaman depan. */
+const field =
+  "h-12 rounded-none border-0 border-b-2 border-white/50 px-0 text-lg text-white shadow-none placeholder:text-foam/70 hover:border-white focus-visible:border-voice focus-visible:ring-0 focus-visible:ring-offset-0";
+
 export function LoginForm() {
   const params = useSearchParams();
   const next = params.get("next") ?? "";
   const [state, action, pending] = useActionState(loginAction, INITIAL);
+  const [shown, setShown] = useState(false);
 
   return (
-    <div className="t-login__card">
-      <h1>Masuk ke Suaraku</h1>
-      <p className="sub">
+    <>
+      <h1 className="text-[clamp(2.5rem,3.6vw,3.25rem)] leading-[1.03] font-light tracking-[-0.04em]">Masuk ke Suaraku</h1>
+      <p className="mt-4 mb-0 text-base text-foam">
         Gunakan akun internal BPS Provinsi Kalimantan Utara.
       </p>
 
       {state.error && (
-        <Alert variant="danger" showIcon className={`mb-4 ${ALERT_IN}`}>
-          <AlertDescription>{state.error}</AlertDescription>
+        <Alert
+          variant="danger"
+          showIcon
+          className={`mt-7 border-white/25 bg-white/10 text-white [&>svg]:text-voice ${ALERT_IN}`}
+        >
+          <AlertDescription className="text-base leading-snug text-white">{state.error}</AlertDescription>
         </Alert>
       )}
 
-      <form action={action} className="flex flex-col gap-4">
+      <form action={action} className="mt-9 flex flex-col gap-7">
         <input type="hidden" name="next" value={next} />
 
-        <div className="flex flex-col gap-1.5">
-          <Label className="text-sm" htmlFor="username">Username</Label>
+        <div>
+          <Label className="text-base font-normal text-foam" htmlFor="username">Username</Label>
           <Input
             id="username"
             name="username"
@@ -48,34 +57,50 @@ export function LoginForm() {
             spellCheck={false}
             placeholder="mis. ahmad"
             required
+            className={field}
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label className="text-sm" htmlFor="password">Kata sandi</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="••••••••"
-            required
-          />
+        <div>
+          <Label className="text-base font-normal text-foam" htmlFor="password">Kata sandi</Label>
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={shown ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              className={`${field} pr-12`}
+            />
+            <button
+              type="button"
+              onClick={() => setShown(!shown)}
+              aria-label={shown ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center border-0 bg-transparent text-foam hover:text-white"
+            >
+              <Icon name={shown ? "eyeOff" : "eye"} size={20} />
+            </button>
+          </div>
         </div>
 
-        <Button type="submit" loading={pending} className="mt-1 w-full">
+        <Button
+          type="submit"
+          loading={pending}
+          className="mt-2 h-14 w-full rounded-full bg-voice text-lg font-semibold text-night hover:bg-white"
+        >
           Masuk
         </Button>
 
-        <p className="sub text-center">
+        <p className="m-0 text-base text-foam">
           Belum punya akun?{" "}
-          <LinkButton asChild variant="link" size="sm" className="h-auto px-0">
-            <Link href={`/daftar?next=${encodeURIComponent(next)}`}>
-              Daftar di sini
-            </Link>
-          </LinkButton>
+          <Link
+            href={`/daftar?next=${encodeURIComponent(next)}`}
+            className="font-semibold text-white underline underline-offset-4 hover:text-voice"
+          >
+            Daftar di sini
+          </Link>
         </p>
       </form>
-    </div>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-/* Halaman depan Suaraku untuk pengunjung yang belum masuk. Warna di sini hanya dipakai halaman itu; gaya lain dibatasi `.landing`. */
+/* Halaman depan dan halaman masuk Suaraku, untuk pengunjung yang belum masuk. Warna di sini hanya dipakai kedua halaman itu; gaya lain dibatasi `.landing`. */
 @theme {
   --color-night: oklch(19% 0.045 240);
   --color-foam: oklch(88% 0.03 220);
@@ -52,6 +52,12 @@
 .landing ::selection {
   background: var(--color-voice);
   color: var(--color-night);
+}
+/* Isian otomatis peramban tetap gelap seperti kolom lainnya. */
+.landing input:-webkit-autofill {
+  -webkit-text-fill-color: white;
+  caret-color: white;
+  box-shadow: 0 0 0 4rem var(--color-night) inset;
 }
 /* Tulisan yang terapung di atas titik cahaya tetap terbaca. */
 .landing .on-water {
