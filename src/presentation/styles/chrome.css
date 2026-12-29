@@ -1056,44 +1056,93 @@ input[type="number" i] {
 	gap: 14px;
 	margin-bottom: 22px;
 }
-.t-kpi-btn {
-	display: block;
-	width: 100%;
-	text-align: left;
+
+/* ---------- Ringkasan Kotak Masuk (angka sebagai filter) ---------- */
+.t-sum-dot,
+.t-sum-ring {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	flex-shrink: 0;
+}
+.t-sum-dot {
+	background: var(--sum-tone);
+}
+.t-sum-ring {
+	border: 1.5px solid var(--sum-tone);
+}
+
+/* Deret angka sebaris, dipisah garis rambut, tanpa kartu. */
+.t-sumstrip {
+	display: flex;
+	margin-bottom: 22px;
+}
+.t-sumstrip__item {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 2px 20px 4px;
 	background: none;
 	border: none;
-	padding: 0;
+	border-left: 1px solid hsl(var(--border-subtle));
+	text-align: left;
 	cursor: pointer;
-	border-radius: var(--radius-lg);
+	color: hsl(var(--content-secondary));
 	outline: none;
 }
-.t-kpi-btn [data-slot="card"] {
-	transition:
-		border-color var(--motion-duration-fast) var(--motion-ease-out),
-		box-shadow var(--motion-duration-fast) var(--motion-ease-out),
-		background-color var(--motion-duration-fast) var(--motion-ease-out),
-		transform var(--motion-duration-fast) var(--motion-ease-out);
+.t-sumstrip__item:first-child {
+	border-left: none;
+	padding-left: 0;
 }
-.t-kpi-btn:hover [data-slot="card"] {
-	border-color: hsl(var(--border-strong));
-	box-shadow: var(--shadow-md);
-	transform: translateY(-2px);
+.t-sumstrip__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 13px;
+	line-height: 18px;
 }
-.t-kpi-btn:active [data-slot="card"] {
-	transform: translateY(0);
-	box-shadow: var(--shadow-sm);
+.t-sumstrip__value {
+	font-family: var(--font-sans);
+	font-variant-numeric: tabular-nums;
+	font-size: 28px;
+	line-height: 34px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: hsl(var(--content-primary));
+	transition: color var(--motion-duration-fast) var(--motion-ease-out);
 }
-.t-kpi-btn.is-active [data-slot="card"] {
-	border-color: hsl(var(--brand-primary) / 0.5);
-	background: hsl(var(--navy-50) / 0.45);
-	box-shadow:
-		0 0 0 2px hsl(var(--brand-primary) / 0.16),
-		var(--shadow-sm);
+.t-sumstrip__item:hover .t-sumstrip__value,
+.t-sumstrip__item.is-active .t-sumstrip__value {
+	color: var(--sum-tone);
 }
-.t-kpi-btn:focus-visible [data-slot="card"] {
-	box-shadow:
-		0 0 0 3px hsl(var(--brand-primary) / 0.22),
-		var(--shadow-sm);
+.t-sumstrip__item.is-active .t-sumstrip__label {
+	color: hsl(var(--content-primary));
+	font-weight: 600;
+}
+.t-sumstrip__item.is-active .t-sumstrip__value,
+.t-sumstrip__item:focus-visible .t-sumstrip__value {
+	text-decoration: underline;
+	text-decoration-color: var(--sum-tone);
+	text-underline-offset: 6px;
+	text-decoration-thickness: 2px;
+}
+
+@media (max-width: 640px) {
+	.t-sumstrip {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		row-gap: 14px;
+	}
+	.t-sumstrip__item:nth-child(odd) {
+		border-left: none;
+		padding-left: 0;
+	}
+	.t-sumstrip__value {
+		font-size: 24px;
+		line-height: 30px;
+	}
 }
 
 /* ---------- Ticket attachments ---------- */
