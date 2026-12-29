@@ -9,8 +9,10 @@ import { cn } from "@/presentation/lib/utils";
 import { useWebGL } from "./use-webgl";
 import { useStep } from "./use-step";
 import Image from "next/image";
+import * as m from "motion/react-m";
 import type { Pool, Spot } from "./water";
 import { aim, pin } from "./view";
+import { fade, group, inView, MotionRoot, nudge, rise, Swap, Words } from "./motion";
 
 const Water = lazy(() => import("./water"));
 
@@ -122,13 +124,23 @@ const cta = "h-14 rounded-full bg-voice px-9 text-lg font-semibold text-night ho
 const headline = "text-[clamp(2.6rem,6vw,5.5rem)] leading-[1.02] font-light tracking-[-0.04em]";
 const field = "h-14 w-full border-0 border-b border-white/50 bg-transparent text-xl text-white placeholder:text-foam focus-visible:border-voice";
 
-function Chapter({ title, text, className, children }: { title: string; text: string; className?: string; children?: ReactNode }) {
+/** Satu bab cerita: judul, kalimat, lalu contohnya naik bergiliran ketika babnya mulai terlihat. */
+function Chapter({ title, text, className, children }: { title: ReactNode; text: string; className?: string; children?: ReactNode }) {
   return (
-    <section data-step className={cn("mx-auto flex min-h-[135dvh] max-w-[90rem] flex-col px-6 pt-[15dvh] sm:px-10", className)}>
-      <h2 className={cn(headline, "max-w-[13ch]")}>{title}</h2>
-      <p className="mt-6 mb-9 max-w-[40ch] text-lg leading-relaxed text-foam sm:text-xl sm:leading-relaxed">{text}</p>
-      {children}
-    </section>
+    <m.section
+      data-step
+      {...inView(0.15)}
+      variants={group(0.12)}
+      className={cn("mx-auto flex min-h-[135dvh] max-w-[90rem] flex-col px-6 pt-[15dvh] sm:px-10", className)}
+    >
+      <m.h2 variants={rise} className={cn(headline, "max-w-[13ch]")}>
+        {title}
+      </m.h2>
+      <m.p variants={rise} className="mt-6 mb-9 max-w-[40ch] text-lg leading-relaxed text-foam sm:text-xl sm:leading-relaxed">
+        {text}
+      </m.p>
+      {children && <m.div variants={rise}>{children}</m.div>}
+    </m.section>
   );
 }
 
@@ -272,254 +284,283 @@ export function LandingPage() {
   };
 
   return (
-    <div onPointerDown={touch} className="text-white">
-      <div className="fixed inset-0 bg-night">
-        {(still ? STILLS : ["0"]).map((name) => (
-          <picture key={name}>
-            <source media={TALL} srcSet={`/landing/air-${name}-tegak.webp`} />
-            <source media={SLIM} srcSet={`/landing/air-${name}-sedang.webp`} />
-            <img
-              src={`/landing/air-${name}-lebar.webp`}
-              alt=""
-              className={cn("absolute inset-0 size-full object-cover transition-opacity duration-700", name !== current && "opacity-0")}
-            />
-          </picture>
-        ))}
-        <Suspense>{ready && <Water pool={pool} drop={drop} labels={labels} onUsable={setRunning} />}</Suspense>
-      </div>
-      <div className="pointer-events-none fixed inset-0 z-10 overflow-clip">
-        {VOICES.map(({ text }, index) => (
-          <span
-            key={text}
-            style={OFFSCREEN}
-            ref={(element) => void (marks.current[index] = element)}
-            aria-hidden
-            className={cn(
-              "on-water absolute top-0 left-0 w-max max-w-32 text-center text-sm leading-tight transition-opacity duration-700 sm:max-w-none sm:text-base",
-              step && "opacity-0",
-            )}
-          >
-            <span className="voice block" style={{ animationDelay: `${index * -2.6}s` }}>
-              {text}
-            </span>
-          </span>
-        ))}
-        {DESKS.map((item, index) => (
-          <span
-            key={item.desk}
-            style={OFFSCREEN}
-            ref={(element) => void (marks.current[VOICES.length + index] = element)}
-            aria-hidden={step !== 1}
-            // Di ponsel nama bidangnya sudah disebut pada balasan.
-            hidden={tall}
-            className={cn(
-              "on-water absolute top-0 left-0 max-w-28 text-center leading-tight transition-[opacity,color] duration-700 sm:max-w-none sm:text-lg",
-              step !== 1 ? "opacity-0" : index === desk ? "font-semibold text-white" : "text-foam",
-            )}
-          >
-            {item.desk}
-          </span>
-        ))}
-        {SHELF.map(({ short }, index) => (
-          <span
-            key={short}
-            style={OFFSCREEN}
-            ref={(element) => void (marks.current[VOICES.length + DESKS.length + TOPICS.length + index] = element)}
-            aria-hidden
-            hidden={tall}
-            className={cn(
-              "on-water absolute top-0 left-0 w-max text-lg transition-opacity duration-500",
-              step !== 4 ? "opacity-0" : !found[index] && "opacity-30",
-            )}
-          >
-            {short}
-          </span>
-        ))}
-        {TOPICS.map((topic, index) => {
-          const on = supported.includes(index);
-          return (
-            <button
-              key={topic.title}
-              type="button"
+    <MotionRoot>
+      <div onPointerDown={touch} className="text-white">
+        <div className="fixed inset-0 bg-night">
+          {(still ? STILLS : ["0"]).map((name) => (
+            <picture key={name}>
+              <source media={TALL} srcSet={`/landing/air-${name}-tegak.webp`} />
+              <source media={SLIM} srcSet={`/landing/air-${name}-sedang.webp`} />
+              <img
+                src={`/landing/air-${name}-lebar.webp`}
+                alt=""
+                className={cn("absolute inset-0 size-full object-cover transition-opacity duration-700", name !== current && "opacity-0")}
+              />
+            </picture>
+          ))}
+          <Suspense>{ready && <Water pool={pool} drop={drop} labels={labels} onUsable={setRunning} />}</Suspense>
+        </div>
+        <div className="pointer-events-none fixed inset-0 z-10 overflow-clip">
+          {VOICES.map(({ text }, index) => (
+            <span
+              key={text}
               style={OFFSCREEN}
-              ref={(element) => void (marks.current[VOICES.length + DESKS.length + index] = element)}
-              aria-pressed={on}
-              inert={step !== 3}
-              onClick={() => support(index)}
+              ref={(element) => void (marks.current[index] = element)}
+              aria-hidden
               className={cn(
-                "on-water pointer-events-auto absolute top-0 left-0 flex min-h-11 w-36 cursor-pointer flex-col items-center border-0 bg-transparent p-2 text-base leading-tight text-white transition-opacity duration-700 sm:w-max sm:text-xl",
-                step !== 3 && "pointer-events-none opacity-0",
-                on ? "font-semibold" : "font-normal",
+                "on-water absolute top-0 left-0 w-max max-w-32 text-center text-sm leading-tight transition-opacity duration-700 sm:max-w-none sm:text-base",
+                step && "opacity-0",
               )}
             >
-              {topic.title}
-              <span className={cn("mt-1.5 text-sm tabular-nums sm:text-base", on ? "text-voice" : "text-foam")}>
-                {topic.votes + (on ? 1 : 0)} dukungan{on && ", termasuk Anda"}
+              <span className="voice block" style={{ animationDelay: `${index * -2.6}s` }}>
+                {text}
               </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <header className="fixed inset-x-0 top-0 z-20 flex h-20 items-center justify-between px-6 sm:px-10">
-        <a href="#awal" aria-label="Suaraku, ke awal halaman">
-          <Image src="/suaraku-putih.svg" alt="" width={99} height={48} className="h-12 w-auto" />
-        </a>
-        <Button asChild variant="ghost" className="h-11 rounded-full px-5 text-base text-white hover:bg-white/15 hover:text-white">
-          <Link href="/login">Masuk</Link>
-        </Button>
-      </header>
-
-      <main className="pointer-events-none relative">
-        <section id="awal" data-step className="flex min-h-dvh flex-col items-center px-6 pt-[15dvh] text-center">
-          <h1 className="max-w-[9ch] text-[clamp(3.25rem,8.6vw,8rem)] leading-[0.95] font-light tracking-[-0.05em] sm:max-w-none">Suara kecil pun sampai.</h1>
-          <p className="mt-6 max-w-[38ch] text-lg leading-relaxed text-foam sm:text-xl">
-            Tempat pegawai BPS Kalimantan Utara melapor, bertanya, dan berpendapat.
-          </p>
-          <form onSubmit={send} className="pointer-events-auto mt-auto mb-[6dvh] w-full max-w-md">
-            <Label htmlFor="suara" className="sr-only">
-              Tulis sesuatu dan lihat gelombangnya
-            </Label>
-            <input
-              id="suara"
-              name="suara"
-              autoComplete="off"
-              maxLength={60}
-              value={message}
-              placeholder="Tulis sesuatu di air"
-              onChange={(event) => {
-                setMessage(event.target.value);
-                setArrived(false);
-                ripple(pool.voice, 0.25);
-              }}
-              className={cn(field, "text-center")}
-            />
-            <p role="status" className="mt-3 mb-0 min-h-6 text-sm text-foam">
-              {arrived ? "Sampai. Ini hanya contoh, tidak ada yang dikirim." : "Tekan Enter untuk melepasnya."}
-            </p>
-          </form>
-        </section>
-
-        <Chapter title="Sampai ke bidang yang tepat." text="Pilih kategorinya. Bidang yang menangani langsung menerima dan membalas.">
-          <div role="group" aria-label="Contoh kategori tiket" className="pointer-events-auto flex w-fit flex-wrap gap-x-8 gap-y-1">
-            {DESKS.map(({ category }, index) => (
+            </span>
+          ))}
+          {DESKS.map((item, index) => (
+            <span
+              key={item.desk}
+              style={OFFSCREEN}
+              ref={(element) => void (marks.current[VOICES.length + index] = element)}
+              aria-hidden={step !== 1}
+              // Di ponsel nama bidangnya sudah disebut pada balasan.
+              hidden={tall}
+              className={cn(
+                "on-water absolute top-0 left-0 max-w-28 text-center leading-tight transition-[opacity,color] duration-700 sm:max-w-none sm:text-lg",
+                step !== 1 ? "opacity-0" : index === desk ? "font-semibold text-white" : "text-foam",
+              )}
+            >
+              {item.desk}
+            </span>
+          ))}
+          {SHELF.map(({ short }, index) => (
+            <span
+              key={short}
+              style={OFFSCREEN}
+              ref={(element) => void (marks.current[VOICES.length + DESKS.length + TOPICS.length + index] = element)}
+              aria-hidden
+              hidden={tall}
+              className={cn(
+                "on-water absolute top-0 left-0 w-max text-lg transition-opacity duration-500",
+                step !== 4 ? "opacity-0" : !found[index] && "opacity-30",
+              )}
+            >
+              {short}
+            </span>
+          ))}
+          {TOPICS.map((topic, index) => {
+            const on = supported.includes(index);
+            return (
               <button
-                key={category}
+                key={topic.title}
                 type="button"
-                aria-pressed={index === desk}
-                onClick={() => {
-                  setDesk(index);
-                  ripple(START, 0.4);
-                }}
+                style={OFFSCREEN}
+                ref={(element) => void (marks.current[VOICES.length + DESKS.length + index] = element)}
+                aria-pressed={on}
+                inert={step !== 3}
+                onClick={() => support(index)}
                 className={cn(
-                  "min-h-11 cursor-pointer border-0 border-b-2 bg-transparent px-0 text-lg transition-colors duration-200 hover:text-white",
-                  index === desk ? "border-voice font-semibold text-white" : "border-transparent text-foam",
+                  "on-water pointer-events-auto absolute top-0 left-0 flex min-h-11 w-36 cursor-pointer flex-col items-center border-0 bg-transparent p-2 text-base leading-tight text-white transition-opacity duration-700 sm:w-max sm:text-xl",
+                  step !== 3 && "pointer-events-none opacity-0",
+                  on ? "font-semibold" : "font-normal",
                 )}
               >
-                {category}
+                {topic.title}
+                <span className={cn("mt-1.5 text-sm tabular-nums sm:text-base", on ? "text-voice" : "text-foam")}>
+                  {topic.votes + (on ? 1 : 0)} dukungan{on && ", termasuk Anda"}
+                </span>
               </button>
-            ))}
-          </div>
-          <div role="status" className="mt-8 max-w-[24ch] text-2xl leading-snug font-light sm:mt-10 sm:text-3xl sm:leading-snug">
-            <p className="m-0">“{DESKS[desk].ask}”</p>
-            <p className="mt-4 mb-0 text-voice">{DESKS[desk].reply}</p>
-            <p className="mt-2 mb-0 text-base font-normal text-foam">Dibalas {DESKS[desk].desk}</p>
-          </div>
-        </Chapter>
+            );
+          })}
+        </div>
 
-        <Chapter
-          title={nameless ? "Namanya hilang. Pesannya sampai." : "Boleh tanpa nama."}
-          text="Pada Kritik & Saran, identitas pengirim tidak ikut tersimpan. Pesannya tetap sampai."
-        >
-          <div className="pointer-events-auto flex w-fit items-center gap-4">
-            <Switch
-              id="tanpa-nama"
-              checked={nameless}
-              onCheckedChange={(on) => {
-                setNameless(on);
-              }}
-              className="data-[state=checked]:bg-voice data-[state=unchecked]:bg-white/35"
-            />
-            <Label htmlFor="tanpa-nama" className="py-3 text-xl font-normal text-white">
-              Kirim tanpa nama
-            </Label>
-          </div>
-          <dl className="mt-8 mb-0 grid max-w-md grid-cols-[auto_minmax(0,1fr)] gap-x-10 gap-y-3 text-lg sm:text-xl">
-            {TRACES.map(([name, value], index) => (
-              <div key={name} className="contents">
-                <dt className="text-foam">{name}</dt>
-                <dd className="m-0 grid">
-                  {[value, index === 3 ? "21 Desember" : "Tidak disimpan"].map((text, kept) => (
-                    <span
-                      key={text}
-                      aria-hidden={Boolean(kept) !== nameless}
-                      style={{ transitionDelay: `${index * 90}ms` }}
-                      className={cn(
-                        "transition-[opacity,filter] duration-500 [grid-area:1/1]",
-                        Boolean(kept) !== nameless && "opacity-0 blur-md",
-                        kept ? "text-voice" : "text-white",
-                      )}
+        <m.header initial="hidden" animate="show" variants={fade} className="fixed inset-x-0 top-0 z-20 flex h-20 items-center justify-between px-6 sm:px-10">
+          <a href="#awal" aria-label="Suaraku, ke awal halaman">
+            <Image src="/suaraku-putih.svg" alt="" width={99} height={48} className="h-12 w-auto" />
+          </a>
+          <Button asChild variant="ghost" className="h-11 rounded-full px-5 text-base text-white hover:bg-white/15 hover:text-white">
+            <Link href="/login">Masuk</Link>
+          </Button>
+        </m.header>
+
+        <main className="pointer-events-none relative">
+          <m.section
+            id="awal"
+            data-step
+            initial="hidden"
+            animate="show"
+            variants={group(0.09, 0.15)}
+            className="flex min-h-dvh flex-col items-center px-6 pt-[15dvh] text-center"
+          >
+            <h1 className="max-w-[9ch] text-[clamp(3.25rem,8.6vw,8rem)] leading-[0.95] font-light tracking-[-0.05em] sm:max-w-none">
+              <Words text="Suara kecil pun sampai." />
+            </h1>
+            <m.p variants={rise} className="mt-6 max-w-[38ch] text-lg leading-relaxed text-foam sm:text-xl">
+              Tempat pegawai BPS Kalimantan Utara melapor, bertanya, dan berpendapat.
+            </m.p>
+            <m.form variants={rise} onSubmit={send} className="pointer-events-auto mt-auto mb-[6dvh] w-full max-w-md">
+              <Label htmlFor="suara" className="sr-only">
+                Tulis sesuatu dan lihat gelombangnya
+              </Label>
+              <input
+                id="suara"
+                name="suara"
+                autoComplete="off"
+                maxLength={60}
+                value={message}
+                placeholder="Tulis sesuatu di air"
+                onChange={(event) => {
+                  setMessage(event.target.value);
+                  setArrived(false);
+                  ripple(pool.voice, 0.25);
+                }}
+                className={cn(field, "text-center")}
+              />
+              <p role="status" className="mt-3 mb-0 min-h-6 text-sm text-foam">
+                {arrived ? "Sampai. Ini hanya contoh, tidak ada yang dikirim." : "Tekan Enter untuk melepasnya."}
+              </p>
+            </m.form>
+          </m.section>
+
+          <Chapter title="Sampai ke bidang yang tepat." text="Pilih kategorinya. Bidang yang menangani langsung menerima dan membalas.">
+            <div role="group" aria-label="Contoh kategori tiket" className="pointer-events-auto flex w-fit flex-wrap gap-x-8 gap-y-1">
+              {DESKS.map(({ category }, index) => (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={index === desk}
+                  onClick={() => {
+                    setDesk(index);
+                    ripple(START, 0.4);
+                  }}
+                  className={cn(
+                    "min-h-11 cursor-pointer border-0 border-b-2 bg-transparent px-0 text-lg transition-colors duration-200 hover:text-white",
+                    index === desk ? "border-voice font-semibold text-white" : "border-transparent text-foam",
+                  )}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+            <div role="status" className="mt-8 max-w-[24ch] text-2xl leading-snug font-light sm:mt-10 sm:text-3xl sm:leading-snug">
+              <Swap id={desk} block>
+                <p className="m-0">“{DESKS[desk].ask}”</p>
+                <p className="mt-4 mb-0 text-voice">{DESKS[desk].reply}</p>
+                <p className="mt-2 mb-0 text-base font-normal text-foam">Dibalas {DESKS[desk].desk}</p>
+              </Swap>
+            </div>
+          </Chapter>
+
+          <Chapter
+            title={<Swap id={nameless ? "hilang" : "boleh"}>{nameless ? "Namanya hilang. Pesannya sampai." : "Boleh tanpa nama."}</Swap>}
+            text="Pada Kritik & Saran, identitas pengirim tidak ikut tersimpan. Pesannya tetap sampai."
+          >
+            <div className="pointer-events-auto flex w-fit items-center gap-4">
+              <Switch
+                id="tanpa-nama"
+                checked={nameless}
+                onCheckedChange={(on) => {
+                  setNameless(on);
+                }}
+                className="data-[state=checked]:bg-voice data-[state=unchecked]:bg-white/35"
+              />
+              <Label htmlFor="tanpa-nama" className="py-3 text-xl font-normal text-white">
+                Kirim tanpa nama
+              </Label>
+            </div>
+            <dl className="mt-8 mb-0 grid max-w-md grid-cols-[auto_minmax(0,1fr)] gap-x-10 gap-y-3 text-lg sm:text-xl">
+              {TRACES.map(([name, value], index) => (
+                <div key={name} className="contents">
+                  <dt className="text-foam">{name}</dt>
+                  <dd className="m-0 grid">
+                    {[value, index === 3 ? "21 Desember" : "Tidak disimpan"].map((text, kept) => (
+                      <span
+                        key={text}
+                        aria-hidden={Boolean(kept) !== nameless}
+                        style={{ transitionDelay: `${index * 90}ms` }}
+                        className={cn(
+                          "transition-[opacity,filter] duration-500 [grid-area:1/1]",
+                          Boolean(kept) !== nameless && "opacity-0 blur-md",
+                          kept ? "text-voice" : "text-white",
+                        )}
+                      >
+                        {text}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Chapter>
+
+          <Chapter
+            title="Yang senada saling menguatkan."
+            text="Tulis gagasan di Forum Aspirasi. Sentuh salah satu untuk mendukungnya."
+            className="items-center text-center [&_h2]:max-w-[17ch]"
+          />
+
+          <Chapter title="Kadang jawabannya sudah ada." text="Panduan dari pertanyaan sebelumnya tersimpan di Basis Pengetahuan.">
+            <div className="pointer-events-auto w-full max-w-2xl lg:max-w-xl xl:max-w-2xl">
+              <Label htmlFor="cari" className="sr-only">
+                Cari panduan
+              </Label>
+              <input
+                id="cari"
+                type="search"
+                autoComplete="off"
+                value={query}
+                placeholder="Cari, misalnya SPPD"
+                onChange={(event) => setQuery(event.target.value)}
+                className={field}
+              />
+              <ul className="mt-5 mb-0 min-h-[19rem] list-none p-0">
+                {/* Panduan yang cocok muncul lagi dengan naik pendek setiap kali pencarian berubah. */}
+                {GUIDES.map(({ title, about }, index) =>
+                  found[index] ? (
+                    <m.li
+                      key={title}
+                      initial="hidden"
+                      animate="show"
+                      variants={nudge}
+                      className="flex items-baseline justify-between gap-x-8 py-2 max-sm:flex-col text-lg sm:text-xl"
                     >
-                      {text}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Chapter>
+                      {title}
+                      <span className="text-base text-foam">{about}</span>
+                    </m.li>
+                  ) : null,
+                )}
+                {!found.includes(true) && (
+                  <m.li initial="hidden" animate="show" variants={nudge} className="py-2 text-lg text-foam">
+                    Belum ada. Kirimkan pertanyaan Anda sebagai tiket.
+                  </m.li>
+                )}
+              </ul>
+            </div>
+          </Chapter>
 
-        <Chapter
-          title="Yang senada saling menguatkan."
-          text="Tulis gagasan di Forum Aspirasi. Sentuh salah satu untuk mendukungnya."
-          className="items-center text-center [&_h2]:max-w-[17ch]"
-        />
-
-        <Chapter title="Kadang jawabannya sudah ada." text="Panduan dari pertanyaan sebelumnya tersimpan di Basis Pengetahuan.">
-          <div className="pointer-events-auto w-full max-w-2xl lg:max-w-xl xl:max-w-2xl">
-            <Label htmlFor="cari" className="sr-only">
-              Cari panduan
-            </Label>
-            <input
-              id="cari"
-              type="search"
-              autoComplete="off"
-              value={query}
-              placeholder="Cari, misalnya SPPD"
-              onChange={(event) => setQuery(event.target.value)}
-              className={field}
-            />
-            <ul className="mt-5 mb-0 min-h-[19rem] list-none p-0">
-              {GUIDES.map(({ title, about }, index) =>
-                found[index] ? (
-                  <li key={title} className="flex items-baseline justify-between gap-x-8 py-2 max-sm:flex-col text-lg sm:text-xl">
-                    {title}
-                    <span className="text-base text-foam">{about}</span>
-                  </li>
-                ) : null,
-              )}
-              {!found.includes(true) && <li className="py-2 text-lg text-foam">Belum ada. Kirimkan pertanyaan Anda sebagai tiket.</li>}
-            </ul>
-          </div>
-        </Chapter>
-
-        <section data-step className="flex min-h-dvh flex-col justify-end px-6 sm:px-10">
-          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
-            <h2 className="text-[clamp(2.75rem,8vw,7.5rem)] leading-[0.95] font-light tracking-[-0.05em]">
-              Kami
-              <br />
-              mendengarkan.
-            </h2>
-            <Button asChild className={cn(cta, "pointer-events-auto sm:mb-3")}>
-              <Link href="/login">Masuk ke Suaraku</Link>
-            </Button>
-          </div>
-          <footer className="mt-14 flex w-full flex-wrap justify-between gap-x-8 gap-y-1 pb-8 text-sm text-white">
-            <span>BPS Provinsi Kalimantan Utara</span>
-            <span>Nama, pesan, dan angka pada halaman ini adalah contoh.</span>
-          </footer>
-        </section>
-      </main>
-    </div>
+          <m.section data-step {...inView(0.4)} variants={group(0.15)} className="flex min-h-dvh flex-col justify-end px-6 sm:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
+              <h2 className="text-[clamp(2.75rem,8vw,7.5rem)] leading-[0.95] font-light tracking-[-0.05em]">
+                <m.span variants={rise} className="block">
+                  Kami
+                </m.span>{" "}
+                <m.span variants={rise} className="block">
+                  mendengarkan.
+                </m.span>
+              </h2>
+              <m.div variants={rise} className="pointer-events-auto sm:mb-3">
+                <Button asChild className={cta}>
+                  <Link href="/login">Masuk ke Suaraku</Link>
+                </Button>
+              </m.div>
+            </div>
+            <m.footer variants={fade} className="mt-14 flex w-full flex-wrap justify-between gap-x-8 gap-y-1 pb-8 text-sm text-white">
+              <span>BPS Provinsi Kalimantan Utara</span>
+              <span>Nama, pesan, dan angka pada halaman ini adalah contoh.</span>
+            </m.footer>
+          </m.section>
+        </main>
+      </div>
+    </MotionRoot>
   );
 }

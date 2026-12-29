@@ -5,11 +5,13 @@
  * terkait tiket, membuka detailnya.
  */
 
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 
 import { formatRelative } from "@/application/format";
 import { Icon } from "@/presentation/components/icon";
 import { Button } from "@/presentation/components/ui/button";
+import { staggerIn } from "@/presentation/lib/motion";
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -64,8 +66,8 @@ export function MobileNotifikasi() {
         <p className="text-sm text-content-secondary">Belum ada notifikasi.</p>
       ) : (
         <ul className="m-0 flex list-none *:mt-0 flex-col gap-2 p-0">
-          {items.map((item) => (
-            <li key={item.id}>
+          {items.map((item, index) => (
+            <motion.li key={item.id} {...staggerIn(index)}>
               <button
                 type="button"
                 onClick={() => void buka(item)}
@@ -90,7 +92,7 @@ export function MobileNotifikasi() {
                   <span className="text-xs text-content-secondary">{formatRelative(item.createdAt)}</span>
                 </span>
               </button>
-            </li>
+            </motion.li>
           ))}
         </ul>
       )}
