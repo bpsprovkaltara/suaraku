@@ -43,14 +43,19 @@ async function potret(page: Page, nama: string): Promise<void> {
   await page.screenshot({ path: path.join(SHOTS, `depan-${nama}.png`) });
 }
 
-/** Menggulir dengan roda tetikus sampai `target` berada di sepertiga atas layar, supaya bab muncul seperti saat dibaca. */
+/**
+ * Menggulir dengan roda tetikus sampai `target` berada di sepertiga atas layar, supaya bab muncul
+ * seperti saat dibaca. Berhenti juga di dasar halaman, ketika guliran tidak lagi bergerak.
+ */
 async function gulirKe(page: Page, target: Locator, langkah = 140): Promise<void> {
   const tinggi = page.viewportSize()?.height ?? 720;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 60; i++) {
     const kotak = await target.boundingBox();
     if (kotak && kotak.y < tinggi * 0.3) break;
+    const sebelum = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, langkah);
     await pause(70);
+    if ((await page.evaluate(() => scrollY)) === sebelum && i > 0) break;
   }
   await pause(900);
 }
