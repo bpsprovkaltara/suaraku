@@ -5,6 +5,8 @@ import {
   EASE_OUT,
   STAGGER_MAX_ITEMS,
   STAGGER_STEP,
+  fadeInUp,
+  staggerIn,
   transitionMedium,
 } from "@/presentation/lib/motion";
 
@@ -22,5 +24,17 @@ describe("motion tokens", () => {
     expect(cappedStagger(STAGGER_MAX_ITEMS - 1)).toBeCloseTo(max);
     expect(cappedStagger(24)).toBeCloseTo(max);
     expect(cappedStagger(-3)).toBe(0);
+  });
+});
+
+describe("staggerIn", () => {
+  test("butir daftar memudar naik dengan jeda bergiliran yang dibatasi", () => {
+    const first = staggerIn(0);
+    expect(first.variants).toBe(fadeInUp);
+    expect(first.initial).toBe("initial");
+    expect(first.animate).toBe("animate");
+    expect(first.transition).toEqual({ ...transitionMedium, delay: 0 });
+    expect(staggerIn(2).transition.delay).toBeCloseTo(2 * STAGGER_STEP);
+    expect(staggerIn(40).transition.delay).toBeCloseTo((STAGGER_MAX_ITEMS - 1) * STAGGER_STEP);
   });
 });

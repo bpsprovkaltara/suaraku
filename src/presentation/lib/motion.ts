@@ -40,3 +40,16 @@ export const staggerContainer: Variants = {
 // Transition presets (DS tokens).
 export const transitionFast = { duration: DURATION.fast, ease: EASE_OUT } as const;
 export const transitionMedium = { duration: DURATION.base, ease: EASE_OUT } as const;
+
+/**
+ * Props `motion.*` untuk butir daftar yang masuk bergiliran (fade + naik 8px),
+ * dengan jeda 40ms per butir dan berhenti di butir keenam.
+ */
+export function staggerIn(index: number) {
+  return {
+    variants: fadeInUp,
+    initial: "initial",
+    animate: "animate",
+    transition: { ...transitionMedium, delay: cappedStagger(index) },
+  } as const;
+}
