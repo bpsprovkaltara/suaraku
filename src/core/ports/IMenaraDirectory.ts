@@ -3,18 +3,21 @@
 
 export type MenaraStatus = "AKTIF" | "CUTI" | "PENSIUN" | "PINDAH" | "NON_AKTIF";
 
-/** Proyeksi pegawai Menara yang dipakai Suaraku. Menara memiliki seluruh field ini. */
+/**
+ * Proyeksi pegawai Menara yang dipakai Suaraku. Menara memiliki seluruh field ini.
+ * Field opsional yang absen berarti "pertahankan nilai lokal"; `null` berarti kosongkan.
+ */
 export type MenaraPegawaiRecord = {
   menaraPegawaiId: string;
   nip: string;
-  nipBps: string | null;
+  nipBps?: string | null;
   nama: string;
   /** Sumber kebenaran username Suaraku; local-part dipakai sebagai username. */
   email: string;
-  nomorWa: string | null;
+  nomorWa?: string | null;
   /** URL HTTPS; Menara sudah memvalidasinya di hulu. */
-  foto: string | null;
-  unitKerja: string | null;
+  foto?: string | null;
+  unitKerja?: string;
   status: MenaraStatus;
   /** ISO-8601 dari Menara; penanda kesegaran. */
   updatedAt: string;

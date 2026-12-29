@@ -16,6 +16,8 @@ export type MenaraLinkCandidate = {
   nomorWa: string | null;
   foto: string | null;
   aktif: boolean;
+  /** `aktif: false` ditulis oleh sync, bukan keputusan admin. */
+  dinonaktifkanMenara: boolean;
   /** SUPERADMIN tak boleh dinonaktifkan sync — invariant "minimal satu superadmin aktif". */
   isSuperAdmin: boolean;
   menaraUpdatedAt: Date | null;
@@ -34,8 +36,9 @@ export type MenaraProfilePatch = {
   nomorWa?: string | null;
   foto?: string | null;
   email?: string;
-  /** Hanya boleh `false`. Sync tidak pernah mengaktifkan kembali. */
-  aktif?: false;
+  /** Selalu ditulis berpasangan; `true` hanya untuk akun yang dulu dinonaktifkan sync. */
+  aktif?: boolean;
+  dinonaktifkanMenara?: boolean;
 };
 
 /** Berkas lengkap untuk akun baru. Password dan role ditentukan use case, bukan di sini. */
@@ -56,6 +59,7 @@ type Terapan = {
   userId: string;
   patch: MenaraProfilePatch;
   deactivates: boolean;
+  reactivates: boolean;
   /** Menara meminta nonaktif tapi ditahan karena target SUPERADMIN. */
   blockedDeactivation: boolean;
   /** Username berubah = kredensial login lama tak berlaku; admin perlu tahu. */
@@ -96,6 +100,7 @@ export function resolveMenaraAction(
   candidates: readonly MenaraLinkCandidate[],
 ): MenaraAction {
   const username = deriveUsername(record.email);
+  const email = record.email.trim().toLowerCase();
   const harusNonaktif = record.deleted || STATUS_NONAKTIF.has(record.status);
 
   const bySource = candidates.find((c) => c.menaraPegawaiId === record.menaraPegawaiId);
@@ -125,6 +130,9 @@ export function resolveMenaraAction(
     if (candidates.some((c) => c.username === username)) {
       return conflict(record, `Username "${username}" sudah dipakai pengguna Suaraku lain.`);
     }
+    if (candidates.some((c) => c.email === email)) {
+      return conflict(record, `Email "${email}" sudah dipakai pengguna Suaraku lain.`);
+    }
     return {
       kind: "create",
       draft: {
@@ -132,12 +140,12 @@ export function resolveMenaraAction(
         menaraUpdatedAt: new Date(record.updatedAt),
         nama: record.nama,
         nip: record.nip,
-        nipBps: record.nipBps,
-        unitKerja: record.unitKerja,
+        nipBps: record.nipBps ?? null,
+        unitKerja: record.unitKerja ?? null,
         username,
-        nomorWa: record.nomorWa,
-        foto: record.foto,
-        email: record.email.trim().toLowerCase(),
+        nomorWa: record.nomorWa ?? null,
+        foto: record.foto ?? null,
+        email,
       },
     };
   }
@@ -145,17 +153,24 @@ export function resolveMenaraAction(
   if (!bySource && target.menaraPegawaiId !== null) {
     return conflict(record, "NIP sudah tertaut ke ID Menara lain.");
   }
-  if (username === null) {
-    return conflict(record, `Email "${record.email}" bukan alamat ${DOMAIN}; username tak dapat diturunkan.`);
-  }
-  if (candidates.some((c) => c.username === username && c.id !== target.id)) {
-    return conflict(record, `Username "${username}" sudah dipakai pengguna Suaraku lain.`);
+  const masalahUsername =
+    username === null
+      ? `Email "${record.email}" bukan alamat ${DOMAIN}; username tak dapat diturunkan.`
+      : candidates.some((c) => c.username === username && c.id !== target.id)
+        ? `Username "${username}" sudah dipakai pengguna Suaraku lain.`
+        : candidates.some((c) => c.email === email && c.id !== target.id)
+          ? `Email "${email}" sudah dipakai pengguna Suaraku lain.`
+          : null;
+  // Pencabutan akses akun yang sudah tertaut tak boleh tertahan masalah email.
+  if (masalahUsername !== null && !(bySource && harusNonaktif)) {
+    return conflict(record, masalahUsername);
   }
 
   // Sync tak boleh mengunci aplikasi dari dirinya sendiri: penonaktifan
   // SUPERADMIN selalu keputusan manusia.
   const blockedDeactivation = harusNonaktif && target.aktif && target.isSuperAdmin;
   const deactivates = harusNonaktif && target.aktif && !target.isSuperAdmin;
+  const reactivates = !harusNonaktif && !target.aktif && target.dinonaktifkanMenara;
 
   const patch: MenaraProfilePatch = {
     menaraPegawaiId: record.menaraPegawaiId,
@@ -163,14 +178,20 @@ export function resolveMenaraAction(
   };
   if (record.nama !== target.nama) patch.nama = record.nama;
   if (record.nip !== target.nip) patch.nip = record.nip;
-  if (record.nipBps !== target.nipBps) patch.nipBps = record.nipBps;
-  if (record.unitKerja !== target.unitKerja) patch.unitKerja = record.unitKerja;
-  if (username !== target.username) patch.username = username;
-  if (record.nomorWa !== target.nomorWa) patch.nomorWa = record.nomorWa;
-  if (record.foto !== target.foto) patch.foto = record.foto;
-  const normalizedEmail = record.email.trim().toLowerCase();
-  if (normalizedEmail !== target.email) patch.email = normalizedEmail;
-  if (deactivates) patch.aktif = false;
+  if (record.nipBps !== undefined && record.nipBps !== target.nipBps) patch.nipBps = record.nipBps;
+  if (record.unitKerja !== undefined && record.unitKerja !== target.unitKerja) {
+    patch.unitKerja = record.unitKerja;
+  }
+  if (record.nomorWa !== undefined && record.nomorWa !== target.nomorWa) patch.nomorWa = record.nomorWa;
+  if (record.foto !== undefined && record.foto !== target.foto) patch.foto = record.foto;
+  if (masalahUsername === null && username !== null) {
+    if (username !== target.username) patch.username = username;
+    if (email !== target.email) patch.email = email;
+  }
+  if (deactivates || reactivates) {
+    patch.aktif = reactivates;
+    patch.dinonaktifkanMenara = deactivates;
+  }
 
   const hanyaMetadata = Object.keys(patch).length === 2;
   const sudahSegar = target.menaraUpdatedAt?.getTime() === patch.menaraUpdatedAt.getTime();
@@ -183,6 +204,7 @@ export function resolveMenaraAction(
     userId: target.id,
     patch,
     deactivates,
+    reactivates,
     blockedDeactivation,
     usernameChanged: patch.username !== undefined,
   };

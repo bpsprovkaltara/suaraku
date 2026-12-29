@@ -36,6 +36,7 @@ function makeCandidate(overrides: Partial<MenaraLinkCandidate> = {}): MenaraLink
     nomorWa: null,
     foto: null,
     aktif: true,
+    dinonaktifkanMenara: false,
     isSuperAdmin: false,
     menaraUpdatedAt: null,
     email: null,
@@ -188,6 +189,23 @@ describe("resolveMenaraAction — penautan dan pembaruan", () => {
     expect(action.alasan).toMatch(/username/i);
   });
 
+  it("menjadikan email milik pengguna lain sebagai konflik tanpa menahan pencabutan akses", () => {
+    const pemilikEmail = makeCandidate({
+      id: "u-2", nip: null, username: "akun.lain", email: "fachri.lazuardi@bps.go.id",
+    });
+    const tertaut = makeCandidate({ menaraPegawaiId: "m-1" });
+    for (const kandidat of [[pemilikEmail], [tertaut, pemilikEmail]]) {
+      const action = resolveMenaraAction(makeRecord(), kandidat);
+      if (action.kind !== "conflict") throw new Error("expected conflict");
+      expect(action.alasan).toMatch(/email/i);
+    }
+
+    const pensiun = resolveMenaraAction(makeRecord({ status: "PENSIUN" }), [tertaut, pemilikEmail]);
+    if (pensiun.kind !== "update") throw new Error("expected update");
+    expect(pensiun.patch).toMatchObject({ aktif: false, dinonaktifkanMenara: true });
+    expect(pensiun.patch.email).toBeUndefined();
+  });
+
   it("menonaktifkan pada tombstone", () => {
     const action = resolveMenaraAction(makeRecord({ deleted: true }), [
       makeCandidate({ menaraPegawaiId: "m-1" }),
@@ -213,13 +231,59 @@ describe("resolveMenaraAction — penautan dan pembaruan", () => {
     expect(action.patch.aktif).toBeUndefined();
   });
 
-  it("tidak pernah mengaktifkan kembali user nonaktif", () => {
+  it("tidak mengaktifkan kembali user yang dinonaktifkan admin", () => {
     const action = resolveMenaraAction(makeRecord({ status: "AKTIF" }), [
       makeCandidate({ menaraPegawaiId: "m-1", aktif: false }),
     ]);
     if (action.kind !== "update") throw new Error("expected update");
     expect(action.patch.aktif).toBeUndefined();
     expect(action.deactivates).toBe(false);
+  });
+
+  it("mengaktifkan kembali user yang dulu dinonaktifkan sync", () => {
+    const action = resolveMenaraAction(makeRecord({ status: "AKTIF" }), [
+      makeCandidate({ menaraPegawaiId: "m-1", aktif: false, dinonaktifkanMenara: true }),
+    ]);
+    if (action.kind !== "update") throw new Error("expected update");
+    expect(action.patch).toMatchObject({ aktif: true, dinonaktifkanMenara: false });
+    expect(action.reactivates).toBe(true);
+  });
+
+  it("menandai penonaktifan oleh sync hanya saat akun tadinya aktif", () => {
+    const pensiun = makeRecord({ status: "PENSIUN" });
+    const aktif = resolveMenaraAction(pensiun, [makeCandidate({ menaraPegawaiId: "m-1" })]);
+    const sudahMati = resolveMenaraAction(pensiun, [makeCandidate({ menaraPegawaiId: "m-1", aktif: false })]);
+    if (aktif.kind !== "update" || sudahMati.kind !== "update") throw new Error("expected update");
+    expect(aktif.patch).toMatchObject({ aktif: false, dinonaktifkanMenara: true });
+    expect(sudahMati.patch.dinonaktifkanMenara).toBeUndefined();
+  });
+
+  it.each([
+    ["email di luar domain BPS", "budi@gmail.com", []],
+    ["username milik orang lain", "dipakai@bps.go.id", [makeCandidate({ id: "u-2", nip: null, username: "dipakai" })]],
+  ])("tetap mencabut akses pegawai tertaut walau %s", (_nama, email, lain) => {
+    const action = resolveMenaraAction(makeRecord({ status: "PENSIUN", email }), [
+      makeCandidate({ menaraPegawaiId: "m-1" }),
+      ...lain,
+    ]);
+    if (action.kind !== "update") throw new Error("expected update");
+    expect(action.patch.aktif).toBe(false);
+    expect(action.patch.username).toBeUndefined();
+    expect(action.patch.email).toBeUndefined();
+  });
+
+  it("mempertahankan nilai lokal untuk field absen dan mengosongkannya untuk null", () => {
+    const tersimpan = { menaraPegawaiId: "m-1", nomorWa: "0811", foto: "https://a.test/f.jpg", unitKerja: "Satker" };
+    const absen = resolveMenaraAction(
+      makeRecord({ nipBps: undefined, nomorWa: undefined, foto: undefined, unitKerja: undefined }),
+      [makeCandidate({ ...tersimpan, nipBps: "3401" })],
+    );
+    if (absen.kind !== "update") throw new Error("expected update");
+    for (const field of ["nipBps", "nomorWa", "foto", "unitKerja"]) expect(absen.patch).not.toHaveProperty(field);
+
+    const kosong = resolveMenaraAction(makeRecord({ nomorWa: null }), [makeCandidate(tersimpan)]);
+    if (kosong.kind !== "update") throw new Error("expected update");
+    expect(kosong.patch.nomorWa).toBeNull();
   });
 
   it("tidak pernah menonaktifkan akun SUPERADMIN", () => {

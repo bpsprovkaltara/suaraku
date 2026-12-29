@@ -7,6 +7,14 @@ export type MenaraSyncRun = {
   cursor: string | null;
 };
 
+export type MenaraSyncConflict = { menaraPegawaiId: string; nip: string; alasan: string };
+
+/** Hasil pemeriksaan satu halaman: konflik lama milik `ids` diganti dengan `conflicts`. */
+export type MenaraReviewedPage = {
+  ids: readonly string[];
+  conflicts: readonly MenaraSyncConflict[];
+};
+
 export type MenaraSyncStateSnapshot = {
   status: "IDLE" | "RUNNING" | "SUCCEEDED" | "FAILED";
   mode: string | null;
@@ -16,6 +24,8 @@ export type MenaraSyncStateSnapshot = {
   lastFailureAt: Date | null;
   lastError: string | null;
   summary: unknown;
+  /** Konflik yang belum selesai, bertahan melewati run yang tidak memuat pegawai terkait. */
+  conflicts: MenaraSyncConflict[];
 };
 
 export interface IMenaraSyncRepository {
@@ -30,9 +40,9 @@ export interface IMenaraSyncRepository {
   applyPatches(
     token: string,
     patches: ReadonlyArray<{ userId: string; patch: MenaraProfilePatch }>,
-    options?: { cursor?: string },
+    options?: { cursor?: string; reviewed?: MenaraReviewedPage },
   ): Promise<void>;
-  /** Nonaktifkan user tertaut yang tak muncul di snapshot. Mengembalikan jumlah baris. */
+  /** Nonaktifkan user tertaut (dan buang konflik) yang tak muncul di snapshot. Mengembalikan jumlah user. */
   deactivateLinkedExcept(token: string, seenMenaraIds: readonly string[]): Promise<number>;
   advanceCursor(token: string, cursor: string): Promise<void>;
   complete(

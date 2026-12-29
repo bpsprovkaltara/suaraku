@@ -20,6 +20,24 @@ function request(credential: string) {
   });
 }
 
+type Event = { cursor: string; pegawai?: Record<string, unknown> };
+
+function feed(events: Event[]) {
+  return Response.json({
+    success: true,
+    data: events.map((e) => ({
+      cursor: e.cursor,
+      action: "UPSERT",
+      pegawai: {
+        id, nip, namaLengkap: upstreamName, email: `${username}@bps.go.id`,
+        status: "AKTIF", deleted: false, updatedAt: "2026-08-01T00:00:00.000Z", ...e.pegawai,
+      },
+    })),
+    nextCursor: events.at(-1)!.cursor,
+    hasMore: false,
+  });
+}
+
 function changes(hasMore = false) {
   return Response.json({
     success: true,
@@ -130,6 +148,61 @@ describe("Cron Menara dengan database uji", () => {
     expect((await runCron(request(secret))).status).toBe(200);
     expect(fetcher.mock.calls[0]?.[0]).toContain("/changes?since=11&");
     expect(await state()).toMatchObject({ cursor: updatedCursor, status: "SUCCEEDED" });
+  });
+
+  it("mematikan akun saat PENSIUN dan menghidupkannya lagi saat AKTIF, tetapi tidak akun yang dimatikan admin", async () => {
+    const jalankan = async (cursor: string, status: string) => {
+      spyOn(globalThis, "fetch").mockResolvedValueOnce(feed([{ cursor, pegawai: { status } }]));
+      expect((await runCron(request(secret))).status).toBe(200);
+    };
+    const { PrismaUserRepository } = await import("@/infrastructure/database/repositories/PrismaUserRepository");
+
+    await jalankan("11", "PENSIUN");
+    expect(await user()).toMatchObject({ aktif: false, dinonaktifkanMenara: true });
+    await jalankan("12", "AKTIF");
+    expect(await user()).toMatchObject({ aktif: true, dinonaktifkanMenara: false });
+
+    await jalankan("13", "PENSIUN");
+    await new PrismaUserRepository().update((await user()).id, { aktif: false });
+    await jalankan("14", "AKTIF");
+    expect((await user()).aktif).toBe(false);
+
+    await prisma.user.update({ where: { username }, data: { aktif: true } });
+  });
+
+  it("menyimpan konflik melewati run berikutnya sampai pegawai itu berhasil diproses", async () => {
+    const bermasalah = { id: "pegawai-konflik-test", nip: "000000000000000002", email: "orang@luar.test" };
+    const jalankan = async (events: Event[]) => {
+      spyOn(globalThis, "fetch").mockResolvedValueOnce(feed(events));
+      expect((await runCron(request(secret))).status).toBe(200);
+    };
+
+    await jalankan([{ cursor: "11", pegawai: bermasalah }, { cursor: "12" }]);
+    expect((await user()).nama).toBe(upstreamName);
+    expect((await state()).conflicts).toMatchObject([{ menaraPegawaiId: bermasalah.id }]);
+
+    await jalankan([{ cursor: "13" }]);
+    expect((await state()).conflicts).toHaveLength(1);
+
+    await jalankan([{ cursor: "14", pegawai: { ...bermasalah, status: "PENSIUN" } }]);
+    expect((await state()).conflicts).toEqual([]);
+  });
+
+  it("email yang dipakai akun lokal lain menjadi konflik, bukan menggagalkan run", async () => {
+    const email = "pemilik.email@bps.go.id";
+    const lokal = await prisma.user.create({
+      data: { nama: "Akun Lokal", username: "akun.lokal.test", passwordHash, roles: ["PEGAWAI"], email },
+    });
+    try {
+      spyOn(globalThis, "fetch").mockResolvedValueOnce(
+        feed([{ cursor: "11", pegawai: { id: "pegawai-email-test", nip: "000000000000000003", email } }, { cursor: "12" }]),
+      );
+      expect((await runCron(request(secret))).status).toBe(200);
+      expect((await user()).nama).toBe(upstreamName);
+      expect(await state()).toMatchObject({ cursor: BigInt(12), conflicts: [{ menaraPegawaiId: "pegawai-email-test" }] });
+    } finally {
+      await prisma.user.delete({ where: { id: lokal.id } });
+    }
   });
 
   it("menolak penulisan profil dan cursor setelah lease run kedaluwarsa", async () => {
