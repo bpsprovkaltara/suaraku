@@ -76,7 +76,7 @@ export function LoginForm() {
               type="button"
               onClick={() => setShown(!shown)}
               aria-label={shown ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-              className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center border-0 bg-transparent text-foam hover:text-white"
+              className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-end border-0 bg-transparent text-foam hover:text-white"
             >
               <Icon name={shown ? "eyeOff" : "eye"} size={20} />
             </button>
