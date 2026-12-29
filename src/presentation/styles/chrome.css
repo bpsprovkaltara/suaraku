@@ -1712,42 +1712,6 @@ input[type="number" i] {
 	font-size: 11.5px;
 	color: rgba(255, 255, 255, 0.4);
 }
-/* Motion: panel merek halaman masuk/daftar tampil bergiliran (logo, judul,
-   kalimat, angka, kaki) dengan naik 12px. Hanya opacity dan transform; mati
-   bila pengguna meminta gerak dikurangi. */
-@media (prefers-reduced-motion: no-preference) {
-	.t-login__logo,
-	.t-login__hero h2,
-	.t-login__hero p,
-	.t-login__stats .stat,
-	.t-login__foot {
-		animation: t-brand-in var(--motion-duration-slower) var(--motion-ease-out) backwards;
-	}
-	.t-login__hero h2 {
-		animation-delay: 80ms;
-	}
-	.t-login__hero p {
-		animation-delay: 160ms;
-	}
-	.t-login__stats .stat:nth-child(1) {
-		animation-delay: 240ms;
-	}
-	.t-login__stats .stat:nth-child(2) {
-		animation-delay: 280ms;
-	}
-	.t-login__stats .stat:nth-child(3) {
-		animation-delay: 320ms;
-	}
-	.t-login__foot {
-		animation-delay: 360ms;
-	}
-}
-@keyframes t-brand-in {
-	from {
-		opacity: 0;
-		transform: translateY(12px);
-	}
-}
 .t-login__form {
 	position: relative;
 	display: flex;
