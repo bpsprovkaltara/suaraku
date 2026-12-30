@@ -170,17 +170,31 @@ describe("masuk ditolak tanpa sesi dan tanpa baris pengguna baru", () => {
   it("state callback salah", async () => {
     const url = accounts.approve(await mulaiSso(peramban), KLAIM);
     url.searchParams.set("state", "salah");
+    const terbit = accounts.idTokens.length;
     await expectDitolak((await peramban.minta(url.href))!);
+    expect(accounts.idTokens).toHaveLength(terbit);
   });
 
-  it("nonce ID token salah", async () => {
-    await expectDitolak(await masukSso(peramban, { ...KLAIM, nonce: "salah" }));
-  });
+  for (const [nama, klaim] of [
+    ["nonce", { nonce: "salah" }],
+    ["issuer", { iss: "https://penerbit-lain.example" }],
+    ["audience", { aud: "aplikasi-lain" }],
+    ["masa berlaku", { exp: 1 }],
+  ] as const) {
+    it(`${nama} ID token salah`, async () => {
+      const terbit = accounts.idTokens.length;
+      await expectDitolak(await masukSso(peramban, { ...KLAIM, ...klaim }));
+      // Ditolak karena isi tokennya, bukan karena penukaran kode gagal.
+      expect(accounts.idTokens).toHaveLength(terbit + 1);
+    });
+  }
 
   it("ID token ditandatangani kunci lain", async () => {
     const { privateKey } = await generateKeyPair("RS256");
     const url = accounts.approve(await mulaiSso(peramban), KLAIM, privateKey);
+    const terbit = accounts.idTokens.length;
     await expectDitolak((await peramban.minta(url.href))!);
+    expect(accounts.idTokens).toHaveLength(terbit + 1);
   });
 });
 
@@ -254,7 +268,8 @@ describe("umur dan isi sesi SSO", () => {
     const idToken = accounts.idTokens.at(-1)!;
 
     const nama = "authjs.session-token";
-    const nilai = peramban.cookie().split("; ").find((c) => c.startsWith(`${nama}=`))!.slice(nama.length + 1);
+    // Auth.js memecah cookie besar menjadi `<nama>.0`, `<nama>.1`, dan seterusnya.
+    const nilai = [...peramban.cookie().matchAll(/authjs\.session-token(?:\.\d+)?=([^;]*)/g)].map((m) => m[1]).join("");
     const token = await decode({ token: nilai, secret: process.env.AUTH_SECRET!, salt: nama });
     expect(token).toMatchObject({ authMethod: "sso", idToken });
 
@@ -268,9 +283,10 @@ describe("pengguna dinonaktifkan saat sesinya terbuka", () => {
   for (const [nama, masuk] of [["SSO", masukSso], ["kata sandi", masukSandi]] as const) {
     it(`sesi ${nama} gugur dalam 60 detik dan berhenti di halaman masuk dengan pesan`, async () => {
       const { requireSession } = await import("@/interface-adapters/http/guard");
+      setSystemTime(new Date());
       await masuk(peramban);
       await nonaktifkan();
-      majukan(61_000);
+      majukan(60_000);
 
       // JWT di cookie masih terbaca proxy: semua pintu harus berhenti di /login.
       for (const path of ["/tiket-saya", "/", "/login"]) {
@@ -284,6 +300,21 @@ describe("pengguna dinonaktifkan saat sesinya terbuka", () => {
       expect((await buka(peramban, "/tiket-saya")).html).toContain(PESAN_TIDAK_LAYAK);
     });
   }
+
+  it("sesi yang sudah gugur tidak hidup lagi saat akunnya diaktifkan kembali", async () => {
+    await masukSso(peramban);
+    await nonaktifkan();
+    majukan(60_000);
+    expect((await peramban.sesi()).user).toBeUndefined();
+
+    await prisma.user.update({ where: { username: "andi" }, data: { aktif: true } });
+    majukan(60_000);
+    expect((await peramban.sesi()).user).toBeUndefined();
+    expect((await peramban.perbaruiSesi({ role: "PEGAWAI" })).user).toBeUndefined();
+
+    await masukSso(peramban);
+    expect((await peramban.sesi()).user.name).toBe("Andi");
+  });
 
   it("/login memeriksa database walaupun klaim JWT belum waktunya dibaca ulang", async () => {
     await masukSso(peramban);
@@ -315,5 +346,6 @@ describe("saklar SSO mati", () => {
     expect(tujuan(await p.kirim("/api/auth/signin/accounts", {}))).toStartWith("/api/auth/error");
     expect(tujuan(await masukSandi(p))).toBe("/beranda");
     expect((await p.sesi()).user).toMatchObject({ name: "Andi", role: "PEGAWAI", mustChangePassword: true });
+    expect((await buka(peramban, "/login?sso_error=no_access")).html).not.toContain(PESAN_TIDAK_LAYAK);
   });
 });

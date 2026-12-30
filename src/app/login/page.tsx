@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { getLoginSession } from "@/application/auth/login-session";
 import { roleHome } from "@/application/rbac/home";
+import { isAccountsSsoEnabled } from "@/shared/config/accounts-sso";
 import { LoginWater } from "@/presentation/components/landing/login-water";
 
 import { albertSans } from "../landing-font";
@@ -17,7 +18,8 @@ const NO_ACCESS =
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ sso_error?: string }> }) {
   const { user, inactive } = await getLoginSession();
   if (user) redirect(roleHome(user.role));
-  const noAccess = inactive || (await searchParams).sso_error === "no_access";
+  const noAccess =
+    inactive || (isAccountsSsoEnabled() && (await searchParams).sso_error === "no_access");
 
   return (
     <div className={`landing ${albertSans.variable} login grid min-h-dvh lg:grid-cols-[clamp(28rem,44vw,40rem)_minmax(0,1fr)]`}>

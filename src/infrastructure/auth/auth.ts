@@ -49,7 +49,6 @@ async function refreshClaimsFromDb(token: JWT): Promise<JWT> {
 
   return {
     ...token,
-    error: undefined,
     roles,
     role,
     mustChangePassword: dbUser.mustChangePassword,
@@ -122,11 +121,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Sign-in / role-switch (edge-safe rules) — never trust client security flags.
       const base = authConfig.callbacks.jwt({ token, user, account, trigger, session });
       if (!base) return null;
+      // Sesi yang sudah gugur tetap gugur walaupun akunnya diaktifkan lagi; pengguna masuk ulang.
+      if (base.error) return base;
 
       const shouldRefresh =
         trigger === "update" ||
         typeof base.lastValidatedAt !== "number" ||
-        Date.now() - (base.lastValidatedAt as number) > CLAIM_REFRESH_MS;
+        Date.now() - (base.lastValidatedAt as number) >= CLAIM_REFRESH_MS;
 
       if (shouldRefresh && base.id) {
         return refreshClaimsFromDb(base);

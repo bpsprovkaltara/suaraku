@@ -48,10 +48,10 @@ export async function startFakeAccounts() {
       }
       const idToken = await new SignJWT({ nonce: grant.nonce, ...grant.klaim })
         .setProtectedHeader({ alg: "RS256", kid: "uji" })
-        .setIssuer(issuer)
-        .setAudience(CLIENT_ID)
+        .setIssuer((grant.klaim.iss as string) ?? issuer)
+        .setAudience((grant.klaim.aud as string) ?? CLIENT_ID)
         .setIssuedAt()
-        .setExpirationTime("12h")
+        .setExpirationTime((grant.klaim.exp as number) ?? "12h")
         .sign(grant.kunci ?? privateKey);
       idTokens.push(idToken);
       return Response.json({ access_token: randomUUID(), token_type: "Bearer", expires_in: 3600, id_token: idToken });
