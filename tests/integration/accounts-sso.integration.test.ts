@@ -596,6 +596,109 @@ describe("keluar", () => {
   });
 });
 
+describe("mode tab baru (#54)", () => {
+  const TAUTAN = "/tiket/T-54?tab=diskusi";
+  const RID = "rid-tab-valid-001";
+  const mulaiTab = (rid?: string, next?: string) => {
+    const q = new URLSearchParams({ mode: "tab" });
+    if (rid !== undefined) q.set("rid", rid);
+    if (next !== undefined) q.set("next", next);
+    return `/auth/sso/start?${q}`;
+  };
+  const keComplete = (rid: string, hasil: { next: string } | { error: string }) =>
+    `/auth/sso/complete?${new URLSearchParams({ rid, ...hasil })}`;
+
+  it("berhasil masuk mengarahkan ke /auth/sso/complete dengan rid dan next tanpa prompt=none", async () => {
+    const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
+    expect(authUrl.origin).toBe(accounts.origin);
+    expect(authUrl.searchParams.has("prompt")).toBe(false);
+    expect(peramban.cookie()).not.toContain("sso_probe=");
+
+    const res = await peramban.minta(accounts.approve(authUrl, KLAIM).href);
+    expect(tujuan(res)).toBe(keComplete(RID, { next: TAUTAN }));
+    expect((await peramban.sesi()).user.name).toBe("Andi");
+    expect(peramban.cookie()).not.toMatch(/sso_(ctx|probe)=/);
+  });
+
+  it("bila next kosong di mode tab, complete menerima /beranda", async () => {
+    const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID))));
+    const res = await peramban.minta(accounts.approve(authUrl, KLAIM).href);
+    expect(tujuan(res)).toBe(keComplete(RID, { next: "/beranda" }));
+  });
+
+  for (const ridTidakSah of [undefined, "", "pendek", "buruk<script>", "abc&error=x"]) {
+    it(`menolak rid tidak sah (${String(ridTidakSah)}) dan jatuh ke mode redirect`, async () => {
+      const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(ridTidakSah, TAUTAN))));
+      const res = await peramban.minta(accounts.approve(authUrl, KLAIM).href);
+      expect(tujuan(res)).toBe(TAUTAN);
+    });
+  }
+
+  it("kegagalan access_denied dan login_required di mode tab menuju /auth/sso/complete dengan error=sso_denied", async () => {
+    for (const galat of ["access_denied", "login_required"]) {
+      const p = new Peramban(app);
+      const authUrl = new URL(tujuan(await p.minta(mulaiTab(RID, TAUTAN))));
+      const res = await p.minta(accounts.tolak(authUrl, galat).href);
+      expect(tujuan(res)).toBe(keComplete(RID, { error: "sso_denied" }));
+    }
+  });
+
+  it("no_access di mode tab menuju /auth/sso/complete tanpa membuat sesi", async () => {
+    const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
+    const res = await peramban.minta(accounts.approve(authUrl, { ...KLAIM, menara_id: "tidak-ada" }).href);
+    expect(tujuan(res)).toBe(keComplete(RID, { error: "no_access" }));
+    expect(await peramban.sesi()).toBeNull();
+    expect(await prisma.user.count()).toBe(jumlahPengguna);
+  });
+
+  it("gangguan layanan saat startSso atau callback di mode tab menuju /auth/sso/complete dengan error=sso_unavailable", async () => {
+    accounts.keadaan.rusak = "/.well-known/openid-configuration";
+    expect(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN)))).toBe(keComplete(RID, { error: "sso_unavailable" }));
+
+    accounts.keadaan.rusak = null;
+    const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
+    accounts.keadaan.rusak = "/token";
+    expect(tujuan(await peramban.minta(accounts.approve(authUrl, KLAIM).href))).toBe(
+      keComplete(RID, { error: "sso_unavailable" }),
+    );
+  });
+
+  it("mengulang satu kali dengan mode tab dan rid yang sama bila state kedaluwarsa, lalu sso_denied pada gagal kedua", async () => {
+    const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
+    const gagal1 = accounts.approve(authUrl, KLAIM);
+    gagal1.searchParams.set("state", "salah");
+
+    const ulang = new URL(tujuan(await peramban.minta(gagal1.href)));
+    expect(ulang.origin).toBe(accounts.origin);
+    expect(ulang.searchParams.has("prompt")).toBe(false);
+
+    const gagal2 = accounts.approve(ulang, KLAIM);
+    gagal2.searchParams.set("state", "salah-lagi");
+    expect(tujuan(await peramban.minta(gagal2.href))).toBe(keComplete(RID, { error: "sso_denied" }));
+  });
+
+  it("cabang sudah punya sesi di mode tab tetap menuju /auth/sso/complete dengan rid dan next", async () => {
+    const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
+    // Buat sesi valid di peramban yang sama sebelum callback tab ini kembali dengan state tidak cocok.
+    await masukSandi(peramban);
+    const callback = accounts.approve(authUrl, KLAIM);
+    callback.searchParams.set("state", "tertimpa");
+
+    expect(tujuan(await peramban.minta(callback.href))).toBe(keComplete(RID, { next: TAUTAN }));
+  });
+
+  it("/login menampilkan tombol SSO tanpa formulir sandi saat SSO aktif, dan /login?local=1 membuka formulir lokal", async () => {
+    const ssoPage = await buka(peramban, "/login");
+    expect(ssoPage.html).toContain("Masuk dengan SSO BPS Kaltara");
+    expect(ssoPage.html).not.toContain('id="username"');
+    expect(ssoPage.html).not.toContain('id="password"');
+
+    const localPage = await buka(peramban, "/login?local=1");
+    expect(localPage.html).toContain('id="username"');
+    expect(localPage.html).toContain('id="password"');
+  });
+});
+
 describe("saklar SSO mati", () => {
   it("hanya menyediakan masuk kata sandi", async () => {
     stubEnv("ACCOUNTS_SSO_ENABLED", "false");
@@ -611,7 +714,10 @@ describe("saklar SSO mati", () => {
     expect((await buka(peramban, "/login?sso_error=no_access")).html).not.toContain(PESAN_TIDAK_LAYAK);
 
     // Tanpa pemeriksaan senyap, juga bila titik mulai SSO dibuka langsung.
-    expect((await buka(peramban, "/login")).path).toBe("/login");
+    const halaman = await buka(peramban, "/login");
+    expect(halaman.path).toBe("/login");
+    expect(halaman.html).toContain('id="username"');
+    expect(halaman.html).not.toContain("Masuk dengan SSO BPS Kaltara");
     expect(tujuan(await peramban.minta("/auth/sso/start?mode=silent"))).toBe("/login?local=1");
   });
 });

@@ -3,11 +3,24 @@ import { decode, encode, getToken } from "next-auth/jwt";
 
 import { isAccountsUnavailable } from "@/infrastructure/auth/accounts-sso";
 import { signIn, signOut } from "@/infrastructure/auth/auth";
-import { isAccountsSsoEnabled, SSO_PROBE_COOKIE } from "@/shared/config/accounts-sso";
+import {
+  isAccountsSsoEnabled,
+  parseSsoError,
+  sanitizeRequestId,
+  SSO_PROBE_COOKIE,
+  type SsoErrorCode,
+} from "@/shared/config/accounts-sso";
 import { getLoginSession } from "./login-session";
 
+export type SsoMode = "silent" | "redirect" | "tab";
+
 /** Dibawa dari titik mulai sampai callback; Auth.js membuang `next` saat gagal. */
-type SsoContext = { mode: "silent" | "redirect"; next: string | null; retried: boolean };
+export type SsoContext = {
+  mode: SsoMode;
+  next: string | null;
+  requestId: string | null;
+  retried: boolean;
+};
 
 const HOME = "/beranda";
 const PROBE_SECONDS = 60;
@@ -35,7 +48,14 @@ async function readContext(): Promise<SsoContext | null> {
   const token = (await cookies()).get(contextCookie())?.value;
   // `decode` melempar untuk cookie yang kedaluwarsa atau diubah.
   const ctx = await decode<SsoContext>({ token, secret: secret(), salt: contextCookie() }).catch(() => null);
-  return ctx && { mode: ctx.mode, next: ctx.next, retried: ctx.retried };
+  return (
+    ctx && {
+      mode: ctx.mode,
+      next: ctx.next,
+      requestId: sanitizeRequestId(ctx.requestId),
+      retried: ctx.retried,
+    }
+  );
 }
 
 /** Location relatif: di balik proxy, `req.url` memuat host internal. */
@@ -43,9 +63,24 @@ function redirectTo(location: string): Response {
   return new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
 }
 
-function toLogin(next: string | null, error?: "sso_denied" | "sso_unavailable"): Response {
+function completeUrl(requestId: string, outcome: { next: string | null } | { error: SsoErrorCode }): string {
+  const query =
+    "error" in outcome
+      ? new URLSearchParams({ rid: requestId, error: outcome.error })
+      : new URLSearchParams({ rid: requestId, next: outcome.next ?? HOME });
+  return `/auth/sso/complete?${query}`;
+}
+
+function toLogin(next: string | null, error?: SsoErrorCode): Response {
   const query = new URLSearchParams({ ...(error && { sso_error: error }), ...(next && { next }) });
   return redirectTo(query.size ? `/login?${query}` : "/login");
+}
+
+function toFailure(ctx: SsoContext | null, error?: SsoErrorCode): Response {
+  if (ctx?.mode === "tab" && ctx.requestId && error) {
+    return redirectTo(completeUrl(ctx.requestId, { error }));
+  }
+  return toLogin(ctx?.next ?? null, error);
 }
 
 /** Navigasi biasa, bukan fetch/prefetch Next.js atau prerender peramban. Peramban lama tanpa header ini diterima. */
@@ -56,17 +91,19 @@ export function isDocumentNavigation({ method, headers }: Request): boolean {
 /** Arahkan ke Accounts. Mode `silent` memakai `prompt=none` dan tidak pernah menampilkan halaman Accounts. */
 export async function startSso(ctx: SsoContext): Promise<Response> {
   const silent = ctx.mode === "silent";
+  const tab = ctx.mode === "tab" && !!ctx.requestId;
   if (silent) await setCookie(SSO_PROBE_COOKIE, "1", PROBE_SECONDS);
+  const destination = tab ? completeUrl(ctx.requestId!, { next: ctx.next }) : (ctx.next ?? HOME);
   // Auth.js sudah mencatat galatnya ke log sebelum melempar.
   const url: string | null = await signIn(
     "accounts",
-    { redirect: false, redirectTo: ctx.next ?? HOME },
+    { redirect: false, redirectTo: destination },
     silent ? { prompt: "none" } : undefined,
   ).catch(() => null);
   // Sebagian kegagalan tidak dilempar, tetapi berupa alamat halaman galat Auth.js.
   if (!url?.startsWith(`${process.env.ACCOUNTS_URL}/`)) {
     await setCookie(contextCookie(), "", 0);
-    return toLogin(ctx.next, "sso_unavailable");
+    return toFailure(ctx, "sso_unavailable");
   }
 
   const token = await encode({ token: ctx, secret: secret(), salt: contextCookie(), maxAge: CONTEXT_SECONDS });
@@ -83,18 +120,25 @@ function isAuthJsFailure(res: Response): boolean {
   );
 }
 
+/** Callback `signIn` di auth.ts menolak akun tidak layak lewat pengalihan `/login?sso_error=no_access`. */
+function authJsSsoError(res: Response): SsoErrorCode | null {
+  const url = URL.parse(res.headers.get("location") ?? "", "http://internal.invalid");
+  return url?.pathname === "/login" ? parseSsoError(url.searchParams.get("sso_error")) : null;
+}
+
 /** Bungkus callback OIDC Auth.js, yang menyamakan semua galat dan membuang `next`. */
 export async function finishSso(req: Request, authJsCallback: () => Promise<Response>): Promise<Response> {
   const ctx = await readContext();
   const next = ctx?.next ?? null;
+  const tab = ctx?.mode === "tab" && !!ctx.requestId;
   const error = new URL(req.url).searchParams.get("error");
   if (error !== null) {
     // Tanpa konteks maupun penanda, peramban menolak cookie: /login yang bersih akan memeriksa lagi tanpa henti.
-    const expected = NOT_LOGGED_IN.has(error) && (ctx || (await cookies()).has(SSO_PROBE_COOKIE));
+    const expected = NOT_LOGGED_IN.has(error) && (ctx ? ctx.mode === "silent" : (await cookies()).has(SSO_PROBE_COOKIE));
     await setCookie(contextCookie(), "", 0);
     // Jawabannya bisa tiba setelah penahan habis.
     if (expected) await setCookie(SSO_PROBE_COOKIE, "1", PROBE_SECONDS);
-    return toLogin(next, expected ? undefined : "sso_denied");
+    return toFailure(ctx, expected ? undefined : "sso_denied");
   }
 
   const res = await authJsCallback();
@@ -104,9 +148,14 @@ export async function finishSso(req: Request, authJsCallback: () => Promise<Resp
   if (failed && !signedIn && ctx && !ctx.retried && !isAccountsUnavailable()) return startSso({ ...ctx, retried: true });
 
   await setCookie(contextCookie(), "", 0);
-  if (failed && !signedIn) return toLogin(next, isAccountsUnavailable() ? "sso_unavailable" : "sso_denied");
+  if (failed && !signedIn) return toFailure(ctx, isAccountsUnavailable() ? "sso_unavailable" : "sso_denied");
+
+  const ssoError = !signedIn ? authJsSsoError(res) : null;
+  if (ssoError) return tab ? toFailure(ctx, ssoError) : res;
+
   await setCookie(SSO_PROBE_COOKIE, "", 0);
-  return signedIn ? redirectTo(next ?? HOME) : res;
+  if (signedIn) return redirectTo(tab ? completeUrl(ctx.requestId!, { next }) : (next ?? HOME));
+  return res;
 }
 
 /** Akhiri sesi Suaraku, lalu sesi Accounts bila masuknya lewat SSO. Aplikasi lain yang terbuka tetap terbuka. */
