@@ -4,9 +4,24 @@ import { checkAccessibility } from "./accessibility";
 
 const DIR = "test-results/login-shots";
 const SIZES = [
-  { name: "laptop", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
-  { name: "ponsel", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 },
+  { name: "laptop", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, count: 90 },
+  { name: "ponsel", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, count: 45 },
 ];
+
+const framesPerSecond = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        let frames = 0;
+        const start = performance.now();
+        const tick = () => {
+          frames += 1;
+          if (performance.now() - start > 3_000) done(Math.round(frames / 3));
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
 
 async function shoot(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready);
@@ -14,7 +29,7 @@ async function shoot(page: Page, name: string) {
   await page.screenshot({ path: `${DIR}/${name}.jpg`, type: "jpeg", quality: 82, fullPage: true, caret: "hide", timeout: 60_000 });
 }
 
-for (const { name, viewport, deviceScaleFactor } of SIZES) {
+for (const { name, viewport, deviceScaleFactor, count } of SIZES) {
   test(`login ${name}`, async ({ browser }) => {
     test.setTimeout(300_000);
     const context = await browser.newContext({ viewport, deviceScaleFactor, locale: "id-ID" });
@@ -24,24 +39,10 @@ for (const { name, viewport, deviceScaleFactor } of SIZES) {
     await shoot(page, `${name}-1`);
     await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.locator(".login-ripples")).toHaveCount(1);
-    const fps = await page.evaluate(
-      () =>
-        new Promise<number>((done) => {
-          let frames = 0;
-          const start = performance.now();
-          const tick = () => {
-            frames += 1;
-            if (performance.now() - start > 3_000) done(Math.round(frames / 3));
-            else requestAnimationFrame(tick);
-          };
-          tick();
-        }),
-    );
-    console.log(`FPS ${name} ${fps}`);
+    console.log(`FPS ${name} ${await framesPerSecond(page)}`);
     // Bingkai demi bingkai pada waktu yang ditentukan, supaya rekamannya mulus walau mesin CI lambat.
     const scene = page.locator("aside > div").first();
-    const count = name === "laptop" ? 90 : 45;
-    for (let i = 0; i < count; i += 1) {
+        for (let i = 0; i < count; i += 1) {
       const time = (i * 9000) / count;
       await page.evaluate((now) => {
         for (const animation of document.getAnimations()) {
