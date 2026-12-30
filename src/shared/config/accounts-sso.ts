@@ -23,7 +23,7 @@ export const SSO_ERROR_MESSAGES: Record<SsoErrorCode, string> = {
 };
 
 export function parseSsoError(value: unknown): SsoErrorCode | null {
-  return typeof value === "string" && value in SSO_ERROR_MESSAGES ? (value as SsoErrorCode) : null;
+  return typeof value === "string" && Object.hasOwn(SSO_ERROR_MESSAGES, value) ? (value as SsoErrorCode) : null;
 }
 
 const REQUEST_ID_RE = /^[A-Za-z0-9_-]{8,128}$/;

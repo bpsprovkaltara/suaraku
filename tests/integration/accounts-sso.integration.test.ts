@@ -408,7 +408,7 @@ describe("pemeriksaan senyap", () => {
     expect(tujuan(await peramban.minta(url.href))).toBe("/login?sso_error=sso_denied");
   });
 
-  for (const query of ["logged_out=1", "local=1", "sso_error=no_access", "error=Configuration"]) {
+  for (const query of ["logged_out=1", "local=1", "sso_error=no_access", "sso_error=toString", "error=Configuration"]) {
     it(`tidak berjalan di /login?${query}`, async () => {
       accounts.keadaan.sesi = KLAIM;
       expect((await buka(peramban, `/login?${query}`)).path).toBe(`/login?${query}`);
@@ -494,6 +494,20 @@ describe("pemeriksaan senyap", () => {
       expect(tujuan(await peramban.minta(url.href))).toBe(keLogin(TAUTAN, "sso_unavailable"));
     });
   }
+
+  it("mencatat gangguan kunci pada setiap permintaan yang berjalan bersamaan", async () => {
+    const sso = await import("@/infrastructure/auth/accounts-sso");
+    await masukSso(peramban);
+    setSystemTime(new Date());
+    majukan(22 * 60_000);
+    accounts.keadaan.rusak = "/jwks";
+    const periksa = () =>
+      sso.withAccountsDeadline(async () => {
+        await sso.verifiedMenaraId(accounts.idTokens.at(-1)!).catch(() => null);
+        return sso.isAccountsUnavailable();
+      });
+    expect(await Promise.all([periksa(), periksa()])).toEqual([true, true]);
+  });
 
   it("tidak memeriksa ulang saat jawaban belum masuk baru tiba setelah penahan habis", async () => {
     setSystemTime(new Date());

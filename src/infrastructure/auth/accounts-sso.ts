@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createRemoteJWKSet, customFetch as jwksFetch, jwtVerify } from "jose";
+import { createRemoteJWKSet, customFetch as jwksFetch, jwksCache, jwtVerify, type JWKSCacheInput } from "jose";
 import { customFetch, type User } from "next-auth";
 import type { OIDCConfig } from "next-auth/providers";
 
@@ -49,14 +49,15 @@ export function accountsProvider(): OIDCConfig<Record<string, unknown>> {
   };
 }
 
-let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
+// Hanya hasilnya yang dibagi: permintaan yang sedang berjalan terikat batas waktu pemiliknya.
+const cachedJwks: JWKSCacheInput = {};
 
 /**
  * Klaim `menara_id` dari ID token yang tanda tangannya sah, atau `null` bila klaimnya tidak ada.
  * Auth.js sudah memeriksa `nonce`, tetapi tidak memeriksa tanda tangan ID token.
  */
 export async function verifiedMenaraId(idToken: string): Promise<string | null> {
-  jwks ??= createRemoteJWKSet(new URL(`${issuer()}/jwks`), { [jwksFetch]: accountsFetch });
+  const jwks = createRemoteJWKSet(new URL(`${issuer()}/jwks`), { [jwksFetch]: accountsFetch, [jwksCache]: cachedJwks });
   const { payload } = await jwtVerify(idToken, jwks, {
     issuer: issuer(),
     audience: process.env.ACCOUNTS_CLIENT_ID,

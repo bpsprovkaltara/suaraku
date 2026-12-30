@@ -9,8 +9,9 @@ import { isDocumentNavigation, logout } from "@/application/auth/sso-flow";
 export async function GET(req: NextRequest) {
   if (!isDocumentNavigation(req)) return new Response(null, { status: 204 });
   // Peramban lama tidak mengirim Sec-Fetch-Site; pakai asal halamannya.
-  const fromApp = () => !!req.headers.get("referer")?.startsWith(`${new URL(process.env.NEXTAUTH_URL!).origin}/`);
-  const site = req.headers.get("sec-fetch-site") || (fromApp() ? "same-origin" : null);
+  const referer = URL.parse(req.headers.get("referer") ?? "");
+  const fromApp = !!referer && referer.origin === URL.parse(process.env.NEXTAUTH_URL ?? "")?.origin;
+  const site = req.headers.get("sec-fetch-site") || (fromApp ? "same-origin" : null);
   if (site !== "same-origin" && site !== "none") {
     return new Response(null, { status: 302, headers: { location: "/" } });
   }
