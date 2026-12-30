@@ -39,6 +39,7 @@ describe("ResolveShareToken", () => {
 			deskripsi: "Pilih pegawai teladan",
 			mulaiPada: new Date("2026-08-01T00:00:00Z"),
 			berakhirPada: new Date("2026-08-31T00:00:00Z"),
+			ditutupPaksaPada: null,
 			jumlahKategori: 2,
 		};
 		const repo = {

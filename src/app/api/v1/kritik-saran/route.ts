@@ -22,7 +22,7 @@ export const POST = withErrorMapping(async (req: NextRequest) => {
   const data = await parseBody(req, createAnonFeedbackSchema);
   const feedback = unwrap(await resolveSubmitAnonFeedbackUseCase().execute(data));
   const view = feedback.toPublicView();
-  await notifyAfterAnonFeedbackSubmitted({
+  notifyAfterAnonFeedbackSubmitted({
     kategoriBebas: view.kategoriBebas,
     createdAt: view.createdAt,
   });

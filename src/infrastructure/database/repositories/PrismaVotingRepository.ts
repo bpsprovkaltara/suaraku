@@ -89,6 +89,7 @@ export class PrismaVotingRepository implements IVotingRepository {
 				deskripsi: true,
 				mulaiPada: true,
 				berakhirPada: true,
+				ditutupPaksaPada: true,
 				_count: { select: { kategori: true } },
 			},
 		});
@@ -99,6 +100,7 @@ export class PrismaVotingRepository implements IVotingRepository {
 			deskripsi: row.deskripsi,
 			mulaiPada: row.mulaiPada,
 			berakhirPada: row.berakhirPada,
+			ditutupPaksaPada: row.ditutupPaksaPada,
 			jumlahKategori: row._count.kategori,
 		};
 	}

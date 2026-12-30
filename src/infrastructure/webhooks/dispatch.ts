@@ -1,6 +1,6 @@
 import type { NotifEvent } from "@/core/entities/enums";
 import type { IWebhookRepository } from "@/core/repositories/IWebhookRepository";
-import { assertSafeWebhookUrl } from "@/shared-kernel/safe-webhook-url";
+import { postWebhookAman, type PostWebhookDeps } from "@/shared-kernel/safe-webhook-post";
 import { logError } from "@/infrastructure/logging/logger";
 
 export type WebhookDispatchPayload = {
@@ -14,6 +14,7 @@ export async function dispatchWebhooks(
   repo: IWebhookRepository,
   event: NotifEvent,
   data: Record<string, unknown>,
+  opts: { at?: Date; deps?: PostWebhookDeps } = {},
 ): Promise<{ sent: number; failed: number }> {
   let sent = 0;
   let failed = 0;
@@ -24,20 +25,14 @@ export async function dispatchWebhooks(
   const body: WebhookDispatchPayload = {
     event,
     data,
-    at: new Date().toISOString(),
+    at: (opts.at ?? new Date()).toISOString(),
   };
 
   await Promise.all(
     hooks.map(async (hook) => {
       const props = hook.toJSON();
       try {
-        const url = assertSafeWebhookUrl(props.url);
-        const res = await fetch(url.toString(), {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "User-Agent": "Suaraku-Webhook/1.0" },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(8_000),
-        });
+        const res = await postWebhookAman(props.url, body, opts.deps);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         sent += 1;
       } catch (e) {

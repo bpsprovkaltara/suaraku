@@ -3,6 +3,7 @@
 import { AuthError } from "next-auth";
 
 import { resolveRegisterVoterUseCase } from "@/application/composition/users";
+import { shareTokenDariNext } from "@/core/services/voting/share-registration";
 import { signIn } from "@/infrastructure/auth/auth";
 import { isLocked, recordFailure, recordSuccess } from "@/infrastructure/auth/login-rate-limit";
 import { sanitizeInternalPath } from "@/shared/validations/internal-path.validation";
@@ -17,10 +18,10 @@ export async function daftarAction(
 ): Promise<DaftarState> {
   const next = formData.get("next")?.toString() ?? "";
 
-  // /daftar bisa diakses siapa pun (bukan cuma lewat share-link voting) —
-  // hanya izinkan redirect relatif internal (cegah open-redirect via //host),
-  // pola identik src/app/login/actions.ts. Tanpa next yang valid, jatuh ke
-  // /beranda.
+  // Halaman /daftar publik, tetapi akun hanya dibuat bila `next` adalah tautan
+  // voting yang masih berjalan (diperiksa di RegisterVoter). Redirect tetap
+  // dibatasi ke path relatif internal (cegah open-redirect via //host), pola
+  // identik src/app/login/actions.ts.
   const redirectTo = sanitizeInternalPath(next) ?? "/beranda";
 
   const parsed = registrasiSchema.safeParse({
@@ -40,7 +41,10 @@ export async function daftarAction(
     return { error: "Terlalu banyak percobaan. Coba lagi dalam beberapa menit." };
   }
 
-  const result = await resolveRegisterVoterUseCase().execute(parsed.data);
+  const result = await resolveRegisterVoterUseCase().execute({
+    ...parsed.data,
+    shareToken: shareTokenDariNext(next),
+  });
   if (isErr(result)) {
     await recordFailure(throttleKey);
     return { error: result.error.message };

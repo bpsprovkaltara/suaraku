@@ -9,6 +9,7 @@ import { UpdateUser } from "@/core/use-cases/users/UpdateUser";
 import { BcryptPasswordHasher } from "@/infrastructure/auth/BcryptPasswordHasher";
 import { PrismaBidangRepository } from "@/infrastructure/database/repositories/PrismaBidangRepository";
 import { PrismaUserRepository } from "@/infrastructure/database/repositories/PrismaUserRepository";
+import { PrismaVotingRepository } from "@/infrastructure/database/repositories/PrismaVotingRepository";
 import { PrismaWaNotificationRepository } from "@/infrastructure/database/repositories/PrismaWaNotificationRepository";
 import { ReminderNotifier } from "@/infrastructure/notifications/ReminderNotifier";
 import { isMenaraReadOnly } from "@/shared/config/menara-feature";
@@ -18,7 +19,8 @@ const hasher = () => new BcryptPasswordHasher();
 const bidangRepo = () => new PrismaBidangRepository();
 
 export const resolveCreateUserUseCase = (users = repo()) => new CreateUser(users, hasher(), bidangRepo());
-export const resolveRegisterVoterUseCase = () => new RegisterVoter(repo(), hasher());
+export const resolveRegisterVoterUseCase = () =>
+  new RegisterVoter(repo(), hasher(), new PrismaVotingRepository());
 export const resolveGetUserUseCase = () => new GetUser(repo());
 export const resolveListUsersUseCase = () => new ListUsers(repo());
 export const resolveUpdateUserUseCase = () =>
