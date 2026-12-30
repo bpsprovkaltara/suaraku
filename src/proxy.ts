@@ -67,9 +67,9 @@ export default auth((req) => {
     return NextResponse.redirect(url);
   }
 
-  if (isLoggedIn && path === "/login") {
-    return NextResponse.redirect(new URL(roleHome(req.auth!.user.role), nextUrl));
-  }
+  // JWT di sini bisa milik akun yang sudah nonaktif. Halaman /login sendiri yang
+  // memeriksa database lalu mengalihkan; pengalihan dari sini memicu loop dengan beranda.
+  if (path === "/login") return NextResponse.next();
 
   // Enforce password-change: redirect to /akun when mustChangePassword is set,
   // unless the user is already heading to an allowed path.

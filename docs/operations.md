@@ -8,6 +8,10 @@ The repository provides local development through Bun and a Compose deployment w
 
 `DATABASE_URL` connects the application and migrator to PostgreSQL; `AUTH_SECRET` is required for authentication and should be generated with `openssl rand -base64 32`. `NEXTAUTH_URL` is the public authentication URL. `APP_PUBLIC_URL` is the callback origin and defaults to `NEXTAUTH_URL` in Compose. `NEW_REMINDER_BASE_URL`, `NEW_REMINDER_API_KEY`, and `NEW_REMINDER_WEBHOOK_SECRET` configure the optional new-reminder integration with the `suaraku` application profile (`appCode` `suaraku`, `appLabel` `SUARAKU`, scopes `read` and `write`). During the cutover the legacy `REMINDER_API_URL` and `REMINDER_API_KEY` are read when the new names are empty, and callbacks signed with the legacy `REMINDER_WEBHOOK_SECRET` are still accepted; clear the legacy names once the old key is revoked. `UPLOAD_DIR` stores uploads; `INITIAL_USER_PASSWORD` is required by the separate production seed. Store real credentials in the deployment secret store and do not commit them.
 
+### Accounts SSO
+
+`ACCOUNTS_SSO_ENABLED="true"` adds the `accounts` OpenID Connect provider; any other value leaves only local passwords. It then needs `ACCOUNTS_URL` (origin without a trailing slash), `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET`. Register `<origin>/api/auth/callback/accounts` as the return address in Accounts. Restart the app after changing the switch. SSO sessions that are already open stay valid until their own 12-hour limit.
+
 ## Build and image
 
 `Dockerfile` builds dependency, builder, migrator and standalone runner stages from Bun 1.4.5. The runner executes as the `bun` user on port 3003 and includes a migration toolchain. Compose persists PostgreSQL and uploads in separate volumes.

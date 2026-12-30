@@ -1,14 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { getLoginSession } from "@/application/auth/login-session";
+import { roleHome } from "@/application/rbac/home";
 import { LoginWater } from "@/presentation/components/landing/login-water";
 
 import { albertSans } from "../landing-font";
 import { LoginForm } from "./login-form";
 
+const NO_ACCESS =
+  "Data pegawai Anda belum terdaftar atau sedang tidak aktif di aplikasi ini. Hubungi tim Kepegawaian.";
+
 /** Halaman masuk seirama dengan halaman depan: warna `landing.css`, logo di sudut yang sama, dan air malamnya. */
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ sso_error?: string }> }) {
+  const { user, inactive } = await getLoginSession();
+  if (user) redirect(roleHome(user.role));
+  const noAccess = inactive || (await searchParams).sso_error === "no_access";
+
   return (
     <div className={`landing ${albertSans.variable} login grid min-h-dvh lg:grid-cols-[clamp(28rem,44vw,40rem)_minmax(0,1fr)]`}>
       <div className="flex flex-col px-6 sm:px-10">
@@ -20,7 +30,7 @@ export default function LoginPage() {
 
         <main className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-10 lg:mx-0">
           <Suspense fallback={null}>
-            <LoginForm />
+            <LoginForm notice={noAccess ? NO_ACCESS : null} />
           </Suspense>
         </main>
       </div>

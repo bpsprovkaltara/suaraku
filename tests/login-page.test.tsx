@@ -1,16 +1,21 @@
 import { existsSync } from "node:fs";
-import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, mock } from "bun:test";
+import { beforeAll, describe, expect, it, mock } from "bun:test";
 
 mock.module("next/font/google", () => ({ Albert_Sans: () => ({ variable: "font-uji" }) }));
-mock.module("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
+mock.module("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), redirect: mock() }));
+mock.module("@/application/auth/login-session", () => ({
+  getLoginSession: async () => ({ user: null, inactive: false }),
+}));
 mock.module("@/app/login/actions", () => ({ loginAction: mock() }));
 
 const { default: LoginPage } = await import("@/app/login/page");
 
 describe("halaman masuk", () => {
-  const html = renderToStaticMarkup(createElement(LoginPage));
+  let html = "";
+  beforeAll(async () => {
+    html = renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve({}) }));
+  });
 
   it("memakai gaya halaman depan dan logonya kembali ke sana", () => {
     expect(html).toContain('class="landing font-uji');

@@ -1,17 +1,35 @@
 import NextAuth from "next-auth";
+import type { JWT } from "next-auth/jwt";
 import Credentials from "next-auth/providers/credentials";
 
 import type { Role } from "@/core/entities/enums";
+import type { Prisma } from "@/generated/prisma/client";
 import { BcryptPasswordHasher } from "@/infrastructure/auth/BcryptPasswordHasher";
 import { lowestRole } from "@/core/entities/role-priority";
 import { prisma } from "@/infrastructure/database/prisma/client";
+import { isAccountsSsoEnabled } from "@/shared/config/accounts-sso";
+import { accountsProvider, verifiedMenaraId } from "./accounts-sso";
 import { authConfig } from "./auth.config";
 import { isLocked, recordFailure, recordSuccess } from "./login-rate-limit";
 
 /** Re-sync JWT claims from DB at most once per this interval (ms). */
 const CLAIM_REFRESH_MS = 60_000;
 
-async function refreshClaimsFromDb(token: Record<string, unknown>) {
+/** Data pengguna yang dibawa ke JWT saat masuk, sama untuk kata sandi dan SSO. */
+function toAuthUser(user: Prisma.UserGetPayload<{ include: { bidang: true } }>) {
+  return {
+    id: user.id,
+    name: user.nama,
+    roles: user.roles,
+    mustChangePassword: user.mustChangePassword,
+    bidangId: user.bidangId,
+    bidangSlug: user.bidang?.slug ?? null,
+    inisial: user.inisial,
+    foto: user.foto,
+  };
+}
+
+async function refreshClaimsFromDb(token: JWT): Promise<JWT> {
   const id = token.id as string | undefined;
   if (!id) return token;
 
@@ -78,24 +96,32 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         await recordSuccess(username);
-        return {
-          id: user.id,
-          name: user.nama,
-          roles: user.roles,
-          mustChangePassword: user.mustChangePassword,
-          bidangId: user.bidangId,
-          bidangSlug: user.bidang?.slug ?? null,
-          inisial: user.inisial,
-          foto: user.foto,
-        };
+        return toAuthUser(user);
       },
     }),
+    ...(isAccountsSsoEnabled() ? [accountsProvider()] : []),
   ],
   callbacks: {
     ...authConfig.callbacks,
-    async jwt({ token, user, trigger, session }) {
+    async signIn({ user, account }) {
+      if (account?.provider !== "accounts") return true;
+      const menaraId = await verifiedMenaraId(account.id_token ?? "");
+      const dbUser =
+        menaraId &&
+        (await prisma.user.findUnique({
+          where: { menaraPegawaiId: menaraId, aktif: true },
+          include: { bidang: true },
+        }));
+      // Tidak pernah membuat akun saat masuk.
+      if (!dbUser) return "/login?sso_error=no_access";
+      // Auth.js meneruskan objek `user` yang sama ke callback `jwt`.
+      Object.assign(user, toAuthUser(dbUser));
+      return true;
+    },
+    async jwt({ token, user, account, trigger, session }) {
       // Sign-in / role-switch (edge-safe rules) — never trust client security flags.
-      const base = authConfig.callbacks.jwt({ token, user, trigger, session });
+      const base = authConfig.callbacks.jwt({ token, user, account, trigger, session });
+      if (!base) return null;
 
       const shouldRefresh =
         trigger === "update" ||
@@ -103,7 +129,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         Date.now() - (base.lastValidatedAt as number) > CLAIM_REFRESH_MS;
 
       if (shouldRefresh && base.id) {
-        return refreshClaimsFromDb(base as Record<string, unknown>);
+        return refreshClaimsFromDb(base);
       }
       return base;
     },

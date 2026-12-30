@@ -8,6 +8,8 @@ The web application exposes versioned routes under `/api/v1` on its configured o
 
 NextAuth handles session authentication under `/api/auth/[...nextauth]`. Individual v1 handlers enforce their own session, role, and object-level rules; public paths in `src/proxy.ts` do not by themselves grant authorization. Inspect the handler and use case before calling an endpoint. The incoming notification webhook uses an HMAC signature instead of a session.
 
+When Accounts SSO is enabled, `/api/auth/callback/accounts` accepts an ID token and finds the active user whose `menaraPegawaiId` equals its `menara_id` claim. It never matches on `email`, `name` or `sub` and never creates a user. Other people return to `/login?sso_error=no_access`. An SSO session ends 12 hours after login, even while in use, and skips the forced local password change. The raw ID token stays in the encrypted session cookie and is never part of the session object.
+
 ## Health and observability
 
 The Docker health check requests `/login` on the application port. This is a web availability check, not a database readiness contract. No separate health endpoint is documented here.

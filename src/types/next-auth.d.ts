@@ -45,6 +45,12 @@ declare module "next-auth/jwt" {
     foto: string | null;
     /** Epoch ms of last DB claim refresh (Node jwt callback). */
     lastValidatedAt?: number;
+    /** Cara masuk; sesi lama tanpa nilai ini berasal dari kata sandi. */
+    authMethod?: "sso" | "credentials";
+    /** Epoch ms batas absolut sesi SSO. Ditulis sekali saat masuk, tidak pernah diperbarui. */
+    ssoExpiresAt?: number;
+    /** ID token Accounts untuk keluar. Hanya di cookie terenkripsi, bukan di objek sesi. */
+    idToken?: string;
     /** Set when the user is missing or inactive — session becomes unauthenticated. */
     error?: "InactiveUser";
   }
