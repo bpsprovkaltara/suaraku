@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { authConfig } from "@/infrastructure/auth/auth.config";
 import { roleHome } from "@/application/rbac/home";
+import { isAccountsSsoEnabled, SSO_PROBE_COOKIE } from "@/shared/config/accounts-sso";
 
 const { auth } = NextAuth(authConfig);
 
@@ -13,6 +14,7 @@ const PUBLIC_PREFIXES = [
   "/lacak",
   "/faq",
   "/api/auth",
+  "/auth/sso",
   "/api/webhooks",
   "/v/s",
 ];
@@ -27,7 +29,10 @@ const CRON_PATHS = new Set([
 
 // Paths exempt from the mustChangePassword redirect. The user must be able to
 // reach their account page, change-password API, auth endpoints, and sign-out.
-const MUST_CHANGE_PASSWORD_ALLOWLIST = ["/akun", "/api/v1/users/me/password", "/api/auth"];
+const MUST_CHANGE_PASSWORD_ALLOWLIST = ["/akun", "/api/v1/users/me/password", "/api/auth", "/auth/sso"];
+
+// Tanda di alamat /login bahwa pemeriksaan sesi Accounts tidak boleh berjalan otomatis.
+const NO_SILENT_CHECK = ["logged_out", "local", "sso_error", "error"];
 
 export default auth((req) => {
   const { nextUrl } = req;
@@ -63,13 +68,26 @@ export default auth((req) => {
       );
     }
     const url = new URL("/login", nextUrl);
-    url.searchParams.set("next", path);
+    url.searchParams.set("next", path + nextUrl.search);
     return NextResponse.redirect(url);
   }
 
   // JWT di sini bisa milik akun yang sudah nonaktif. Halaman /login sendiri yang
   // memeriksa database lalu mengalihkan; pengalihan dari sini memicu loop dengan beranda.
-  if (path === "/login") return NextResponse.next();
+  if (path === "/login") {
+    // `req.auth` null = tanpa sesi sama sekali; sesi yang gugur tetap harus melihat pesannya di /login.
+    const silentCheck =
+      isAccountsSsoEnabled() &&
+      req.method === "GET" &&
+      !req.auth &&
+      !req.cookies.has(SSO_PROBE_COOKIE) &&
+      !NO_SILENT_CHECK.some((p) => nextUrl.searchParams.has(p));
+    if (!silentCheck) return NextResponse.next();
+    const url = new URL("/auth/sso/start?mode=silent", nextUrl);
+    const next = nextUrl.searchParams.get("next");
+    if (next) url.searchParams.set("next", next);
+    return NextResponse.redirect(url);
+  }
 
   // Enforce password-change: redirect to /akun when mustChangePassword is set,
   // unless the user is already heading to an allowed path.

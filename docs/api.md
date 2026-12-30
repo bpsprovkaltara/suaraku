@@ -10,6 +10,8 @@ NextAuth handles session authentication under `/api/auth/[...nextauth]`. Individ
 
 When Accounts SSO is enabled, `/api/auth/callback/accounts` accepts an ID token and finds the active user whose `menaraPegawaiId` equals its `menara_id` claim. It never matches on `email`, `name` or `sub` and never creates a user. Other people return to `/login?sso_error=no_access`. An SSO session ends 12 hours after login, even while in use, and skips the forced local password change. The raw ID token stays in the encrypted session cookie and is never part of the session object.
 
+A visitor without a session who opens `/login` or a protected page is sent once to `/auth/sso/start?mode=silent`, which asks Accounts with `prompt=none`. The check does not run again for 60 seconds (`sso_probe` cookie), and never when the address has `logged_out`, `local`, `sso_error` or `error`. Any other `mode` starts a normal login. `next` must be a path inside the app. The callback wrapper returns "not logged in" answers to a clean `/login`, other failures to `/login?sso_error=sso_denied`, and repeats the login once when the Auth.js `state`/PKCE cookies expired. When Accounts does not answer, the visitor returns with `sso_error=sso_unavailable`. `GET /auth/sso/logout` ends the Suaraku session and, for an SSO session, continues to the Accounts `end-session` address and back to `/login?logged_out=1`. Other apps that are open stay open until their own session limit.
+
 ## Health and observability
 
 The Docker health check requests `/login` on the application port. This is a web availability check, not a database readiness contract. No separate health endpoint is documented here.

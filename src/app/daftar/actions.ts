@@ -5,6 +5,7 @@ import { AuthError } from "next-auth";
 import { resolveRegisterVoterUseCase } from "@/application/composition/users";
 import { signIn } from "@/infrastructure/auth/auth";
 import { isLocked, recordFailure, recordSuccess } from "@/infrastructure/auth/login-rate-limit";
+import { sanitizeInternalPath } from "@/shared/validations/internal-path.validation";
 import { registrasiSchema } from "@/shared/validations/registrasi.validation";
 import { isErr } from "@/shared-kernel/result";
 
@@ -20,7 +21,7 @@ export async function daftarAction(
   // hanya izinkan redirect relatif internal (cegah open-redirect via //host),
   // pola identik src/app/login/actions.ts. Tanpa next yang valid, jatuh ke
   // /beranda.
-  const redirectTo = next.startsWith("/") && !next.startsWith("//") ? next : "/beranda";
+  const redirectTo = sanitizeInternalPath(next) ?? "/beranda";
 
   const parsed = registrasiSchema.safeParse({
     nama: formData.get("nama")?.toString() ?? "",

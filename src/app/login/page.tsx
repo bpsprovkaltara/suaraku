@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { getLoginSession } from "@/application/auth/login-session";
 import { roleHome } from "@/application/rbac/home";
 import { isAccountsSsoEnabled } from "@/shared/config/accounts-sso";
+import { sanitizeInternalPath } from "@/shared/validations/internal-path.validation";
 import { LoginWater } from "@/presentation/components/landing/login-water";
 
 import { albertSans } from "../landing-font";
@@ -13,13 +14,25 @@ import { LoginForm } from "./login-form";
 
 const NO_ACCESS =
   "Data pegawai Anda belum terdaftar atau sedang tidak aktif di aplikasi ini. Hubungi tim Kepegawaian.";
+const SSO_ERRORS = new Map([
+  ["no_access", NO_ACCESS],
+  ["sso_denied", "Proses masuk melalui SSO dibatalkan atau kedaluwarsa. Silakan coba lagi."],
+  [
+    "sso_unavailable",
+    "Layanan SSO sedang tidak dapat dihubungi. Coba lagi sebentar lagi, atau gunakan akses admin darurat.",
+  ],
+]);
 
 /** Halaman masuk seirama dengan halaman depan: warna `landing.css`, logo di sudut yang sama, dan air malamnya. */
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ sso_error?: string }> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sso_error?: string; next?: string }>;
+}) {
+  const { sso_error: ssoError = "", next } = await searchParams;
   const { user, inactive } = await getLoginSession();
-  if (user) redirect(roleHome(user.role));
-  const noAccess =
-    inactive || (isAccountsSsoEnabled() && (await searchParams).sso_error === "no_access");
+  if (user) redirect(sanitizeInternalPath(next) ?? roleHome(user.role));
+  const ssoNotice = isAccountsSsoEnabled() ? SSO_ERRORS.get(ssoError) : undefined;
 
   return (
     <div className={`landing ${albertSans.variable} login grid min-h-dvh lg:grid-cols-[clamp(28rem,44vw,40rem)_minmax(0,1fr)]`}>
@@ -32,7 +45,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
         <main className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-10 lg:mx-0">
           <Suspense fallback={null}>
-            <LoginForm notice={noAccess ? NO_ACCESS : null} />
+            <LoginForm notice={inactive ? NO_ACCESS : ssoNotice} />
           </Suspense>
         </main>
       </div>

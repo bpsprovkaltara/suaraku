@@ -10,7 +10,7 @@ The repository provides local development through Bun and a Compose deployment w
 
 ### Accounts SSO
 
-`ACCOUNTS_SSO_ENABLED="true"` adds the `accounts` OpenID Connect provider; any other value leaves only local passwords. It then needs `ACCOUNTS_URL` (origin without a trailing slash), `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET`. Register `<origin>/api/auth/callback/accounts` as the return address in Accounts. Restart the app after changing the switch. SSO sessions that are already open stay valid until their own 12-hour limit.
+`ACCOUNTS_SSO_ENABLED="true"` adds the `accounts` OpenID Connect provider; any other value leaves only local passwords. It then needs `ACCOUNTS_URL` (origin without a trailing slash), `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET`. Register `<origin>/api/auth/callback/accounts` as the return address and `<origin>/login?logged_out=1` as a logout address in Accounts. A health check outside the image must request `/login?local=1`, because plain `/login` redirects to Accounts. Restart the app after changing the switch. SSO sessions that are already open stay valid until their own 12-hour limit.
 
 ## Build and image
 

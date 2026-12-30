@@ -13,12 +13,15 @@ export async function startFakeAccounts() {
   const jwk = { ...(await exportJWK(publicKey)), kid: "uji", alg: "RS256", use: "sig" };
   const grants = new Map<string, Grant>();
   const idTokens: string[] = [];
+  /** Sesi peramban di Accounts dan gangguan server, diatur oleh tes. */
+  const keadaan: { sesi: Klaim | null; macet: boolean } = { sesi: null, macet: false };
 
   const server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: handle });
   const origin = `http://127.0.0.1:${server.port}`;
   const issuer = `${origin}/api/auth`;
 
   async function handle(req: Request): Promise<Response> {
+    if (keadaan.macet) return new Promise(() => {});
     const { pathname } = new URL(req.url);
     if (pathname === "/api/auth/.well-known/openid-configuration") {
       return Response.json({
@@ -59,21 +62,35 @@ export async function startFakeAccounts() {
     return new Response(null, { status: 404 });
   }
 
+  /** Pengguna menyetujui di Accounts: kembalikan URL callback berisi `code` dan `state`. */
+  function approve(authorizeUrl: URL, klaim: Klaim, kunci?: CryptoKey): URL {
+    const q = authorizeUrl.searchParams;
+    const code = randomUUID();
+    const redirectUri = q.get("redirect_uri")!;
+    grants.set(code, { challenge: q.get("code_challenge")!, nonce: q.get("nonce")!, redirectUri, klaim, kunci });
+    const url = new URL(redirectUri);
+    url.searchParams.set("code", code);
+    url.searchParams.set("state", q.get("state") ?? "");
+    return url;
+  }
+
+  /** Accounts menolak: kembalikan URL callback berisi `error` dan `state`. */
+  function tolak(authorizeUrl: URL, error: string): URL {
+    const url = new URL(authorizeUrl.searchParams.get("redirect_uri")!);
+    url.searchParams.set("error", error);
+    url.searchParams.set("state", authorizeUrl.searchParams.get("state") ?? "");
+    return url;
+  }
+
   return {
     origin,
+    keadaan,
     /** ID token yang sudah diterbitkan, terbaru di akhir. */
     idTokens,
-    /** Pengguna menyetujui di Accounts: kembalikan URL callback berisi `code` dan `state`. */
-    approve(authorizeUrl: URL, klaim: Klaim, kunci?: CryptoKey): URL {
-      const q = authorizeUrl.searchParams;
-      const code = randomUUID();
-      const redirectUri = q.get("redirect_uri")!;
-      grants.set(code, { challenge: q.get("code_challenge")!, nonce: q.get("nonce")!, redirectUri, klaim, kunci });
-      const url = new URL(redirectUri);
-      url.searchParams.set("code", code);
-      url.searchParams.set("state", q.get("state") ?? "");
-      return url;
-    },
+    approve,
+    tolak,
+    /** `prompt=none`: langsung dijawab menurut sesi Accounts, tanpa interaksi. */
+    jawabSenyap: (url: URL) => (keadaan.sesi ? approve(url, keadaan.sesi) : tolak(url, "login_required")),
     stop: () => server.stop(true),
   };
 }

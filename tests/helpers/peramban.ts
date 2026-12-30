@@ -4,18 +4,29 @@
  * Impor berkas ini sebelum modul aplikasi: `next/headers` dibaca dari cookie permintaan terakhir.
  */
 import { mock } from "bun:test";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export const ORIGIN = "http://localhost:3003";
 
 let cookiePermintaan = "";
+/** Cookie yang ditulis route handler lewat `cookies()`; Next.js menggabungkannya ke respons. */
+let cookieBalasan = new NextResponse();
 mock.module("next/headers", () => ({
   headers: async () => new Headers({ cookie: cookiePermintaan, host: "localhost:3003", "x-forwarded-proto": "http" }),
-  cookies: async () => ({ set() {} }),
+  cookies: async () => {
+    const permintaan = new NextRequest(ORIGIN, { headers: { cookie: cookiePermintaan } }).cookies;
+    return {
+      get: (nama: string) => permintaan.get(nama),
+      has: (nama: string) => permintaan.has(nama),
+      set: (...isi: Parameters<NextResponse["cookies"]["set"]>) => cookieBalasan.cookies.set(...isi),
+    };
+  },
 }));
 
 type Penangan = (req: NextRequest) => Response | Promise<Response>;
-export type Aplikasi = { proxy: Penangan; GET: Penangan; POST: Penangan };
+/** `rute`: route handler GET lain menurut path-nya. */
+export type Aplikasi = { proxy: Penangan; GET: Penangan; POST: Penangan; rute: Record<string, Penangan> };
+type Permintaan = { method?: string; body?: URLSearchParams | string; headers?: Record<string, string> };
 
 export class Peramban {
   private readonly toples = new Map<string, { nilai: string; habis: number }>();
@@ -45,13 +56,14 @@ export class Peramban {
   }
 
   /** Satu permintaan tanpa mengikuti pengalihan. `null` = proxy meneruskan ke halaman. */
-  async minta(path: string, init: { method?: string; body?: URLSearchParams | string } = {}): Promise<Response | null> {
+  async minta(path: string, init: Permintaan = {}): Promise<Response | null> {
     const buat = () =>
       new NextRequest(new URL(path, ORIGIN), {
         ...init,
         headers: {
           cookie: this.cookie(),
           "content-type": typeof init.body === "string" ? "application/json" : "application/x-www-form-urlencoded",
+          ...init.headers,
         },
       });
     const gerbang = await this.app.proxy(buat());
@@ -59,8 +71,13 @@ export class Peramban {
     // Server component membaca cookie permintaan ini lewat `next/headers`.
     cookiePermintaan = this.cookie();
     if (!gerbang.headers.has("x-middleware-next")) return gerbang;
-    if (!path.startsWith("/api/auth/") && !path.startsWith(`${ORIGIN}/api/auth/`)) return null;
-    const res = await (init.method === "POST" ? this.app.POST : this.app.GET)(buat());
+    const { pathname } = new URL(path, ORIGIN);
+    const auth = pathname.startsWith("/api/auth/") && (init.method === "POST" ? this.app.POST : this.app.GET);
+    const penangan = auth || this.app.rute[pathname];
+    if (!penangan) return null;
+    cookieBalasan = new NextResponse();
+    const res = await penangan(buat());
+    this.simpan(cookieBalasan);
     this.simpan(res);
     return res;
   }

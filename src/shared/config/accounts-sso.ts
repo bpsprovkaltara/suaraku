@@ -3,3 +3,6 @@
 export function isAccountsSsoEnabled(value = process.env.ACCOUNTS_SSO_ENABLED): boolean {
   return value === "true";
 }
+
+/** Penanda bahwa pemeriksaan senyap baru saja dicoba; mencegah pengalihan berulang. */
+export const SSO_PROBE_COOKIE = "sso_probe";
