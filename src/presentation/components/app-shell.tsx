@@ -19,7 +19,7 @@ import { usePersistedCollapsed } from "@/presentation/hooks/use-persisted-collap
 import { type AppSidebarNavItem } from "@/presentation/components/ui/app-sidebar";
 import Image from "next/image";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useMemo } from "react";
 
@@ -112,7 +112,8 @@ function UserMenu({
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuItem
-					onSelect={() => void signOut({ redirectTo: "/login" })}
+					// eslint-disable-next-line @next/next/no-location-assign-relative-destination -- route handler yang berlanjut ke Accounts, bukan halaman Next.js
+					onSelect={() => window.location.assign("/auth/sso/logout")}
 				>
 					<Icon name="logOut" size={13} /> Keluar
 				</DropdownMenuItem>

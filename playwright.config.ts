@@ -9,6 +9,12 @@ import { randomBytes } from "node:crypto";
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { databaseUrl, loadEnvTest, testDatabaseNames, testServerUrl, worktreeSlug } from "./tests/helpers/test-db";
 
+function freePort(): string {
+  const script =
+    "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})";
+  return execFileSync(process.execPath, ["-e", script]).toString().trim();
+}
+
 function localServer(): { baseURL: string; webServer: PlaywrightTestConfig["webServer"] } {
   loadEnvTest();
   const server = testServerUrl();
@@ -18,32 +24,38 @@ function localServer(): { baseURL: string; webServer: PlaywrightTestConfig["webS
   const dbUrl = databaseUrl(server, testDatabaseNames(worktreeSlug(), "_e2e").run);
 
   // Port dipilih sekali di proses utama; worker mewarisi lewat env.
-  process.env.E2E_PORT ??= execFileSync(process.execPath, [
-    "-e",
-    "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})",
-  ])
-    .toString()
-    .trim();
+  process.env.E2E_PORT ??= freePort();
+  process.env.E2E_SSO_PORT ??= freePort();
   const baseURL = `http://127.0.0.1:${process.env.E2E_PORT}`;
   const build = process.env.E2E_SKIP_BUILD === "1" ? "" : "bun run build && ";
+  const env = {
+    DATABASE_URL: dbUrl,
+    NEXTAUTH_URL: baseURL,
+    AUTH_SECRET: process.env.AUTH_SECRET ?? randomBytes(32).toString("base64"),
+    AUTH_TRUST_HOST: "true",
+    CRON_SECRET: "cron-e2e-test",
+    MENARA_BASE_URL: "https://menara.example.test",
+    MENARA_API_KEY: "menara-e2e-test",
+  };
+  const options = { reuseExistingServer: false, timeout: 600_000, stdout: "pipe" as const };
   return {
     baseURL,
-    webServer: {
-      command: `bun e2e/setup-db.ts && ${build}bun --bun next start -H 127.0.0.1 -p ${process.env.E2E_PORT}`,
-      url: `${baseURL}/login`,
-      reuseExistingServer: false,
-      timeout: 600_000,
-      stdout: "pipe",
-      env: {
-        DATABASE_URL: dbUrl,
-        NEXTAUTH_URL: baseURL,
-        AUTH_SECRET: process.env.AUTH_SECRET ?? randomBytes(32).toString("base64"),
-        AUTH_TRUST_HOST: "true",
-        CRON_SECRET: "cron-e2e-test",
-        MENARA_BASE_URL: "https://menara.example.test",
-        MENARA_API_KEY: "menara-e2e-test",
+    // Dijalankan berurutan: server SSO memakai build dan DB yang disiapkan server pertama.
+    webServer: [
+      {
+        ...options,
+        command: `bun e2e/setup-db.ts && ${build}bun --bun next start -H 127.0.0.1 -p ${process.env.E2E_PORT}`,
+        url: `${baseURL}/login`,
+        env,
       },
-    },
+      {
+        ...options,
+        command: "bun e2e/sso-server.ts",
+        url: `http://127.0.0.1:${process.env.E2E_SSO_PORT}/login?local=1`,
+        // Bukan 127.0.0.1: Next.js mengubahnya menjadi localhost, sehingga alamat balik OIDC tidak cocok.
+        env: { ...env, NEXTAUTH_URL: `http://localhost:${process.env.E2E_SSO_PORT}` },
+      },
+    ],
   };
 }
 
@@ -64,7 +76,7 @@ const { baseURL, webServer } = external ? { baseURL: external, webServer: undefi
 const testIgnore = [];
 if (!process.env.VERIFY_DATABASE_URL) testIgnore.push(/verify-suaraku\.spec\.ts/);
 if (process.env.E2E_SCREENSHOTS !== "1") testIgnore.push(/sla-screenshot\.spec\.ts/);
-if (external) testIgnore.push(/menara-cron\.spec\.ts/);
+if (external) testIgnore.push(/menara-cron\.spec\.ts/, /accounts-sso\.spec\.ts/);
 
 export default defineConfig({
   testDir: "e2e",

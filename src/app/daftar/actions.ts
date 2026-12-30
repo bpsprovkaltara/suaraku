@@ -6,6 +6,7 @@ import { resolveRegisterVoterUseCase } from "@/application/composition/users";
 import { shareTokenDariNext } from "@/core/services/voting/share-registration";
 import { signIn } from "@/infrastructure/auth/auth";
 import { isLocked, recordFailure, recordSuccess } from "@/infrastructure/auth/login-rate-limit";
+import { sanitizeInternalPath } from "@/shared/validations/internal-path.validation";
 import { registrasiSchema } from "@/shared/validations/registrasi.validation";
 import { isErr } from "@/shared-kernel/result";
 
@@ -21,7 +22,7 @@ export async function daftarAction(
   // voting yang masih berjalan (diperiksa di RegisterVoter). Redirect tetap
   // dibatasi ke path relatif internal (cegah open-redirect via //host), pola
   // identik src/app/login/actions.ts.
-  const redirectTo = next.startsWith("/") && !next.startsWith("//") ? next : "/beranda";
+  const redirectTo = sanitizeInternalPath(next) ?? "/beranda";
 
   const parsed = registrasiSchema.safeParse({
     nama: formData.get("nama")?.toString() ?? "",

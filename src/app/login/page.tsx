@@ -1,14 +1,40 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { getLoginSession } from "@/application/auth/login-session";
+import { roleHome } from "@/application/rbac/home";
+import {
+  isAccountsSsoEnabled,
+  parseSsoError,
+  SSO_ERROR_MESSAGES,
+  SSO_NO_ACCESS_MESSAGE,
+} from "@/shared/config/accounts-sso";
+import { sanitizeInternalPath } from "@/shared/validations/internal-path.validation";
 import { LoginWater } from "@/presentation/components/landing/login-water";
 
 import { albertSans } from "../landing-font";
 import { LoginForm } from "./login-form";
+import { LoginSso } from "./login-sso";
 
 /** Halaman masuk seirama dengan halaman depan: warna `landing.css`, logo di sudut yang sama, dan air malamnya. */
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sso_error?: string; next?: string; local?: string }>;
+}) {
+  const { sso_error: ssoError = "", next, local } = await searchParams;
+  const safeNext = sanitizeInternalPath(next);
+  const { user, inactive } = await getLoginSession();
+  if (user) redirect(safeNext ?? roleHome(user.role));
+
+  const ssoEnabled = isAccountsSsoEnabled();
+  const parsedError = parseSsoError(ssoError);
+  const ssoNotice = ssoEnabled && parsedError ? SSO_ERROR_MESSAGES[parsedError] : undefined;
+  const notice = inactive ? SSO_NO_ACCESS_MESSAGE : ssoNotice;
+  const showLocalForm = !ssoEnabled || local === "1";
+
   return (
     <div className={`landing ${albertSans.variable} login grid min-h-dvh lg:grid-cols-[clamp(28rem,44vw,40rem)_minmax(0,1fr)]`}>
       <div className="flex flex-col px-6 sm:px-10">
@@ -19,9 +45,13 @@ export default function LoginPage() {
         </header>
 
         <main className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-10 lg:mx-0">
-          <Suspense fallback={null}>
-            <LoginForm />
-          </Suspense>
+          {showLocalForm ? (
+            <Suspense fallback={null}>
+              <LoginForm notice={notice} />
+            </Suspense>
+          ) : (
+            <LoginSso notice={notice} next={safeNext} />
+          )}
         </main>
       </div>
 

@@ -21,11 +21,13 @@ const INITIAL: LoginState = { error: null };
 const field =
   "h-12 rounded-none border-0 border-b-2 border-white/50 px-0 text-lg text-white shadow-none placeholder:text-foam/70 hover:border-white focus-visible:border-voice focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none!";
 
-export function LoginForm() {
+/** `notice`: pesan dari server, mis. akun tidak layak. Galat formulir menggantikannya. */
+export function LoginForm({ notice = null }: { notice?: string | null }) {
   const params = useSearchParams();
   const next = params.get("next") ?? "";
   const [state, action, pending] = useActionState(loginAction, INITIAL);
   const [shown, setShown] = useState(false);
+  const message = state.error ?? notice;
 
   return (
     <>
@@ -34,13 +36,13 @@ export function LoginForm() {
         Gunakan akun internal BPS Provinsi Kalimantan Utara.
       </p>
 
-      {state.error && (
+      {message && (
         <Alert
           variant="danger"
           showIcon
           className={`mt-7 border-white/25 bg-white/10 text-white [&>svg]:text-voice ${ALERT_IN}`}
         >
-          <AlertDescription className="text-base leading-snug text-white">{state.error}</AlertDescription>
+          <AlertDescription className="text-base leading-snug text-white">{message}</AlertDescription>
         </Alert>
       )}
 
