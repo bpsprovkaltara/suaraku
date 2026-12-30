@@ -4,6 +4,7 @@ import type { Role } from "@/core/entities/enums";
 import { User } from "@/core/entities/User";
 import type { CreateUserDTO, IUserRepository, UpdateUserDTO } from "@/core/repositories/IUserRepository";
 import type { IPasswordHasher } from "@/core/ports/IPasswordHasher";
+import type { VotingShareSummary } from "@/core/repositories/IVotingRepository";
 import { RegisterVoter, type RegisterVoterInput } from "@/core/use-cases/users/RegisterVoter";
 import { isErr, isOk } from "@/shared-kernel/result";
 
@@ -32,7 +33,26 @@ function userFrom(overrides: Partial<Parameters<typeof User.create>[0]> = {}): U
   });
 }
 
-type Opts = { byEmail?: User | null; byUsername?: User | null };
+const SEKARANG = new Date("2026-08-15T00:00:00Z");
+
+function votingTerbuka(overrides: Partial<VotingShareSummary> = {}): VotingShareSummary {
+  return {
+    id: "v-1",
+    judul: "Pegawai Teladan",
+    deskripsi: null,
+    mulaiPada: new Date("2026-08-01T00:00:00Z"),
+    berakhirPada: new Date("2026-08-31T00:00:00Z"),
+    ditutupPaksaPada: null,
+    jumlahKategori: 2,
+    ...overrides,
+  };
+}
+
+type Opts = {
+  byEmail?: User | null;
+  byUsername?: User | null;
+  voting?: VotingShareSummary | null;
+};
 
 function makeUseCase(opts: Opts = {}) {
   const createCalls: CreateUserDTO[] = [];
@@ -62,11 +82,24 @@ function makeUseCase(opts: Opts = {}) {
     hash: async (plain) => `hashed:${plain}`,
     verify: async () => true,
   };
-  return { useCase: new RegisterVoter(repo, hasher), createCalls, updateCalls };
+  const tokenDicari: string[] = [];
+  const votingRepo = {
+    findByShareToken: async (token: string) => {
+      tokenDicari.push(token);
+      return opts.voting === undefined ? votingTerbuka() : opts.voting;
+    },
+  };
+  return {
+    useCase: new RegisterVoter(repo, hasher, votingRepo, () => SEKARANG),
+    createCalls,
+    updateCalls,
+    tokenDicari,
+  };
 }
 
 function baseInput(overrides: Partial<RegisterVoterInput> = {}): RegisterVoterInput {
   return {
+    shareToken: "abc234defg",
     nama: "Budi Santoso",
     email: "budi.santoso@gmail.com",
     nomorWa: "081234567890",
@@ -164,5 +197,66 @@ describe("RegisterVoter", () => {
     const res = await useCase.execute(baseInput({ email: "budi+magang@gmail.com" }));
     expect(isErr(res) && res.error.code).toBe("VALIDATION");
     expect(createCalls).toHaveLength(0);
+  });
+
+  describe("gerbang tautan voting", () => {
+    it("tanpa token share-link → AUTHORIZATION, akun tidak dibuat", async () => {
+      const { useCase, createCalls, tokenDicari } = makeUseCase();
+      const res = await useCase.execute(baseInput({ shareToken: null }));
+      expect(isErr(res) && res.error.code).toBe("AUTHORIZATION");
+      expect(createCalls).toHaveLength(0);
+      expect(tokenDicari).toHaveLength(0);
+    });
+
+    it("token kosong/spasi → AUTHORIZATION", async () => {
+      const { useCase, createCalls } = makeUseCase();
+      const res = await useCase.execute(baseInput({ shareToken: "   " }));
+      expect(isErr(res) && res.error.code).toBe("AUTHORIZATION");
+      expect(createCalls).toHaveLength(0);
+    });
+
+    it("token tak dikenal → AUTHORIZATION", async () => {
+      const { useCase, createCalls, tokenDicari } = makeUseCase({ voting: null });
+      const res = await useCase.execute(baseInput());
+      expect(isErr(res) && res.error.code).toBe("AUTHORIZATION");
+      expect(createCalls).toHaveLength(0);
+      expect(tokenDicari).toEqual(["abc234defg"]);
+    });
+
+    it("voting sudah berakhir → AUTHORIZATION", async () => {
+      const { useCase, createCalls } = makeUseCase({
+        voting: votingTerbuka({ berakhirPada: new Date("2026-08-14T23:59:59Z") }),
+      });
+      const res = await useCase.execute(baseInput());
+      expect(isErr(res) && res.error.code).toBe("AUTHORIZATION");
+      expect(createCalls).toHaveLength(0);
+    });
+
+    it("voting ditutup paksa → AUTHORIZATION", async () => {
+      const { useCase, createCalls } = makeUseCase({
+        voting: votingTerbuka({ ditutupPaksaPada: new Date("2026-08-10T00:00:00Z") }),
+      });
+      const res = await useCase.execute(baseInput());
+      expect(isErr(res) && res.error.code).toBe("AUTHORIZATION");
+      expect(createCalls).toHaveLength(0);
+    });
+
+    it("voting belum dimulai tetapi belum berakhir → pendaftaran tetap boleh", async () => {
+      const { useCase, createCalls } = makeUseCase({
+        voting: votingTerbuka({
+          mulaiPada: new Date("2026-09-01T00:00:00Z"),
+          berakhirPada: new Date("2026-09-30T00:00:00Z"),
+        }),
+      });
+      const res = await useCase.execute(baseInput());
+      expect(isOk(res)).toBe(true);
+      expect(createCalls).toHaveLength(1);
+    });
+
+    it("gerbang dicek sebelum email, jadi tanpa tautan tidak bisa menebak email terdaftar", async () => {
+      const { useCase } = makeUseCase({ voting: null, byEmail: userFrom() });
+      const res = await useCase.execute(baseInput());
+      expect(isErr(res) && res.error.code).toBe("AUTHORIZATION");
+    });
   });
 });
