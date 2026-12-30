@@ -8,7 +8,7 @@ import type { Pool, Spot } from "./water";
 
 const Water = lazy(() => import("./water"));
 
-/** Air pembuka halaman depan: satu suara di tengah, empat suara lain di sekelilingnya. Letaknya sama dengan gambar diamnya. */
+/** Air pembuka halaman depan, dilihat tepat di atas suaranya: satu suara di tengah, empat suara lain di sekelilingnya. */
 const VOICE: Spot = [0, 8.9];
 const OTHERS: Spot[] = [
   [-4.3, 10.6],
@@ -17,14 +17,14 @@ const OTHERS: Spot[] = [
   [3.5, 7.4],
 ];
 const POOL: Pool = {
-  height: 8.6,
+  height: 11.2,
   pitch: 52,
-  center: [0, 10.4],
+  center: VOICE,
   dawn: 0,
   voice: VOICE,
   visible: true,
   quiet: "top",
-  below: 0.25,
+  below: 0.3,
   sources: [[...VOICE, 0.23], ...OTHERS.map((spot): [number, number, number] => [...spot, 0.03])],
   lights: OTHERS.map((spot): [number, number, number] => [...spot, 0.6]),
 };
@@ -32,15 +32,21 @@ const NO_DROP = { count: 0, at: VOICE, strength: 0 };
 const NO_LABELS: never[] = [];
 const ignore = () => {};
 
-/** Air bergerak di atas gambar diamnya, sehingga peramban tanpa WebGL tetap menampilkan airnya. */
+/**
+ * Air di belakang seluruh halaman masuk, memudar ke arah formulir (`.login-fade` di `landing.css`).
+ * Gambar diamnya tetap tampil di peramban tanpa WebGL atau tanpa skrip.
+ */
 export function LoginWater() {
   const ready = useSmoothWebGL();
   return (
-    <>
+    <div aria-hidden className="login-scene">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/landing/air-0-sedang.webp" alt="" className="absolute inset-0 size-full object-cover" />
+      <img src="/landing/air-masuk.webp" alt="" className="login-still" />
       {ready === false && <LoginLoop />}
-      <Suspense>{ready && <Water pool={POOL} drop={NO_DROP} labels={NO_LABELS} onUsable={ignore} />}</Suspense>
-    </>
+      <div className="login-live">
+        <Suspense>{ready && <Water pool={POOL} drop={NO_DROP} labels={NO_LABELS} onUsable={ignore} />}</Suspense>
+      </div>
+      <div className="login-fade" />
+    </div>
   );
 }
