@@ -1,77 +1,52 @@
-import { createElement } from "react";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, mock } from "bun:test";
 
-const redirectMock = mock((url: string) => {
-  throw new Error(`NEXT_REDIRECT:${url}`);
-});
-
+let user: object | null;
 mock.module("next/font/google", () => ({ Albert_Sans: () => ({ variable: "font-uji" }) }));
-mock.module("next/navigation", () => ({ redirect: redirectMock }));
+mock.module("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`KE:${url}`);
+  },
+}));
+mock.module("@/application/auth/login-session", () => ({ getLoginSession: async () => ({ user, inactive: false }) }));
 
 const { default: SsoCompletePage } = await import("@/app/auth/sso/complete/page");
-const { SsoCompleteClient } = await import("@/app/auth/sso/complete/sso-complete-client");
+const { SsoStillOpen } = await import("@/app/auth/sso/complete/sso-complete-client");
+const RID = "rid-valid-001";
+const buka = async (query: Record<string, string>) =>
+  renderToStaticMarkup(await SsoCompletePage({ searchParams: Promise.resolve(query) }));
 
 describe("halaman /auth/sso/complete", () => {
-  afterEach(() => {
-    redirectMock.mockClear();
+  beforeEach(() => {
+    user = { id: "1" };
   });
 
-  it("mengalihkan langsung ke tujuan aman bila rid tidak ada atau tidak sah", async () => {
-    await expect(
-      SsoCompletePage({ searchParams: Promise.resolve({ next: "/tiket/T-1" }) }),
-    ).rejects.toThrow("NEXT_REDIRECT:/tiket/T-1");
-
-    await expect(
-      SsoCompletePage({ searchParams: Promise.resolve({ rid: "buruk<x>", next: "https://jahat.example" }) }),
-    ).rejects.toThrow("NEXT_REDIRECT:/beranda");
-
-    await expect(
-      SsoCompletePage({ searchParams: Promise.resolve({ error: "no_access" }) }),
-    ).rejects.toThrow("NEXT_REDIRECT:/login?sso_error=no_access");
-
-    await expect(
-      SsoCompletePage({ searchParams: Promise.resolve({ error: "tidak-dikenal" }) }),
-    ).rejects.toThrow("NEXT_REDIRECT:/login?sso_error=sso_denied");
-  });
-
-  it("merender halaman penyelesaian ringan dengan wilayah status pembaca layar bila rid sah", async () => {
-    const html = renderToStaticMarkup(
-      await SsoCompletePage({
-        searchParams: Promise.resolve({ rid: "rid-valid-001", next: "/tiket/T-54" }),
-      }),
+  it("tanpa rid yang sah langsung menuju alamat aman", async () => {
+    await expect(buka({ next: "/tiket/T-1" })).rejects.toThrow("KE:/tiket/T-1");
+    await expect(buka({ rid: "buruk<x>", next: "https://jahat.example" })).rejects.toThrow("KE:/beranda");
+    await expect(buka({ error: "toString", next: "/tiket/T-1" })).rejects.toThrow(
+      "KE:/login?sso_error=sso_denied&next=%2Ftiket%2FT-1",
     );
-    expect(html).toContain('class="landing font-uji');
+  });
+
+  it("tidak mengabarkan keberhasilan bila peramban ini tidak punya sesi", async () => {
+    user = null;
+    await expect(buka({ rid: RID, next: "/forum" })).rejects.toThrow("KE:/forum");
+    expect(await buka({ rid: RID, error: "no_access" })).toContain("Menyelesaikan proses masuk");
+  });
+
+  it("mengumumkan statusnya ke pembaca layar", async () => {
+    const html = await buka({ rid: RID });
     expect(html).toContain('role="status"');
-    expect(html).toContain('aria-live="polite"');
     expect(html).toContain("Menyelesaikan proses masuk");
   });
 
-  it("menampilkan kartu ringkas dan tombol sekunder Buka di tab ini saat penutupan tab ditahan", () => {
-    const html = renderToStaticMarkup(
-      createElement(SsoCompleteClient, {
-        requestId: "rid-valid-001",
-        next: "/tiket/T-54",
-        error: null,
-        initialStatus: "close-blocked",
-      }),
-    );
-    expect(html).toContain("Berhasil masuk — aplikasi sudah terbuka di tab utama Anda. Anda dapat menutup tab ini.");
-    expect(html).toContain("Buka di tab ini");
-    expect(html).toContain('href="/tiket/T-54"');
-  });
-
-  it("menampilkan pemberitahuan ringkas dan tautan kembali ke /login saat galat dan penutupan tab ditahan", () => {
-    const html = renderToStaticMarkup(
-      createElement(SsoCompleteClient, {
-        requestId: "rid-valid-001",
-        next: "/beranda",
-        error: "no_access",
-        initialStatus: "close-blocked",
-      }),
-    );
-    expect(html).toContain("tab utama Anda");
-    expect(html).toContain("Kembali ke halaman masuk");
-    expect(html).toContain('href="/login?sso_error=no_access"');
+  it("menjelaskan bahwa aplikasi terbuka di tab utama bila tab ini tidak bisa ditutup", () => {
+    const berhasil = renderToStaticMarkup(<SsoStillOpen target="/tiket/T-54" error={null} />);
+    expect(berhasil).toContain("Aplikasi sudah terbuka di tab utama Anda.");
+    expect(berhasil).toContain('href="/tiket/T-54"');
+    const gagal = renderToStaticMarkup(<SsoStillOpen target="/login?sso_error=no_access" error="no_access" />);
+    expect(gagal).toContain("Belum berhasil masuk");
+    expect(gagal).toContain("Kembali ke halaman masuk");
   });
 });

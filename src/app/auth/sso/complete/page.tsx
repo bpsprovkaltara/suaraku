@@ -3,14 +3,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { albertSans } from "@/app/landing-font";
+import { getLoginSession } from "@/application/auth/login-session";
 import { parseSsoError, sanitizeRequestId } from "@/shared/config/accounts-sso";
 import { sanitizeInternalPath } from "@/shared/validations/internal-path.validation";
 
 import { SsoCompleteClient } from "./sso-complete-client";
 
-export const dynamic = "force-dynamic";
-
-/** Halaman ringan same-origin yang menutup tab baru sesudah jabat tangan BroadcastChannel dengan tab `/login`. */
+/** Akhir login di tab baru: mengabari tab `/login` lalu menutup diri. */
 export default async function SsoCompletePage({
   searchParams,
 }: {
@@ -18,13 +17,13 @@ export default async function SsoCompletePage({
 }) {
   const { rid, next, error } = await searchParams;
   const requestId = sanitizeRequestId(rid);
-  const safeNext = sanitizeInternalPath(next) ?? "/beranda";
-  const hasError = typeof error === "string" && error.length > 0;
-  const errorCode = hasError ? (parseSsoError(error) ?? "sso_denied") : null;
-
-  if (!requestId) {
-    redirect(errorCode ? `/login?sso_error=${errorCode}` : safeNext);
-  }
+  const safeNext = sanitizeInternalPath(next);
+  const errorCode = error ? (parseSsoError(error) ?? "sso_denied") : null;
+  const target = errorCode
+    ? `/login?${new URLSearchParams({ sso_error: errorCode, ...(safeNext && { next: safeNext }) })}`
+    : (safeNext ?? "/beranda");
+  // Tanpa sesi, alamat ini dibuka langsung atau oleh situs lain: jangan kabarkan keberhasilan ke tab lain.
+  if (!requestId || (!errorCode && !(await getLoginSession()).user)) redirect(target);
 
   return (
     <div className={`landing ${albertSans.variable} login flex min-h-dvh flex-col px-6 sm:px-10`}>
@@ -35,7 +34,7 @@ export default async function SsoCompletePage({
       </header>
 
       <main className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-10">
-        <SsoCompleteClient requestId={requestId} next={safeNext} error={errorCode} />
+        <SsoCompleteClient requestId={requestId} target={target} error={errorCode} />
       </main>
     </div>
   );

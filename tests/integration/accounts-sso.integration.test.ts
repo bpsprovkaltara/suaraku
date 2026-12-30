@@ -531,9 +531,8 @@ describe("pemeriksaan senyap", () => {
 
   it("berhenti di halaman masuk pada kegagalan kedua", async () => {
     const salah = async (url: URL) => {
-      const callback = accounts.approve(url, KLAIM);
-      callback.searchParams.set("state", "salah");
-      return tujuan(await peramban.minta(callback.href));
+      peramban.habiskanState();
+      return tujuan(await peramban.minta(accounts.approve(url, KLAIM).href));
     };
     const ulang = new URL(await salah(await keAccounts(peramban)));
     expect(ulang.searchParams.get("prompt")).toBe("none");
@@ -548,7 +547,7 @@ describe("pemeriksaan senyap", () => {
     const ulang = accounts.approve(new URL(tujuan(await peramban.minta(pertama.href))), KLAIM);
     expect(tujuan(await peramban.minta(ulang.href))).toBe(TAUTAN);
     // State tab kedua sudah tertimpa, tetapi peramban sudah punya sesi.
-    expect(tujuan(await peramban.minta(kedua.href))).toBe("/beranda");
+    expect(tujuan(await peramban.minta(kedua.href))).toBe(TAUTAN);
   });
 });
 
@@ -610,6 +609,37 @@ describe("keluar", () => {
   });
 });
 
+describe("beberapa proses masuk sekaligus", () => {
+  const mulai = (mode: string, next: string, rid = "") =>
+    `/auth/sso/start?${new URLSearchParams({ mode, next, ...(rid && { rid }) })}`;
+  const keAccounts = async (path: string) => new URL(tujuan(await peramban.minta(path)));
+  const selesai = (hasil: Record<string, string>) => `/auth/sso/complete?${new URLSearchParams(hasil)}`;
+
+  it("pemeriksaan senyap di tab lain tidak menggagalkan login yang sedang berjalan di tab baru", async () => {
+    const tabBaru = await keAccounts(mulai("tab", "/tiket/T-1", "rid-tab-a"));
+    const senyap = await keAccounts(mulai("silent", "/forum"));
+    expect(tujuan(await peramban.minta(accounts.tolak(senyap, "login_required").href))).toBe("/login?next=%2Fforum");
+
+    const ulang = new URL(tujuan(await peramban.minta(accounts.approve(tabBaru, KLAIM).href)));
+    expect(ulang.origin).toBe(accounts.origin);
+    expect(tujuan(await peramban.minta(accounts.approve(ulang, KLAIM).href))).toBe(
+      selesai({ rid: "rid-tab-a", next: "/tiket/T-1" }),
+    );
+    expect(peramban.cookie()).not.toContain("sso_ctx");
+  });
+
+  it("galat kembali ke tab yang memulainya dan tujuan tiap tab tidak tertukar", async () => {
+    const a = await keAccounts(mulai("tab", "/tiket/T-1", "rid-tab-a"));
+    const b = await keAccounts(mulai("tab", "/forum", "rid-tab-b"));
+    expect(tujuan(await peramban.minta(accounts.tolak(a, "access_denied").href))).toBe(
+      selesai({ rid: "rid-tab-a", next: "/tiket/T-1", error: "sso_denied" }),
+    );
+    expect(tujuan(await peramban.minta(accounts.approve(b, KLAIM).href))).toBe(
+      selesai({ rid: "rid-tab-b", next: "/forum" }),
+    );
+  });
+});
+
 describe("mode tab baru (#54)", () => {
   const TAUTAN = "/tiket/T-54?tab=diskusi";
   const RID = "rid-tab-valid-001";
@@ -619,7 +649,7 @@ describe("mode tab baru (#54)", () => {
     if (next !== undefined) q.set("next", next);
     return `/auth/sso/start?${q}`;
   };
-  const keComplete = (rid: string, hasil: { next: string } | { error: string }) =>
+  const keComplete = (rid: string, hasil: { next?: string; error?: string } = {}) =>
     `/auth/sso/complete?${new URLSearchParams({ rid, ...hasil })}`;
 
   it("berhasil masuk mengarahkan ke /auth/sso/complete dengan rid dan next tanpa prompt=none", async () => {
@@ -634,10 +664,10 @@ describe("mode tab baru (#54)", () => {
     expect(peramban.cookie()).not.toMatch(/sso_(ctx|probe)=/);
   });
 
-  it("bila next kosong di mode tab, complete menerima /beranda", async () => {
+  it("bila next kosong di mode tab, complete menentukan sendiri tujuannya", async () => {
     const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID))));
     const res = await peramban.minta(accounts.approve(authUrl, KLAIM).href);
-    expect(tujuan(res)).toBe(keComplete(RID, { next: "/beranda" }));
+    expect(tujuan(res)).toBe(keComplete(RID));
   });
 
   for (const ridTidakSah of [undefined, "", "pendek", "buruk<script>", "abc&error=x"]) {
@@ -653,50 +683,50 @@ describe("mode tab baru (#54)", () => {
       const p = new Peramban(app);
       const authUrl = new URL(tujuan(await p.minta(mulaiTab(RID, TAUTAN))));
       const res = await p.minta(accounts.tolak(authUrl, galat).href);
-      expect(tujuan(res)).toBe(keComplete(RID, { error: "sso_denied" }));
+      expect(tujuan(res)).toBe(keComplete(RID, { next: TAUTAN, error: "sso_denied" }));
     }
   });
 
   it("no_access di mode tab menuju /auth/sso/complete tanpa membuat sesi", async () => {
     const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
     const res = await peramban.minta(accounts.approve(authUrl, { ...KLAIM, menara_id: "tidak-ada" }).href);
-    expect(tujuan(res)).toBe(keComplete(RID, { error: "no_access" }));
+    expect(tujuan(res)).toBe(keComplete(RID, { next: TAUTAN, error: "no_access" }));
     expect(await peramban.sesi()).toBeNull();
     expect(await prisma.user.count()).toBe(jumlahPengguna);
   });
 
   it("gangguan layanan saat startSso atau callback di mode tab menuju /auth/sso/complete dengan error=sso_unavailable", async () => {
     accounts.keadaan.rusak = "/.well-known/openid-configuration";
-    expect(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN)))).toBe(keComplete(RID, { error: "sso_unavailable" }));
+    expect(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN)))).toBe(keComplete(RID, { next: TAUTAN, error: "sso_unavailable" }));
 
     accounts.keadaan.rusak = null;
     const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
     accounts.keadaan.rusak = "/token";
     expect(tujuan(await peramban.minta(accounts.approve(authUrl, KLAIM).href))).toBe(
-      keComplete(RID, { error: "sso_unavailable" }),
+      keComplete(RID, { next: TAUTAN, error: "sso_unavailable" }),
     );
   });
 
   it("mengulang satu kali dengan mode tab dan rid yang sama bila state kedaluwarsa, lalu sso_denied pada gagal kedua", async () => {
     const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
     const gagal1 = accounts.approve(authUrl, KLAIM);
-    gagal1.searchParams.set("state", "salah");
+    peramban.habiskanState();
 
     const ulang = new URL(tujuan(await peramban.minta(gagal1.href)));
     expect(ulang.origin).toBe(accounts.origin);
     expect(ulang.searchParams.has("prompt")).toBe(false);
 
     const gagal2 = accounts.approve(ulang, KLAIM);
-    gagal2.searchParams.set("state", "salah-lagi");
-    expect(tujuan(await peramban.minta(gagal2.href))).toBe(keComplete(RID, { error: "sso_denied" }));
+    peramban.habiskanState();
+    expect(tujuan(await peramban.minta(gagal2.href))).toBe(keComplete(RID, { next: TAUTAN, error: "sso_denied" }));
   });
 
   it("cabang sudah punya sesi di mode tab tetap menuju /auth/sso/complete dengan rid dan next", async () => {
     const authUrl = new URL(tujuan(await peramban.minta(mulaiTab(RID, TAUTAN))));
-    // Buat sesi valid di peramban yang sama sebelum callback tab ini kembali dengan state tidak cocok.
+    // Buat sesi valid di peramban yang sama sebelum callback tab ini kembali dengan state yang sudah habis.
     await masukSandi(peramban);
     const callback = accounts.approve(authUrl, KLAIM);
-    callback.searchParams.set("state", "tertimpa");
+    peramban.habiskanState();
 
     expect(tujuan(await peramban.minta(callback.href))).toBe(keComplete(RID, { next: TAUTAN }));
   });

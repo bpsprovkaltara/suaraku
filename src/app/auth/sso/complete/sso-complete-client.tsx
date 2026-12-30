@@ -3,72 +3,55 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "@/presentation/components/ui/button";
-import { completeSsoTab, type SsoCompleteStatus } from "@/presentation/lib/sso-handshake";
+import { reportSsoResult } from "@/presentation/lib/sso-handshake";
 import type { SsoErrorCode } from "@/shared/config/accounts-sso";
 
-/** Jembatan klien di `/auth/sso/complete`: kirim `sso:done`, tunggu `sso:ack`, lalu tutup tab atau tampilkan fallback. */
-export function SsoCompleteClient({
-  requestId,
-  next,
-  error,
-  initialStatus = "pending",
-}: {
-  requestId: string;
-  next: string;
-  error: SsoErrorCode | null;
-  initialStatus?: SsoCompleteStatus;
-}) {
-  const [status, setStatus] = useState<SsoCompleteStatus>(initialStatus);
+type Result = { target: string; error: SsoErrorCode | null };
 
-  useEffect(() => {
-    return completeSsoTab({
-      requestId,
-      next,
-      error,
-      onStatusChange: setStatus,
-    });
-  }, [requestId, next, error]);
+/** Laporkan hasil masuk ke tab awal lalu tutup tab ini; tanpa balasan, lanjut ke `target` di tab ini. */
+export function SsoCompleteClient({ requestId, target, error }: Result & { requestId: string }) {
+  const [stillOpen, setStillOpen] = useState(false);
 
-  if (status === "close-blocked") {
-    const fallbackHref = error ? `/login?sso_error=${error}` : next;
-    return (
-      <section className="rounded-lg border border-white/20 bg-white/5 p-6">
-        <h1 className="text-2xl font-medium tracking-[-0.02em]">
-          {error ? "Proses masuk belum berhasil" : "Berhasil masuk"}
-        </h1>
-        <p role="status" aria-live="polite" className="mt-3 mb-0 text-base leading-relaxed text-foam">
-          {error
-            ? "Informasi kegagalan sudah ditampilkan di tab utama Anda. Anda dapat menutup tab ini."
-            : "Berhasil masuk — aplikasi sudah terbuka di tab utama Anda. Anda dapat menutup tab ini."}
-        </p>
-        <div className="mt-6">
-          <Button
-            asChild
-            variant="outline"
-            className="h-11 rounded-full border-white/30 bg-transparent px-5 text-base text-white hover:border-white hover:bg-white/10 hover:text-white"
-          >
-            <a href={fallbackHref}>{error ? "Kembali ke halaman masuk" : "Buka di tab ini"}</a>
-          </Button>
-        </div>
-      </section>
-    );
-  }
-
-  const liveMessage =
-    status === "closing"
-      ? error
-        ? "Mengembalikan hasil ke tab utama…"
-        : "Berhasil masuk. Menutup tab ini…"
-      : status === "redirecting"
-        ? "Mengalihkan ke Suaraku…"
-        : "Menghubungkan ke tab utama Suaraku…";
+  useEffect(
+    () =>
+      reportSsoResult(
+        { requestId, next: target, error },
+        {
+          ack: () => window.close(),
+          stillOpen: () => setStillOpen(true),
+          noAck: () => window.location.replace(target),
+        },
+      ),
+    [requestId, target, error],
+  );
 
   return (
-    <section>
-      <h1 className="text-2xl font-medium tracking-[-0.02em]">Menyelesaikan proses masuk…</h1>
-      <p role="status" aria-live="polite" className="mt-3 mb-0 text-base leading-relaxed text-foam">
-        {liveMessage}
-      </p>
+    <section role="status" aria-live="polite">
+      {stillOpen ? (
+        <SsoStillOpen target={target} error={error} />
+      ) : (
+        <h1 className="text-2xl font-medium tracking-[-0.02em]">Menyelesaikan proses masuk…</h1>
+      )}
     </section>
+  );
+}
+
+/** Peramban menahan penutupan tab: jangan buka aplikasi kembar, cukup beri tahu. */
+export function SsoStillOpen({ target, error }: Result) {
+  return (
+    <>
+      <h1 className="text-2xl font-medium tracking-[-0.02em]">{error ? "Belum berhasil masuk" : "Berhasil masuk"}</h1>
+      <p className="mt-3 mb-0 text-base leading-relaxed text-foam">
+        {error ? "Penjelasannya ada di tab utama Anda." : "Aplikasi sudah terbuka di tab utama Anda."} Anda dapat menutup
+        tab ini.
+      </p>
+      <Button
+        asChild
+        variant="outline"
+        className="mt-6 h-11 rounded-full border-white/30 bg-transparent px-5 text-base text-white hover:border-white hover:bg-white/10 hover:text-white"
+      >
+        <a href={target}>{error ? "Kembali ke halaman masuk" : "Buka di tab ini"}</a>
+      </Button>
+    </>
   );
 }

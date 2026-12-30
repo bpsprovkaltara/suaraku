@@ -40,6 +40,11 @@ export class Peramban {
       .join("; ");
   }
 
+  /** Cookie `state`/PKCE Auth.js habis masa berlakunya. */
+  habiskanState(): void {
+    for (const nama of this.toples.keys()) if (/authjs\.(state|pkce)/.test(nama)) this.toples.delete(nama);
+  }
+
   private simpan(res: Response): void {
     for (const baris of res.headers.getSetCookie()) {
       const [pasangan, ...atribut] = baris.split("; ");
