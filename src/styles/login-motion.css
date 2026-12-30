@@ -1,0 +1,80 @@
+/*
+ * Gerak ringan halaman masuk untuk komputer tanpa kartu grafis (`login-ripples.tsx`).
+ * Hanya transform dan opacity, dan `steps()` membatasinya ke 20 gambar per detik supaya prosesor tetap lega untuk proses masuk.
+ */
+.login-ripples {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-ripples {
+    position: absolute;
+    inset: 0;
+    display: block;
+    container-type: size;
+    pointer-events: none;
+  }
+  /* Bingkai ini menempati tempat yang sama dengan gambar `object-cover` 1350x898 di bawahnya. */
+  .login-ripples > div {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, 100cqh * 1350 / 898);
+    aspect-ratio: 1350 / 898;
+    translate: -50% -50%;
+  }
+  .login-ripples span {
+    position: absolute;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+  .login-ripples .ripple {
+    width: 125%;
+    aspect-ratio: 1 / 0.76;
+    background: radial-gradient(closest-side, transparent 74%, --alpha(var(--color-foam) / 50%) 89%, transparent);
+    animation: login-ripple 9s steps(45) infinite;
+  }
+  .login-ripples .glow {
+    width: 13%;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, --alpha(var(--color-voice) / 55%), transparent);
+    animation: login-glow 5s steps(100) infinite alternate;
+  }
+  .login-ripples .glow-main {
+    width: 34%;
+    animation-duration: 3s;
+    animation-timing-function: steps(60);
+  }
+}
+/* Empat bagian sama panjang, jadi tiap bagian 45 langkah dalam 2,25 detik. */
+@keyframes login-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  25% {
+    opacity: 0.7;
+    transform: scale(0.325);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.55);
+  }
+  75% {
+    opacity: 0.2;
+    transform: scale(0.775);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes login-glow {
+  from {
+    opacity: 0.1;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
