@@ -52,6 +52,88 @@
 /* Cincin fokus global di bps-tokens.css berwarna navy dan tidak terlihat di atas warna malam, jadi halaman masuk memakai kuningnya. */
 .landing.login {
   --ring: 37 96% 64%;
+  --login-form: clamp(28rem, 44vw, 40rem);
+}
+/* Air halaman masuk memenuhi halaman; di ponsel ia mengisi bagian bawah, di balik ujung formulir. */
+.login-scene {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: max(27rem, 60vw);
+  overflow: clip;
+  pointer-events: none;
+}
+/* Suaranya berada di tengah layar ponsel. */
+.login-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 50%;
+}
+.login-live {
+  position: absolute;
+  inset: 0;
+}
+/* Memudar bertahap dalam banyak langkah kecil, sehingga tidak ada garis antara air dan formulir. */
+.login-fade {
+  --shade: var(--color-night);
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--shade),
+      --alpha(var(--shade) / 88%) 12%,
+      --alpha(var(--shade) / 64%) 22%,
+      --alpha(var(--shade) / 34%) 32%,
+      --alpha(var(--shade) / 12%) 41%,
+      transparent 50%
+    ),
+    linear-gradient(
+      to top,
+      --alpha(var(--shade) / 94%),
+      --alpha(var(--shade) / 86%) 20%,
+      --alpha(var(--shade) / 58%) 31%,
+      --alpha(var(--shade) / 22%) 39%,
+      transparent 47%
+    );
+}
+@media (min-width: 64rem) {
+  .login-scene {
+    inset: 0;
+    height: auto;
+  }
+  /* Titik suara tetap di tengah ruang kosong di kanan formulir. */
+  .login-still {
+    object-position: 72% 50%;
+  }
+  .login-live {
+    right: calc(-1 * var(--login-form));
+  }
+  .login-fade {
+    background:
+      linear-gradient(
+        to right,
+        --alpha(var(--shade) / 88%),
+        --alpha(var(--shade) / 82%) calc(0.3 * var(--login-form)),
+        --alpha(var(--shade) / 70%) calc(0.6 * var(--login-form)),
+        --alpha(var(--shade) / 52%) calc(0.85 * var(--login-form)),
+        --alpha(var(--shade) / 32%) calc(1.1 * var(--login-form)),
+        --alpha(var(--shade) / 14%) calc(1.35 * var(--login-form)),
+        --alpha(var(--shade) / 4%) calc(1.6 * var(--login-form)),
+        transparent calc(1.8 * var(--login-form))
+      ),
+      linear-gradient(
+        to top,
+        --alpha(var(--shade) / 92%),
+        --alpha(var(--shade) / 82%) 10%,
+        --alpha(var(--shade) / 56%) 20%,
+        --alpha(var(--shade) / 24%) 29%,
+        transparent 39%
+      );
+  }
 }
 .landing ::selection {
   background: var(--color-voice);
