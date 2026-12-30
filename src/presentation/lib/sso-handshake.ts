@@ -70,12 +70,16 @@ export function listenForSso(on: {
   success: () => void;
   error: (error: SsoErrorCode) => void;
 }): () => void {
+  let succeeded = false;
   const tabs = connect(({ type, requestId, error }) => {
     // Galat milik tab lain tidak dibalas, supaya tab barunya menampilkannya sendiri.
     if (type !== "sso:done" || (error && !on.isMine(requestId))) return;
     tabs.send({ type: "sso:ack", requestId });
     if (error) on.error(error);
-    else on.success();
+    else if (!succeeded) {
+      succeeded = true;
+      on.success();
+    }
   });
   return tabs.close;
 }

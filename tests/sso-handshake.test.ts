@@ -80,8 +80,8 @@ for (const [jalur, siapkan] of [
       const lain = tabMasuk(null);
       const baru = tabBaru();
       await Bun.sleep(50);
-      expect(pemulai.success).toHaveBeenCalled();
-      expect(lain.success).toHaveBeenCalled();
+      expect(pemulai.success).toHaveBeenCalledTimes(1);
+      expect(lain.success).toHaveBeenCalledTimes(1);
       expect(baru.ack).toHaveBeenCalledTimes(1);
       expect(baru.noAck).not.toHaveBeenCalled();
     });

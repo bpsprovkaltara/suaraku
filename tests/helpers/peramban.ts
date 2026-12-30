@@ -17,6 +17,7 @@ mock.module("next/headers", () => ({
     const permintaan = new NextRequest(ORIGIN, { headers: { cookie: cookiePermintaan } }).cookies;
     return {
       get: (nama: string) => permintaan.get(nama),
+      getAll: () => permintaan.getAll(),
       has: (nama: string) => permintaan.has(nama),
       set: (...isi: Parameters<NextResponse["cookies"]["set"]>) => cookieBalasan.cookies.set(...isi),
     };

@@ -360,7 +360,7 @@ describe("pemeriksaan senyap", () => {
     accounts.keadaan.sesi = KLAIM;
     expect((await buka(peramban, TAUTAN)).path).toBe(TAUTAN);
     expect((await peramban.sesi()).user.name).toBe("Andi");
-    expect(peramban.cookie()).not.toMatch(/sso_(ctx|probe)=/);
+    expect(peramban.cookie()).not.toMatch(/sso_(ctx|probe)/);
   });
 
   it("memasukkan pengguna dari halaman masuk ke beranda perannya", async () => {
@@ -628,6 +628,15 @@ describe("beberapa proses masuk sekaligus", () => {
     expect(peramban.cookie()).not.toContain("sso_ctx");
   });
 
+  it("login yang ditinggalkan tidak menumpuk cookie; yang terbaru tetap bisa diselesaikan", async () => {
+    let terakhir!: URL;
+    for (let i = 0; i < 8; i++) terakhir = await keAccounts(mulai("tab", `/tiket/T-${i}`, "rid-tab-a"));
+    expect(peramban.cookie().match(/sso_ctx_/g)).toHaveLength(4);
+    expect(tujuan(await peramban.minta(accounts.approve(terakhir, KLAIM).href))).toBe(
+      selesai({ rid: "rid-tab-a", next: "/tiket/T-7" }),
+    );
+  });
+
   it("galat kembali ke tab yang memulainya dan tujuan tiap tab tidak tertukar", async () => {
     const a = await keAccounts(mulai("tab", "/tiket/T-1", "rid-tab-a"));
     const b = await keAccounts(mulai("tab", "/forum", "rid-tab-b"));
@@ -661,7 +670,7 @@ describe("mode tab baru (#54)", () => {
     const res = await peramban.minta(accounts.approve(authUrl, KLAIM).href);
     expect(tujuan(res)).toBe(keComplete(RID, { next: TAUTAN }));
     expect((await peramban.sesi()).user.name).toBe("Andi");
-    expect(peramban.cookie()).not.toMatch(/sso_(ctx|probe)=/);
+    expect(peramban.cookie()).not.toMatch(/sso_(ctx|probe)/);
   });
 
   it("bila next kosong di mode tab, complete menentukan sendiri tujuannya", async () => {
@@ -819,6 +828,15 @@ describe("kata sandi saat SSO aktif (#55)", () => {
     // Dihitung pembatas percobaan sama seperti kata sandi salah.
     expect((await prisma.loginThrottle.findUniqueOrThrow({ where: { username: "andi" } })).failures).toBe(1);
     expect(audit()).toEqual([]);
+  });
+
+  it("akun yang tidak ada tetap diperiksa hash-nya, supaya waktu jawabnya sama", async () => {
+    const { BcryptPasswordHasher } = await import("@/infrastructure/auth/BcryptPasswordHasher");
+    const periksaHash = spyOn(BcryptPasswordHasher.prototype, "verify");
+    expect((await kirimSandi("tidak-ada")).masuk).toBe(false);
+    expect(periksaHash).toHaveBeenCalledTimes(1);
+    periksaHash.mockRestore();
+    await prisma.loginThrottle.deleteMany({ where: { username: "tidak-ada" } });
   });
 
   it("emergency_only tetap menerima admin lokal dan mengauditnya", async () => {

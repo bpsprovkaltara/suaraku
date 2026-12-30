@@ -10,7 +10,7 @@ The repository provides local development through Bun and a Compose deployment w
 
 ### Accounts SSO
 
-`ACCOUNTS_SSO_ENABLED="true"` adds the `accounts` OpenID Connect provider; any other value leaves only local passwords. It then needs `ACCOUNTS_URL` (origin without a trailing slash), `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET`. Register `<origin>/api/auth/callback/accounts` as the return address and `<origin>/login?logged_out=1` as a logout address in Accounts. A health check outside the image must request `/login?local=1`, because plain `/login` redirects to Accounts. Restart the app after changing the switch. SSO sessions that are already open stay valid until their own 12-hour limit.
+`ACCOUNTS_SSO_ENABLED="true"` adds the `accounts` OpenID Connect provider; any other value leaves only local passwords. It then needs `ACCOUNTS_URL` (origin without a trailing slash), `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET`. Register `<origin>/api/auth/callback/accounts` as the return address and `<origin>/login` as the logout address in Accounts, which then also accepts `/login?logged_out=1`. A health check outside the image must request `/login?local=1`, because plain `/login` redirects to Accounts. Recreate the container after changing the switch (`docker compose up -d --no-deps app`); `docker compose restart` keeps the old values. SSO sessions that are already open stay valid until their own 12-hour limit.
 
 #### Password login while SSO is on
 
@@ -27,10 +27,10 @@ Every successful password login while SSO is on writes one JSON log line to the 
 
 #### Rollback
 
-Set `ACCOUNTS_SSO_ENABLED="false"` and restart; no database rollback is needed. This does **not** give a password to accounts that were created automatically (Menara sync) or that only ever used SSO: nobody knows their password. Prepare them before the rollback:
+Set `ACCOUNTS_SSO_ENABLED="false"` and run `docker compose up -d --no-deps app`; no database rollback is needed. This does **not** give a password to accounts that were created automatically (Menara sync) or that only ever used SSO: nobody knows their password. Prepare them before the rollback:
 
 - One account: a `SUPERADMIN` sets a new password in **Pengguna** → edit → **Kata Sandi**.
-- Many accounts: **Pengguna** → **Reset Password Massal** sends a temporary password by WhatsApp and forces a change at the next login. It resets **every** active reachable account except your own, including passwords people already know. Accounts without a WhatsApp route are skipped, and a failed delivery leaves the account reset, so check the result and `WaNotification`.
+- Many accounts: **Pengguna** → **Reset Password Massal** sends a temporary password by WhatsApp and forces a change at the next login. It resets **every** active reachable account except your own, including passwords people already know. Accounts without a WhatsApp route are skipped, and a failed delivery leaves the account reset, so check the delivery status in `WaNotification`: the number the screen reports is only what was queued.
 
 ## Build and image
 

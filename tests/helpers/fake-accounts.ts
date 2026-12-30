@@ -8,7 +8,8 @@ export const CLIENT_SECRET = "rahasia-klien-uji";
 type Klaim = Record<string, unknown>;
 type Grant = { challenge: string; nonce: string; redirectUri: string; klaim: Klaim; kunci?: CryptoKey };
 
-export async function startFakeAccounts() {
+/** `orang` = akun Google yang dikenal beserta klaimnya, untuk tes yang memakai peramban sungguhan. */
+export async function startFakeAccounts(orang: Record<string, Klaim> = {}) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk = { ...(await exportJWK(publicKey)), kid: "uji", alg: "RS256", use: "sig" };
   const grants = new Map<string, Grant>();
@@ -67,7 +68,34 @@ export async function startFakeAccounts() {
       idTokens.push(idToken);
       return Response.json({ access_token: randomUUID(), token_type: "Bearer", expires_in: 3600, id_token: idToken });
     }
-    return new Response(null, { status: 404 });
+    return halaman(req) ?? new Response(null, { status: 404 });
+  }
+
+  /** Sisi yang dilihat peramban: halaman masuk, jawaban Google, dan keluar. */
+  function halaman(req: Request): Response | null {
+    const url = new URL(req.url);
+    const ke = (location: string | URL, cookie?: string) =>
+      new Response(null, { status: 302, headers: { location: String(location), ...(cookie && { "set-cookie": cookie }) } });
+    const akun = new Bun.CookieMap(req.headers.get("cookie") ?? "").get("accounts_uji");
+    if (url.pathname === "/api/auth/oauth2/authorize") {
+      if (akun && orang[akun]) return ke(approve(url, orang[akun]));
+      if (url.searchParams.get("prompt") === "none") return ke(tolak(url, "login_required"));
+      const google = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+      google.searchParams.set("redirect_uri", `${issuer}/callback/google`);
+      google.searchParams.set("state", btoa(url.href));
+      return new Response(
+        `<!doctype html><title>Accounts uji</title><button onclick="location.assign('${google}')">Masuk dengan Google</button>`,
+        { headers: { "content-type": "text/html" } },
+      );
+    }
+    if (url.pathname === "/api/auth/callback/google") {
+      const siapa = url.searchParams.get("code") ?? "";
+      return ke(atob(url.searchParams.get("state") ?? ""), `accounts_uji=${siapa}; Path=/; HttpOnly; SameSite=Lax`);
+    }
+    if (url.pathname === "/api/auth/oauth2/end-session") {
+      return ke(url.searchParams.get("post_logout_redirect_uri") ?? "/", "accounts_uji=; Path=/; Max-Age=0");
+    }
+    return null;
   }
 
   /** Pengguna menyetujui di Accounts: kembalikan URL callback berisi `code` dan `state`. */

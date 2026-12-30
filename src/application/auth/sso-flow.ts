@@ -35,7 +35,10 @@ const NOT_LOGGED_IN = new Set([
 
 const isHttps = () => !!process.env.NEXTAUTH_URL?.startsWith("https:");
 /** Satu cookie per proses masuk, supaya tab yang masuk bersamaan tidak saling menimpa. */
-const contextCookie = (state: string) => `${isHttps() ? "__Secure-" : ""}sso_ctx_${state.slice(-16)}`;
+const contextPrefix = () => `${isHttps() ? "__Secure-" : ""}sso_ctx_`;
+const contextCookie = (state: string) => contextPrefix() + state.slice(-16);
+/** Login yang ditinggalkan menyisakan cookie; terlalu banyak membuat proxy menolak semua permintaan. */
+const MAX_CONTEXTS = 4;
 const secret = () => process.env.AUTH_SECRET!;
 
 async function setCookie(name: string, value: string, maxAge: number) {
@@ -86,6 +89,9 @@ export async function startSso(ctx: SsoContext): Promise<Response> {
   // Sebagian kegagalan tidak dilempar, tetapi berupa alamat halaman galat Auth.js.
   if (!url?.startsWith(`${process.env.ACCOUNTS_URL}/`)) return toLogin(ctx, "sso_unavailable");
 
+  // Peramban mengirim cookie yang lebih lama lebih dulu.
+  const old = (await cookies()).getAll().filter((cookie) => cookie.name.startsWith(contextPrefix()));
+  for (const { name } of old.slice(0, 1 - MAX_CONTEXTS)) await setCookie(name, "", 0);
   const name = contextCookie(new URL(url).searchParams.get("state") ?? "");
   const token = await encode({ token: ctx, secret: secret(), salt: name, maxAge: CONTEXT_SECONDS });
   await setCookie(name, token, CONTEXT_SECONDS);

@@ -15,6 +15,8 @@ import { isLocked, recordFailure, recordSuccess } from "./login-rate-limit";
 
 /** Re-sync JWT claims from DB at most once per this interval (ms). */
 const CLAIM_REFRESH_MS = 60_000;
+/** Pembanding untuk username yang tidak ada, supaya waktu jawabnya sama. Hash teks acak, bukan rahasia. */
+const NO_ACCOUNT_HASH = "$2b$10$cjVH0GAEPdNxiCT5ExFqsODZUkOyxc0dL7VY6AX5WjEDWPj/Lrgge";
 
 /** Data pengguna yang dibawa ke JWT saat masuk, sama untuk kata sandi dan SSO. */
 function toAuthUser(user: Prisma.UserGetPayload<{ include: { bidang: true } }>) {
@@ -76,8 +78,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           .toLowerCase();
         const password = credentials?.password as string | undefined;
         if (!username || !password) return null;
-        const sso = isAccountsSsoEnabled();
-        const emergencyOnly = sso && isPasswordEmergencyOnly();
+        const emergencyOnly = isAccountsSsoEnabled() && isPasswordEmergencyOnly();
 
         // Brute-force throttle: once locked, fail generically (no enumeration).
         if (await isLocked(username)) return null;
@@ -86,25 +87,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           where: { username },
           include: { bidang: true },
         });
-        if (!user || !user.aktif) {
-          await recordFailure(username);
-          return null;
-        }
-
-        const ok = await new BcryptPasswordHasher().verify(password, user.passwordHash);
-        // Kebijakan diperiksa sesudah hash: penolakannya sama dengan kata sandi salah, juga waktunya.
-        if (!ok || (emergencyOnly && user.menaraPegawaiId)) {
+        const ok = await new BcryptPasswordHasher().verify(password, user?.passwordHash ?? NO_ACCOUNT_HASH);
+        // Diperiksa sesudah hash: semua penolakan sama dengan kata sandi salah, juga waktunya.
+        if (!ok || !user?.aktif || (emergencyOnly && user.menaraPegawaiId)) {
           await recordFailure(username);
           return null;
         }
 
         await recordSuccess(username);
-        if (sso) logWarn("emergency_local_login", { userId: user.id });
         return toAuthUser(user);
       },
     }),
     ...(isAccountsSsoEnabled() ? [accountsProvider()] : []),
   ],
+  events: {
+    // Sesudah sesi terbit, jadi masuk yang gagal di tengah jalan tidak tercatat.
+    signIn({ user, account }) {
+      if (account?.provider === "credentials" && isAccountsSsoEnabled()) {
+        logWarn("emergency_local_login", { userId: user.id });
+      }
+    },
+  },
   callbacks: {
     ...authConfig.callbacks,
     async signIn({ user, account }) {
