@@ -10,16 +10,22 @@ const OTHERS = [
 /** Gerak ringan di atas gambar diam untuk komputer yang tidak menjalankan adegan 3D: riak cahaya menyebar dan suara berdenyut. Gayanya di `login-motion.css`. */
 export function LoginRipples() {
   return (
-    <div aria-hidden className="login-ripples">
-      <div>
-        {["0s", "-3s", "-6s"].map((animationDelay) => (
-          <span key={animationDelay} className="ripple" style={{ ...VOICE, animationDelay }} />
-        ))}
-        <span className="glow glow-main" style={VOICE} />
-        {OTHERS.map((style) => (
-          <span key={style.left} className="glow" style={style} />
-        ))}
+    <>
+      <div aria-hidden className="login-ripples login-ripples-light">
+        <div>
+          {["0s", "-3s", "-6s"].map((animationDelay) => (
+            <span key={animationDelay} className="ripple" style={{ ...VOICE, animationDelay }} />
+          ))}
+        </div>
       </div>
-    </div>
+      <div aria-hidden className="login-ripples">
+        <div>
+          <span className="glow glow-main" style={VOICE} />
+          {OTHERS.map((style) => (
+            <span key={style.left} className="glow" style={style} />
+          ))}
+        </div>
+      </div>
+    </>
   );
 }

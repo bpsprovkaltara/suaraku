@@ -38,7 +38,7 @@ for (const { name, viewport, deviceScaleFactor, count } of SIZES) {
     await expect(page.getByLabel("Kata sandi", { exact: true })).toBeVisible();
     await shoot(page, `${name}-1`);
     await expect(page.locator("canvas")).toHaveCount(0);
-    await expect(page.locator(".login-ripples")).toHaveCount(1);
+    await expect(page.locator(".login-ripples")).toHaveCount(2);
     console.log(`FPS ${name} ${await framesPerSecond(page)}`);
     // Bingkai demi bingkai pada waktu yang ditentukan, supaya rekamannya mulus walau mesin CI lambat.
     const scene = page.locator("aside > div").first();
