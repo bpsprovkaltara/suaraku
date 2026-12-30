@@ -154,6 +154,8 @@ export type VotingShareSummary = {
 	deskripsi: string | null;
 	mulaiPada: Date;
 	berakhirPada: Date;
+	/** Diisi saat SUPERADMIN menutup voting lebih awal. */
+	ditutupPaksaPada: Date | null;
 	jumlahKategori: number;
 };
 
