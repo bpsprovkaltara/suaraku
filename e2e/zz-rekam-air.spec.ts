@@ -8,6 +8,8 @@ const LAP = 126;
 const BLEND = 24;
 const TOTAL = LAP + BLEND;
 
+const wait = (duration: number) => new Promise((done) => setTimeout(done, duration));
+
 test("rekam air", async ({ browser }) => {
   test.setTimeout(900_000);
   mkdirSync(DIR, { recursive: true });
@@ -22,9 +24,11 @@ test("rekam air", async ({ browser }) => {
     const cancel = window.cancelAnimationFrame.bind(window);
     const waiting = new Map<number, FrameRequestCallback>();
     let id = 1e6;
+    let steady = performance.now();
     const manual = { on: false };
     window.requestAnimationFrame = (callback) => {
-      if (!manual.on) return later(callback);
+      // Jam yang selalu maju 16 ms mencegah adegan menurunkan resolusinya di mesin lambat.
+      if (!manual.on) return later(() => callback((steady += 16)));
       waiting.set((id += 1), callback);
       return id;
     };
@@ -46,15 +50,15 @@ test("rekam air", async ({ browser }) => {
   });
   await page.goto("/login");
   await expect(page.locator("canvas")).toHaveCount(1, { timeout: 60_000 });
-  await page.waitForTimeout(6_000);
+  await wait(6_000);
   await page.screenshot({ path: `${DIR}/../langsung-laptop.png`, timeout: 120_000 });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(4_000);
+  await wait(4_000);
   await page.screenshot({ path: `${DIR}/../langsung-ponsel.png`, fullPage: true, timeout: 120_000 });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.waitForTimeout(4_000);
+  await wait(4_000);
   await page.evaluate(() => (window as unknown as { mulai(): void }).mulai());
-  await page.waitForTimeout(2_000);
+  await wait(2_000);
   const size = await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => `${canvas.width}x${canvas.height}`);
   console.log(`UKURAN ${size}`);
   const step = PERIOD / LAP;
