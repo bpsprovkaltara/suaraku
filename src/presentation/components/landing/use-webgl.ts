@@ -36,5 +36,5 @@ const checkSmooth = () => {
   return smooth;
 };
 
-/** Hanya `true` bila WebGL digambar kartu grafis. Tanpa itu prosesor yang menggambar, dan proses masuk ikut melambat; dipakai halaman masuk. */
-export const useSmoothWebGL = () => useSyncExternalStore(subscribe, checkSmooth, () => false);
+/** Hanya `true` bila WebGL digambar kartu grafis, dan `undefined` di server sebelum hal itu diketahui. Tanpa itu prosesor yang menggambar, dan proses masuk ikut melambat; dipakai halaman masuk. */
+export const useSmoothWebGL = () => useSyncExternalStore<boolean | undefined>(subscribe, checkSmooth, () => undefined);

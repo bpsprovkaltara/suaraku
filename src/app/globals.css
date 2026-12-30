@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../styles/bps-tokens.css";
 @import "../styles/landing.css";
+@import "../styles/login-motion.css";
 
 /* ───────────────────────── Suaraku token bindings ─────────────────────────
    Bind the self-hosted Geist families (loaded via next/font in layout.tsx) to

@@ -2,6 +2,7 @@
 
 import { lazy, Suspense } from "react";
 
+import { LoginRipples } from "./login-ripples";
 import { useSmoothWebGL } from "./use-webgl";
 import type { Pool, Spot } from "./water";
 
@@ -38,6 +39,7 @@ export function LoginWater() {
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/landing/air-0-sedang.webp" alt="" className="absolute inset-0 size-full object-cover" />
+      {ready === false && <LoginRipples />}
       <Suspense>{ready && <Water pool={POOL} drop={NO_DROP} labels={NO_LABELS} onUsable={ignore} />}</Suspense>
     </>
   );
