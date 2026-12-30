@@ -88,19 +88,13 @@ jobs:
           E2E_SCREENSHOTS: "1"
         run: bun run test:e2e e2e/auth.setup.ts e2e/sla-screenshot.spec.ts
 
-      - name: TEMP rekam air
+      - name: TEMP rekam login
         run: |
           apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null
-          bun run test:e2e e2e/zz-rekam-air.spec.ts --no-deps
-          cd test-results/air && ls | wc -l
-          for f in ../langsung-*.png; do echo "SHOT-BEGIN $(basename $f)"; base64 -w 60000 $f; echo "SHOT-END"; done
-          mkdir a b && i=0
-          for f in $(ls *.png | tail -n +13); do
-            if [ $i -lt 24 ]; then cp $f b/$(printf %04d $i).png; else cp $f a/$(printf %04d $((i-24))).png; fi; i=$((i+1)); done
-          ffmpeg -v error -y -framerate 30 -i a/%04d.png -framerate 30 -i b/%04d.png -filter_complex "[0]crop=1440:900:0:0,format=gbrp[x];[1]crop=1440:900:0:0,format=gbrp[y];[x][y]xfade=transition=fade:duration=0.8:offset=3.4,scale=out_color_matrix=bt709:out_range=tv,format=yuv444p" -c:v libx264 -preset slow -crf 10 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv loop.mkv
-          ffprobe -v error -count_frames -show_entries stream=nb_read_frames,width,height -of csv loop.mkv
-          ffmpeg -v error -y -i a/0000.png -vf crop=1440:900:0:0 p0.png
-          for f in loop.mkv p0.png; do echo "SHOT-BEGIN $f"; base64 -w 60000 $f; echo "SHOT-END"; done
+          bun run test:e2e e2e/auth.setup.ts e2e/zz-login-shots.spec.ts
+          cd test-results/login-shots
+          ffmpeg -v error -y -stream_loop 2 -framerate 30 -i laptop-%03d.png -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -movflags +faststart laptop.mp4
+          for f in laptop.mp4 laptop-000.png laptop-060.png ponsel-000.png lebar-000.png tablet-000.png latar-*.png 3d-*.png; do echo "SHOT-BEGIN $f"; base64 -w 60000 $f; echo "SHOT-END"; done
 
       - name: Upload screenshots
         if: always()
