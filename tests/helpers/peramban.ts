@@ -62,6 +62,7 @@ export class Peramban {
         ...init,
         headers: {
           cookie: this.cookie(),
+          "sec-fetch-site": "same-origin",
           "content-type": typeof init.body === "string" ? "application/json" : "application/x-www-form-urlencoded",
           ...init.headers,
         },

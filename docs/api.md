@@ -14,7 +14,7 @@ A visitor without a session who opens `/login` or a protected page is sent once 
 
 ## Health and observability
 
-The Docker health check requests `/login` on the application port. This is a web availability check, not a database readiness contract. No separate health endpoint is documented here.
+The Docker health check requests `/login?local=1` on the application port. This is a web availability check, not a database readiness contract. No separate health endpoint is documented here.
 
 ## Bidang
 

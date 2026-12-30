@@ -14,15 +14,23 @@ export async function startFakeAccounts() {
   const grants = new Map<string, Grant>();
   const idTokens: string[] = [];
   /** Sesi peramban di Accounts dan gangguan server, diatur oleh tes. */
-  const keadaan: { sesi: Klaim | null; macet: boolean } = { sesi: null, macet: false };
+  const keadaan: { sesi: Klaim | null; macet: boolean | string; rusak: string | null } = {
+    sesi: null,
+    /** `true` = semua alamat, teks = hanya alamat yang berakhiran itu. */
+    macet: false,
+    /** Alamat berakhiran ini menjawab 500. */
+    rusak: null,
+  };
 
   const server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: handle });
   const origin = `http://127.0.0.1:${server.port}`;
   const issuer = `${origin}/api/auth`;
 
   async function handle(req: Request): Promise<Response> {
-    if (keadaan.macet) return new Promise(() => {});
     const { pathname } = new URL(req.url);
+    const { macet, rusak } = keadaan;
+    if (macet === true || (macet && pathname.endsWith(macet))) return new Promise(() => {});
+    if (rusak && pathname.endsWith(rusak)) return new Response(null, { status: 500 });
     if (pathname === "/api/auth/.well-known/openid-configuration") {
       return Response.json({
         issuer,

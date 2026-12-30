@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { decode, encode, getToken } from "next-auth/jwt";
 
+import { isAccountsUnavailable } from "@/infrastructure/auth/accounts-sso";
 import { signIn, signOut } from "@/infrastructure/auth/auth";
 import { isAccountsSsoEnabled, SSO_PROBE_COOKIE } from "@/shared/config/accounts-sso";
 import { getLoginSession } from "./login-session";
@@ -39,7 +40,7 @@ async function readContext(): Promise<SsoContext | null> {
 
 /** Location relatif: di balik proxy, `req.url` memuat host internal. */
 function redirectTo(location: string): Response {
-  return new Response(null, { status: 302, headers: { location } });
+  return new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
 }
 
 function toLogin(next: string | null, error?: "sso_denied" | "sso_unavailable"): Response {
@@ -63,7 +64,10 @@ export async function startSso(ctx: SsoContext): Promise<Response> {
     silent ? { prompt: "none" } : undefined,
   ).catch(() => null);
   // Sebagian kegagalan tidak dilempar, tetapi berupa alamat halaman galat Auth.js.
-  if (!url?.startsWith(`${process.env.ACCOUNTS_URL}/`)) return toLogin(ctx.next, "sso_unavailable");
+  if (!url?.startsWith(`${process.env.ACCOUNTS_URL}/`)) {
+    await setCookie(contextCookie(), "", 0);
+    return toLogin(ctx.next, "sso_unavailable");
+  }
 
   const token = await encode({ token: ctx, secret: secret(), salt: contextCookie(), maxAge: CONTEXT_SECONDS });
   await setCookie(contextCookie(), token, CONTEXT_SECONDS);
@@ -88,6 +92,8 @@ export async function finishSso(req: Request, authJsCallback: () => Promise<Resp
     // Tanpa konteks maupun penanda, peramban menolak cookie: /login yang bersih akan memeriksa lagi tanpa henti.
     const expected = NOT_LOGGED_IN.has(error) && (ctx || (await cookies()).has(SSO_PROBE_COOKIE));
     await setCookie(contextCookie(), "", 0);
+    // Jawabannya bisa tiba setelah penahan habis.
+    if (expected) await setCookie(SSO_PROBE_COOKIE, "1", PROBE_SECONDS);
     return toLogin(next, expected ? undefined : "sso_denied");
   }
 
@@ -95,10 +101,10 @@ export async function finishSso(req: Request, authJsCallback: () => Promise<Resp
   const failed = isAuthJsFailure(res);
   const signedIn = failed && !!(await getLoginSession()).user;
   // Cookie state/PKCE Auth.js habis dalam 15 menit atau tertimpa tab lain; ulangi satu kali.
-  if (failed && !signedIn && ctx && !ctx.retried) return startSso({ ...ctx, retried: true });
+  if (failed && !signedIn && ctx && !ctx.retried && !isAccountsUnavailable()) return startSso({ ...ctx, retried: true });
 
   await setCookie(contextCookie(), "", 0);
-  if (failed && !signedIn) return toLogin(next, "sso_denied");
+  if (failed && !signedIn) return toLogin(next, isAccountsUnavailable() ? "sso_unavailable" : "sso_denied");
   await setCookie(SSO_PROBE_COOKIE, "", 0);
   return signedIn ? redirectTo(next ?? HOME) : res;
 }

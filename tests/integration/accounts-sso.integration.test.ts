@@ -115,7 +115,7 @@ beforeEach(async () => {
 afterEach(() => {
   setSystemTime();
   unstubAllEnvs();
-  Object.assign(accounts.keadaan, { sesi: null, macet: false });
+  Object.assign(accounts.keadaan, { sesi: null, macet: false, rusak: null });
 });
 
 afterAll(async () => {
@@ -477,6 +477,33 @@ describe("pemeriksaan senyap", () => {
     expect(performance.now() - awal).toBeLessThan(5000);
   }, 10_000);
 
+  it("menyebut gangguan layanan tanpa mengulang bila penukaran kode macet", async () => {
+    const url = accounts.approve(await keAccounts(peramban), KLAIM);
+    accounts.keadaan.macet = "/token";
+    const awal = performance.now();
+    expect(tujuan(await peramban.minta(url.href))).toBe(keLogin(TAUTAN, "sso_unavailable"));
+    expect(performance.now() - awal).toBeLessThan(5000);
+  }, 10_000);
+
+  for (const alamat of ["/token", "/jwks"]) {
+    it(`menyebut gangguan layanan tanpa mengulang bila ${alamat} rusak`, async () => {
+      setSystemTime(new Date());
+      majukan(11 * 60_000); // Simpanan kunci JWKS di aplikasi habis setelah 10 menit.
+      const url = accounts.approve(await keAccounts(peramban), KLAIM);
+      accounts.keadaan.rusak = alamat;
+      expect(tujuan(await peramban.minta(url.href))).toBe(keLogin(TAUTAN, "sso_unavailable"));
+    });
+  }
+
+  it("tidak memeriksa ulang saat jawaban belum masuk baru tiba setelah penahan habis", async () => {
+    setSystemTime(new Date());
+    const url = accounts.tolak(await keAccounts(peramban), "login_required");
+    majukan(61_000);
+    const lokasi = tujuan(await peramban.minta(url.href));
+    expect(lokasi).toBe(keLogin(TAUTAN));
+    expect(await peramban.minta(lokasi)).toBeNull();
+  });
+
   it("mengulang satu kali setelah cookie state dan PKCE kedaluwarsa", async () => {
     setSystemTime(new Date());
     const url = accounts.approve(await keAccounts(peramban, TAUTAN, "redirect"), KLAIM);
@@ -513,6 +540,18 @@ describe("pemeriksaan senyap", () => {
 
 describe("keluar", () => {
   const SESUDAH = "/login?logged_out=1";
+
+  it("peramban lama tanpa Sec-Fetch-Site hanya bisa keluar dari halaman Suaraku", async () => {
+    await masukSandi(peramban);
+    for (const referer of ["", "https://situs-lain.example/"]) {
+      const res = await peramban.minta("/auth/sso/logout", { headers: { "sec-fetch-site": "", referer } });
+      expect(tujuan(res)).toBe("/");
+    }
+    expect((await peramban.sesi()).user.name).toBe("Andi");
+
+    const headers = { "sec-fetch-site": "", referer: `${ORIGIN}/beranda` };
+    expect(tujuan(await peramban.minta("/auth/sso/logout", { headers }))).toBe(SESUDAH);
+  });
 
   it("mengakhiri sesi Suaraku dan Accounts tanpa langsung masuk lagi", async () => {
     await masukSso(peramban);

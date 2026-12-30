@@ -48,7 +48,7 @@ Inspect the seed and confirm the actual host procedure with its operator before 
 
 ## Health check and monitoring
 
-The image checks `/login` through HTTP every 30 seconds. Compose also checks PostgreSQL with `pg_isready`. Review container status and logs for migration failures and application errors; external alerting is operator-maintained.
+The image checks `/login?local=1` through HTTP every 30 seconds. Compose also checks PostgreSQL with `pg_isready`. Review container status and logs for migration failures and application errors; external alerting is operator-maintained.
 
 ## Scheduled Menara sync
 

@@ -1,14 +1,36 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { createRemoteJWKSet, customFetch as jwksFetch, jwtVerify } from "jose";
 import { customFetch, type User } from "next-auth";
 import type { OIDCConfig } from "next-auth/providers";
 
 const issuer = () => `${process.env.ACCOUNTS_URL}/api/auth`;
 
-/**
- * Batas tiap permintaan ke Accounts. Callback yang macet menunggu dua kali (discovery, lalu
- * discovery saat mengulang), dan totalnya harus di bawah 5 detik.
- */
-const TIMEOUT_MS = 2000;
+/** Batas seluruh panggilan ke Accounts dalam satu permintaan; pengguna menunggu paling lama 5 detik. */
+const TIMEOUT_MS = 4000;
+
+type AccountsCalls = { signal: AbortSignal; unavailable: boolean };
+const currentCalls = new AsyncLocalStorage<AccountsCalls>();
+
+/** Jalankan satu permintaan masuk dengan batas waktu bersama. */
+export function withAccountsDeadline<T>(run: () => Promise<T>): Promise<T> {
+  return currentCalls.run({ signal: AbortSignal.timeout(TIMEOUT_MS), unavailable: false }, run);
+}
+
+/** Accounts macet, terputus, atau menjawab 5xx selama permintaan ini. Auth.js menyamakannya dengan galat lain. */
+export const isAccountsUnavailable = () => !!currentCalls.getStore()?.unavailable;
+
+async function accountsFetch(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const calls = currentCalls.getStore();
+  try {
+    const res = await fetch(url, { ...init, signal: calls?.signal ?? AbortSignal.timeout(TIMEOUT_MS) });
+    await res.clone().arrayBuffer(); // Isi yang macet juga gangguan.
+    if (calls && res.status >= 500) calls.unavailable = true;
+    return res;
+  } catch (error) {
+    if (calls) calls.unavailable = true;
+    throw error;
+  }
+}
 
 /** Provider OIDC Accounts sesuai kontrak SSO lintas aplikasi. */
 export function accountsProvider(): OIDCConfig<Record<string, unknown>> {
@@ -19,8 +41,7 @@ export function accountsProvider(): OIDCConfig<Record<string, unknown>> {
     issuer: issuer(),
     clientId: process.env.ACCOUNTS_CLIENT_ID,
     clientSecret: process.env.ACCOUNTS_CLIENT_SECRET,
-    [customFetch]: ((url, init) =>
-      fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) })) as typeof fetch,
+    [customFetch]: accountsFetch as typeof fetch,
     // Bawaan Auth.js hanya `pkce`.
     checks: ["pkce", "state", "nonce"],
     // Klaim email, name, dan sub sengaja dibuang; callback `signIn` mengisi pengguna dari database.
@@ -35,7 +56,7 @@ let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
  * Auth.js sudah memeriksa `nonce`, tetapi tidak memeriksa tanda tangan ID token.
  */
 export async function verifiedMenaraId(idToken: string): Promise<string | null> {
-  jwks ??= createRemoteJWKSet(new URL(`${issuer()}/jwks`), { timeoutDuration: TIMEOUT_MS });
+  jwks ??= createRemoteJWKSet(new URL(`${issuer()}/jwks`), { [jwksFetch]: accountsFetch });
   const { payload } = await jwtVerify(idToken, jwks, {
     issuer: issuer(),
     audience: process.env.ACCOUNTS_CLIENT_ID,

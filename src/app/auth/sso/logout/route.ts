@@ -8,8 +8,10 @@ import { isDocumentNavigation, logout } from "@/application/auth/sso-flow";
  */
 export async function GET(req: NextRequest) {
   if (!isDocumentNavigation(req)) return new Response(null, { status: 204 });
-  const site = req.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin" && site !== "none") {
+  // Peramban lama tidak mengirim Sec-Fetch-Site; pakai asal halamannya.
+  const fromApp = () => !!req.headers.get("referer")?.startsWith(`${new URL(process.env.NEXTAUTH_URL!).origin}/`);
+  const site = req.headers.get("sec-fetch-site") || (fromApp() ? "same-origin" : null);
+  if (site !== "same-origin" && site !== "none") {
     return new Response(null, { status: 302, headers: { location: "/" } });
   }
   return logout(req);
