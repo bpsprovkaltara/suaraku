@@ -7,7 +7,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { BcryptPasswordHasher } from "@/infrastructure/auth/BcryptPasswordHasher";
 import { lowestRole } from "@/core/entities/role-priority";
 import { prisma } from "@/infrastructure/database/prisma/client";
-import { isAccountsSsoEnabled } from "@/shared/config/accounts-sso";
+import { logWarn } from "@/infrastructure/logging/logger";
+import { isAccountsSsoEnabled, isPasswordEmergencyOnly } from "@/shared/config/accounts-sso";
 import { accountsProvider, verifiedMenaraId } from "./accounts-sso";
 import { authConfig } from "./auth.config";
 import { isLocked, recordFailure, recordSuccess } from "./login-rate-limit";
@@ -75,6 +76,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           .toLowerCase();
         const password = credentials?.password as string | undefined;
         if (!username || !password) return null;
+        const sso = isAccountsSsoEnabled();
+        const emergencyOnly = sso && isPasswordEmergencyOnly();
 
         // Brute-force throttle: once locked, fail generically (no enumeration).
         if (await isLocked(username)) return null;
@@ -89,12 +92,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         const ok = await new BcryptPasswordHasher().verify(password, user.passwordHash);
-        if (!ok) {
+        // Kebijakan diperiksa sesudah hash: penolakannya sama dengan kata sandi salah, juga waktunya.
+        if (!ok || (emergencyOnly && user.menaraPegawaiId)) {
           await recordFailure(username);
           return null;
         }
 
         await recordSuccess(username);
+        if (sso) logWarn("emergency_local_login", { userId: user.id });
         return toAuthUser(user);
       },
     }),

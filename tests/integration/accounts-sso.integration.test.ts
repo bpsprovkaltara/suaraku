@@ -1,5 +1,5 @@
 /** Batas HTTP masuk SSO Accounts (#52, #53): proxy dan Auth.js asli, DB uji nyata, server OIDC tiruan. */
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, mock, setSystemTime } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, mock, setSystemTime, spyOn } from "bun:test";
 import { generateKeyPair } from "jose";
 import { NextRequest } from "next/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -763,5 +763,104 @@ describe("saklar SSO mati", () => {
     expect(halaman.html).toContain('id="username"');
     expect(halaman.html).not.toContain("Masuk dengan SSO BPS Kaltara");
     expect(tujuan(await peramban.minta("/auth/sso/start?mode=silent"))).toBe("/login?local=1");
+  });
+});
+
+describe("kata sandi saat SSO aktif (#55)", () => {
+  const ADMIN = "admin-darurat";
+  let peringatan: ReturnType<typeof spyOn<Console, "warn">>;
+
+  const audit = () =>
+    peringatan.mock.calls.map(([baris]) => JSON.parse(String(baris))).filter((b) => b.msg === "emergency_local_login");
+  const kirimSandi = (username: string, password = TEST_PASSWORD, p = new Peramban(app)) =>
+    p.kirim("/api/auth/callback/credentials", { username, password, callbackUrl: "/beranda" }).then(async (res) => ({
+      status: res.status,
+      tujuan: tujuan(res),
+      masuk: Boolean((await p.sesi())?.user),
+    }));
+  const bersihkan = async () => {
+    await prisma.loginThrottle.deleteMany({ where: { username: { in: ["andi", ADMIN] } } });
+    await prisma.user.deleteMany({ where: { username: ADMIN } });
+  };
+
+  beforeEach(async () => {
+    await bersihkan();
+    const { passwordHash } = await prisma.user.findUniqueOrThrow({ where: { username: "andi" } });
+    await prisma.user.create({
+      data: { nama: "Admin Darurat", username: ADMIN, email: "darurat@example.com", passwordHash, roles: ["SUPERADMIN"] },
+    });
+    peringatan = spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => peringatan.mockRestore());
+  afterAll(bersihkan);
+
+  for (const nilai of [undefined, "", "true"]) {
+    it(`kebijakan ${JSON.stringify(nilai)} menerima akun tertaut dan lokal, keduanya diaudit`, async () => {
+      if (nilai !== undefined) stubEnv("ACCOUNTS_ALLOW_PASSWORD_LOGIN", nilai);
+      for (const username of ["andi", ADMIN]) expect((await kirimSandi(username)).masuk).toBe(true);
+
+      const ids = await prisma.user.findMany({ where: { username: { in: ["andi", ADMIN] } }, orderBy: { username: "desc" } });
+      expect(audit().map((b) => b.userId)).toEqual(ids.map((u) => u.id));
+      expect(JSON.stringify(peringatan.mock.calls)).not.toMatch(new RegExp(`${TEST_PASSWORD}|andi|darurat@|Darurat`, "i"));
+    });
+  }
+
+  it("emergency_only menolak akun tertaut persis seperti kata sandi salah", async () => {
+    const { BcryptPasswordHasher } = await import("@/infrastructure/auth/BcryptPasswordHasher");
+    stubEnv("ACCOUNTS_ALLOW_PASSWORD_LOGIN", "emergency_only");
+    const salah = await kirimSandi("andi", "kata-sandi-salah");
+    await prisma.loginThrottle.deleteMany({ where: { username: "andi" } });
+    const periksaHash = spyOn(BcryptPasswordHasher.prototype, "verify");
+
+    expect(await kirimSandi("andi")).toEqual(salah);
+    expect(salah.masuk).toBe(false);
+    expect(periksaHash).toHaveBeenCalledTimes(1);
+    periksaHash.mockRestore();
+    // Dihitung pembatas percobaan sama seperti kata sandi salah.
+    expect((await prisma.loginThrottle.findUniqueOrThrow({ where: { username: "andi" } })).failures).toBe(1);
+    expect(audit()).toEqual([]);
+  });
+
+  it("emergency_only tetap menerima admin lokal dan mengauditnya", async () => {
+    stubEnv("ACCOUNTS_ALLOW_PASSWORD_LOGIN", "emergency_only");
+    expect(await kirimSandi(ADMIN)).toMatchObject({ tujuan: "/beranda", masuk: true });
+    expect(audit()).toHaveLength(1);
+  });
+
+  it("nilai kebijakan tak dikenal menolak semua masuk kata sandi", async () => {
+    const galat = spyOn(console, "error").mockImplementation(() => {});
+    stubEnv("ACCOUNTS_ALLOW_PASSWORD_LOGIN", "emergency-only");
+    for (const username of ["andi", ADMIN]) expect((await kirimSandi(username)).masuk).toBe(false);
+    expect(Bun.inspect(galat.mock.calls)).toContain("ACCOUNTS_ALLOW_PASSWORD_LOGIN");
+    galat.mockRestore();
+  });
+
+  for (const nilai of ["emergency_only", "ngawur"]) {
+    it(`SSO mati mengabaikan kebijakan "${nilai}" dan tidak mengaudit`, async () => {
+      stubEnv("ACCOUNTS_SSO_ENABLED", "false");
+      stubEnv("ACCOUNTS_ALLOW_PASSWORD_LOGIN", nilai);
+      expect((await kirimSandi("andi")).masuk).toBe(true);
+      expect(audit()).toEqual([]);
+    });
+  }
+
+  it("masuk lewat SSO dan masuk yang gagal tidak diaudit", async () => {
+    await masukSso(peramban);
+    await kirimSandi(ADMIN, "kata-sandi-salah");
+    await kirimSandi("tidak-ada");
+    await prisma.loginThrottle.deleteMany({ where: { username: "tidak-ada" } });
+    expect(audit()).toEqual([]);
+  });
+
+  it("kartu SSO menautkan akses admin darurat, yang membuka formulir lokal tanpa pemeriksaan senyap", async () => {
+    expect((await buka(peramban, "/login?next=%2Ftiket-saya")).html).toContain(
+      'href="/login?local=1&amp;next=%2Ftiket-saya"',
+    );
+    const tamu = new Peramban(app);
+    expect((await buka(tamu, "/login")).html).toContain('href="/login?local=1"');
+    accounts.keadaan.sesi = KLAIM;
+    const lokal = await buka(new Peramban(app), "/login?local=1");
+    expect(lokal.path).toBe("/login?local=1");
+    expect(lokal.html).toContain('name="password"');
   });
 });

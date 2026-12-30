@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/presentation/components/ui/alert";
@@ -72,6 +73,13 @@ export function LoginSso({ notice, next }: { notice?: string; next: string | nul
         >
           Masuk dengan SSO BPS Kaltara
         </Button>
+
+        <Link
+          href={`/login?${new URLSearchParams({ local: "1", ...(next && { next }) })}`}
+          className="mt-4 self-center text-sm text-foam underline underline-offset-4 hover:text-white"
+        >
+          Akses admin darurat
+        </Link>
 
         <p role="status" aria-live="polite" className="mt-4 mb-0 min-h-6 text-sm leading-relaxed text-foam">
           {STATUS_TEXT[status]}

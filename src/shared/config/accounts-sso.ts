@@ -4,6 +4,16 @@ export function isAccountsSsoEnabled(value = process.env.ACCOUNTS_SSO_ENABLED): 
   return value === "true";
 }
 
+/**
+ * Kebijakan kata sandi saat SSO aktif. Kosong/`true` = semua akun; `emergency_only` = hanya
+ * akun tanpa `menaraPegawaiId`. Nilai lain melempar supaya salah ketik tidak membuka akses.
+ */
+export function isPasswordEmergencyOnly(value = process.env.ACCOUNTS_ALLOW_PASSWORD_LOGIN): boolean {
+  if (!value || value === "true") return false;
+  if (value === "emergency_only") return true;
+  throw new Error('ACCOUNTS_ALLOW_PASSWORD_LOGIN harus "true" atau "emergency_only".');
+}
+
 /** Penanda bahwa pemeriksaan senyap baru saja dicoba; mencegah pengalihan berulang. */
 export const SSO_PROBE_COOKIE = "sso_probe";
 

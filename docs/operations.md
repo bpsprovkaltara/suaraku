@@ -12,6 +12,26 @@ The repository provides local development through Bun and a Compose deployment w
 
 `ACCOUNTS_SSO_ENABLED="true"` adds the `accounts` OpenID Connect provider; any other value leaves only local passwords. It then needs `ACCOUNTS_URL` (origin without a trailing slash), `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET`. Register `<origin>/api/auth/callback/accounts` as the return address and `<origin>/login?logged_out=1` as a logout address in Accounts. A health check outside the image must request `/login?local=1`, because plain `/login` redirects to Accounts. Restart the app after changing the switch. SSO sessions that are already open stay valid until their own 12-hour limit.
 
+#### Password login while SSO is on
+
+The sign-in card links to `/login?local=1` ("Akses admin darurat"), which shows the local form without a silent check. `ACCOUNTS_ALLOW_PASSWORD_LOGIN` decides who may use a password:
+
+| Value | Effect |
+|---|---|
+| `true` or unset (default, transition period) | Every active account with a valid password. |
+| `emergency_only` | Only accounts without a Menara link (`menaraPegawaiId`). Linked accounts get the same answer as a wrong password. |
+
+Any other value blocks every password login and logs the reason. The switch has no effect while SSO is off. Before setting `emergency_only`, confirm that at least one local `SUPERADMIN` without a Menara link can sign in. Password sessions opened before the change stay valid until they expire.
+
+Every successful password login while SSO is on writes one JSON log line to the server console: `"msg":"emergency_local_login"` with `userId`. It is not stored in the database, so keep the container logs as long as the audit must be kept.
+
+#### Rollback
+
+Set `ACCOUNTS_SSO_ENABLED="false"` and restart; no database rollback is needed. This does **not** give a password to accounts that were created automatically (Menara sync) or that only ever used SSO: nobody knows their password. Prepare them before the rollback:
+
+- One account: a `SUPERADMIN` sets a new password in **Pengguna** → edit → **Kata Sandi**.
+- Many accounts: **Pengguna** → **Reset Password Massal** sends a temporary password by WhatsApp and forces a change at the next login. It resets **every** active reachable account except your own, including passwords people already know. Accounts without a WhatsApp route are skipped, and a failed delivery leaves the account reset, so check the result and `WaNotification`.
+
 ## Build and image
 
 `Dockerfile` builds dependency, builder, migrator and standalone runner stages from Bun 1.4.5. The runner executes as the `bun` user on port 3003 and includes a migration toolchain. Compose persists PostgreSQL and uploads in separate volumes.
