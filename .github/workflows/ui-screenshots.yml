@@ -88,14 +88,6 @@ jobs:
           E2E_SCREENSHOTS: "1"
         run: bun run test:e2e e2e/auth.setup.ts e2e/sla-screenshot.spec.ts
 
-      - name: TEMP rekam login
-        run: |
-          apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null
-          bun run test:e2e e2e/auth.setup.ts e2e/zz-login-shots.spec.ts
-          cd test-results/login-shots
-          ffmpeg -v error -y -stream_loop 2 -framerate 30 -i laptop-%03d.png -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -movflags +faststart laptop.mp4
-          for f in laptop.mp4 laptop-000.png laptop-060.png ponsel-000.png lebar-000.png tablet-000.png latar-*.png 3d-*.png; do echo "SHOT-BEGIN $f"; base64 -w 60000 $f; echo "SHOT-END"; done
-
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
