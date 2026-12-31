@@ -56,6 +56,27 @@ for (const row of MATRIX) {
   });
 }
 
+test("ganti peran dari menu akun, di sidebar lebar maupun ciut", async ({ page }) => {
+  // Pengguna demo dengan dua peran (prisma/seed.ts).
+  await logIn(page, "rizky", TEST_PASSWORD);
+  await expect(page).toHaveURL((url) => url.pathname === "/tiket-saya");
+  const account = page.locator('[data-slot="sidebar-account"]').getByRole("button");
+
+  await account.click();
+  await expect(page.getByRole("menuitemradio", { name: "Pegawai", exact: true })).toBeChecked();
+  await checkAccessibility(page, '[role="menu"]');
+  await page.keyboard.press("Tab");
+  await expect(page.locator('[role="menu"]:focus-within')).toBeVisible();
+  await page.getByRole("menuitemradio", { name: "Super Admin", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/kotak-masuk");
+  await expect(account).toContainText("Super Admin");
+
+  await page.getByRole("button", { name: "Tutup sidebar" }).click();
+  await account.click();
+  await page.getByRole("menuitemradio", { name: "Pegawai", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/tiket-saya");
+});
+
 test("tamu melihat halaman depan; halaman lain tetap menuju login", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL((url) => url.pathname === "/");

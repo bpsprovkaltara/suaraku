@@ -13,9 +13,9 @@
       }
     },
     "app-sidebar": {
-      "hash": "ecb062c915f3dccd",
+      "hash": "38c45b4ca1d41915",
       "files": {
-        "src/presentation/components/ui/app-sidebar.tsx": "8ba59bf610e2fa5b"
+        "src/presentation/components/ui/app-sidebar.tsx": "ff1d740b748dd621"
       }
     },
     "app-topbar": {
@@ -214,6 +214,12 @@
       "hash": "afe1923f306fc890",
       "files": {
         "src/presentation/components/ui/sheet.tsx": "cfe10cadcff2d1f1"
+      }
+    },
+    "sidebar-account": {
+      "hash": "ce93cb080736d83f",
+      "files": {
+        "src/presentation/components/ui/sidebar-account.tsx": "96b99d1c5608452e"
       }
     },
     "skeleton": {
