@@ -82,11 +82,13 @@ test.describe("rekaman motion: desktop", () => {
 
     // Select (popover Radix) dan menu dropdown pengguna.
     await goViaSidebar(page, "Kotak Masuk", "/kotak-masuk");
-    await page.getByRole("combobox", { name: "Filter kategori" }).click();
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
+    await page.getByRole("combobox", { name: "Kategori" }).click();
     await expect(page.getByRole("listbox")).toBeVisible();
     await pause();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("listbox")).toBeHidden();
+    await page.keyboard.press("Escape");
     await pause(400);
     await page.getByRole("button", { name: /Uji Superadmin/ }).click();
     await expect(page.getByRole("menu")).toBeVisible();

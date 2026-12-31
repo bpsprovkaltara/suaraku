@@ -16,9 +16,12 @@ import {
 } from "@/presentation/components/ui/select";
 import { Textarea } from "@/presentation/components/ui/textarea";
 
-import { motion } from "motion/react";
+import { MotionTableBody, MotionTableRow } from "@/presentation/components/motion-table";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Drawer } from "@/presentation/components/drawer";
+import { DataTableCard } from "@/presentation/components/patterns/data-table-card";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/presentation/components/ui/table";
+import { TableEmpty } from "@/presentation/components/ui/table-empty";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@/presentation/components/ui/table-pagination";
@@ -304,7 +307,7 @@ export function KategoriManagement() {
   );
 
   return (
-    <div>
+    <div className="t-daftar">
       {/* Page header */}
       <div className="mb-[22px]">
         <PageHeader
@@ -329,126 +332,129 @@ export function KategoriManagement() {
         <div className="t-empty">
           {error instanceof Error ? error.message : "Gagal memuat data."}
         </div>
-      ) : !allKategori || allKategori.length === 0 ? (
-        <div className="t-empty">Belum ada kategori.</div>
       ) : (
-        <table className="t-mtable">
-          <thead>
-            <tr>
-              <th>Label</th>
-              <th>Slug</th>
-              <th>Bidang</th>
-              <th>Target SLA</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
-            {paged.map((row) => {
-              const isTogglePending =
-                toggleMutation.isPending &&
-                toggleMutation.variables?.id === row.id;
+        <DataTableCard
+          footer={
+            shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
+              <TablePagination
+                page={safePage}
+                pageSize={PAGE_SIZE}
+                total={total}
+                onPageChange={setPage}
+              />
+            )
+          }
+        >
+          <Table className="t-mtable">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Label</TableHead>
+                <TableHead>Slug</TableHead>
+                <TableHead>Bidang</TableHead>
+                <TableHead>Target SLA</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <MotionTableBody variants={staggerContainer} initial="initial" animate="animate">
+              {total === 0 && <TableEmpty colSpan={6} title="Belum ada kategori" />}
+              {paged.map((row) => {
+                const isTogglePending =
+                  toggleMutation.isPending &&
+                  toggleMutation.variables?.id === row.id;
 
-              return (
-                <motion.tr key={row.id} variants={fadeInUp} transition={transitionMedium}>
-                  {/* LABEL */}
-                  <td style={{ fontWeight: 600 }}>{row.label}</td>
+                return (
+                  <MotionTableRow key={row.id} variants={fadeInUp} transition={transitionMedium}>
+                    {/* LABEL */}
+                    <TableCell style={{ fontWeight: 600 }}>{row.label}</TableCell>
 
-                  {/* SLUG */}
-                  <td
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 12,
-                      color: "hsl(var(--content-tertiary))",
-                    }}
-                  >
-                    {row.slug}
-                  </td>
-
-                  {/* BIDANG */}
-                  <td>{bidangMap.get(row.bidangId) ?? row.bidangId}</td>
-
-                  {/* TARGET SLA */}
-                  <td
-                    style={{
-                      whiteSpace: "nowrap",
-                      color: row.slaJam === null ? "hsl(var(--content-tertiary))" : undefined,
-                    }}
-                  >
-                    {row.slaJam === null ? "Tanpa SLA" : labelDurasiJam(row.slaJam)}
-                  </td>
-
-                  {/* STATUS — clickable toggle pill */}
-                  <td>
-                    <button
-                      type="button"
-                      className="t-rolebadge"
-                      onClick={() =>
-                        !isTogglePending &&
-                        toggleMutation.mutate({
-                          id: row.id,
-                          aktif: !row.aktif,
-                        })
-                      }
-                      disabled={isTogglePending}
-                      aria-label={
-                        row.aktif
-                          ? "Nonaktifkan kategori"
-                          : "Aktifkan kategori"
-                      }
+                    {/* SLUG */}
+                    <TableCell
                       style={{
-                        cursor: isTogglePending ? "wait" : "pointer",
-                        background: row.aktif
-                          ? "hsl(var(--feedback-success) / .12)"
-                          : "hsl(var(--surface-sunken))",
-                        color: row.aktif
-                          ? "hsl(var(--feedback-success))"
-                          : "hsl(var(--content-tertiary))",
-                        border: "none",
-                        opacity: isTogglePending ? 0.6 : 1,
-                        transition: "all 150ms",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 12,
+                        color: "hsl(var(--content-tertiary))",
                       }}
                     >
-                      {row.aktif ? "Aktif" : "Nonaktif"}
-                    </button>
-                  </td>
+                      {row.slug}
+                    </TableCell>
 
-                  {/* AKSI */}
-                  <td>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(row)}
-                        aria-label={`Edit ${row.label}`}
-                      >
-                        <Icon name="edit" size={15} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openDelete(row)}
-                        aria-label={`Hapus ${row.label}`}
-                        style={{ color: "hsl(var(--feedback-danger))" }}
-                      >
-                        <Icon name="trash" size={15} />
-                      </Button>
-                    </div>
-                  </td>
-                </motion.tr>
-              );
-            })}
-          </motion.tbody>
-        </table>
-      )}
+                    {/* BIDANG */}
+                    <TableCell>{bidangMap.get(row.bidangId) ?? row.bidangId}</TableCell>
 
-      {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
-        <TablePagination
-          page={safePage}
-          pageSize={PAGE_SIZE}
-          total={total}
-          onPageChange={setPage}
-        />
+                    {/* TARGET SLA */}
+                    <TableCell
+                      style={{
+                        whiteSpace: "nowrap",
+                        color: row.slaJam === null ? "hsl(var(--content-tertiary))" : undefined,
+                      }}
+                    >
+                      {row.slaJam === null ? "Tanpa SLA" : labelDurasiJam(row.slaJam)}
+                    </TableCell>
+
+                    {/* STATUS — clickable toggle pill */}
+                    <TableCell>
+                      <button
+                        type="button"
+                        className="t-rolebadge"
+                        onClick={() =>
+                          !isTogglePending &&
+                          toggleMutation.mutate({
+                            id: row.id,
+                            aktif: !row.aktif,
+                          })
+                        }
+                        disabled={isTogglePending}
+                        aria-label={
+                          row.aktif
+                            ? "Nonaktifkan kategori"
+                            : "Aktifkan kategori"
+                        }
+                        style={{
+                          cursor: isTogglePending ? "wait" : "pointer",
+                          background: row.aktif
+                            ? "hsl(var(--feedback-success) / .12)"
+                            : "hsl(var(--surface-sunken))",
+                          color: row.aktif
+                            ? "hsl(var(--feedback-success))"
+                            : "hsl(var(--content-tertiary))",
+                          border: "none",
+                          opacity: isTogglePending ? 0.6 : 1,
+                          transition: "all 150ms",
+                        }}
+                      >
+                        {row.aktif ? "Aktif" : "Nonaktif"}
+                      </button>
+                    </TableCell>
+
+                    {/* AKSI */}
+                    <TableCell>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openEdit(row)}
+                          aria-label={`Edit ${row.label}`}
+                        >
+                          <Icon name="edit" size={15} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openDelete(row)}
+                          aria-label={`Hapus ${row.label}`}
+                          style={{ color: "hsl(var(--feedback-danger))" }}
+                        >
+                          <Icon name="trash" size={15} />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </MotionTableRow>
+                );
+              })}
+            </MotionTableBody>
+          </Table>
+        </DataTableCard>
       )}
 
       {/* Create / Edit drawer */}

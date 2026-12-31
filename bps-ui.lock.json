@@ -102,6 +102,12 @@
         "src/presentation/components/ui/confirm-action-dialog.tsx": "d90e4c79a656e1ee"
       }
     },
+    "data-table-card": {
+      "hash": "f80ed82f1d6b4bcb",
+      "files": {
+        "src/presentation/components/patterns/data-table-card.tsx": "829ada5179c3d505"
+      }
+    },
     "date-picker": {
       "hash": "d231388b1f6a7648",
       "files": {
@@ -162,6 +168,12 @@
         "src/presentation/components/ui/link-button.tsx": "144778abe6a1e683"
       }
     },
+    "list-toolbar": {
+      "hash": "703111cc79ef730d",
+      "files": {
+        "src/presentation/components/patterns/list-toolbar.tsx": "1c8390077d35b110"
+      }
+    },
     "notification-popover": {
       "hash": "d55db1882daba032",
       "files": {
@@ -196,6 +208,12 @@
       "hash": "69cdab7dd1717d93",
       "files": {
         "src/presentation/components/ui/scroll-area.tsx": "05dca9ccba813699"
+      }
+    },
+    "section-card": {
+      "hash": "d012086470c87705",
+      "files": {
+        "src/presentation/components/patterns/section-card.tsx": "00c849663961c92b"
       }
     },
     "select": {
@@ -238,6 +256,18 @@
       "hash": "8d7023cdea6cdcc4",
       "files": {
         "src/presentation/components/ui/switch.tsx": "b980a52105198d99"
+      }
+    },
+    "table": {
+      "hash": "972dd315cc57825d",
+      "files": {
+        "src/presentation/components/ui/table.tsx": "ed566cc7c81152bd"
+      }
+    },
+    "table-empty": {
+      "hash": "1a46a08a1ea01310",
+      "files": {
+        "src/presentation/components/ui/table-empty.tsx": "b5d89d3b30362a37"
       }
     },
     "table-pagination": {

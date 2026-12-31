@@ -2,6 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { Checkbox } from "@/presentation/components/ui/checkbox";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/presentation/components/ui/table";
 
 import { useVotingPartisipasi } from "@/presentation/hooks/use-voting";
 import { FADE_IN } from "@/presentation/lib/motion-classes";
@@ -128,23 +136,23 @@ export function PartisipasiPanel({ votingId }: { votingId: string }) {
 					Tidak ada pegawai yang perlu diingatkan.
 				</div>
 			) : (
-				<table className="t-mtable">
-					<thead>
-						<tr>
-							<th>Nama</th>
-							<th style={{ width: 140 }}>Progres</th>
-							<th>Kategori yang belum</th>
-							<th style={{ width: 150 }}>Nomor WA</th>
-						</tr>
-					</thead>
-					<tbody>
+				<Table className="t-mtable">
+					<TableHeader>
+						<TableRow>
+							<TableHead>Nama</TableHead>
+							<TableHead style={{ width: 140 }}>Progres</TableHead>
+							<TableHead>Kategori yang belum</TableHead>
+							<TableHead style={{ width: 150 }}>Nomor WA</TableHead>
+						</TableRow>
+					</TableHeader>
+					<TableBody>
 						{baris.map((b) => {
 							const total = data?.totalKategori ?? 0;
 							const belumDipenuhi = b.sudah < total;
 							return (
-								<tr key={b.pegawaiId}>
-									<td style={{ fontWeight: 500 }}>{b.nama}</td>
-									<td>
+								<TableRow key={b.pegawaiId}>
+									<TableCell style={{ fontWeight: 500 }}>{b.nama}</TableCell>
+									<TableCell>
 										<span
 											style={{
 												display: "inline-flex",
@@ -159,28 +167,28 @@ export function PartisipasiPanel({ votingId }: { votingId: string }) {
 										>
 											{b.sudah} / {total}
 										</span>
-									</td>
-									<td
+									</TableCell>
+									<TableCell
 										style={{
 											fontSize: 12.5,
 											color: b.kategoriBelum.length ? WARNING : SUCCESS,
 										}}
 									>
 										{b.kategoriBelum.join(", ") || "—"}
-									</td>
-									<td
+									</TableCell>
+									<TableCell
 										style={{
 											fontSize: 12.5,
 											color: "hsl(var(--content-secondary))",
 										}}
 									>
 										{b.nomorWa ?? "—"}
-									</td>
-								</tr>
+									</TableCell>
+								</TableRow>
 							);
 						})}
-					</tbody>
-				</table>
+					</TableBody>
+				</Table>
 			)}
 		</section>
 	);
