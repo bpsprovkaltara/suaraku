@@ -18,6 +18,13 @@ describe("halaman depan", () => {
     expect(html.match(/href="\/login"/g)).toHaveLength(2);
   });
 
+  it("menampilkan layar pertama dari HTML awal, tanpa menunggu skrip", () => {
+    const hero = html.slice(html.indexOf("<header"), html.indexOf("</section>"));
+    expect(hero).toContain("Tempat pegawai BPS Kalimantan Utara");
+    // Motion menulis keadaan tersembunyinya sebagai gaya inline.
+    expect(hero).not.toContain("opacity:0");
+  });
+
   it("menyebut isinya sebagai contoh dan tidak mengirim apa pun", () => {
     expect(html).toContain("adalah contoh.");
     expect(html).not.toContain("action=");

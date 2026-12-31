@@ -12,7 +12,7 @@ import Image from "next/image";
 import * as m from "motion/react-m";
 import type { Pool, Spot } from "./water";
 import { aim, pin } from "./view";
-import { group, inView, MotionRoot, Swap, useGerak, Words } from "./motion";
+import { enterStep, group, inView, MotionRoot, Swap, useGerak, Words } from "./motion";
 
 const Water = lazy(() => import("./water"));
 
@@ -150,6 +150,8 @@ export function LandingPage() {
   const shape = useSyncExternalStore<keyof typeof SHAPES>(watchShape, readShape, () => "wide");
   const { tall, slim, VOICES, DESKS, aside, HERE, DAWN, AROUND, START, TOPICS, SHELF, INBOX } = SHAPES[shape];
   const step = useStep();
+  /** Tulisan di air hanya tampil selama satu bab memenuhi layar, supaya tidak menimpa teks yang sedang lewat. */
+  const settled = useStep(12) === useStep(90);
   const ready = useWebGL();
   const [running, setRunning] = useState<boolean>();
   /** Tanpa WebGL, tiap bab memakai gambar diamnya sendiri; selain itu cukup gambar pembuka selama adegan dimuat. */
@@ -311,7 +313,7 @@ export function LandingPage() {
               aria-hidden
               className={cn(
                 "on-water absolute top-0 left-0 w-max max-w-32 text-center text-sm leading-tight transition-opacity duration-700 sm:max-w-none sm:text-base",
-                step && "opacity-0",
+                (step || !settled) && "opacity-0",
               )}
             >
               <span className="voice block" style={{ animationDelay: `${index * -2.6}s` }}>
@@ -329,7 +331,7 @@ export function LandingPage() {
               hidden={tall}
               className={cn(
                 "on-water absolute top-0 left-0 max-w-28 text-center leading-tight transition-[opacity,color] duration-700 sm:max-w-none sm:text-lg",
-                step !== 1 ? "opacity-0" : index === desk ? "font-semibold text-white" : "text-foam",
+                step !== 1 || !settled ? "opacity-0" : index === desk ? "font-semibold text-white" : "text-foam",
               )}
             >
               {item.desk}
@@ -344,7 +346,7 @@ export function LandingPage() {
               hidden={tall}
               className={cn(
                 "on-water absolute top-0 left-0 w-max text-lg transition-opacity duration-500",
-                step !== 4 ? "opacity-0" : !found[index] && "opacity-30",
+                step !== 4 || !settled ? "opacity-0" : !found[index] && "opacity-30",
               )}
             >
               {short}
@@ -359,11 +361,11 @@ export function LandingPage() {
                 style={OFFSCREEN}
                 ref={(element) => void (marks.current[VOICES.length + DESKS.length + index] = element)}
                 aria-pressed={on}
-                inert={step !== 3}
+                inert={step !== 3 || !settled}
                 onClick={() => support(index)}
                 className={cn(
                   "on-water pointer-events-auto absolute top-0 left-0 flex min-h-11 w-36 cursor-pointer flex-col items-center border-0 bg-transparent p-2 text-base leading-tight text-white transition-opacity duration-700 sm:w-max sm:text-xl",
-                  step !== 3 && "pointer-events-none opacity-0",
+                  (step !== 3 || !settled) && "pointer-events-none opacity-0",
                   on ? "font-semibold" : "font-normal",
                 )}
               >
@@ -376,31 +378,25 @@ export function LandingPage() {
           })}
         </div>
 
-        <m.header initial="hidden" animate="show" variants={fade} className="fixed inset-x-0 top-0 z-20 flex h-20 items-center justify-between px-6 sm:px-10">
+        {/* Tidak ikut bergulir, supaya logo dan tombolnya tidak menimpa teks bab. */}
+        <header className="enter-fade absolute inset-x-0 top-0 z-20 flex h-20 items-center justify-between px-6 sm:px-10">
           <a href="#awal" aria-label="Suaraku, ke awal halaman">
             <Image src="/suaraku-putih.svg" alt="" width={99} height={48} className="h-12 w-auto" />
           </a>
           <Button asChild variant="ghost" className="h-11 rounded-full px-5 text-base text-white hover:bg-white/15 hover:text-white">
             <Link href="/login">Masuk</Link>
           </Button>
-        </m.header>
+        </header>
 
         <main className="pointer-events-none relative">
-          <m.section
-            id="awal"
-            data-step
-            initial="hidden"
-            animate="show"
-            variants={group(0.09, 0.15)}
-            className="flex min-h-dvh flex-col items-center px-6 pt-[15dvh] text-center"
-          >
+          <section id="awal" data-step className="flex min-h-dvh flex-col items-center px-6 pt-[15dvh] text-center">
             <h1 className="max-w-[9ch] text-[clamp(3.25rem,8.6vw,8rem)] leading-[0.95] font-light tracking-[-0.05em] sm:max-w-none">
               <Words text="Suara kecil pun sampai." />
             </h1>
-            <m.p variants={rise} className="mt-6 max-w-[38ch] text-lg leading-relaxed text-foam sm:text-xl">
+            <p className="enter mt-6 max-w-[38ch] text-lg leading-relaxed text-foam sm:text-xl" style={enterStep(4)}>
               Tempat pegawai BPS Kalimantan Utara melapor, bertanya, dan berpendapat.
-            </m.p>
-            <m.form variants={rise} onSubmit={send} className="pointer-events-auto mt-auto mb-[6dvh] w-full max-w-md">
+            </p>
+            <form onSubmit={send} className="enter pointer-events-auto mt-auto mb-[6dvh] w-full max-w-md" style={enterStep(5)}>
               <Label htmlFor="suara" className="sr-only">
                 Tulis sesuatu dan lihat gelombangnya
               </Label>
@@ -421,8 +417,8 @@ export function LandingPage() {
               <p role="status" className="mt-3 mb-0 min-h-6 text-sm text-foam">
                 {arrived ? "Sampai. Ini hanya contoh, tidak ada yang dikirim." : "Tekan Enter untuk melepasnya."}
               </p>
-            </m.form>
-          </m.section>
+            </form>
+          </section>
 
           <Chapter title="Sampai ke bidang yang tepat." text="Pilih kategorinya. Bidang yang menangani langsung menerima dan membalas.">
             <div role="group" aria-label="Contoh kategori tiket" className="pointer-events-auto flex w-fit flex-wrap gap-x-8 gap-y-1">
