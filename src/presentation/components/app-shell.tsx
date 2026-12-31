@@ -1,20 +1,9 @@
 "use client";
 
 import { AppShell as DesignSystemAppShell } from "@/presentation/components/ui/app-shell";
-import {
-	Avatar as DesignSystemAvatar,
-	AvatarFallback,
-	AvatarImage,
-} from "@/presentation/components/ui/avatar";
 import { Badge } from "@/presentation/components/ui/badge";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "@/presentation/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/presentation/components/ui/dropdown-menu";
+import { SidebarAccount } from "@/presentation/components/ui/sidebar-account";
 import { usePersistedCollapsed } from "@/presentation/hooks/use-persisted-collapsed";
 import { type AppSidebarNavItem } from "@/presentation/components/ui/app-sidebar";
 import Image from "next/image";
@@ -47,78 +36,41 @@ type ShellUser = {
 
 function UserMenu({
 	user,
-	compact = false,
+	collapsed = false,
 }: {
 	user: ShellUser;
-	compact?: boolean;
+	collapsed?: boolean;
 }) {
 	const router = useRouter();
 	const { update } = useSession();
 
-	async function switchRole(role: Role) {
-		await update({ role });
-		router.push(roleHome(role));
+	async function switchRole(role: string) {
+		const session = await update({ role });
+		// `update` tidak melempar galat: sesi yang tidak berubah berarti peran gagal diganti.
+		if (session?.user?.role !== role) throw new Error("Peran gagal diganti.");
+		router.push(roleHome(role as Role));
 		router.refresh();
 	}
 
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
-				<button
-					type="button"
-					className="flex w-full min-w-0 items-center gap-2 rounded-md p-2 text-left text-sidebar-foreground transition-[color,background-color,transform] duration-fast ease-out hover:bg-sidebar-accent motion-safe:active:scale-[0.98]"
-					// Mode lengkap: nama dan peran yang tampil menjadi nama aksesibel (WCAG 2.5.3).
-					aria-label={compact ? "Menu pengguna" : undefined}
-				>
-					<DesignSystemAvatar className="size-8 shrink-0">
-						{user.foto && <AvatarImage src={user.foto} alt="" />}
-						<AvatarFallback>{user.inisial}</AvatarFallback>
-					</DesignSystemAvatar>
-					{!compact && (
-						<span className="min-w-0 flex-1">
-							<span className="block truncate text-sm font-medium">
-								{user.nama}
-							</span>
-							<span className="block truncate text-xs opacity-70">
-								{user.role}
-							</span>
-						</span>
-					)}
-					{!compact && <Icon name="chevronUp" size={13} aria-hidden="true" />}
-				</button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent side="top" align="center" className="w-56">
-				{user.roles.length > 1 && (
-					<>
-						<DropdownMenuLabel>Profil</DropdownMenuLabel>
-						{user.roles.map((role) => (
-							<DropdownMenuItem
-								key={role}
-								disabled={role === user.activeRole}
-								onSelect={() => void switchRole(role)}
-							>
-								<span className="w-4">
-									{role === user.activeRole ? "✓" : ""}
-								</span>
-								{ROLE_LABEL[role]}
-							</DropdownMenuItem>
-						))}
-						<DropdownMenuSeparator />
-					</>
-				)}
+		<SidebarAccount
+			name={user.nama}
+			initials={user.inisial}
+			avatarSrc={user.foto ?? undefined}
+			roleLabel={user.role}
+			roles={user.roles.map((role) => ({ value: role, label: ROLE_LABEL[role] }))}
+			activeRole={user.activeRole}
+			onRoleChange={switchRole}
+			menuItems={
 				<DropdownMenuItem asChild>
 					<Link href="/akun">
-						<Icon name="lock" size={13} /> Ganti Password
+						<Icon name="lock" size={16} aria-hidden="true" /> Ganti Password
 					</Link>
 				</DropdownMenuItem>
-				<DropdownMenuItem
-					// eslint-disable-next-line @next/next/no-location-assign-relative-destination -- route handler yang berlanjut ke Accounts, bukan halaman Next.js
-					onSelect={() => window.location.assign("/auth/sso/logout")}
-				>
-					<Icon name="logOut" size={13} /> Keluar
-				</DropdownMenuItem>
-			</DropdownMenuContent>
-		</DropdownMenu>
+			}
+			signOutHref="/auth/sso/logout"
+			collapsed={collapsed}
+		/>
 	);
 }
 
@@ -190,7 +142,7 @@ export function AppShell({
 						priority
 					/>
 				}
-				sidebarFooter={<UserMenu user={user} compact={collapsed} />}
+				sidebarFooter={<UserMenu user={user} collapsed={collapsed} />}
 				mobileSidebarFooter={<UserMenu user={user} />}
 				desktopBreakpoint="md"
 				topbarStart={<TopbarSearch />}

@@ -15,7 +15,8 @@ const DISABLED_RULES = [
   "scrollable-region-focusable", // <main> AppShell DS: https://github.com/bpsprovkaltara/design-system/issues/33
 ];
 
-export async function checkAccessibility(page: Page): Promise<void> {
+/** `scope`: batasi ke satu bagian, mis. menu modal yang menyembunyikan sisa halaman (aria-hidden) sambil mengunci fokus. */
+export async function checkAccessibility(page: Page, scope?: string): Promise<void> {
   // Animasi masuk (Motion) memudarkan teks; scan setelah animasi berhingga selesai, bukan di tengah fade.
   await page.evaluate(() =>
     Promise.all(
@@ -25,7 +26,8 @@ export async function checkAccessibility(page: Page): Promise<void> {
         .map((a) => a.finished),
     ),
   );
-  const result = await new AxeBuilder({ page }).withTags(WCAG_TAGS).disableRules(DISABLED_RULES).analyze();
+  const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS).disableRules(DISABLED_RULES);
+  const result = await (scope ? builder.include(scope) : builder).analyze();
   const serious = result.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
     .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
