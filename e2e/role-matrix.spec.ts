@@ -70,6 +70,10 @@ test("ganti peran dari menu akun, di sidebar lebar maupun ciut", async ({ page }
   await page.getByRole("menuitemradio", { name: "Super Admin", exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/kotak-masuk");
   await expect(account).toContainText("Super Admin");
+  // Jumlah milik peran lama (Pegawai: 0) tidak ikut terbawa.
+  const total = page.getByText(/^[1-9][\d.]* tiket$/);
+  await expect(total).toBeVisible();
+  await expect(page.getByRole("button", { name: `Terbuka ${(await total.innerText()).replace(" tiket", "")}`, exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Tutup sidebar" }).click();
   await account.click();

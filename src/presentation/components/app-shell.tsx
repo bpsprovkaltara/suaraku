@@ -6,6 +6,7 @@ import { DropdownMenuItem } from "@/presentation/components/ui/dropdown-menu";
 import { SidebarAccount } from "@/presentation/components/ui/sidebar-account";
 import { usePersistedCollapsed } from "@/presentation/hooks/use-persisted-collapsed";
 import { type AppSidebarNavItem } from "@/presentation/components/ui/app-sidebar";
+import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -43,11 +44,14 @@ function UserMenu({
 }) {
 	const router = useRouter();
 	const { update } = useSession();
+	const queryClient = useQueryClient();
 
 	async function switchRole(role: string) {
 		const session = await update({ role });
 		// `update` tidak melempar galat: sesi yang tidak berubah berarti peran gagal diganti.
 		if (session?.user?.role !== role) throw new Error("Peran gagal diganti.");
+		// Angka dan daftar milik peran lama tidak boleh tampil di halaman peran baru.
+		void queryClient.resetQueries();
 		router.push(roleHome(role as Role));
 		router.refresh();
 	}
