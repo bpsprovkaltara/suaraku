@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/presentation/components/patterns/empty-state";
-import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
 import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
   Tabs,
@@ -22,6 +22,10 @@ import {
 import { formatRelative } from "@/application/format";
 import { STATUS_CONFIG } from "@/application/tickets/status";
 import type { TicketStatus } from "@/core/entities/enums";
+import { ListToolbar } from "@/presentation/components/patterns/list-toolbar";
+import { DataTableCard } from "@/presentation/components/patterns/data-table-card";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/presentation/components/ui/table";
+import { TableEmpty } from "@/presentation/components/ui/table-empty";
 import { Icon } from "@/presentation/components/icon";
 import {
   Avatar,
@@ -29,7 +33,7 @@ import {
   TPriority,
   TStatus,
 } from "@/presentation/components/ticket-atoms";
-import { motion } from "motion/react";
+import { MotionTableBody, MotionTableRow } from "@/presentation/components/motion-table";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { SlaBadge } from "@/presentation/components/sla-badge";
@@ -147,6 +151,13 @@ export function InboxTable({
     setPage(1);
   }
 
+  function resetFilters() {
+    setQ("");
+    setCat("semua");
+    setStatusCardFilter("semua");
+    setPage(1);
+  }
+
   const total = inbox?.total ?? 0;
 
   const openCount = stats?.badges?.inboxOpen ?? 0;
@@ -165,7 +176,7 @@ export function InboxTable({
   }
 
   return (
-    <div>
+    <div className="t-daftar">
       <div className="mb-[22px]">
         <PageHeader title="Kotak Masuk Tiket" description={subtitle} />
       </div>
@@ -177,47 +188,66 @@ export function InboxTable({
         onToggle={toggleStatusCard}
       />
 
-      <div className="t-filterbar">
-        <Tabs value={tab} onValueChange={(value) => handleTabChange(value as "terbuka" | "ditutup")}>
-          <TabsList>
-            <TabsTrigger value="terbuka">
-              <Icon name="inbox" size={14} /> Terbuka{" "}
-              <span className="text-xs opacity-70">{openCount}</span>
-            </TabsTrigger>
-            <TabsTrigger value="ditutup">
-              <Icon name="check" size={14} /> Ditutup{" "}
-              <span className="text-xs opacity-70">{closedCount}</span>
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <div style={{ flex: 1 }} />
-        <div style={{ width: 180, flexShrink: 0 }}>
-          <Select value={cat} onValueChange={handleCatChange}>
-            <SelectTrigger size="sm" aria-label="Filter kategori">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="semua">Semua kategori</SelectItem>
-              {cats.map((c) => (
-                <SelectItem key={c.slug} value={c.slug}>
-                  {c.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="t-search">
-          <Icon name="search" size={14} className="t-search__ico" />
-          <Input
-            placeholder="Cari tiket…"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
+      <div className="mb-4">
+        <ListToolbar
+          chips={
+            <Tabs value={tab} onValueChange={(value) => handleTabChange(value as "terbuka" | "ditutup")}>
+              <TabsList>
+                <TabsTrigger value="terbuka" className="gap-1.5">
+                  <Icon name="inbox" size={14} /> Terbuka{" "}
+                  <span className="text-xs opacity-70">{openCount}</span>
+                </TabsTrigger>
+                <TabsTrigger value="ditutup" className="gap-1.5">
+                  <Icon name="check" size={14} /> Ditutup{" "}
+                  <span className="text-xs opacity-70">{closedCount}</span>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          }
+          search={{
+            label: "Cari tiket",
+            placeholder: "Cari tiket…",
+            defaultValue: q,
+            live: true,
+            onSubmit: (value) => {
+              setQ(value);
               setPage(1);
-            }}
-            style={{ paddingLeft: 32, height: 36 }}
-          />
-        </div>
+            },
+          }}
+          filters={
+            <div className="space-y-1.5">
+              <Label htmlFor="filter-kategori">Kategori</Label>
+              <Select value={cat} onValueChange={handleCatChange}>
+                <SelectTrigger id="filter-kategori" size="sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="semua">Semua kategori</SelectItem>
+                  {cats.map((c) => (
+                    <SelectItem key={c.slug} value={c.slug}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          }
+          activeFilters={
+            cat === "semua"
+              ? []
+              : [
+                  {
+                    key: "kategori",
+                    label: `Kategori: ${cats.find((c) => c.slug === cat)?.label ?? cat}`,
+                    onRemove: () => handleCatChange("semua"),
+                  },
+                ]
+          }
+          onReset={
+            q || cat !== "semua" || statusCardFilter !== "semua" ? resetFilters : undefined
+          }
+          summary={inbox ? `${total.toLocaleString("id-ID")} tiket` : undefined}
+        />
       </div>
 
       {rowsLoading ? (
@@ -229,118 +259,123 @@ export function InboxTable({
           description="Periksa koneksi Anda lalu coba lagi."
           compact
         />
-      ) : shown.length === 0 ? (
-        <EmptyState
-          illustration={q.trim() ? "search" : "empty"}
-          title={
-            q.trim()
-              ? "Tidak ada tiket yang cocok dengan pencarian"
-              : "Tidak ada tiket yang cocok"
-          }
-          compact
-        />
       ) : (
-        <table className="t-mtable">
-          <thead>
-            <tr>
-              <th>Tiket</th>
-              <th>Kategori</th>
-              <th>Prioritas</th>
-              <th>Status</th>
-              <th>Penanggung Jawab</th>
-              <th>Diperbarui</th>
-            </tr>
-          </thead>
-          <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
-            {shown.map((t) => (
-              <motion.tr
-                key={t.id}
-                variants={fadeInUp}
-                transition={transitionMedium}
-                // Klik baris untuk mouse; keyboard dan pembaca layar memakai tautan judul, jadi baris tetap baris tabel.
-                onClick={() => router.push(ticketHref(t.kode))}
-                style={{ cursor: "pointer" }}
-              >
-                <td>
-                  <div style={{ fontWeight: 600, fontSize: 14 }}>
-                    <Link href={ticketHref(t.kode)} onClick={(e) => e.stopPropagation()}>
-                      {t.judul}
-                    </Link>
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 11,
-                      color: "hsl(var(--content-tertiary))",
-                      marginTop: 2,
-                    }}
-                  >
-                    <span
+        <DataTableCard
+          footer={
+            shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: rowsLoading, error: rowsError }) && (
+              <TablePagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={total}
+                onPageChange={setPage}
+              />
+            )
+          }
+        >
+          <Table className="t-mtable">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tiket</TableHead>
+                <TableHead>Kategori</TableHead>
+                <TableHead>Prioritas</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Penanggung Jawab</TableHead>
+                <TableHead>Diperbarui</TableHead>
+              </TableRow>
+            </TableHeader>
+            <MotionTableBody variants={staggerContainer} initial="initial" animate="animate">
+              {shown.length === 0 && (
+                <TableEmpty
+                  colSpan={6}
+                  title={
+                    q ? "Tidak ada tiket yang cocok dengan pencarian" : "Tidak ada tiket yang cocok"
+                  }
+                />
+              )}
+              {shown.map((t) => (
+                <MotionTableRow
+                  key={t.id}
+                  variants={fadeInUp}
+                  transition={transitionMedium}
+                  // Klik baris untuk mouse; keyboard dan pembaca layar memakai tautan judul, jadi baris tetap baris tabel.
+                  onClick={() => router.push(ticketHref(t.kode))}
+                  style={{ cursor: "pointer" }}
+                >
+                  <TableCell>
+                    <div style={{ fontWeight: 600, fontSize: 14 }}>
+                      <Link href={ticketHref(t.kode)} onClick={(e) => e.stopPropagation()}>
+                        {t.judul}
+                      </Link>
+                    </div>
+                    <div
                       style={{
-                        color: `hsl(${STATUS_CONFIG[t.status as TicketStatus].hsl})`,
-                        marginRight: 4,
+                        display: "flex",
+                        alignItems: "center",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 11,
+                        color: "hsl(var(--content-tertiary))",
+                        marginTop: 2,
                       }}
                     >
-                      <Icon
-                        name={
-                          t.status === "SELESAI" || t.status === "DITUTUP"
-                            ? "checkCircle"
-                            : "ticket"
-                        }
-                        size={11}
-                        style={{ verticalAlign: -1 }}
-                      />
-                    </span>
-                    {t.kode}
-                  </div>
-                </td>
-                <td>
-                  <TCat
-                    label={t.kategori.label}
-                    icon={t.kategori.icon}
-                    bidangColor={t.kategori.bidangColor}
-                  />
-                </td>
-                <td>
-                  <TPriority level={t.prioritas} />
-                </td>
-                <td>
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
-                    <TStatus status={t.status} size="sm" />
-                    <SlaBadge status={t.status} sla={t.sla} onlyAttention />
-                  </div>
-                </td>
-                <td>
-                  <Avatar
-                    inisial={t.assignee?.inisial}
-                    nama={t.assignee?.nama}
-                    color={t.assignee?.bidangColor}
-                    size={26}
-                  />
-                </td>
-                <td
-                  style={{
-                    color: "hsl(var(--content-tertiary))",
-                    fontSize: 12,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {formatRelative(t.updatedAt)}
-                </td>
-              </motion.tr>
-            ))}
-          </motion.tbody>
-        </table>
+                      <span
+                        style={{
+                          color: `hsl(${STATUS_CONFIG[t.status as TicketStatus].hsl})`,
+                          marginRight: 4,
+                        }}
+                      >
+                        <Icon
+                          name={
+                            t.status === "SELESAI" || t.status === "DITUTUP"
+                              ? "checkCircle"
+                              : "ticket"
+                          }
+                          size={11}
+                          style={{ verticalAlign: -1 }}
+                        />
+                      </span>
+                      {t.kode}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <TCat
+                      label={t.kategori.label}
+                      icon={t.kategori.icon}
+                      bidangColor={t.kategori.bidangColor}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <TPriority level={t.prioritas} />
+                  </TableCell>
+                  <TableCell>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+                      <TStatus status={t.status} size="sm" />
+                      <SlaBadge status={t.status} sla={t.sla} onlyAttention />
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Avatar
+                      inisial={t.assignee?.inisial}
+                      nama={t.assignee?.nama}
+                      color={t.assignee?.bidangColor}
+                      size={26}
+                    />
+                  </TableCell>
+                  <TableCell
+                    style={{
+                      color: "hsl(var(--content-tertiary))",
+                      fontSize: 12,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {formatRelative(t.updatedAt)}
+                  </TableCell>
+                </MotionTableRow>
+              ))}
+            </MotionTableBody>
+          </Table>
+        </DataTableCard>
       )}
 
-      {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: rowsLoading, error: rowsError }) && (
-        <TablePagination
-          page={page}
-          pageSize={PAGE_SIZE}
-          total={total}
-          onPageChange={setPage}
-        />
-      )}
     </div>
   );
 }

@@ -5,6 +5,14 @@ import { KpiCard } from "@/presentation/components/ui/kpi-card";
 import { STATUS_CONFIG } from "@/application/tickets/status";
 import type { AnalyticsOverview } from "@/core/repositories/ITicketRepository";
 import { Icon } from "@/presentation/components/icon";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/presentation/components/ui/table";
 import { FadeIn } from "@/presentation/components/fade-in";
 import { PageSkeleton } from "@/presentation/components/patterns/page-skeleton";
 import { Avatar, Stars, TCat } from "@/presentation/components/ticket-atoms";
@@ -227,26 +235,26 @@ export function AdminPerformance({
           {label}
         </div>
       </div>
-      <table className="t-mtable" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
-        <thead>
-          <tr>
-            <th>Admin</th>
-            <th>Bidang</th>
-            <th style={{ textAlign: "right" }}>Tiket Ditangani</th>
-            <th style={{ textAlign: "right" }}>Rata-rata Waktu</th>
-            <th style={{ textAlign: "right" }}>Rating</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table className="t-mtable">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Admin</TableHead>
+            <TableHead>Bidang</TableHead>
+            <TableHead style={{ textAlign: "right" }}>Tiket Ditangani</TableHead>
+            <TableHead style={{ textAlign: "right" }}>Rata-rata Waktu</TableHead>
+            <TableHead style={{ textAlign: "right" }}>Rating</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {data.map((a, i) => (
-            <tr key={i}>
-              <td>
+            <TableRow key={i}>
+              <TableCell>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <Avatar inisial={a.inisial} nama={a.nama} color={a.bidangColor} size={28} />
                   <span style={{ fontWeight: 600 }}>{a.nama}</span>
                 </div>
-              </td>
-              <td>
+              </TableCell>
+              <TableCell>
                 <span
                   className="t-rolebadge"
                   style={{
@@ -256,8 +264,8 @@ export function AdminPerformance({
                 >
                   {a.bidangLabel}
                 </span>
-              </td>
-              <td
+              </TableCell>
+              <TableCell
                 style={{
                   textAlign: "right",
                   fontFamily: "var(--font-mono)",
@@ -265,8 +273,8 @@ export function AdminPerformance({
                 }}
               >
                 {a.tiket}
-              </td>
-              <td
+              </TableCell>
+              <TableCell
                 style={{
                   textAlign: "right",
                   fontFamily: "var(--font-mono)",
@@ -274,8 +282,8 @@ export function AdminPerformance({
                 }}
               >
                 {fmtDec(a.avgHari)} hari
-              </td>
-              <td style={{ textAlign: "right" }}>
+              </TableCell>
+              <TableCell style={{ textAlign: "right" }}>
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   <Stars value={Math.round(a.rating)} size={13} />
                   <span
@@ -284,21 +292,21 @@ export function AdminPerformance({
                     {fmtDec(a.rating)}
                   </span>
                 </div>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
           {data.length === 0 && (
-            <tr>
-              <td
+            <TableRow>
+              <TableCell
                 colSpan={5}
                 style={{ textAlign: "center", color: "hsl(var(--content-tertiary))", fontSize: 13 }}
               >
                 Belum ada data admin.
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           )}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

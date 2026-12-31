@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/presentation/components/ui/button";
 import { ConfirmDialog } from "@/presentation/components/ui/confirm-action-dialog";
-import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
 import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
   Select,
@@ -17,9 +17,13 @@ import { useToast } from "@/presentation/hooks/use-toast";
 
 import type { Role } from "@/core/entities/enums";
 import { roleBadge, shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
-import { motion } from "motion/react";
+import { MotionTableBody, MotionTableRow } from "@/presentation/components/motion-table";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Avatar } from "@/presentation/components/ticket-atoms";
+import { ListToolbar, type ListToolbarActiveFilter } from "@/presentation/components/patterns/list-toolbar";
+import { DataTableCard } from "@/presentation/components/patterns/data-table-card";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/presentation/components/ui/table";
+import { TableEmpty } from "@/presentation/components/ui/table-empty";
 import { Icon } from "@/presentation/components/icon";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@/presentation/components/ui/table-pagination";
@@ -56,7 +60,6 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
   const [bidangId, setBidangId] = useState("");
   const [status, setStatus] = useState<"semua" | "aktif" | "nonaktif">("semua");
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [drawer, setDrawer] = useState<DrawerState>({
     mode: null,
@@ -67,17 +70,12 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
   const { toast } = useToast();
   const bulkReset = useBulkResetPasswords();
 
-  useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => clearTimeout(t);
-  }, [search]);
-
   const { data: bidangList = [] } = useBidangList();
   const { data: users, isLoading, isError } = useUserList({
     role: role === "" ? undefined : role,
     bidangId: bidangId || undefined,
     aktif: status === "semua" ? undefined : status === "aktif",
-    search: debouncedSearch || undefined,
+    search: search || undefined,
   });
 
   const total = users?.length ?? 0;
@@ -87,6 +85,27 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
     (safePage - 1) * PAGE_SIZE,
     safePage * PAGE_SIZE,
   );
+
+  const activeFilters: ListToolbarActiveFilter[] = [];
+  function addFilter(key: string, label: string, clear: () => void) {
+    activeFilters.push({ key, label, onRemove: () => { clear(); setPage(1); } });
+  }
+  if (role) addFilter("peran", `Peran: ${ROLE_META[role].label}`, () => setRole(""));
+  if (bidangId) {
+    const label = bidangList.find((b) => b.id === bidangId)?.label ?? bidangId;
+    addFilter("bidang", `Bidang: ${label}`, () => setBidangId(""));
+  }
+  if (status !== "semua") {
+    addFilter("status", `Status: ${status === "aktif" ? "Aktif" : "Nonaktif"}`, () => setStatus("semua"));
+  }
+
+  function resetFilters() {
+    setSearch("");
+    setRole("");
+    setBidangId("");
+    setStatus("semua");
+    setPage(1);
+  }
 
   function openCreate() {
     setDrawer({ mode: "create", selected: null });
@@ -116,7 +135,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
   }
 
   return (
-    <div>
+    <div className="t-daftar">
       <div className="mb-[22px]">
         <PageHeader
           title="Manajemen Pengguna"
@@ -172,254 +191,249 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
 
       <MenaraSyncPanel />
 
-      <div className="t-filterbar">
-        <div style={{ width: 150, flexShrink: 0 }}>
-          <Select
-            value={role === "" ? "__all__" : role}
-            onValueChange={(value) => {
-              setRole(value === "__all__" ? "" : (value as Role));
+      <div className="mb-4">
+        <ListToolbar
+          search={{
+            label: "Cari pengguna",
+            placeholder: "Cari nama atau username…",
+            defaultValue: search,
+            live: true,
+            onSubmit: (value) => {
+              setSearch(value);
               setPage(1);
-            }}
-          >
-            <SelectTrigger size="sm" aria-label="Filter peran">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__">Semua peran</SelectItem>
-              {(Object.keys(ROLE_META) as Role[]).map((r) => (
-                <SelectItem key={r} value={r}>
-                  {ROLE_META[r].label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div style={{ width: 160, flexShrink: 0 }}>
-          <Select
-            value={bidangId === "" ? "__all__" : bidangId}
-            onValueChange={(value) => {
-              setBidangId(value === "__all__" ? "" : value);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger size="sm" aria-label="Filter bidang">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__">Semua bidang</SelectItem>
-              {bidangList.map((b) => (
-                <SelectItem key={b.id} value={b.id}>
-                  {b.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div style={{ width: 140, flexShrink: 0 }}>
-          <Select
-            value={status}
-            onValueChange={(value) => {
-              setStatus(value as "semua" | "aktif" | "nonaktif");
-              setPage(1);
-            }}
-          >
-            <SelectTrigger size="sm" aria-label="Filter status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="semua">Semua status</SelectItem>
-              <SelectItem value="aktif">Aktif</SelectItem>
-              <SelectItem value="nonaktif">Nonaktif</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="t-search" style={{ flex: 1, minWidth: 200 }}>
-          <Icon name="search" size={14} className="t-search__ico" />
-          <Input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Cari nama atau username…"
-            style={{ paddingLeft: 32, paddingRight: search.trim() ? 32 : undefined, height: 36 }}
-          />
-          {search.trim() && (
-            <button
-              type="button"
-              aria-label="Hapus pencarian"
-              onClick={() => setSearch("")}
-              className="t-search__clear"
-            >
-              <Icon name="x" size={14} />
-            </button>
-          )}
-        </div>
+            },
+          }}
+          filters={
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="filter-peran">Peran</Label>
+                <Select
+                  value={role === "" ? "__all__" : role}
+                  onValueChange={(value) => {
+                    setRole(value === "__all__" ? "" : (value as Role));
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger id="filter-peran" size="sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__all__">Semua peran</SelectItem>
+                    {(Object.keys(ROLE_META) as Role[]).map((r) => (
+                      <SelectItem key={r} value={r}>
+                        {ROLE_META[r].label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="filter-bidang">Bidang</Label>
+                <Select
+                  value={bidangId === "" ? "__all__" : bidangId}
+                  onValueChange={(value) => {
+                    setBidangId(value === "__all__" ? "" : value);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger id="filter-bidang" size="sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__all__">Semua bidang</SelectItem>
+                    {bidangList.map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="filter-status">Status</Label>
+                <Select
+                  value={status}
+                  onValueChange={(value) => {
+                    setStatus(value as "semua" | "aktif" | "nonaktif");
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger id="filter-status" size="sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="semua">Semua status</SelectItem>
+                    <SelectItem value="aktif">Aktif</SelectItem>
+                    <SelectItem value="nonaktif">Nonaktif</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          }
+          activeFilters={activeFilters}
+          onReset={search || activeFilters.length > 0 ? resetFilters : undefined}
+          summary={users ? `${total.toLocaleString("id-ID")} pengguna` : undefined}
+        />
       </div>
 
       {isLoading ? (
         <TableRowsSkeleton rows={6} cols={5} />
-      ) : !users || users.length === 0 ? (
-        <div className="t-empty">Tidak ada pengguna yang cocok.</div>
+      ) : isError ? (
+        <div className="t-empty">Daftar pengguna gagal dimuat. Muat ulang halaman.</div>
       ) : (
-        <table className="t-mtable">
-          <thead>
-            <tr>
-              <th>Pengguna</th>
-              <th>Unit Kerja</th>
-              <th>Bidang</th>
-              <th>Peran</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
-            {paged.map((u) => {
-              const bidang = u.bidangId
-                ? bidangList.find((b) => b.id === u.bidangId)
-                : null;
-              const avatarColor = bidang?.color ?? null;
+        <DataTableCard
+          footer={
+            shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
+              <TablePagination
+                page={safePage}
+                pageSize={PAGE_SIZE}
+                total={total}
+                onPageChange={setPage}
+              />
+            )
+          }
+        >
+          <Table className="t-mtable">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Pengguna</TableHead>
+                <TableHead>Unit Kerja</TableHead>
+                <TableHead>Bidang</TableHead>
+                <TableHead>Peran</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <MotionTableBody variants={staggerContainer} initial="initial" animate="animate">
+              {total === 0 && <TableEmpty colSpan={6} title="Tidak ada pengguna yang cocok" />}
+              {paged.map((u) => {
+                const bidang = u.bidangId
+                  ? bidangList.find((b) => b.id === u.bidangId)
+                  : null;
+                const avatarColor = bidang?.color ?? null;
 
-              return (
-                <motion.tr
-                  key={u.id}
-                  variants={fadeInUp}
-                  transition={transitionMedium}
-                  onClick={() => openEdit(u)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      if (e.key === " ") e.preventDefault();
-                      openEdit(u);
-                    }
-                  }}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`Ubah ${u.nama}`}
-                  style={{ cursor: "pointer" }}
-                >
-                  <td>
-                    <div
-                      style={{ display: "flex", alignItems: "center", gap: 10 }}
-                    >
-                      <Avatar
-                        inisial={u.inisial}
-                        nama={u.nama}
-                        color={avatarColor}
-                        size={32}
-                        foto={u.foto}
-                      />
-                      <div>
-                        <div style={{ fontWeight: 600 }}>{u.nama}</div>
-                        <div
+                return (
+                  <MotionTableRow
+                    key={u.id}
+                    variants={fadeInUp}
+                    transition={transitionMedium}
+                    onClick={() => openEdit(u)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <TableCell>
+                      <div
+                        style={{ display: "flex", alignItems: "center", gap: 10 }}
+                      >
+                        <Avatar
+                          inisial={u.inisial}
+                          nama={u.nama}
+                          color={avatarColor}
+                          size={32}
+                          foto={u.foto}
+                        />
+                        <div>
+                          <div style={{ fontWeight: 600 }}>{u.nama}</div>
+                          <div
+                            style={{
+                              fontSize: 11.5,
+                              color: "hsl(var(--content-tertiary))",
+                            }}
+                          >
+                            @{u.username}
+                          </div>
+                          {u.nip && (
+                            <div
+                              style={{
+                                fontSize: 11.5,
+                                color: "hsl(var(--content-tertiary))",
+                              }}
+                            >
+                              NIP {u.nip}
+                            </div>
+                          )}
+                          {u.nipBps && (
+                            <div
+                              style={{
+                                fontSize: 11.5,
+                                color: "hsl(var(--content-tertiary))",
+                              }}
+                            >
+                              NIP BPS {u.nipBps}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>{u.unitKerja ?? "—"}</TableCell>
+                    <TableCell>
+                      {bidang ? (
+                        <span
                           style={{
-                            fontSize: 11.5,
-                            color: "hsl(var(--content-tertiary))",
+                            color: `hsl(${bidang.color})`,
+                            fontWeight: 600,
                           }}
                         >
-                          @{u.username}
-                        </div>
-                        {u.nip && (
-                          <div
-                            style={{
-                              fontSize: 11.5,
-                              color: "hsl(var(--content-tertiary))",
-                            }}
-                          >
-                            NIP {u.nip}
-                          </div>
-                        )}
-                        {u.nipBps && (
-                          <div
-                            style={{
-                              fontSize: 11.5,
-                              color: "hsl(var(--content-tertiary))",
-                            }}
-                          >
-                            NIP BPS {u.nipBps}
-                          </div>
-                        )}
+                          {bidang.label}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                        {u.roles.map((r) => (
+                          <RolePill key={r} role={r} />
+                        ))}
                       </div>
-                    </div>
-                  </td>
-                  <td>{u.unitKerja ?? "—"}</td>
-                  <td>
-                    {bidang ? (
-                      <span
-                        style={{
-                          color: `hsl(${bidang.color})`,
-                          fontWeight: 600,
-                        }}
-                      >
-                        {bidang.label}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                      {u.roles.map((r) => (
-                        <RolePill key={r} role={r} />
-                      ))}
-                    </div>
-                  </td>
-                  <td>
-                    {u.aktif ? (
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 600,
-                          color: "hsl(var(--feedback-success))",
-                          background: "hsl(var(--feedback-success) / .1)",
-                          borderRadius: 9999,
-                          padding: "2px 8px",
-                        }}
-                      >
-                        Aktif
-                      </span>
-                    ) : (
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 600,
-                          color: "hsl(var(--content-tertiary))",
-                          background: "hsl(var(--surface-sunken))",
-                          border: "1px solid hsl(var(--border-subtle))",
-                          borderRadius: 9999,
-                          padding: "2px 8px",
-                        }}
-                      >
-                        Nonaktif
-                      </span>
-                    )}
-                  </td>
-                  <td
-                    onClick={(e) => e.stopPropagation()}
-                    onKeyDown={(e) => e.stopPropagation()}
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openEdit(u)}
-                      aria-label={`Edit ${u.nama}`}
+                    </TableCell>
+                    <TableCell>
+                      {u.aktif ? (
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 600,
+                            color: "hsl(var(--feedback-success))",
+                            background: "hsl(var(--feedback-success) / .1)",
+                            borderRadius: 9999,
+                            padding: "2px 8px",
+                          }}
+                        >
+                          Aktif
+                        </span>
+                      ) : (
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 600,
+                            color: "hsl(var(--content-tertiary))",
+                            background: "hsl(var(--surface-sunken))",
+                            border: "1px solid hsl(var(--border-subtle))",
+                            borderRadius: 9999,
+                            padding: "2px 8px",
+                          }}
+                        >
+                          Nonaktif
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <Icon name="edit" size={15} />
-                    </Button>
-                  </td>
-                </motion.tr>
-              );
-            })}
-          </motion.tbody>
-        </table>
-      )}
-
-      {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
-        <TablePagination
-          page={safePage}
-          pageSize={PAGE_SIZE}
-          total={total}
-          onPageChange={setPage}
-        />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEdit(u)}
+                        aria-label={`Edit ${u.nama}`}
+                      >
+                        <Icon name="edit" size={15} />
+                      </Button>
+                    </TableCell>
+                  </MotionTableRow>
+                );
+              })}
+            </MotionTableBody>
+          </Table>
+        </DataTableCard>
       )}
 
       {drawer.mode !== null && (

@@ -7,9 +7,12 @@ import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { PageHeader } from "@/presentation/components/ui/page-header";
 
-import { motion } from "motion/react";
+import { MotionTableBody, MotionTableRow } from "@/presentation/components/motion-table";
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { Drawer } from "@/presentation/components/drawer";
+import { DataTableCard } from "@/presentation/components/patterns/data-table-card";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/presentation/components/ui/table";
+import { TableEmpty } from "@/presentation/components/ui/table-empty";
 import { Icon } from "@/presentation/components/icon";
 import { ListSkeleton } from "@/presentation/components/skeleton";
 import { TablePagination } from "@/presentation/components/ui/table-pagination";
@@ -257,7 +260,7 @@ export function BidangManagement() {
   const colorValid = HSL_RE.test(form.color.trim());
 
   return (
-    <div>
+    <div className="t-daftar">
       {/* Page header */}
       <div className="mb-[22px]">
         <PageHeader
@@ -282,89 +285,92 @@ export function BidangManagement() {
         <div className="t-empty">
           {error instanceof Error ? error.message : "Gagal memuat data."}
         </div>
-      ) : !allBidang || allBidang.length === 0 ? (
-        <div className="t-empty">Belum ada bidang.</div>
       ) : (
-        <table className="t-mtable">
-          <thead>
-            <tr>
-              <th style={{ width: 64 }}>Warna</th>
-              <th>Label</th>
-              <th>Nama Lengkap</th>
-              <th>Slug</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <motion.tbody variants={staggerContainer} initial="initial" animate="animate">
-            {paged.map((row) => (
-              <motion.tr key={row.id} variants={fadeInUp} transition={transitionMedium}>
-                {/* WARNA */}
-                <td>
-                  <span
-                    aria-hidden
+        <DataTableCard
+          footer={
+            shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
+              <TablePagination
+                page={safePage}
+                pageSize={PAGE_SIZE}
+                total={total}
+                onPageChange={setPage}
+              />
+            )
+          }
+        >
+          <Table className="t-mtable">
+            <TableHeader>
+              <TableRow>
+                <TableHead style={{ width: 64 }}>Warna</TableHead>
+                <TableHead>Label</TableHead>
+                <TableHead>Nama Lengkap</TableHead>
+                <TableHead>Slug</TableHead>
+                <TableHead>Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <MotionTableBody variants={staggerContainer} initial="initial" animate="animate">
+              {total === 0 && <TableEmpty colSpan={5} title="Belum ada bidang" />}
+              {paged.map((row) => (
+                <MotionTableRow key={row.id} variants={fadeInUp} transition={transitionMedium}>
+                  {/* WARNA */}
+                  <TableCell>
+                    <span
+                      aria-hidden
+                      style={{
+                        display: "inline-block",
+                        width: 18,
+                        height: 18,
+                        borderRadius: 9999,
+                        background: `hsl(${row.color})`,
+                        border: "1px solid hsl(var(--border-subtle))",
+                      }}
+                    />
+                  </TableCell>
+
+                  {/* LABEL */}
+                  <TableCell style={{ fontWeight: 600 }}>{row.label}</TableCell>
+
+                  {/* NAMA LENGKAP */}
+                  <TableCell>{row.namaLengkap}</TableCell>
+
+                  {/* SLUG */}
+                  <TableCell
                     style={{
-                      display: "inline-block",
-                      width: 18,
-                      height: 18,
-                      borderRadius: 9999,
-                      background: `hsl(${row.color})`,
-                      border: "1px solid hsl(var(--border-subtle))",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: 12,
+                      color: "hsl(var(--content-tertiary))",
                     }}
-                  />
-                </td>
+                  >
+                    {row.slug}
+                  </TableCell>
 
-                {/* LABEL */}
-                <td style={{ fontWeight: 600 }}>{row.label}</td>
-
-                {/* NAMA LENGKAP */}
-                <td>{row.namaLengkap}</td>
-
-                {/* SLUG */}
-                <td
-                  style={{
-                    fontFamily: "var(--font-mono)",
-                    fontSize: 12,
-                    color: "hsl(var(--content-tertiary))",
-                  }}
-                >
-                  {row.slug}
-                </td>
-
-                {/* AKSI */}
-                <td>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openEdit(row)}
-                      aria-label={`Edit ${row.label}`}
-                    >
-                      <Icon name="edit" size={15} />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openDelete(row)}
-                      aria-label={`Hapus ${row.label}`}
-                      style={{ color: "hsl(var(--feedback-danger))" }}
-                    >
-                      <Icon name="trash" size={15} />
-                    </Button>
-                  </div>
-                </td>
-              </motion.tr>
-            ))}
-          </motion.tbody>
-        </table>
-      )}
-
-      {shouldShowTablePagination({ total, pageSize: PAGE_SIZE, loading: isLoading, error: isError }) && (
-        <TablePagination
-          page={safePage}
-          pageSize={PAGE_SIZE}
-          total={total}
-          onPageChange={setPage}
-        />
+                  {/* AKSI */}
+                  <TableCell>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEdit(row)}
+                        aria-label={`Edit ${row.label}`}
+                      >
+                        <Icon name="edit" size={15} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openDelete(row)}
+                        aria-label={`Hapus ${row.label}`}
+                        style={{ color: "hsl(var(--feedback-danger))" }}
+                      >
+                        <Icon name="trash" size={15} />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </MotionTableRow>
+              ))}
+            </MotionTableBody>
+          </Table>
+        </DataTableCard>
       )}
 
       {/* Create / Edit drawer */}
