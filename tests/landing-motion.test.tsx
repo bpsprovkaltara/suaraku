@@ -14,7 +14,7 @@ describe("gerak halaman depan", () => {
     );
     expect(html).toContain('<span class="sr-only">Suara kecil pun sampai.</span>');
     expect(html).toContain('aria-hidden="true"');
-    expect(html.match(/class="inline-block"/g)).toHaveLength(4);
+    expect(html.match(/class="enter inline-block"/g)).toHaveLength(4);
   });
 
   it("menampilkan satu isi saja pada pergantian, berupa span atau div", () => {

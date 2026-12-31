@@ -2,7 +2,7 @@
 
 import { AnimatePresence, LazyMotion, MotionConfig, useReducedMotion, type Transition, type Variants } from "motion/react";
 import * as m from "motion/react-m";
-import { Fragment, useMemo, type ReactNode } from "react";
+import { Fragment, useMemo, type CSSProperties, type ReactNode } from "react";
 
 /** Fitur animasi Motion diunduh terpisah, setelah halaman tampil. */
 const loadFeatures = () => import("./motion-features").then((module) => module.default);
@@ -69,9 +69,14 @@ export const group = (stagger = 0.1, delay = 0): Variants => ({
 /** Dijalankan sekali ketika bagiannya mulai terlihat. */
 export const inView = (amount = 0.3) => ({ initial: "hidden", whileInView: "show", viewport: { once: true, amount } }) as const;
 
-/** Kalimat yang kata-katanya naik bergiliran; pembaca layar tetap membaca satu kalimat utuh. */
+/**
+ * Urutan muncul kelas `.enter` di `landing.css`. Layar pertama sengaja memakai CSS, bukan Motion, supaya
+ * teksnya terlihat sejak HTML awal dan tidak menunggu skrip.
+ */
+export const enterStep = (index: number) => ({ "--step": index }) as CSSProperties;
+
+/** Kalimat pembuka yang kata-katanya naik bergiliran; pembaca layar tetap membaca satu kalimat utuh. */
 export function Words({ text }: { text: string }) {
-  const { rise } = useGerak();
   return (
     <>
       <span className="sr-only">{text}</span>
@@ -79,9 +84,9 @@ export function Words({ text }: { text: string }) {
         {text.split(" ").map((word, index) => (
           <Fragment key={`${word}-${index}`}>
             {index > 0 && " "}
-            <m.span variants={rise} className="inline-block">
+            <span className="enter inline-block" style={enterStep(index)}>
               {word}
-            </m.span>
+            </span>
           </Fragment>
         ))}
       </span>
