@@ -116,7 +116,38 @@ SLA targets are set per category by a SUPERADMIN under **Kategori**. Categories 
 
 ## Backup and restore
 
-Back up both the PostgreSQL database and the uploads volume before a deployment that changes data. Store backups outside the host with access controls, and regularly test restoration into an isolated environment. Backup location, schedule, retention, and tested recovery procedure are operator-maintained; they cannot be inferred from this repository.
+Back up both the PostgreSQL database and the uploads volume before a deployment that changes data. Store backups outside the host with access controls, and regularly test restoration into an isolated environment. Backup location, schedule and retention are operator-maintained; they cannot be inferred from this repository.
+
+The production backup follows these rules:
+
+- A separate machine pulls the copies over SSH. The application host has no access to them, so it cannot delete them.
+- It runs weekly, and a missed run starts when that machine is on again. The last 26 copies are kept. A new copy replaces nothing until it is complete and readable.
+- Copies hold personal data. Only the operator's account may read them.
+- A failed run sends the operator a WhatsApp message through new-reminder. That service can be down together with the application, so sending is retried until it is accepted.
+- Environment secrets such as `AUTH_SECRET` are not part of the backup. Keep them in the password manager.
+
+Take a copy of both. `pg_restore -f /dev/null` reads the whole dump, so it also finds one that was cut off:
+
+```sh
+docker exec <db-container> sh -c 'pg_dump -U "$POSTGRES_USER" -Fc suaraku' > suaraku.dump
+pg_restore -f /dev/null suaraku.dump
+docker exec <app-container> tar -C <UPLOAD_DIR> -czf - . > uploads.tar.gz
+```
+
+Restore the database into a new, empty database first, and check it before pointing the application at it:
+
+```sh
+createdb -h <host> -U <user> suaraku_restore
+pg_restore -h <host> -U <user> -d suaraku_restore --no-owner --no-acl suaraku.dump
+```
+
+Restore attachments through the app container, so the files belong to its user. Files with the same name are overwritten; list the archive first with `tar -tzf uploads.tar.gz`.
+
+```sh
+docker exec -i <app-container> tar -C <UPLOAD_DIR> -xzf - < uploads.tar.gz
+```
+
+Then open an attachment from its ticket. Repeat the restore test after a PostgreSQL major upgrade or a change to the backup.
 
 ## Rollback
 
