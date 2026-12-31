@@ -45,18 +45,41 @@ uniform float time;
 uniform vec3 sources[SOURCES];
 uniform vec4 drops[DROPS];
 const float K = 3.7;
+/** Arus pelan membelokkan lingkaran, sehingga riaknya tidak pernah bulat sempurna. */
+vec2 current(vec2 p) {
+  return 0.17 * vec2(
+    sin(p.y * 0.62 + time * 0.21) + 0.6 * sin(p.x * 0.41 - time * 0.16 + 2.0),
+    sin(p.x * 0.55 - time * 0.18 + 1.0) + 0.6 * sin(p.y * 0.47 + time * 0.13)
+  );
+}
+/** Alun di seluruh permukaan. Seperti di air sungguhan, gelombang panjang berjalan lebih cepat daripada yang pendek. */
+vec3 swell(vec2 p, vec2 way, float k, float high) {
+  float phase = k * dot(way, p) - 0.78 * sqrt(k) * time;
+  return vec3(way * k * cos(phase), sin(phase)) * high;
+}
 // xy = kemiringan, z = tinggi permukaan.
 vec3 surface(vec2 p) {
-  vec3 total = vec3(0.0);
+  vec2 bend = current(p);
+  vec3 total = swell(p + bend, vec2(0.80, 0.60), 0.83, 0.016) + swell(p - bend, vec2(-0.47, 0.88), 1.37, 0.012)
+    + swell(p + bend * 2.0, vec2(0.96, -0.28), 2.90, 0.0055) + swell(p, vec2(0.17, 0.98), 4.60, 0.0032);
   for (int i = 0; i < SOURCES; i++) {
     if (sources[i].z < 0.002) continue;
     vec2 d = p - sources[i].xy;
     float r = length(d) + 0.001;
-    float envelope = sources[i].z * smoothstep(0.05, 1.2, r) * exp(-r * 0.105);
-    float phase = K * r - time * 1.5;
+    d += bend * smoothstep(0.4, 4.5, r);
+    r = length(d) + 0.001;
+    // Tiap lingkaran membawa kuat suara saat ia dilepas, jadi tinggi dan jaraknya tidak seragam.
+    float born = time - r * K / 1.5 + float(i) * 7.0;
+    float strength = 0.98 + 0.28 * sin(born * 0.47) + 0.20 * sin(born * 0.83 + 1.7);
+    strength *= 0.86 + 0.14 * sin(d.x / r * 2.6 + d.y / r * 1.9 + r * 0.45 + time * 0.10);
+    float envelope = sources[i].z * strength * smoothstep(0.05, 1.2, r) * exp(-r * 0.088);
+    float phase = K * r - time * 1.5 + 0.55 * sin(born * 0.31);
     // Puncak tipis dengan lembah landai, seperti riak di air tenang.
     float crest = exp(1.8 * (sin(phase) - 1.0));
     total += vec3(d / r * envelope * cos(phase) * crest * 1.8, envelope * crest);
+    // Riak pendek menumpang di atasnya dan lebih cepat hilang.
+    float small = 8.6 * r - time * 2.29;
+    total += vec3(d / r * cos(small) * 0.55, sin(small) * 0.10) * envelope * exp(-r * 0.22);
   }
   for (int i = 0; i < DROPS; i++) {
     float age = time - drops[i].z;
@@ -140,7 +163,7 @@ void main() {
       vec2 off = hit.xz - lights[i].xy;
       // Pantulan memanjang ke arah pengamat, dengan inti terang di pangkalnya.
       vec2 near = normalize(eye.xz - lights[i].xy);
-      float along = dot(off, near), across = dot(off, vec2(near.y, -near.x)) + g.x * 1.4;
+      float along = dot(off, near), across = dot(off, vec2(near.y, -near.x)) + g.x * 0.55;
       float reach = far * 0.010;
       water += AMBER * lights[i].z * (0.42 * exp(-across * across / (reach * reach * 0.5) - along * along * (along > 0.0 ? 0.55 : 40.0)) + 0.13 * exp(-dot(off, off) * 1.1));
       water += vec3(1.0, 0.86, 0.60) * lights[i].z * exp(-dot(off, off) / (reach * reach)) * 0.9;

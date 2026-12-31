@@ -7,11 +7,6 @@ import { EmptyState } from "@/presentation/components/patterns/empty-state";
 import { Label } from "@/presentation/components/ui/label";
 import { PageHeader } from "@/presentation/components/ui/page-header";
 import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@/presentation/components/ui/tabs";
-import {
   Select,
   SelectContent,
   SelectItem,
@@ -37,10 +32,7 @@ import { MotionTableBody, MotionTableRow } from "@/presentation/components/motio
 import { fadeInUp, staggerContainer, transitionMedium } from "@/presentation/lib/motion";
 import { TableRowsSkeleton } from "@/presentation/components/skeleton";
 import { SlaBadge } from "@/presentation/components/sla-badge";
-import {
-  InboxSummary,
-  type InboxSummaryFilter,
-} from "@/presentation/components/inbox-summary";
+import { INBOX_SCOPES, InboxScope, type InboxScopeId } from "@/presentation/components/inbox-scope";
 import { TablePagination } from "@/presentation/components/ui/table-pagination";
 import { shouldShowTablePagination } from "@/presentation/lib/design-system-adapters";
 import { DEFAULT_PAGE_SIZE } from "@/presentation/lib/constants";
@@ -51,53 +43,16 @@ import {
   type InboxFilter,
 } from "@/presentation/hooks/use-tickets";
 
-type TabId = "terbuka" | "ditutup";
-type StatusCardFilter = InboxSummaryFilter;
-
 const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
-function buildInboxFilter(
-  tab: TabId,
-  statusCardFilter: StatusCardFilter,
-  cat: string,
-  page: number,
-  search: string,
-): InboxFilter {
-  const filter: InboxFilter = {
+function buildInboxFilter(scope: InboxScopeId, cat: string, page: number, search: string): InboxFilter {
+  return {
+    ...INBOX_SCOPES.find((item) => item.id === scope)?.filter,
     kategori: cat === "semua" ? undefined : cat,
     search: search.trim() || undefined,
     page,
     pageSize: PAGE_SIZE,
   };
-
-  if (statusCardFilter === "baru") {
-    filter.status = "BARU";
-    return filter;
-  }
-  if (statusCardFilter === "diproses") {
-    filter.status = "DIPROSES";
-    return filter;
-  }
-  if (statusCardFilter === "belumDitugaskan") {
-    filter.assignee = "none";
-    return filter;
-  }
-  if (statusCardFilter === "selesai") {
-    if (tab === "ditutup") {
-      filter.status = "DITUTUP";
-    } else {
-      filter.status = "SELESAI";
-    }
-    return filter;
-  }
-
-  if (tab === "ditutup") {
-    filter.status = "DITUTUP";
-  } else {
-    filter.statusNot = "DITUTUP";
-  }
-
-  return filter;
 }
 
 const ticketHref = (kode: string) => `/tiket/${kode}`;
@@ -111,17 +66,15 @@ export function InboxTable({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [tab, setTab] = useState<TabId>("terbuka");
+  const [scope, setScope] = useState<InboxScopeId>("terbuka");
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [cat, setCat] = useState("semua");
   const [page, setPage] = useState(1);
-  const [statusCardFilter, setStatusCardFilter] =
-    useState<StatusCardFilter>("semua");
   const [lastKnownTotal, setLastKnownTotal] = useState<number | null>(null);
 
   const inboxFilter = useMemo(
-    () => buildInboxFilter(tab, statusCardFilter, cat, page, q),
-    [tab, statusCardFilter, cat, page, q],
+    () => buildInboxFilter(scope, cat, page, q),
+    [scope, cat, page, q],
   );
 
   const {
@@ -129,20 +82,14 @@ export function InboxTable({
     isLoading: rowsLoading,
     isError: rowsError,
   } = useInbox(inboxFilter);
-  const { data: stats, isLoading: statsLoading } = useInboxStats();
+  const { data: stats } = useInboxStats();
   const { data: cats = [] } = useKategoriList({
     aktif: true,
     bidangId: bidangId ?? undefined,
   });
 
-  function toggleStatusCard(id: StatusCardFilter) {
-    setStatusCardFilter((prev) => (prev === id ? "semua" : id));
-    setPage(1);
-  }
-
-  function handleTabChange(next: TabId) {
-    setTab(next);
-    setStatusCardFilter("semua");
+  function handleScopeChange(next: InboxScopeId) {
+    setScope(next);
     setPage(1);
   }
 
@@ -154,14 +101,11 @@ export function InboxTable({
   function resetFilters() {
     setQ("");
     setCat("semua");
-    setStatusCardFilter("semua");
+    setScope("terbuka");
     setPage(1);
   }
 
   const total = inbox?.total ?? 0;
-
-  const openCount = stats?.badges?.inboxOpen ?? 0;
-  const closedCount = stats?.ditutup ?? 0;
 
   const shown = inbox?.items ?? [];
 
@@ -181,28 +125,14 @@ export function InboxTable({
         <PageHeader title="Kotak Masuk Tiket" description={subtitle} />
       </div>
 
-      <InboxSummary
-        stats={stats}
-        loading={statsLoading}
-        active={statusCardFilter}
-        onToggle={toggleStatusCard}
-      />
-
       <div className="mb-4">
         <ListToolbar
           chips={
-            <Tabs value={tab} onValueChange={(value) => handleTabChange(value as "terbuka" | "ditutup")}>
-              <TabsList>
-                <TabsTrigger value="terbuka" className="gap-1.5">
-                  <Icon name="inbox" size={14} /> Terbuka{" "}
-                  <span className="text-xs opacity-70">{openCount}</span>
-                </TabsTrigger>
-                <TabsTrigger value="ditutup" className="gap-1.5">
-                  <Icon name="check" size={14} /> Ditutup{" "}
-                  <span className="text-xs opacity-70">{closedCount}</span>
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <InboxScope
+              counts={stats && { ...stats, terbuka: stats.badges.inboxOpen ?? 0 }}
+              active={scope}
+              onSelect={handleScopeChange}
+            />
           }
           search={{
             label: "Cari tiket",
@@ -244,7 +174,7 @@ export function InboxTable({
                 ]
           }
           onReset={
-            q || cat !== "semua" || statusCardFilter !== "semua" ? resetFilters : undefined
+            q || cat !== "semua" || scope !== "terbuka" ? resetFilters : undefined
           }
           summary={inbox ? `${total.toLocaleString("id-ID")} tiket` : undefined}
         />
