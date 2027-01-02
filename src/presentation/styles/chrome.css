@@ -3147,17 +3147,8 @@ input[type="number" i] {
 	}
 }
 
-/* ---------- App shell sidebar: brand-aligned toggle & active marker ----------
-   The DS toggle button and active-route marker bind to --sidebar-active, which
-   defaults to a cyan (196 100% 50%) that clashes with the navy + amber brand.
-   Re-bind it to the BPS amber accent inside the shell so the collapse toggle and
-   the active nav indicator read as brand colour. The anon-feedback banner
-   (rendered outside the shell) keeps its original cyan. */
-[data-slot="app-shell"] {
-	--sidebar-active: var(--amber-500);
-}
-
-/* Amber-500 against the DS default white icon misses the 3:1 graphics-contrast
+/* ---------- App shell sidebar: toggle chevron ----------
+   Amber-500 against the DS default white icon misses the 3:1 graphics-contrast
    floor (~2.2:1). Render the toggle chevron in near-black navy for legibility. */
 [data-slot="app-shell"] button[aria-controls="app-shell-sidebar"] {
 	color: hsl(var(--navy-950));
