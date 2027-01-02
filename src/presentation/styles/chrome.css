@@ -954,7 +954,7 @@ input[type="number" i] {
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	color: hsl(196 100% 50%); /* BPS cyan; --sidebar-active is amber */
+	color: hsl(var(--sidebar-active));
 	position: relative;
 	z-index: 1;
 }
