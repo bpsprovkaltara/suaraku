@@ -32,7 +32,7 @@ colors:
   sidebar-bg: "hsl(218 70% 8%)"
   sidebar-foreground: "hsl(0 0% 100%)"
   sidebar-muted: "hsl(213 27% 64%)"
-  sidebar-active: "hsl(196 100% 50%)"
+  sidebar-active: "hsl(35 93% 54%)"
   sidebar-border: "hsl(214 52% 20%)"
 typography:
   display:
@@ -201,7 +201,7 @@ Palet mengikuti token semantik design system. Nilai di frontmatter adalah salura
 ### Primary
 
 - **Brand navy** (`brand-primary`, hsl(214 52% 20%)): warna utama tombol default, fokus, dan teks bermerek. Teks di atasnya pada tombol memakai `navy-50` (hsl(210 40% 98%)), yaitu `--primary-foreground`. `--brand-primary-fg` sendiri putih (hsl(0 0% 100%)).
-- **Sidebar** (`sidebar-bg`, hsl(218 70% 8%)): rel aplikasi. Teks sidebar hsl(0 0% 100%), label nonaktif `sidebar-muted` (hsl(213 27% 64%)), garis `sidebar-border` (hsl(214 52% 20%)). Item aktif memakai lapisan putih 10% dan batang 3px `sidebar-active` (hsl(196 100% 50%)).
+- **Sidebar** (`sidebar-bg`, hsl(218 70% 8%)): rel aplikasi. Teks sidebar hsl(0 0% 100%), label nonaktif `sidebar-muted` (hsl(213 27% 64%)), garis `sidebar-border` (hsl(214 52% 20%)). Item aktif memakai lapisan putih 10% dan batang 3px `sidebar-active` (amber yang sama dengan `brand-accent`, hsl(35 93% 54%)).
 
 ### Secondary
 

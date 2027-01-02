@@ -37,9 +37,9 @@
       }
     },
     "bps-tokens": {
-      "hash": "c8cb8ef4fda444fc",
+      "hash": "b5d5c10a97f322c5",
       "files": {
-        "src/styles/bps-tokens.css": "c8cb8ef4fda444fc"
+        "src/styles/bps-tokens.css": "b5d5c10a97f322c5"
       }
     },
     "bps-ui-sync": {
@@ -49,9 +49,9 @@
       }
     },
     "breadcrumb": {
-      "hash": "6cfd77c8283bda28",
+      "hash": "0cf67fe777d6ca1f",
       "files": {
-        "src/presentation/components/ui/breadcrumb.tsx": "4a8f631e324bffb2"
+        "src/presentation/components/ui/breadcrumb.tsx": "b469132271fc6b89"
       }
     },
     "button": {
@@ -67,9 +67,9 @@
       }
     },
     "calendar": {
-      "hash": "b19db273eb047581",
+      "hash": "3d1b52d9a23359d9",
       "files": {
-        "src/presentation/components/ui/calendar.tsx": "dd547d608a4e4db6"
+        "src/presentation/components/ui/calendar.tsx": "8cf1cab9993177ae"
       }
     },
     "card": {
@@ -109,15 +109,15 @@
       }
     },
     "date-picker": {
-      "hash": "d231388b1f6a7648",
+      "hash": "160a1cbe85f8e375",
       "files": {
-        "src/presentation/components/ui/date-picker.tsx": "42d6accbca81fd41"
+        "src/presentation/components/ui/date-picker.tsx": "87f96ad05b270c58"
       }
     },
     "dialog": {
-      "hash": "c5aad7842d47c5d7",
+      "hash": "89b990793e029a63",
       "files": {
-        "src/presentation/components/ui/dialog.tsx": "bf54ea4681481ef5"
+        "src/presentation/components/ui/dialog.tsx": "21d6f51394e5e840"
       }
     },
     "dropdown-menu": {
@@ -127,9 +127,9 @@
       }
     },
     "empty-state": {
-      "hash": "34b8d08cd2bae31f",
+      "hash": "0ace1f6be20d6270",
       "files": {
-        "src/presentation/components/patterns/empty-state.tsx": "0ad709085922e1c6"
+        "src/presentation/components/patterns/empty-state.tsx": "bc81c1bc11d86e8c"
       }
     },
     "form-dialog": {
@@ -151,9 +151,9 @@
       }
     },
     "kpi-card": {
-      "hash": "61a9c803b03513e3",
+      "hash": "a2b835ecea5da50d",
       "files": {
-        "src/presentation/components/ui/kpi-card.tsx": "90a5f20f307ce06f"
+        "src/presentation/components/ui/kpi-card.tsx": "b2d4e8851991cdbb"
       }
     },
     "label": {
@@ -169,9 +169,9 @@
       }
     },
     "list-toolbar": {
-      "hash": "703111cc79ef730d",
+      "hash": "be238ec0f75c8549",
       "files": {
-        "src/presentation/components/patterns/list-toolbar.tsx": "1c8390077d35b110"
+        "src/presentation/components/patterns/list-toolbar.tsx": "89ba15c4cf0a2562"
       }
     },
     "notification-popover": {
@@ -181,9 +181,9 @@
       }
     },
     "page-header": {
-      "hash": "4384510c428fdbc4",
+      "hash": "513a234cd2674671",
       "files": {
-        "src/presentation/components/ui/page-header.tsx": "c23a78e6ec47b38a"
+        "src/presentation/components/ui/page-header.tsx": "3889016e4761e8f4"
       }
     },
     "page-skeleton": {
@@ -193,9 +193,9 @@
       }
     },
     "pagination": {
-      "hash": "55e823baf55f52f2",
+      "hash": "d2202b0863faa12a",
       "files": {
-        "src/presentation/components/ui/pagination.tsx": "63fa07a0c4421a27"
+        "src/presentation/components/ui/pagination.tsx": "178078118fe95de5"
       }
     },
     "popover": {
@@ -229,9 +229,9 @@
       }
     },
     "sheet": {
-      "hash": "afe1923f306fc890",
+      "hash": "fa242808b51b0c8b",
       "files": {
-        "src/presentation/components/ui/sheet.tsx": "cfe10cadcff2d1f1"
+        "src/presentation/components/ui/sheet.tsx": "1b8e8467c8f9f7cf"
       }
     },
     "sidebar-account": {
@@ -253,9 +253,9 @@
       }
     },
     "status-badge": {
-      "hash": "830fa444983dfc22",
+      "hash": "bfc87f81275a764b",
       "files": {
-        "src/presentation/components/ui/status-badge.tsx": "dc5298c3678f560d"
+        "src/presentation/components/ui/status-badge.tsx": "80c7496636024dc8"
       }
     },
     "switch": {
@@ -277,9 +277,9 @@
       }
     },
     "table-pagination": {
-      "hash": "ef932412dcffb11c",
+      "hash": "c2817b534f373027",
       "files": {
-        "src/presentation/components/ui/table-pagination.tsx": "9b25ba14fd68ad00"
+        "src/presentation/components/ui/table-pagination.tsx": "7481373df565e21e"
       }
     },
     "tabs": {
