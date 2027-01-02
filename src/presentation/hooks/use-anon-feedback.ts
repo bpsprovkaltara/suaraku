@@ -6,7 +6,7 @@ import { api } from "@/presentation/lib/api-client";
 import type { CreateAnonFeedbackInput } from "@/shared/validations/anon-feedback.validation";
 
 // No `id`: the server omits it on purpose to keep the feedback channel
-// zero-knowledge (a cuid id would leak the exact submission timestamp).
+// zero-knowledge (readers get no handle to a single submission).
 export type AnonFeedbackDTO = {
   isi: string;
   kategoriBebas: string | null;

@@ -5,7 +5,7 @@ import { ok, type Result } from "@/shared-kernel/result";
 
 export type AnonFeedbackPublicView = Omit<AnonFeedbackProps, "id">;
 
-/** Returns public views only — never exposes cuid ids (zero-knowledge). */
+/** Returns public views only — never exposes row ids (zero-knowledge). */
 export class ListAnonFeedback {
   constructor(private readonly repo: IAnonFeedbackRepository) {}
 

@@ -22,6 +22,7 @@ import type {
 } from "@/core/repositories/ITicketRepository";
 import { Prisma } from "@/generated/prisma/client";
 import { ConflictError } from "@/core/errors";
+import { kodeBerikutnya } from "@/infrastructure/database/nomor-kode";
 import { prisma } from "@/infrastructure/database/prisma/client";
 import {
   avgDays,
@@ -161,32 +162,22 @@ function buildInboxWhere(bidangId: string | null, filter?: TicketInboxFilter) {
 
 export class PrismaTicketRepository implements ITicketRepository {
   // ── writes ─────────────────────────────────────────────────────────────────
-  private async nextKode(year: number): Promise<string> {
-    const prefix = `TKT-${year}-`;
-    const last = await prisma.ticket.findFirst({
-      where: { kode: { startsWith: prefix } },
-      orderBy: { kode: "desc" },
-      select: { kode: true },
-    });
-    const n = last ? parseInt(last.kode.slice(prefix.length), 10) + 1 : 1;
-    return prefix + String(n).padStart(4, "0");
-  }
-
   async create(data: CreateTicketDTO): Promise<Ticket> {
-    const kode = await this.nextKode(new Date().getFullYear());
-    const row = await prisma.ticket.create({
-      data: {
-        kode,
-        judul: data.judul,
-        deskripsi: data.deskripsi,
-        prioritas: data.prioritas,
-        lokasi: data.lokasi,
-        kategoriId: data.kategoriId,
-        pelaporId: data.pelaporId,
-        tenggatAt: data.tenggatAt,
-        events: { create: { tipe: "BUAT", teks: "Tiket dibuat.", userId: data.pelaporId } },
-      },
-    });
+    const row = await prisma.$transaction(async (tx) =>
+      tx.ticket.create({
+        data: {
+          kode: await kodeBerikutnya(tx, "TKT"),
+          judul: data.judul,
+          deskripsi: data.deskripsi,
+          prioritas: data.prioritas,
+          lokasi: data.lokasi,
+          kategoriId: data.kategoriId,
+          pelaporId: data.pelaporId,
+          tenggatAt: data.tenggatAt,
+          events: { create: { tipe: "BUAT", teks: "Tiket dibuat.", userId: data.pelaporId } },
+        },
+      }),
+    );
     return Ticket.create({
       id: row.id,
       kode: row.kode,

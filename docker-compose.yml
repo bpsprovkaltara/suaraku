@@ -52,6 +52,8 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3003
+      # Batas bulan laporan dan tahun kode tiket mengikuti waktu lokal server.
+      TZ: Asia/Makassar
       DATABASE_URL: ${DATABASE_URL}
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
       NEXTAUTH_URL: ${NEXTAUTH_URL}

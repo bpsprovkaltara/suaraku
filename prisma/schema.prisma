@@ -226,6 +226,12 @@ model Ticket {
   @@index([status, tenggatAt])
 }
 
+// Nomor terakhir per awalan kode ("TKT-2027-", "ASP-2027-"); lihat nomor-kode.ts.
+model NomorKode {
+  awalan   String @id
+  terakhir Int
+}
+
 // Forum Aspirasi — pos publik pegawai untuk didukung & didiskusikan.
 // Modul terpisah dari Ticket: tanpa status/kategori/assignee.
 model Aspirasi {
@@ -311,7 +317,7 @@ model KbArticle {
 
 // Zero-knowledge: NO userId / IP / user-agent / device. createdAt rounded to date.
 model AnonFeedback {
-  id            String   @id @default(cuid())
+  id            String   @id @default(uuid(4)) // acak; cuid memuat waktu kirim
   isi           String
   kategoriBebas String?
   createdAt     DateTime @default(now())

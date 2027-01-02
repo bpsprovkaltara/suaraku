@@ -44,7 +44,8 @@ FROM base AS runner
 ENV NODE_ENV=production \
     PORT=3003 \
     HOSTNAME=0.0.0.0 \
-    UPLOAD_DIR=/app/var/uploads
+    UPLOAD_DIR=/app/var/uploads \
+    TZ=Asia/Makassar
 
 # Standalone output bundles only the traced production deps.
 COPY --from=builder /app/public ./public
