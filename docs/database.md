@@ -32,6 +32,7 @@ The schema defines these models. Consult the schema for fields, primary keys, un
 - `KbArticle`
 - `AnonFeedback`
 - `FeedbackKategori`
+- `NomorKode`
 - `Notification`
 - `Webhook`
 - `LoginThrottle`
@@ -45,6 +46,14 @@ The schema defines these models. Consult the schema for fields, primary keys, un
 - `VotingKategori`
 - `VotingKandidat`
 - `VotingSuara`
+
+### Ticket and aspirasi codes
+
+`NomorKode` holds the last number issued per prefix (`TKT-2027-`, `ASP-2027-`). `src/infrastructure/database/nomor-kode.ts` increments it in the same transaction that inserts the row, so concurrent submissions get different codes and the code of a deleted ticket is not issued again. The counter also catches up with higher codes written outside that function.
+
+### Anonymous feedback
+
+`AnonFeedback.id` is a random UUID. Do not use `cuid()` there: it encodes the submission time. `createdAt` holds only the local (WITA) date, stored as midnight UTC.
 
 ### Ticket SLA
 

@@ -18,9 +18,9 @@ export class PrismaAnonFeedbackRepository implements IAnonFeedbackRepository {
   }
 
   async create(data: CreateAnonFeedbackDTO): Promise<AnonFeedback> {
-    // Round to start-of-day UTC — no finer timestamp is retained.
+    // Hanya tanggal setempat (WITA) yang disimpan, sebagai tengah malam UTC.
     const now = new Date();
-    const dayOnly = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const dayOnly = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
     return this.toDomain(
       await prisma.anonFeedback.create({
         data: {

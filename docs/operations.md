@@ -8,6 +8,10 @@ The repository provides local development through Bun and a Compose deployment w
 
 `DATABASE_URL` connects the application and migrator to PostgreSQL; `AUTH_SECRET` is required for authentication and should be generated with `openssl rand -base64 32`. `NEXTAUTH_URL` is the public authentication URL. `APP_PUBLIC_URL` is the callback origin and defaults to `NEXTAUTH_URL` in Compose. `NEW_REMINDER_BASE_URL`, `NEW_REMINDER_API_KEY`, and `NEW_REMINDER_WEBHOOK_SECRET` configure the optional new-reminder integration with the `suaraku` application profile (`appCode` `suaraku`, `appLabel` `SUARAKU`, scopes `read` and `write`). During the cutover the legacy `REMINDER_API_URL` and `REMINDER_API_KEY` are read when the new names are empty, and callbacks signed with the legacy `REMINDER_WEBHOOK_SECRET` are still accepted; clear the legacy names once the old key is revoked. `UPLOAD_DIR` stores uploads; `INITIAL_USER_PASSWORD` is required by the separate production seed. Store real credentials in the deployment secret store and do not commit them.
 
+### Time zone
+
+The server must run with `TZ=Asia/Makassar`. Monthly report boundaries, the year in ticket codes and the date of anonymous feedback use the server's local time. The Dockerfile, Compose file and `nixpacks.toml` set it; do not override it in the deployment environment.
+
 ### Accounts SSO
 
 `ACCOUNTS_SSO_ENABLED="true"` adds the `accounts` OpenID Connect provider; any other value leaves only local passwords. It then needs `ACCOUNTS_URL` (origin without a trailing slash), `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET`. Register `<origin>/api/auth/callback/accounts` as the return address and `<origin>/login` as the logout address in Accounts, which then also accepts `/login?logged_out=1`. A health check outside the image must request `/login?local=1`, because plain `/login` redirects to Accounts. Recreate the container after changing the switch (`docker compose up -d --no-deps app`); `docker compose restart` keeps the old values. SSO sessions that are already open stay valid until their own 12-hour limit.

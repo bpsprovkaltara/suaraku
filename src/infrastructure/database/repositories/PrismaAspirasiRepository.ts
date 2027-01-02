@@ -14,6 +14,7 @@ import type {
   UpdateAspirasiDTO,
 } from "@/core/repositories/IAspirasiRepository";
 import type { PaginatedResult } from "@/core/repositories/ITicketRepository";
+import { kodeBerikutnya } from "@/infrastructure/database/nomor-kode";
 import { prisma } from "@/infrastructure/database/prisma/client";
 
 const PELAPOR_SELECT = { select: { nama: true, inisial: true } } as const;
@@ -55,17 +56,6 @@ function mapRow(a: RawRow): AspirasiRowDTO {
 }
 
 export class PrismaAspirasiRepository implements IAspirasiRepository {
-  private async nextKode(year: number): Promise<string> {
-    const prefix = `ASP-${year}-`;
-    const last = await prisma.aspirasi.findFirst({
-      where: { kode: { startsWith: prefix } },
-      orderBy: { kode: "desc" },
-      select: { kode: true },
-    });
-    const n = last ? parseInt(last.kode.slice(prefix.length), 10) + 1 : 1;
-    return prefix + String(n).padStart(4, "0");
-  }
-
   private toDomain(row: {
     id: string;
     kode: string;
@@ -91,16 +81,17 @@ export class PrismaAspirasiRepository implements IAspirasiRepository {
   }
 
   async create(data: CreateAspirasiDTO): Promise<Aspirasi> {
-    const kode = await this.nextKode(new Date().getFullYear());
-    const row = await prisma.aspirasi.create({
-      data: {
-        kode,
-        judul: data.judul,
-        deskripsi: data.deskripsi,
-        lokasi: data.lokasi,
-        pelaporId: data.pelaporId,
-      },
-    });
+    const row = await prisma.$transaction(async (tx) =>
+      tx.aspirasi.create({
+        data: {
+          kode: await kodeBerikutnya(tx, "ASP"),
+          judul: data.judul,
+          deskripsi: data.deskripsi,
+          lokasi: data.lokasi,
+          pelaporId: data.pelaporId,
+        },
+      }),
+    );
     return this.toDomain(row);
   }
 

@@ -99,21 +99,22 @@ export class PrismaUserRepository implements IUserRepository {
     return this.toDomain(
       await this.db.user.update({
         where: { id },
+        // undefined = biarkan, null = kosongkan. Jangan pakai `?? undefined` untuk kolom nullable.
         data: {
           nama: data.nama,
-          nipBps: data.nipBps ?? undefined,
+          nipBps: data.nipBps,
           nip: data.nip === undefined ? undefined : data.nip,
           passwordHash: data.passwordHash,
           roles: data.roles,
           mustChangePassword:
             data.mustChangePassword === undefined ? undefined : data.mustChangePassword,
-          inisial: data.inisial ?? undefined,
-          unitKerja: data.unitKerja ?? undefined,
+          inisial: data.inisial,
+          unitKerja: data.unitKerja,
           nomorWa: data.nomorWa === undefined ? undefined : data.nomorWa,
           // `menaraPegawaiId`/`menaraUpdatedAt` sengaja tak dipetakan di sini:
           // tautan Menara hanya boleh ditulis jalur sync, tak pernah lewat UpdateUser.
           foto: data.foto === undefined ? undefined : data.foto,
-          bidangId: data.bidangId ?? undefined,
+          bidangId: data.bidangId,
           aktif: data.aktif,
           // Keputusan admin menggantikan penanda sync, sehingga akun yang dimatikan
           // manual tak dihidupkan lagi oleh Menara.

@@ -32,11 +32,9 @@ export class AnonFeedback {
     return { ...this.props };
   }
 
-  // Client-facing shape. Deliberately OMITS `id`: the id is a cuid, which
-  // encodes a millisecond creation timestamp that is decodable. Exposing it
-  // would defeat the day-rounded `createdAt` and let a reader recover the exact
-  // submission time — breaking the zero-knowledge guarantee. Never serialise the
-  // id past this boundary.
+  // Client-facing shape. Deliberately OMITS `id`: it is a random UUID (a cuid
+  // would encode the submission time), but a stable handle per submission is
+  // still not needed by any reader. Never serialise the id past this boundary.
   toPublicView(): Omit<AnonFeedbackProps, "id"> {
     return {
       isi: this.props.isi,
