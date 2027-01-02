@@ -213,7 +213,8 @@ float finger(vec2 q) {
 }
 void main() {
   vec2 uv = position.xy * vec2(size.x / size.y, 1.0);
-  if (print.w > 0.01) {
+  // Titiknya kembali ke air satu per satu selagi sidik jari memudar, supaya riak bab berikutnya tidak terpotong.
+  if (print.w > 0.02 + 0.9 * fract(position.z * 23.1)) {
     vec2 q = (uv - print.xy) / print.z;
     float turn = smoothstep(0.0, 1.0, clamp(melt * 1.5 - (q.y + 1.0) * 0.25, 0.0, 1.0));
     if (abs(q.x) < 1.15 && abs(q.y) < 1.15 && turn < 0.995) {
@@ -259,6 +260,8 @@ void main() {
 
 interface WaterProps {
   pool: Pool;
+  /** Bab yang sedang tampil; setiap bab baru dibuka dengan satu lingkaran dari titik suaranya. */
+  step?: number;
   /** Setiap perubahan `count` menjatuhkan satu tetes pada titik `at`. */
   drop: { count: number; at: Spot; strength: number };
   labels: Label[];
@@ -417,11 +420,14 @@ export default function Water(props: WaterProps) {
     };
   }, []);
 
-  const { drop, pool } = props;
+  const { drop, pool, step } = props;
   useEffect(() => {
     latest.current = props;
   });
   useEffect(() => api.current?.redraw(), [pool]);
+  useEffect(() => {
+    if (step) api.current?.drop(latest.current.pool.voice, 0.3);
+  }, [step]);
   useEffect(() => {
     if (drop.count) api.current?.drop(drop.at, drop.strength);
   }, [drop]);

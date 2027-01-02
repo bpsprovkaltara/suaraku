@@ -18,11 +18,12 @@ const DISABLED_RULES = [
 /** `scope`: batasi ke satu bagian, mis. menu modal yang menyembunyikan sisa halaman (aria-hidden) sambil mengunci fokus. */
 export async function checkAccessibility(page: Page, scope?: string): Promise<void> {
   // Animasi masuk (Motion) memudarkan teks; scan setelah animasi berhingga selesai, bukan di tengah fade.
+  // Animasi yang mengikuti gulir tidak pernah selesai, jadi tidak ditunggu.
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getTiming().iterations !== Infinity)
         .map((a) => a.finished),
     ),
   );
