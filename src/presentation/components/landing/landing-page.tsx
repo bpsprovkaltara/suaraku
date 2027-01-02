@@ -132,7 +132,7 @@ function Chapter({ title, text, className, children }: { title: ReactNode; text:
       data-step
       {...inView(0.15)}
       variants={group(0.12)}
-      className={cn("mx-auto flex min-h-[135dvh] max-w-[90rem] flex-col px-6 pt-[15dvh] sm:px-10", className)}
+      className={cn("melt mx-auto flex min-h-[135dvh] max-w-[90rem] flex-col px-6 pt-[15dvh] sm:px-10", className)}
     >
       <m.h2 variants={rise} className={cn(headline, "max-w-[13ch]")}>
         {title}
@@ -149,7 +149,8 @@ export function LandingPage() {
   const { rise, nudge, fade } = useGerak();
   const shape = useSyncExternalStore<keyof typeof SHAPES>(watchShape, readShape, () => "wide");
   const { tall, slim, VOICES, DESKS, aside, HERE, DAWN, AROUND, START, TOPICS, SHELF, INBOX } = SHAPES[shape];
-  const step = useStep();
+  /** Airnya berpindah begitu judul bab berikutnya muncul dari bawah, jadi judul itu tidak menimpa contoh milik bab lama. */
+  const step = useStep(72);
   /** Tulisan di air hanya tampil selama satu bab memenuhi layar, supaya tidak menimpa teks yang sedang lewat. */
   const settled = useStep(12) === useStep(90);
   const ready = useWebGL();
@@ -229,7 +230,8 @@ export function LandingPage() {
           pitch: 38,
           center: [0, 11],
           dawn: 0.34,
-          voice: [0, 9],
+          // Tidak terlihat; hanya asal lingkaran pembuka babnya, di tengah kumpulan panduan.
+          voice: SHELF[2].spot,
           visible: false,
           quiet: aside,
           // Di ponsel daftarnya memenuhi layar, jadi airnya dibiarkan tenang.
@@ -302,7 +304,7 @@ export function LandingPage() {
               />
             </picture>
           ))}
-          <Suspense>{ready && <Water pool={pool} drop={drop} labels={labels} onUsable={setRunning} />}</Suspense>
+          <Suspense>{ready && <Water pool={pool} step={step} drop={drop} labels={labels} onUsable={setRunning} />}</Suspense>
         </div>
         <div className="pointer-events-none fixed inset-0 z-10 overflow-clip">
           {VOICES.map(({ text }, index) => (
@@ -389,12 +391,14 @@ export function LandingPage() {
         </header>
 
         <main className="pointer-events-none relative">
-          <section id="awal" data-step className="flex min-h-dvh flex-col items-center px-6 pt-[15dvh] text-center">
+          <section id="awal" data-step className="melt flex min-h-dvh flex-col items-center px-6 pt-[15dvh] text-center">
             <h1 className="max-w-[9ch] text-[clamp(3.25rem,8.6vw,8rem)] leading-[0.95] font-light tracking-[-0.05em] sm:max-w-none">
               <Words text="Suara kecil pun sampai." />
             </h1>
-            <p className="enter mt-6 max-w-[38ch] text-lg leading-relaxed text-foam sm:text-xl" style={enterStep(4)}>
-              Tempat pegawai BPS Kalimantan Utara melapor, bertanya, dan berpendapat.
+            <p className="mt-6 max-w-[38ch] text-lg leading-relaxed text-foam sm:text-xl">
+              <span className="enter block" style={enterStep(4)}>
+                Tempat pegawai BPS Kalimantan Utara melapor, bertanya, dan berpendapat.
+              </span>
             </p>
             <form onSubmit={send} className="enter pointer-events-auto mt-auto mb-[6dvh] w-full max-w-md" style={enterStep(5)}>
               <Label htmlFor="suara" className="sr-only">

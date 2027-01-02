@@ -45,6 +45,27 @@
     animation: landing-fade 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
+/*
+ * Bab yang ditinggalkan larut ke air: tiap barisnya memudar sendiri di tepi atas layar, sehingga tidak terpotong lurus.
+ * Hanya `opacity`: topeng pada seluruh bab membuat gulirannya tersendat di komputer tanpa kartu grafis.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .landing .melt :is(h1, h2, p, label, input, button, dt, dd, li) {
+      animation: landing-melt linear forwards;
+      animation-timeline: view();
+      animation-range: exit-crossing -14dvh exit-crossing 60%;
+    }
+  }
+}
+@keyframes landing-melt {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 @keyframes landing-rise {
   from {
     opacity: 0;
