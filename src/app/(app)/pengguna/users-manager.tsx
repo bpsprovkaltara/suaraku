@@ -141,7 +141,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
           title="Manajemen Pengguna"
           description="Kelola akun pegawai dan admin beserta peran serta bidangnya."
           action={
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <Button
                 variant="outline"
                 onClick={() => { setResetResult(null); setResetDialogOpen(true); }}
