@@ -74,7 +74,6 @@ function parsePositiveWorkers(raw: string | undefined, fallback: number): number
 const external = process.env.E2E_BASE_URL;
 const { baseURL, webServer } = external ? { baseURL: external, webServer: undefined } : localServer();
 const testIgnore = [];
-if (!process.env.VERIFY_DATABASE_URL) testIgnore.push(/verify-suaraku\.spec\.ts/);
 if (process.env.E2E_SCREENSHOTS !== "1") testIgnore.push(/sla-screenshot\.spec\.ts/);
 if (external) testIgnore.push(/menara-cron\.spec\.ts/, /accounts-sso\.spec\.ts/);
 

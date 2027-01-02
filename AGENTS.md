@@ -73,7 +73,6 @@ Meet the requested scope, preserve invariants and unrelated work, record proport
 
 | Skill | When to use |
 |---|---|
-| `verify-suaraku` | Optional: headless browser verification of UI flows and database effects on an isolated test instance (`.claude/skills/verify-suaraku/features/`). |
 | `bps-ui-sync` | Pull or update BPS Design System components from the shadcn registry without editing the vendored copies locally. |
 <!-- SKILL-ROUTING:END -->
 
